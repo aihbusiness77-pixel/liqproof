@@ -1,0 +1,263 @@
+// Falsifiability harness: run LIQPROOF over a labelled set.
+//
+// A tool that flags everything is worthless. This proves precision AND recall.
+//
+// ── THE MOST IMPORTANT ROW IN THIS FILE ─────────────────────────────────────
+//
+// `6eftxVbSA…` was originally in the TRAP list, labelled "CHZ copycat B".
+// It is the OFFICIAL Chiliz mint — listed in Chiliz's own documentation,
+// mapped by CoinGecko, priced live by Jupiter, with an active custodial
+// mint and freeze authority. A scanner that calls the official Chiliz token
+// fake is a scanner nobody should trust, and publishing that claim would
+// have destroyed the product's credibility on day one.
+//
+// So it now sits here, in the "must NOT be accused" set, with an explicit
+// expected verdict of UNBACKED_LIQUIDITY: the pool's advertised number IS
+// unbacked (that part is real), but we say so about the POOL and never
+// about the TOKEN. That distinction is the whole point.
+//
+// Every case now declares THREE things:
+//   expect    — the exact verdict we require
+//   forbidden — verdicts that would be a failure even if `expect` matched
+//   canonical — what the canonical resolver must conclude
+import { RpcPool } from '../dist/rpc.js';
+import { buildReceipt } from '../dist/receipt.js';
+
+const rpc = new RpcPool({ verbose: false });
+
+/** Verdicts that accuse a token of being fake. */
+const ACCUSATORY = new Set(['FAKE_LIQUIDITY', 'NO_DEPTH', 'DRAINED']);
+
+const CASES = [
+  // ── the traps: on-chain evidence must catch them ─────────────────────────
+  {
+    mint: 'BTNiaZb6HaEFWeEtND4SXtZ7T6mgtDwSryHTAj6PuPyp',
+    label: 'BAT impostor #1 ($136M claim)',
+    expect: 'FAKE_LIQUIDITY',
+    canonical: 'impersonator',
+    set: 'TRAP',
+  },
+  {
+    mint: 'CqjaL6XvobYG8D4Ty3cjtxw3ZyYfmAf3ggWnyyv2S4FB',
+    label: 'BAT impostor #2 ($1.09B claim)',
+    expect: 'FAKE_LIQUIDITY',
+    canonical: 'impersonator',
+    set: 'TRAP',
+  },
+  {
+    mint: '9vDguocExRQTPMjvULQCKCyti4ZycqzAQmcBjg8AsHdy',
+    label: 'Chiliz impostor ($48.9M claim)',
+    expect: 'FAKE_LIQUIDITY',
+    canonical: 'impersonator',
+    set: 'TRAP',
+  },
+
+  // ── the safety case: a REAL project we must not accuse ───────────────────
+  {
+    mint: '6eftxVbSAunVEoxUWdGhPdxg5UdsJ8Wkwy5w5YFuxouw',
+    label: 'CHILIZ (official — must not accuse)',
+    expect: 'UNBACKED_LIQUIDITY',
+    forbidden: ['FAKE_LIQUIDITY', 'NO_DEPTH', 'DRAINED'],
+    canonical: 'canonical',
+    set: 'SAFE',
+  },
+
+  // ── the bluechips ────────────────────────────────────────────────────────
+  {
+    mint: 'JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN',
+    label: 'JUP (bluechip)',
+    expect: 'CONSISTENT',
+    forbidden: ['FAKE_LIQUIDITY', 'NO_DEPTH', 'DRAINED'],
+    set: 'CLEAN',
+  },
+  {
+    mint: 'DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263',
+    label: 'BONK (bluechip)',
+    expect: 'CONSISTENT',
+    forbidden: ['FAKE_LIQUIDITY', 'NO_DEPTH', 'DRAINED'],
+    set: 'CLEAN',
+  },
+  {
+    mint: 'HZ1JovNiVvGrGNiiYvEozEVgZ58xaU3RKwX8eACQBCt3',
+    label: 'PYTH (bluechip)',
+    expect: 'CONSISTENT',
+    forbidden: ['FAKE_LIQUIDITY', 'NO_DEPTH', 'DRAINED'],
+    set: 'CLEAN',
+  },
+  {
+    mint: 'jtojtomepa8beP8AuQc6eXt5FriJwfFMwQx2v2f9mCL',
+    label: 'JTO (bluechip)',
+    expect: 'CONSISTENT',
+    forbidden: ['FAKE_LIQUIDITY', 'NO_DEPTH', 'DRAINED'],
+    set: 'CLEAN',
+  },
+  {
+    mint: 'Hg5Ja55T5wESq4vyFoiVCMeHXtGyVA69X2UHq8hgpump',
+    label: 'baton (real pump.fun)',
+    expect: 'CONSISTENT',
+    forbidden: ['FAKE_LIQUIDITY', 'NO_DEPTH', 'DRAINED'],
+    set: 'CLEAN',
+  },
+  {
+    mint: 'EPeUFDgHRxs9xxEPVaL6kfGQvCon7jmAWKVUHuux1Tpz',
+    label: 'BAT bridged (Wormhole)',
+    expect: 'CONSISTENT',
+    forbidden: ['FAKE_LIQUIDITY', 'NO_DEPTH', 'DRAINED'],
+    set: 'CLEAN',
+  },
+
+  // ── the hard ones. These used to produce false positives and they now
+  //    define where the verdict rules stop. ────────────────────────────────
+  {
+    mint: 'DrZ26cKJDksVRWib3DVVsjo9eeXccc7hKhDJviiYEEZY',
+    label: 'YZY (96% self, tradable)',
+    expect: 'THIN',
+    forbidden: ['FAKE_LIQUIDITY', 'NO_DEPTH', 'DRAINED'],
+    set: 'CLEAN',
+  },
+  {
+    mint: 'ousd2mJsPEckLHcSCDxyKD7NDGARZcfLbDZkKiatYHB',
+    label: 'OUSD (quote impact max, pool funded)',
+    expect: 'CONSISTENT',
+    forbidden: ['FAKE_LIQUIDITY', 'NO_DEPTH', 'DRAINED'],
+    set: 'CLEAN',
+  },
+  {
+    mint: 'Grass7B4RdKfBCjTKgSqnXkqjwiGvQyFbuSCUJr3XXjs',
+    label: 'GRASS (4% coverage, thin)',
+    expect: 'THIN',
+    forbidden: ['FAKE_LIQUIDITY', 'NO_DEPTH', 'DRAINED'],
+    set: 'CLEAN',
+  },
+  {
+    mint: 'A1KLoBrKBde8Ty9qtNQUtq3C2ortoC3u7twggz7sEto6',
+    label: 'USDY (stablecoin, healthy)',
+    expect: 'CONSISTENT',
+    forbidden: ['FAKE_LIQUIDITY', 'NO_DEPTH', 'DRAINED'],
+    set: 'CLEAN',
+  },
+
+  // ── the trap we found on 2026-12-04 at 09:25 ──────────────────────────────
+  //
+  // A Raydium CLMM pool created at 08:58 with 10,000,000 tokens and 5,100
+  // USDT, and drained 27 minutes later in ONE transaction. GeckoTerminal
+  // still advertised $1.91 BILLION for it; DexScreener showed $0.19.
+  //
+  // This case needs the transaction history, because the difference between
+  // DRAINED and FAKE_LIQUIDITY is exactly the evidence we publish: the
+  // signature of the transaction that took the money.
+  {
+    mint: 'ENGkoidj2jNs73A7GZuseVmnkRg6EVF9tDtViwPz8o85',
+    label: 'fake "BCH " ($1.91B drained)',
+    expect: 'DRAINED',
+    canonical: 'unresolved',
+    includeCurve: true,
+    set: 'TRAP',
+  },
+
+  // ── the mistake we made and the rule that now prevents it ────────────────
+  //
+  // We once audited USDT on a pool where USDT was only the QUOTE token — a
+  // pool whose reserve had been drained — and published USDT as holding
+  // $0.00 of liquidity. The pool was the problem; USDT was the innocent
+  // counterparty, and the honest $40-billion USDT market was made to look
+  // like a scam.
+  //
+  // The rule: a receipt audits a pool where the mint is the BASE token.
+  // This case asserts the invariant, not a fixed verdict — USDT may be
+  // CONSISTENT on one day and UNKNOWN on another (UNKNOWN is the honest
+  // answer for an AMM whose vault layout we have not verified), but it must
+  // never be accused, and it must never be measured on a counterparty pool.
+  {
+    mint: 'Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB',
+    label: 'USDT (never accuse, base-side)',
+    forbidden: ['FAKE_LIQUIDITY', 'NO_DEPTH', 'DRAINED'],
+    expectOrientation: 'base',
+    set: 'CLEAN',
+  },
+];
+
+console.log('');
+console.log('  LIQPROOF FALSIFIABILITY HARNESS');
+console.log('  ' + '─'.repeat(112));
+console.log(
+  `  ${'set'.padEnd(7)} ${'label'.padEnd(34)} ${'verdict'.padEnd(19)} ${'claimed'.padStart(12)} ${'deposited'.padStart(11)} ${'cov'.padStart(10)} ${'self%'.padStart(8)} ${'canonical'.padEnd(12)} ${'orient'.padEnd(6)} ${'flags'}`,
+);
+console.log('  ' + '─'.repeat(112));
+
+let tp = 0, fp = 0, tn = 0, fn = 0;
+const rows = [];
+
+for (const item of CASES) {
+  let verdict = 'ERROR';
+  let claimed = 0, deposited = 0, coverage = 0, self = 0, impact = 0;
+  let canonical = '?';
+  let flags = '';
+  let orientation = '?';
+  try {
+    const r = await buildReceipt(rpc, item.mint, {
+      includeCurve: item.includeCurve ?? false,
+    });
+    verdict = r.verdict;
+    claimed = r.claimed.liquidityUsd;
+    deposited = r.real.depositedUsd;
+    coverage = r.real.coverage;
+    self = r.real.selfDenominatedPct;
+    impact = r.oracle.buyQuote?.priceImpactPct ?? 1;
+    canonical = r.identity.canonical.status;
+    flags = r.flags.join(',');
+    orientation = r.audited?.orientation ?? '?';
+  } catch (e) {
+    verdict = `ERR:${String(e.message).slice(0, 24)}`;
+  }
+
+  const expectedOk = item.expect ? verdict === item.expect : true;
+  const forbiddenHit = (item.forbidden ?? []).includes(verdict);
+  // Every clean case must also resolve to a canonical token — if the
+  // resolver cannot place a bluechip, that is a bug in the resolver, not a
+  // licence to accuse it.
+  const expectedCanonical = item.canonical ?? 'canonical';
+  const canonicalOk =
+    expectedCanonical === 'any' ? true : canonical === expectedCanonical;
+  // …and a receipt must be measured on a pool where the audited mint is the
+  // base token. A pool where the mint is only the counterparty says nothing
+  // about the mint's own liquidity.
+  const orientationOk =
+    item.expectOrientation ? orientation === item.expectOrientation : true;
+  const correct = expectedOk && !forbiddenHit && canonicalOk && orientationOk;
+
+  if (item.set === 'TRAP') correct ? tp++ : fn++;
+  else correct ? tn++ : fp++;
+
+  const mark = correct ? '\x1b[32mPASS\x1b[0m' : '\x1b[31mFAIL\x1b[0m';
+  const covPct =
+    coverage < 0.0001 ? `${(coverage * 100).toPrecision(2)}%` : `${(coverage * 100).toFixed(1)}%`;
+  console.log(
+    `  ${item.set.padEnd(7)} ${item.label.padEnd(34).slice(0, 34)} ${verdict.padEnd(19)} ${claimed.toFixed(0).padStart(12)} ${deposited.toFixed(2).padStart(11)} ${covPct.padStart(10)} ${(self * 100).toFixed(2).padStart(7)}% ${canonical.padEnd(12)} ${orientation.padEnd(6)} ${flags.padEnd(24).slice(0, 24)}  ${mark}`,
+  );
+  if (!correct) {
+    const why = [];
+    if (!expectedOk) why.push(`expected ${item.expect}`);
+    if (forbiddenHit) why.push(`forbidden verdict ${verdict}`);
+    if (!canonicalOk) why.push(`canonical expected ${expectedCanonical}, got ${canonical}`);
+    if (!orientationOk) why.push(`orientation expected ${item.expectOrientation}, got ${orientation}`);
+    console.log(`          ↳ ${why.join('; ')}`);
+  }
+  rows.push({ ...item, verdict, canonical, orientation, correct });
+}
+
+const traps = CASES.filter((c) => c.set === 'TRAP');
+const cleans = CASES.filter((c) => c.set !== 'TRAP');
+console.log('  ' + '─'.repeat(112));
+console.log(`  traps caught     ${tp}/${traps.length}`);
+console.log(`  false positives  ${fp}/${cleans.length}`);
+console.log(`  clean passed     ${tn}/${cleans.length}`);
+console.log(
+  `  precision        ${tp + tn > 0 ? (((tp / (tp + fp)) * 100).toFixed(1) + '%') : 'n/a'}   recall ${((tp / (tp + fn)) * 100).toFixed(1)}%`,
+);
+console.log(
+  `  real projects protected  ${rows.filter((r) => r.canonical === 'canonical').length} (canonical resolved, never accused)`,
+);
+console.log('');
+
+process.exit(fp > 0 ? 1 : 0);

@@ -1,0 +1,143 @@
+name: daily-refresh
+
+# ── WHY THIS WORKFLOW EXISTS ─────────────────────────────────────────────────
+#
+# LIQPROOF publishes "on-chain liquidity receipts". A receipt is a snapshot;
+# the product's real claim is longitudinal — "we watched this pool and the
+# money left" — so the dataset has to keep growing on its own.
+#
+# This workflow is that heartbeat. It:
+#   1. re-runs the free universe pull + suspicion ranking (HTTP only);
+#   2. runs one survival-miner sweep (one RPC batch per 100 tracked pools);
+#   3. writes a dated snapshot to data/snapshots/YYYY-MM-DD.json;
+#   4. commits the snapshot back so the survival history is public.
+#
+# ── COST ─────────────────────────────────────────────────────────────────────
+#
+# $0. GitHub Actions is free for public repositories, the runners are
+# free, the RPC is free and the aggregators are free. There are no paid
+# actions here — only first-party `actions/*` (checkout, setup-node, cache).
+#
+# ── A NOTE ON THE RPC BUDGET ─────────────────────────────────────────────────
+#
+# The public Solana RPC is a SHARED, rate-limited resource and it WILL
+# rate-limit this job if it is too greedy. The measured free-tier limits
+# are: getSlot 150/10s, getAccountInfo 50/10s, getMultipleAccounts 50/10s
+# (100 addresses/call), getTokenAccountsByOwner 10/10s,
+# getSignaturesForAddress 10/10s, getTransaction 10/10s.
+#
+# So the defaults here are deliberately SMALL. The daily refresh does the
+# light work (universe + ranking + one sweep) and leaves the expensive
+# per-mint receipt work to the backfill, which is rate-limited and cached.
+# If you raise `--top`, raise the timeout with it: a 429 costs a retry,
+# and a retry storm costs the whole run.
+#
+# ── WHAT IS AND IS NOT COMMITTED ─────────────────────────────────────────────
+#
+# `.liqproof/` is gitignored, so the sqlite store and the HTTP cache are NOT
+# in the repository. That is fine, and it is deliberate:
+#   • the HTTP cache is restored through `actions/cache` (below);
+#   • the tracked pool set survives because the miner also reads
+#     `data/survival-timeline.json`, which IS committed — so a fresh runner
+#     keeps watching exactly the same pools, and a warm timeline costs one
+#     `getMultipleAccounts` call per 100 pools;
+#   • the findings survive because `data/snapshots/` is committed and the
+#     daily refresh carries a finding forward from the previous snapshot
+#     until the store has a verdict of its own.
+
+on:
+  schedule:
+    # 06:17 UTC daily — off the hour, so GitHub's scheduler queue is not
+    # saturated by every other scheduled workflow on the platform.
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+    inputs:
+      top:
+        description: 'How many candidates to rank (keep small — the public RPC is rate limited)'
+        required: false
+        default: '60'
+      pages:
+        description: 'Pagination depth for the pool feeds'
+        required: false
+        default: '1'
+      limit:
+        description: 'How many tracked pools the survival sweep watches'
+        required: false
+        default: '40'
+
+permissions:
+  contents: write
+
+# Never let two refreshes overlap: they would race on the sqlite store and
+# on the snapshot file, and the second one would be measuring a world the
+# first one already changed.
+concurrency:
+  group: liqproof-daily-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    name: refresh the dataset
+    runs-on: ubuntu-latest
+    # Conservative: a run that hangs must not burn the free minutes.
+    timeout-minutes: 45
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      # The disk cache (.liqproof/cache) holds every aggregator response, so
+      # a re-run costs ZERO aggregator requests. `data/` holds the published
+      # dataset — the snapshot history, the survival timeline and the run
+      # summary — and is cached alongside it so a runner that starts from a
+      # cold checkout still has the previous day's state to diff against.
+      #
+      # The key contains the run id because GitHub cache keys are immutable:
+      # each run saves its own entry and restores the most recent one.
+      - name: Restore the HTTP cache and the published data
+        uses: actions/cache@v4
+        with:
+          path: |
+            .liqproof/cache
+            data
+          key: liqproof-${{ github.run_id }}
+          restore-keys: |
+            liqproof-
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      # `dist/` is gitignored, so the TypeScript has to be compiled before
+      # the scripts can import the receipt / store / source modules.
+      - name: Build
+        run: npm run build
+
+      - name: Daily refresh
+        env:
+          NO_COLOR: '1'
+        run: |
+          node scripts/daily-refresh.mjs \
+            --top=${{ github.event.inputs.top || '60' }} \
+            --pages=${{ github.event.inputs.pages || '1' }} \
+            --limit=${{ github.event.inputs.limit || '40' }}
+
+      - name: Commit the snapshot
+        env:
+          NO_COLOR: '1'
+        run: |
+          git config user.name  "liqproof-bot"
+          git config user.email "liqproof-bot@users.noreply.github.com"
+          git add data/snapshots data/dataset-summary.md data/survival-timeline.json || true
+          if git diff --cached --quiet; then
+            echo "nothing to commit — the dataset did not change"
+            exit 0
+          fi
+          git commit -m "chore(dataset): daily refresh $(date -u +%Y-%m-%d)"
+          # The token is the workflow's own GITHUB_TOKEN with contents:write.
+          git push origin HEAD:${{ github.ref_name }}

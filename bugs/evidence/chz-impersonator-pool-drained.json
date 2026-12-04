@@ -1,0 +1,136 @@
+{
+  "slug": "chz-impersonator-pool-drained",
+  "title": "Token presented as \"CHZ / Chiliz\" advertises $49,597,316 but the quote vault holds 9.62 USDC",
+  "generatedAt": "2026-12-04T20:14:47.862Z",
+  "tool": {
+    "name": "LIQPROOF",
+    "version": "0.1.0",
+    "command": "liqproof receipt 9vDguocExRQTPMjvULQCKCyti4ZycqzAQmcBjg8AsHdy --txs=120"
+  },
+  "subject": {
+    "mint": "9vDguocExRQTPMjvULQCKCyti4ZycqzAQmcBjg8AsHdy",
+    "symbol": "CHZ",
+    "pool": "3ZbtieoKXDvbHsYC9KKjqRAFtW4TSnq5cWc2WmEQBsB7",
+    "dex": "raydium",
+    "mintFacts": {
+      "address": "9vDguocExRQTPMjvULQCKCyti4ZycqzAQmcBjg8AsHdy",
+      "decimals": 6,
+      "supply": "999999986998219",
+      "mintAuthority": null,
+      "freezeAuthority": "GHtJKoSpeBp2P6dBouHCSN1ESJXDMniSkPViE5XNHH1T",
+      "isInitialized": true
+    }
+  },
+  "aggregatorClaims": [
+    {
+      "source": "dexscreener",
+      "endpoint": "https://api.dexscreener.com/tokens/v1/solana/9vDguocExRQTPMjvULQCKCyti4ZycqzAQmcBjg8AsHdy",
+      "fetchedAt": "2026-12-04T20:13:12.401Z",
+      "pairAddress": "3ZbtieoKXDvbHsYC9KKjqRAFtW4TSnq5cWc2WmEQBsB7",
+      "liquidityUsd": 48925026.19,
+      "volume24hUsd": 0.62,
+      "baseTokenName": "Chiliz",
+      "baseTokenSymbol": "CHZ",
+      "priceUsd": 0.04919,
+      "labels": [
+        "CLMM"
+      ],
+      "dexId": "raydium",
+      "pairCreatedAt": 1777364461000,
+      "url": "https://dexscreener.com/solana/3zbtieokxdvbhsyc9kkjqraftw4tsnq5cwc2wmeqbsb7"
+    },
+    {
+      "source": "geckoterminal",
+      "endpoint": "https://api.geckoterminal.com/api/v2/networks/solana/tokens/9vDguocExRQTPMjvULQCKCyti4ZycqzAQmcBjg8AsHdy/pools",
+      "fetchedAt": "2026-12-04T20:13:12.850Z",
+      "pool": "3ZbtieoKXDvbHsYC9KKjqRAFtW4TSnq5cWc2WmEQBsB7",
+      "reserveInUsd": 49597315.6522,
+      "volume24hUsd": 0,
+      "baseTokenPriceUsd": 0.04908797961,
+      "name": "CHZ / USDC"
+    }
+  ],
+  "onChain": {
+    "verdict": "DRAINED",
+    "claimedUsd": 49597315.6522,
+    "depositedUsd": 9.616128,
+    "coverage": 1.9388404137499838e-7,
+    "selfDenominatedPct": 0.9999998030205107,
+    "divergenceRatio": 5157722.074019813,
+    "heldTokens": 994498163.200302,
+    "peakDepositedUsd": 18008.683509,
+    "drainAt": "2026-08-02T19:57:21.000Z",
+    "drainSlot": 436829819,
+    "drainSignature": "52iqEhWv5FUB9BGfPg8ABBcJX1M6nnWXbPcT8qVjZRPFhhs156aARWijXeLbzu9TH1NHjp5X6jJcpq84zbZNCP4u",
+    "drainDeltaUsd": -12453.7545,
+    "vaults": [
+      {
+        "side": "base",
+        "address": "5rh18kj2bjNwTptXZDGvDsLKxUY7dr2Gxk2pHwYApuGp",
+        "mint": "9vDguocExRQTPMjvULQCKCyti4ZycqzAQmcBjg8AsHdy",
+        "uiAmount": 994498163.200302,
+        "decimals": 6
+      },
+      {
+        "side": "quote",
+        "address": "CBpKPNHyC4vmvyVRgcabSJeX4tpiNF7jbM3H3QLrYb9L",
+        "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "uiAmount": 9.616128,
+        "decimals": 6
+      }
+    ],
+    "vaultDiscoveryMethod": "txProbe"
+  },
+  "executionOracle": {
+    "source": "https://lite-api.jup.ag/swap/v1/quote",
+    "buy": {
+      "inputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "outputMint": "9vDguocExRQTPMjvULQCKCyti4ZycqzAQmcBjg8AsHdy",
+      "inAmount": "1000000",
+      "outAmount": "20324953",
+      "priceImpactPct": 1,
+      "contextSlot": 477504238,
+      "timeTaken": 0.000066124,
+      "routePlan": [
+        {
+          "swapInfo": {
+            "ammKey": "3ZbtieoKXDvbHsYC9KKjqRAFtW4TSnq5cWc2WmEQBsB7",
+            "label": "Raydium CLMM",
+            "inputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "outputMint": "9vDguocExRQTPMjvULQCKCyti4ZycqzAQmcBjg8AsHdy",
+            "inAmount": "1000000",
+            "outAmount": "20324953",
+            "updateContextSlot": "477401433"
+          },
+          "percent": 100,
+          "bps": null
+        }
+      ]
+    },
+    "sell": {
+      "inputMint": "9vDguocExRQTPMjvULQCKCyti4ZycqzAQmcBjg8AsHdy",
+      "outputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "inAmount": "1000000",
+      "outAmount": "49190",
+      "priceImpactPct": 1,
+      "contextSlot": 477504240,
+      "timeTaken": 0.000056137,
+      "routePlan": [
+        {
+          "swapInfo": {
+            "ammKey": "3ZbtieoKXDvbHsYC9KKjqRAFtW4TSnq5cWc2WmEQBsB7",
+            "label": "Raydium CLMM",
+            "inputMint": "9vDguocExRQTPMjvULQCKCyti4ZycqzAQmcBjg8AsHdy",
+            "outputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "inAmount": "1000000",
+            "outAmount": "49190",
+            "updateContextSlot": "477401433"
+          },
+          "percent": 100,
+          "bps": null
+        }
+      ]
+    }
+  },
+  "timeline": []
+}

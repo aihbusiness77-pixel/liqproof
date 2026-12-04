@@ -1,0 +1,122 @@
+name: ci
+
+# ── WHY THIS WORKFLOW EXISTS ─────────────────────────────────────────────────
+#
+# LIQPROOF's entire pitch is "we have zero false positives and we publish the
+# harness". A claim like that is only worth something if a third party can
+# check it without trusting us. This workflow makes that possible: on every
+# push, CI compiles the engine, asserts the zero-cost / read-only guarantees
+# mechanically, and runs the labelled falsifiability harness against Solana
+# mainnet.
+#
+# The badge at the top of the README is therefore not decoration — it is the
+# proof, and it turns green only when the harness passes.
+#
+# ── COST ─────────────────────────────────────────────────────────────────────
+#
+# $0. GitHub Actions is free for public repositories. The runners are free,
+# the public Solana RPC is free and the aggregators are free. There are no
+# paid actions here — only first-party `actions/*` (checkout, setup-node).
+#
+# ── WHAT THIS JOB WILL NOT DO ───────────────────────────────────────────────
+#
+# It does not fail the build on a changing price. The harness asserts
+# *verdicts*, not dollar figures; a token price moving between the author's
+# run and CI's run is expected and must not turn the badge red. If a verdict
+# changes, that IS a real failure and the badge must go red.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Never let two runs overlap against the shared public RPC.
+concurrency:
+  group: liqproof-ci
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: build + zero-cost assertions
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Build
+        run: npm run build
+
+      # `liqproof verify` greps every file in src/ for transaction-signing
+      # markers and asserts the dependency list is empty. It is the mechanical
+      # form of the promise that LIQPROOF cannot spend money: there is nowhere
+      # in the code for a signature to go.
+      - name: Assert read-only and zero-cost
+        env:
+          NO_COLOR: '1'
+        run: node dist/cli.js verify
+
+      - name: Assert every dependency is free
+        env:
+          NO_COLOR: '1'
+        run: node dist/cli.js doctor
+
+      - name: x402 self-test (pure functions, no network)
+        env:
+          NO_COLOR: '1'
+        run: node dist/cli.js x402 --selftest
+
+  harness:
+    name: falsifiability harness
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Build
+        run: npm run build
+
+      # The labelled set: 4 traps that must be caught, 12 clean cases that
+      # must not be accused (11 clean tokens + the official Chiliz mint +
+      # USDT, which must never be measured on a counterparty pool).
+      #
+      # The harness reads Solana mainnet, so it is subject to the public RPC's
+      # rate limits. The free tier allows 10 getTransaction calls per 10
+      # seconds, and the harness makes roughly one per case, so it finishes
+      # in a couple of minutes. The retry logic inside the RPC pool handles
+      # the 429s.
+      - name: Run the harness against mainnet
+        env:
+          NO_COLOR: '1'
+        run: node scripts/falsifiability.mjs
+
+      # A second run proves the verdicts are stable rather than lucky.
+      - name: Run it again — verdicts must be identical
+        env:
+          NO_COLOR: '1'
+        run: node scripts/falsifiability.mjs

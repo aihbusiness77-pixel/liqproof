@@ -1,0 +1,270 @@
+/**
+ * Shared helpers: resilient HTTP JSON fetching, TTL cache, formatting.
+ * Everything here is deliberately dependency-free so the $0 budget is
+ * structurally guaranteed (no paid SDK, no paid API client).
+ */
+
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+
+export interface FetchJsonOptions {
+  timeoutMs?: number;
+  retries?: number;
+  headers?: Record<string, string>;
+  method?: string;
+  body?: string;
+}
+
+export class HttpError extends Error {
+  constructor(
+    public readonly status: number,
+    public readonly body: string,
+    public readonly url: string,
+  ) {
+    super(`HTTP ${status} for ${url}`);
+    this.name = 'HttpError';
+  }
+}
+
+const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+
+/**
+ * GET/POST JSON with timeout + exponential backoff on 429/5xx.
+ * Retry-After is honoured when present.
+ */
+export async function fetchJson<T = unknown>(url: string, opts: FetchJsonOptions = {}): Promise<T> {
+  const timeoutMs = opts.timeoutMs ?? 20_000;
+  const retries = opts.retries ?? 3;
+  let lastErr: unknown;
+
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const res = await fetch(url, {
+        method: opts.method ?? 'GET',
+        headers: {
+          accept: 'application/json',
+          'user-agent': 'liqproof/0.1 (+read-only on-chain receipts)',
+          ...(opts.headers ?? {}),
+        },
+        body: opts.body,
+        signal: controller.signal,
+      });
+
+      const text = await res.text();
+      if (!res.ok) {
+        const err = new HttpError(res.status, text.slice(0, 500), url);
+        if ((res.status === 429 || res.status >= 500) && attempt < retries) {
+          const retryAfter = Number(res.headers.get('retry-after') ?? 0);
+          await sleep(retryAfter > 0 ? retryAfter * 1000 : 600 * 2 ** attempt);
+          lastErr = err;
+          continue;
+        }
+        throw err;
+      }
+
+      try {
+        return JSON.parse(text) as T;
+      } catch {
+        throw new Error(`invalid JSON from ${url}: ${text.slice(0, 200)}`);
+      }
+    } catch (err) {
+      lastErr = err;
+      if (err instanceof HttpError && err.status < 500 && err.status !== 429) throw err;
+      if (attempt === retries) break;
+      await sleep(600 * 2 ** attempt);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  throw lastErr instanceof Error ? lastErr : new Error(String(lastErr));
+}
+
+/** Tiny in-memory TTL cache — avoids burning free-tier rate limits. */
+export class TtlCache<T> {
+  private store = new Map<string, { value: T; expires: number }>();
+
+  constructor(private readonly ttlMs: number) {}
+
+  get(key: string): T | undefined {
+    const hit = this.store.get(key);
+    if (!hit) return undefined;
+    if (Date.now() > hit.expires) {
+      this.store.delete(key);
+      return undefined;
+    }
+    return hit.value;
+  }
+
+  set(key: string, value: T): void {
+    this.store.set(key, { value, expires: Date.now() + this.ttlMs });
+  }
+
+  async wrap(key: string, fn: () => Promise<T>): Promise<T> {
+    const hit = this.get(key);
+    if (hit !== undefined) return hit;
+    const value = await fn();
+    this.set(key, value);
+    return value;
+  }
+}
+
+/**
+ * Disk-backed TTL cache.
+ *
+ * The free aggregator tiers rate-limit hard — we measured GeckoTerminal
+ * answering 429 for a whole run, which silently degraded a receipt to a
+ * smaller pool and produced a misleading headline. Persisting responses to
+ * disk means a rate-limited run can still serve the last known good claim,
+ * and a re-run costs no API calls at all.
+ *
+ * Storage: `.liqproof/cache/<sha1-of-key>.json`, one file per entry, so the
+ * cache is inspectable, greppable and safe to delete.
+ */
+export class DiskCache<T> {
+  private dir: string;
+  private mem = new TtlCache<T>(60_000);
+
+  constructor(
+    private readonly ttlMs: number,
+    dir = '.liqproof/cache',
+  ) {
+    this.dir = dir;
+  }
+
+  private pathFor(key: string): string {
+    const safe = key.replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 80);
+    const hash = hash32(key);
+    return `${this.dir}/${safe}-${hash}.json`;
+  }
+
+  get(key: string): T | undefined {
+    const hit = this.mem.get(key);
+    if (hit !== undefined) return hit;
+    const parsed = this.readEntry(key);
+    if (!parsed) return undefined;
+    if (Date.now() > parsed.expires) return undefined;
+    this.mem.set(key, parsed.value);
+    return parsed.value;
+  }
+
+  /**
+   * Read an entry even if it has expired.
+   *
+   * This is the fallback that keeps a receipt honest when an aggregator
+   * rate-limits us: a claim that was true 10 minutes ago is far better than
+   * no claim at all, and we label the receipt with the age of the data.
+   */
+  getStale(key: string): { value: T; expires: number } | undefined {
+    return this.readEntry(key);
+  }
+
+  private readEntry(key: string): { value: T; expires: number } | undefined {
+    try {
+      const raw = readFileSync(this.pathFor(key), 'utf8');
+      const parsed = JSON.parse(raw) as { value: T; expires: number };
+      return parsed;
+    } catch {
+      return undefined;
+    }
+  }
+
+  set(key: string, value: T): void {
+    this.mem.set(key, value);
+    try {
+      mkdirSync(this.dir, { recursive: true });
+      writeFileSync(
+        this.pathFor(key),
+        JSON.stringify({ value, expires: Date.now() + this.ttlMs }),
+      );
+    } catch {
+      /* a read-only filesystem must never break the run */
+    }
+  }
+
+  async wrap(key: string, fn: () => Promise<T>): Promise<T> {
+    const hit = this.get(key);
+    if (hit !== undefined) return hit;
+    const value = await fn();
+    this.set(key, value);
+    return value;
+  }
+}
+
+/** FNV-1a 32-bit hash — stable, dependency-free, good enough for a filename. */
+function hash32(s: string): string {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return h.toString(16).padStart(8, '0');
+}
+
+export function usd(n: number | null | undefined): string {
+  if (n === null || n === undefined || !Number.isFinite(n)) return 'n/a';
+  const abs = Math.abs(n);
+  if (abs >= 1_000_000) return `$${(n / 1_000_000).toFixed(2)}M`;
+  if (abs >= 1_000) return `$${(n / 1_000).toFixed(2)}K`;
+  if (abs >= 1) return `$${n.toFixed(2)}`;
+  if (abs === 0) return '$0.00';
+  return `$${n.toPrecision(3)}`;
+}
+
+export function num(n: number | null | undefined, digits = 6): string {
+  if (n === null || n === undefined || !Number.isFinite(n)) return 'n/a';
+  if (n === 0) return '0';
+  const abs = Math.abs(n);
+  if (abs >= 1_000_000) return n.toExponential(3);
+  if (abs < 0.000001) return n.toExponential(3);
+  if (abs < 1) {
+    // Dust is still evidence. "0.001018 tokens" is a measurement; "0" is a
+    // rounding error that hides exactly the balance we are reporting on.
+    return String(Number(n.toPrecision(Math.min(digits + 2, 8))));
+  }
+  return n.toFixed(digits).replace(/\.?0+$/, '');
+}
+
+export function isoTime(ts: number | undefined | null): string {
+  if (!ts) return 'unknown';
+  return new Date(ts * 1000).toISOString().replace('.000Z', 'Z');
+}
+
+export function short(sig: string, head = 6, tail = 6): string {
+  if (!sig) return '';
+  if (sig.length <= head + tail + 1) return sig;
+  return `${sig.slice(0, head)}…${sig.slice(-tail)}`;
+}
+
+/**
+ * Format an overstatement ratio.
+ *
+ * These ratios get astronomically large — the drained "BCH" pool measures
+ * 1.93 × 10¹⁵ — and printing "1,932,062,055,886,225×" is both unreadable
+ * and less honest than "1932.06T×", because a wall of digits implies a
+ * precision the measurement does not have.
+ */
+export function ratio(n: number): string {
+  if (!Number.isFinite(n)) return '∞';
+  const abs = Math.abs(n);
+  if (abs >= 1e12) return `${(n / 1e12).toFixed(2)}T×`;
+  if (abs >= 1e9) return `${(n / 1e9).toFixed(2)}B×`;
+  if (abs >= 1e6) return `${(n / 1e6).toFixed(2)}M×`;
+  if (abs >= 1e3) return `${(n / 1e3).toFixed(2)}K×`;
+  if (abs >= 100) return `${n.toFixed(0)}×`;
+  return `${n.toFixed(2)}×`;
+}
+
+// ── tiny ANSI palette (disabled when NO_COLOR is set) ────────────────────────
+const useColor = !process.env.NO_COLOR && process.stdout.isTTY;
+export const c = {
+  bold: (s: string) => (useColor ? `\x1b[1m${s}\x1b[0m` : s),
+  dim: (s: string) => (useColor ? `\x1b[2m${s}\x1b[0m` : s),
+  red: (s: string) => (useColor ? `\x1b[31m${s}\x1b[0m` : s),
+  green: (s: string) => (useColor ? `\x1b[32m${s}\x1b[0m` : s),
+  yellow: (s: string) => (useColor ? `\x1b[33m${s}\x1b[0m` : s),
+  blue: (s: string) => (useColor ? `\x1b[34m${s}\x1b[0m` : s),
+  magenta: (s: string) => (useColor ? `\x1b[35m${s}\x1b[0m` : s),
+  cyan: (s: string) => (useColor ? `\x1b[36m${s}\x1b[0m` : s),
+  gray: (s: string) => (useColor ? `\x1b[90m${s}\x1b[0m` : s),
+};

@@ -1,0 +1,33 @@
+{
+  "name": "liqproof",
+  "version": "0.1.0",
+  "private": true,
+  "description": "On-chain liquidity receipts — prove fake liquidity with signed on-chain evidence. $0 budget, read-only.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "bin": {
+    "liqproof": "./dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "receipt": "node dist/cli.js receipt",
+    "scan": "node dist/cli.js scan",
+    "survival": "node dist/cli.js survival",
+    "timeline": "node dist/cli.js timeline",
+    "export": "node dist/cli.js export",
+    "mcp": "node dist/cli.js mcp",
+    "serve": "node dist/cli.js serve",
+    "x402": "node dist/cli.js x402",
+    "verify": "node dist/cli.js verify",
+    "miner": "node scripts/survival-miner.mjs",
+    "backfill": "node scripts/backfill.mjs",
+    "refresh": "node scripts/daily-refresh.mjs",
+    "dev": "tsc -p tsconfig.json --watch"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "typescript": "^5.7.2"
+  }
+}

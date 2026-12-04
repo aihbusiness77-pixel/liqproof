@@ -1,0 +1,109 @@
+# wrangler.toml — LIQPROOF on Cloudflare Workers
+#
+# Everything here runs on the FREE tier. There is no paid service, no paid
+# API, no paid database and no gas: the Worker reads public chain state and
+# verifies other people's payments through a free x402 facilitator.
+#
+# Deploy with:  npx wrangler deploy --config deploy/wrangler.toml
+# (see deploy/README.md)
+
+name = "liqproof"
+main = "../src/worker.ts"
+compatibility_date = "2026-08-04"
+
+# `nodejs_compat` gives the Worker `node:fs`, `node:path`, `node:crypto` and
+# `process`. The project reaches `node:fs` indirectly through `src/util.ts`
+# (the on-disk response cache) and `src/canonical.ts` (the canonical-token
+# index); every one of those calls is already wrapped in a try/catch, so a
+# read-only virtual filesystem degrades a receipt instead of failing the
+# request.
+#
+# NOTE: `node:sqlite` is NOT supported in Workers and is NOT used by the
+# worker path. `src/store.ts` (node:sqlite) is not reachable from
+# `src/worker.ts`.
+compatibility_flags = ["nodejs_compat"]
+
+# Workers Logs: free, 3 days retention, 200,000 events/day.
+[observability]
+enabled = true
+
+# ── variables ───────────────────────────────────────────────────────────────
+#
+# `PAY_TO` is the Solana address that receives USDC payments. It has NO
+# default: a deployment without it serves the free tier and answers `503`
+# for paid access, rather than asking for money it cannot receive.
+#
+# Set it with a secret if you prefer not to have it in the repo:
+#   npx wrangler secret put PAY_TO --config deploy/wrangler.toml
+
+[vars]
+# The address that receives USDC. Replace with your own.
+PAY_TO = ""
+
+# Free facilitator, tried first. No account, no key, no fee.
+# Fallbacks (always tried after this one): x402.dexter.cash, x402.org/facilitator
+X402_FACILITATOR = "https://dexter.cash/facilitator"
+
+# Price of one receipt, in US dollars. 0.25 => 250000 atomic USDC units.
+X402_PRICE_USD = "0.25"
+
+# Free receipts per client per UTC day.
+X402_FREE_TIER = "25"
+
+# "solana" or "solana-devnet".
+X402_NETWORK = "solana"
+
+# How many transactions the liquidity curve may scan. Lower is cheaper and
+# faster; the Workers free plan grants only 10 ms of CPU per invocation, so
+# a full curve reconstruction is best served from the KV cache.
+X402_MAX_TX = "120"
+
+# ── KV namespaces (free tier) ───────────────────────────────────────────────
+#
+# Both bindings are OPTIONAL. Without them the Worker still works: usage
+# counters live in isolate memory and receipts are cached in the isolate.
+#
+# With them:
+#   • LIQPROOF_USAGE  — the daily free-tier counters survive isolate
+#                       recycling. Without it, a long-lived isolate can hand
+#                       out a few extra free receipts.
+#   • LIQPROOF_RECEIPTS — built receipts survive isolate recycling, which is
+#                       what keeps the Worker inside the free plan's CPU
+#                       limit: a repeat request is a KV read, not a rebuild.
+#
+# Create them once (free):
+#   npx wrangler kv namespace create LIQPROOF_USAGE
+#   npx wrangler kv namespace create LIQPROOF_RECEIPTS
+#
+# Then paste the returned ids below.
+
+# [[kv_namespaces]]
+# binding = "LIQPROOF_USAGE"
+# id = "<paste the id here>"
+
+# [[kv_namespaces]]
+# binding = "LIQPROOF_RECEIPTS"
+# id = "<paste the id here>"
+
+# ── routes (free tier) ──────────────────────────────────────────────────────
+#
+# `workers.dev` is enabled by default and needs no DNS, no domain and no
+# paid plan. Uncomment a route only after you own the zone.
+
+# routes = [
+#   { pattern = "liqproof.example.com", custom_domain = true }
+# ]
+
+# ── limits ──────────────────────────────────────────────────────────────────
+#
+# The free plan grants 100,000 requests/day and 10 ms of CPU per invocation.
+# The Worker keeps its CPU low by serving receipts from the KV cache; a cold
+# receipt (one that has to be built from the chain) is the expensive case.
+
+[limits]
+cpu_ms = 10
+
+# ── observability ───────────────────────────────────────────────────────────
+
+# [placement]
+# mode = "smart"

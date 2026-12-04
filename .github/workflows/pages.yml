@@ -1,0 +1,110 @@
+name: pages
+
+# ── WHY THIS WORKFLOW EXISTS ─────────────────────────────────────────────────
+#
+# The dataset and the dashboard are the product's distribution layer. A
+# receipt is a local artifact until somebody can open it without installing
+# anything — and "open a URL" is the only zero-install funnel that actually
+# works for a fund, a journalist or a curious trader.
+#
+# GitHub Pages publishes `out/` for free, from the same repository, with no
+# server and no build step. The output is a self-contained HTML dashboard
+# plus the CSV, so it works offline once downloaded and needs no CDN.
+#
+# ── COST ─────────────────────────────────────────────────────────────────────
+#
+# $0. Pages is free for public repositories. The runner is free, the public
+# Solana RPC is free and the aggregators are free.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'out/**'
+      - 'src/**'
+      - 'scripts/backfill.mjs'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Never let two deployments overlap.
+concurrency:
+  group: liqproof-pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: refresh the dataset
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      # The disk cache (.liqproof/cache) holds every aggregator response, so
+      # a re-run costs ZERO aggregator requests. `data/` holds the published
+      # dataset and is cached alongside it, so a runner that starts from a
+      # cold checkout still has the previous state to diff against.
+      - name: Restore the HTTP cache and the published data
+        uses: actions/cache@v4
+        with:
+          path: |
+            .liqproof/cache
+            data
+          key: liqproof-pages-${{ github.run_id }}
+          restore-keys: |
+            liqproof-pages-
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Build
+        run: npm run build
+
+      # A small pull: enough to keep the dataset fresh without hammering the
+      # public RPC. The full backfill is a separate, deliberate job.
+      #
+      # Note: `--dry-run` is a flag whose PRESENCE enables it — passing
+      # `--dry-run=false` would still turn it on. So we simply omit it.
+      - name: Refresh the dataset
+        env:
+          NO_COLOR: '1'
+        run: node scripts/backfill.mjs --top=60
+
+      # The sanctioned export path — `liqproof export` writes out/dataset.csv
+      # and out/index.html from the local store.
+      - name: Export the dataset and the dashboard
+        env:
+          NO_COLOR: '1'
+        run: node dist/cli.js export
+
+      - name: Publish
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: out
+
+  deploy:
+    name: deploy to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4

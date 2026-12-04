@@ -1,0 +1,646 @@
+/**
+ * sources.ts — the "what they claim" side of the ledger.
+ *
+ * Every source here is keyless and free:
+ *  - GeckoTerminal v2 (CoinGecko's on-chain product) — reported pool reserves
+ *  - DexScreener — reported liquidity + venue map
+ *  - Jupiter quote (lite-api) — on-chain execution oracle (price impact)
+ *  - CoinGecko public /simple/price — spot SOL/USD + token/USD
+ */
+
+import { fetchJson, DiskCache, TtlCache } from './util.js';
+
+export const MINT = {
+  SOL: 'So11111111111111111111111111111111111111112',
+  USDC: 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v',
+} as const;
+
+/**
+ * Assets that are "money" in their own right.
+ *
+ * A SOL/USDC pool legitimately holds ~86% of its value in SOL, so a low
+ * deposit coverage there is NORMAL, not suspicious — a constant-product AMM
+ * with a 2:1 imbalance is perfectly liquid. Auditing these pairs is still
+ * useful as a sanity check on our own engine, but they must never be
+ * reported as findings.
+ */
+export const MAJOR_MINTS = new Set<string>([
+  MINT.SOL,
+  MINT.USDC,
+  'Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB', // USDT
+  '3NZ9J6BMfW6N1LoKoqZfioDRWfzxE3Ds8uj119bJ3oj', // WBTC (wrapped)
+  'cbbtc3xrnz8A2XazhrcqQjkQxjWZ6Y4m4jKSXWCPn5G', // cbBTC
+  'DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263', // BONK (bluechip)
+  'JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN', // JUP
+]);
+
+/** Is this mint a major, fully-backed asset rather than a speculative token? */
+export function isMajorMint(mint: string): boolean {
+  return MAJOR_MINTS.has(mint);
+}
+
+const GT_BASE = 'https://api.geckoterminal.com/api/v2';
+const CG_BASE = 'https://api.coingecko.com/api/v3';
+const JUP_BASE = 'https://lite-api.jup.ag';
+const DS_BASE = 'https://api.dexscreener.com';
+
+export interface PoolReport {
+  address: string;
+  name: string;
+  dexId: string;
+  /** reported liquidity in USD, as claimed by the aggregator */
+  reportedLiquidityUsd: number;
+  reportedVolume24hUsd: number;
+  baseTokenAddress: string;
+  baseTokenSymbol: string;
+  quoteTokenAddress: string;
+  quoteTokenSymbol: string;
+  basePriceUsd: number;
+  quotePriceUsd: number;
+  source: string;
+  createdAt?: string;
+}
+export interface TokenReport {
+  mint: string;
+  symbol?: string;
+  name?: string;
+  baseTokenSymbol?: string;
+  priceUsd?: number;
+  marketCapUsd?: number;
+  fdvUsd?: number;
+  pools: PoolReport[];
+  /** the pool with the largest reported liquidity (the one we audit) */
+  primaryPool?: PoolReport;
+}
+
+const gtCache = new DiskCache<unknown>(15 * 60_000);
+const dsCache = new DiskCache<unknown>(5 * 60_000);
+const priceCache = new DiskCache<unknown>(5 * 60_000);
+
+// ── GeckoTerminal ───────────────────────────────────────────────────────────
+
+interface GtPool {
+  id?: string;
+  type?: string;
+  attributes?: Record<string, any>;
+  relationships?: Record<string, any>;
+}
+
+function relationId(rel: any): { address: string; symbol?: string } | null {
+  const id = rel?.data?.id;
+  if (typeof id !== 'string') return null;
+  const address = id.includes('_') ? id.slice(id.indexOf('_') + 1) : id;
+  return { address };
+}
+
+/**
+ * The DEX id lives in `relationships.dex.data.id`, not in `attributes`.
+ *
+ * GeckoTerminal's pool attributes carry no `dex_id` field at all — the only
+ * place the venue is named is the relationship. We were reading
+ * `a.dex_id`, which is always undefined, so every receipt in the dataset
+ * had a blank dex. That field is not cosmetic: the AMM family decides which
+ * vault layout we decode, so a blank dex means we silently fall back to the
+ * conservative path.
+ */
+function relationDexId(rel: any): string {
+  const id = rel?.data?.id;
+  return typeof id === 'string' ? id : '';
+}
+
+/** Pools for a token, sorted by reported reserve (desc). */
+export async function geckoTerminalPools(mint: string): Promise<PoolReport[]> {
+  const key = `gt:pools:${mint}`;
+  const cached = gtCache.get(key);
+  let payload: { data?: GtPool[] };
+  if (cached) {
+    payload = cached as { data?: GtPool[] };
+  } else {
+    try {
+      payload = await fetchJson<{ data?: GtPool[] }>(
+        `${GT_BASE}/networks/solana/tokens/${mint}/pools`,
+        { headers: { accept: 'application/json' }, retries: 4, timeoutMs: 30_000 },
+      );
+      gtCache.set(key, payload);
+    } catch (err) {
+      // Rate-limited (or offline). Fall back to the last good response —
+      // a slightly stale claim beats no claim, and the receipt records the
+      // age of the data. Never let a transport failure look like "no pools".
+      const stale = gtCache.getStale(key);
+      if (!stale) throw err;
+      payload = stale.value as { data?: GtPool[] };
+    }
+  }
+
+  const out: PoolReport[] = [];
+  for (const p of payload.data ?? []) {
+    const a = p.attributes ?? {};
+    const base = relationId(p.relationships?.base_token);
+    const quote = relationId(p.relationships?.quote_token);
+    if (!a.address) continue;
+    out.push({
+      address: a.address,
+      name: a.name ?? '',
+      dexId: a.dex_id ?? a.dexId ?? relationDexId(p.relationships?.dex),
+      reportedLiquidityUsd: Number(a.reserve_in_usd ?? 0),
+      reportedVolume24hUsd: Number(a.volume_usd?.h24 ?? a.volume_usd?.h24 ?? 0),
+      baseTokenAddress: base?.address ?? mint,
+      baseTokenSymbol: '',
+      quoteTokenAddress: quote?.address ?? '',
+      quoteTokenSymbol: '',
+      basePriceUsd: Number(a.base_token_price_usd ?? 0),
+      quotePriceUsd: Number(a.quote_token_price_usd ?? 0),
+      source: 'geckoterminal',
+      createdAt: a.pool_created_at ?? a.pool_created_at_timestamp,
+    });
+  }
+  out.sort((x, y) => y.reportedLiquidityUsd - x.reportedLiquidityUsd);
+  return out;
+}
+
+/** New pools on Solana (mining feed). */
+export async function geckoTerminalNewPools(page = 1): Promise<PoolReport[]> {
+  const key = `gt:new:${page}`;
+  const cached = gtCache.get(key);
+  let payload: { data?: GtPool[] };
+  if (cached) {
+    payload = cached as { data?: GtPool[] };
+  } else {
+    try {
+      payload = await fetchJson<{ data?: GtPool[] }>(`${GT_BASE}/networks/solana/new_pools?page=${page}`, {
+        retries: 4,
+        timeoutMs: 30_000,
+      });
+      gtCache.set(key, payload);
+    } catch (err) {
+      const stale = gtCache.getStale(key);
+      if (!stale) throw err;
+      payload = stale.value as { data?: GtPool[] };
+    }
+  }
+  return toPoolReports(payload.data ?? []);
+}
+
+/**
+ * Top pools on Solana by reported reserve.
+ *
+ * This is the feed that matters for finding fake liquidity: unlike
+ * `new_pools` (where `reserve_in_usd` is still 0 for a pool that was created
+ * ten seconds ago), every pool here already advertises a real number — which
+ * is exactly the number we can check against the chain.
+ */
+export async function geckoTerminalTopPools(page = 1): Promise<PoolReport[]> {
+  return gtPaged(`gt:top:${page}`, `${GT_BASE}/networks/solana/pools?page=${page}`);
+}
+
+/** Pools with the most recent trading activity. */
+export async function geckoTerminalTrendingPools(page = 1): Promise<PoolReport[]> {
+  return gtPaged(`gt:trending:${page}`, `${GT_BASE}/networks/solana/trending_pools?page=${page}`);
+}
+
+/** Shared fetch + cache + stale-fallback for a paged GeckoTerminal feed. */
+async function gtPaged(key: string, url: string): Promise<PoolReport[]> {
+  const cached = gtCache.get(key);
+  let payload: { data?: GtPool[] };
+  if (cached) {
+    payload = cached as { data?: GtPool[] };
+  } else {
+    try {
+      payload = await fetchJson<{ data?: GtPool[] }>(url, {
+        headers: { accept: 'application/json' },
+        retries: 4,
+        timeoutMs: 30_000,
+      });
+      gtCache.set(key, payload);
+    } catch (err) {
+      const stale = gtCache.getStale(key);
+      if (!stale) throw err;
+      payload = stale.value as { data?: GtPool[] };
+    }
+  }
+  return toPoolReports(payload.data ?? []);
+}
+
+/** Normalise a raw GeckoTerminal pool payload into our PoolReport shape. */
+function toPoolReports(raw: GtPool[]): PoolReport[] {
+  const out: PoolReport[] = [];
+  for (const p of raw) {
+    const a = p.attributes ?? {};
+    const base = relationId(p.relationships?.base_token);
+    const quote = relationId(p.relationships?.quote_token);
+    if (!a.address) continue;
+    out.push({
+      address: a.address,
+      name: a.name ?? '',
+      dexId: a.dex_id ?? relationDexId(p.relationships?.dex),
+      reportedLiquidityUsd: Number(a.reserve_in_usd ?? 0),
+      reportedVolume24hUsd: Number(a.volume_usd?.h24 ?? 0),
+      baseTokenAddress: base?.address ?? '',
+      baseTokenSymbol: '',
+      quoteTokenAddress: quote?.address ?? '',
+      quoteTokenSymbol: '',
+      basePriceUsd: Number(a.base_token_price_usd ?? 0),
+      quotePriceUsd: Number(a.quote_token_price_usd ?? 0),
+      source: 'geckoterminal',
+      createdAt: a.pool_created_at,
+    });
+  }
+  return out;
+}
+
+// ── DexScreener ─────────────────────────────────────────────────────────────
+
+/**
+ * Discovery feeds from DexScreener — keyless, and the right way to find
+ * tokens worth auditing.
+ *
+ * WHY NOT THE "TOP POOLS" LIST: GeckoTerminal's `/pools` endpoint is a
+ * curated popularity list. We checked it ten pages deep and it never
+ * contains a pool whose liquidity claim is fake — the fakers are not
+ * popular, and the honest giants are all that show up. A sweep over that
+ * feed can only ever return zero findings, which is a scanner that never
+ * fires.
+ *
+ * WHY THIS FEED: a token that PAYS for a DexScreener boost needs a big
+ * liquidity number to make the promoted card look good. The boost feed is
+ * therefore structurally enriched with tokens whose advertised liquidity
+ * is inflated — which is exactly the population a receipt can expose.
+ * The profile feed is the same idea one step earlier in the funnel.
+ */
+export type DiscoveryFeed = 'boosts_top' | 'boosts_latest' | 'profiles_latest';
+
+export interface DiscoveryToken {
+  mint: string;
+  chainId: string;
+  description: string;
+  url: string;
+}
+
+const DISCOVERY_PATHS: Record<DiscoveryFeed, string> = {
+  boosts_top: '/token-boosts/top/v1',
+  boosts_latest: '/token-boosts/latest/v1',
+  profiles_latest: '/token-profiles/latest/v1',
+};
+
+/** Fetch one discovery feed. 30 tokens per call, no key, no quota meter. */
+export async function dexscreenerDiscovery(feed: DiscoveryFeed): Promise<DiscoveryToken[]> {
+  const key = `ds:discovery:${feed}`;
+  const cached = dsCache.get(key);
+  let arr: any[];
+  if (cached) {
+    arr = cached as any[];
+  } else {
+    try {
+      arr = await fetchJson<any[]>(`${DS_BASE}${DISCOVERY_PATHS[feed]}`, {
+        retries: 4,
+        timeoutMs: 30_000,
+      });
+      dsCache.set(key, arr);
+    } catch {
+      const stale = dsCache.getStale(key);
+      arr = stale ? (stale.value as any[]) : [];
+    }
+  }
+  const out: DiscoveryToken[] = [];
+  for (const p of arr ?? []) {
+    const mint = String(p?.tokenAddress ?? '').trim();
+    if (!mint) continue;
+    out.push({
+      mint,
+      chainId: String(p?.chainId ?? ''),
+      description: String(p?.description ?? '').slice(0, 200),
+      url: String(p?.url ?? ''),
+    });
+  }
+  return out;
+}
+
+/**
+ * DexScreener accepts up to 30 addresses per call, which turns a
+ * 250-token sweep into 9 HTTP requests instead of 250.
+ */
+export async function dexscreenerPairsBatch(mints: string[]): Promise<PoolReport[]> {
+  const out: PoolReport[] = [];
+  const CHUNK = 30;
+  for (let i = 0; i < mints.length; i += CHUNK) {
+    const chunk = mints.slice(i, i + CHUNK);
+    const key = `ds:batch:${chunk.join(',')}`;
+    const cached = dsCache.get(key);
+    let arr: any[];
+    if (cached) {
+      arr = cached as any[];
+    } else {
+      try {
+        arr = await fetchJson<any[]>(`${DS_BASE}/tokens/v1/solana/${chunk.join(',')}`, {
+          retries: 4,
+          timeoutMs: 30_000,
+        });
+        dsCache.set(key, arr);
+      } catch {
+        const stale = dsCache.getStale(key);
+        arr = stale ? (stale.value as any[]) : [];
+      }
+    }
+    for (const p of arr ?? []) {
+      if (!p?.pairAddress) continue;
+      out.push({
+        address: p.pairAddress,
+        name: p.pairAddress,
+        dexId: p.dexId ?? '',
+        reportedLiquidityUsd: Number(p.liquidity?.usd ?? 0),
+        reportedVolume24hUsd: Number(p.volume?.h24 ?? 0),
+        baseTokenAddress: p.baseToken?.address ?? '',
+        baseTokenSymbol: p.baseToken?.symbol ?? '',
+        quoteTokenAddress: p.quoteToken?.address ?? '',
+        quoteTokenSymbol: p.quoteToken?.symbol ?? '',
+        basePriceUsd: Number(p.priceUsd ?? 0),
+        quotePriceUsd: 0,
+        source: 'dexscreener',
+        createdAt: p.pairCreatedAt ? new Date(p.pairCreatedAt).toISOString() : undefined,
+      });
+    }
+  }
+  return out;
+}
+
+/**
+ * The blind universe.
+ *
+ * CoinGecko's public API gives us the whole coin list with platform
+ * addresses in ONE request (21,093 coins, 7,028 of them on Solana), and
+ * `/coins/markets` gives the ranked list. Two requests and we know every
+ * Solana mint worth auditing — no API key, no paid tier, no indexer.
+ *
+ * We use this as the sweep's seed because it is the only free source that
+ * covers the *whole* market rather than a curated slice. It is how a blind
+ * sweep reaches a dead pool that no trending feed will ever surface.
+ */
+export interface UniverseToken {
+  mint: string;
+  coinId: string;
+  symbol: string;
+  name: string;
+  marketCap: number;
+  claimedLiquidityUsd: number;
+}
+
+/** coin id → Solana mint. One request, the entire market. */
+export async function coingeckoSolanaPlatforms(): Promise<Map<string, string>> {
+  const key = 'cg:platforms:solana';
+  const cached = priceCache.get(key);
+  let list: any[];
+  if (cached) {
+    list = cached as any[];
+  } else {
+    list = await fetchJson<any[]>(
+      'https://api.coingecko.com/api/v3/coins/list?include_platform=true',
+      { retries: 4, timeoutMs: 60_000 },
+    );
+    priceCache.set(key, list);
+  }
+  const map = new Map<string, string>();
+  for (const c of list ?? []) {
+    const sol = c?.platforms?.solana;
+    if (sol) map.set(c.id, sol);
+  }
+  return map;
+}
+
+/**
+ * The top N coins by market cap that live on Solana.
+ *
+ * Note a measured gotcha: CoinGecko's platform map for Basic Attention
+ * Token points at the **Wormhole-bridged** mint, not the native Solana one.
+ * The native BAT — the one everybody trades, and the one whose pool claims
+ * $136 million — is not in CoinGecko's map at all. So this universe is a
+ * good seed but not the whole truth, which is exactly why the sweep also
+ * runs DexScreener's boost and profile feeds.
+ */
+export async function coingeckoTopSolanaTokens(pages = 1): Promise<UniverseToken[]> {
+  const platforms = await coingeckoSolanaPlatforms();
+  const out: UniverseToken[] = [];
+  const seen = new Set<string>();
+  for (let page = 1; page <= pages; page++) {
+    const markets = await fetchJson<any[]>(
+      `https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=250&page=${page}`,
+      { retries: 4, timeoutMs: 60_000 },
+    );
+    for (const m of markets ?? []) {
+      const mint = platforms.get(m.id);
+      if (!mint || seen.has(mint)) continue;
+      seen.add(mint);
+      out.push({
+        mint,
+        coinId: m.id,
+        symbol: String(m.symbol ?? ''),
+        name: String(m.name ?? ''),
+        marketCap: Number(m.market_cap ?? 0),
+        claimedLiquidityUsd: Number(m.total_liquidity ?? 0),
+      });
+    }
+    if (!markets?.length) break;
+  }
+  return out;
+}
+
+export async function dexscreenerPairs(mint: string): Promise<PoolReport[]> {
+  const key = `ds:${mint}`;
+  const cached = dsCache.get(key);
+  let arr: any[];
+  if (cached) {
+    arr = cached as any[];
+  } else {
+    try {
+      arr = await fetchJson<any[]>(`${DS_BASE}/tokens/v1/solana/${mint}`, {
+        retries: 4,
+        timeoutMs: 30_000,
+      });
+      dsCache.set(key, arr);
+    } catch {
+      // Rate-limited: fall back to the last good response.
+      const stale = dsCache.getStale(key);
+      arr = stale ? (stale.value as any[]) : [];
+    }
+  }
+  const out: PoolReport[] = [];
+  for (const p of arr ?? []) {
+    if (!p?.pairAddress) continue;
+    out.push({
+      address: p.pairAddress,
+      name: p.pairAddress,
+      dexId: p.dexId ?? '',
+      reportedLiquidityUsd: Number(p.liquidity?.usd ?? 0),
+      reportedVolume24hUsd: Number(p.volume?.h24 ?? 0),
+      baseTokenAddress: p.baseToken?.address ?? '',
+      baseTokenSymbol: p.baseToken?.symbol ?? '',
+      quoteTokenAddress: p.quoteToken?.address ?? '',
+      quoteTokenSymbol: p.quoteToken?.symbol ?? '',
+      basePriceUsd: Number(p.priceUsd ?? 0),
+      quotePriceUsd: 0,
+      source: 'dexscreener',
+      createdAt: p.pairCreatedAt ? new Date(p.pairCreatedAt).toISOString() : undefined,
+    });
+  }
+  out.sort((x, y) => y.reportedLiquidityUsd - x.reportedLiquidityUsd);
+  return out;
+}
+
+// ── CoinGecko spot prices ───────────────────────────────────────────────────
+
+export async function spotPriceUsd(coinIds: string[]): Promise<Record<string, number>> {
+  if (coinIds.length === 0) return {};
+  const key = `cg:price:${coinIds.slice().sort().join(',')}`;
+  const cached = priceCache.get(key);
+  if (cached) return cached as Record<string, number>;
+  const ids = coinIds.join(',');
+  let j: Record<string, { usd?: number }>;
+  try {
+    j = await fetchJson<Record<string, { usd?: number }>>(
+      `${CG_BASE}/simple/price?ids=${encodeURIComponent(ids)}&vs_currencies=usd`,
+      { retries: 4, timeoutMs: 30_000 },
+    );
+    priceCache.set(key, j);
+  } catch {
+    const stale = priceCache.getStale(key);
+    if (!stale) throw new Error(`CoinGecko price unavailable for ${ids}`);
+    j = stale.value as Record<string, { usd?: number }>;
+  }
+  const out: Record<string, number> = {};
+  for (const [k, v] of Object.entries(j ?? {})) out[k] = Number(v?.usd ?? 0);
+  priceCache.set(key, out);
+  return out;
+}
+
+/** SOL/USD spot from CoinGecko (falls back to Jupiter SOL→USDC quote). */
+export async function solPriceUsd(): Promise<number> {
+  const p = await spotPriceUsd(['solana']);
+  if (p.solana && p.solana > 0) return p.solana;
+  const q = await jupiterQuote(MINT.SOL, MINT.USDC, '1000000000');
+  if (q?.outAmount) return Number(q.outAmount) / 1_000_000;
+  return 0;
+}
+
+/**
+ * USD price of a quote-side token (SOL, USDC, JitoSOL, ...).
+ *
+ * We must NOT assume the quote token is USDC or SOL: JTO/JUP pools on
+ * GeckoTerminal quote against JitoSOL, and a wrong price here produces a
+ * false accusation. Order of trust:
+ *   1. USDC → exactly $1
+ *   2. SOL  → CoinGecko spot
+ *   3. the aggregator's own quote_token_price_usd (measured, per-pool)
+ *   4. Jupiter quote for the pair
+ */
+export async function quoteTokenPriceUsd(
+  quoteMint: string,
+  aggregatorPrice?: number,
+  baseMint?: string,
+): Promise<number> {
+  if (!quoteMint) return 0;
+  if (quoteMint === MINT.USDC) return 1;
+  if (quoteMint === MINT.SOL) {
+    const sol = await solPriceUsd();
+    if (sol > 0) return sol;
+  }
+  if (aggregatorPrice && aggregatorPrice > 0) return aggregatorPrice;
+
+  // Last resort: ask Jupiter for the price of the quote token in USDC.
+  if (baseMint) {
+    const q = await jupiterQuote(quoteMint, MINT.USDC, '1000000');
+    if (q && !q.error && Number(q.outAmount) > 0) return Number(q.outAmount) / 1_000_000;
+  }
+  return 0;
+}
+
+// ── Jupiter execution oracle ───────────────────────────────────────────────
+
+export interface JupiterQuote {
+  inputMint: string;
+  outputMint: string;
+  inAmount: string;
+  outAmount: string;
+  /** 0..1 — 1.0 means the trade destroys 100% of the value (honeypot) */
+  priceImpactPct: number;
+  contextSlot: number;
+  timeTaken: number;
+  routePlan: Array<{ swapInfo?: { ammKey?: string; label?: string; dexId?: string } }>;
+  error?: string;
+  httpStatus?: number;
+}
+
+/**
+ * Ask Jupiter for a real quote. This is the *execution* oracle:
+ * a genuine pool routes with a low priceImpactPct; a fake-liquidity
+ * pool returns impact 1.0 (or HTTP 400) because the quote side is empty.
+ */
+export async function jupiterQuote(
+  inputMint: string,
+  outputMint: string,
+  amount: string,
+): Promise<JupiterQuote | null> {
+  const url =
+    `${JUP_BASE}/swap/v1/quote?inputMint=${inputMint}&outputMint=${outputMint}` +
+    `&amount=${amount}&slippageBps=100&restrictIntermediateTokens=true`;
+  try {
+    const j = await fetchJson<any>(url, { timeoutMs: 15_000, retries: 1 });
+    if (!j || typeof j.outAmount === 'undefined') return null;
+    return {
+      inputMint,
+      outputMint,
+      inAmount: String(j.inAmount ?? amount),
+      outAmount: String(j.outAmount),
+      priceImpactPct: Number(j.priceImpactPct ?? 0),
+      contextSlot: Number(j.contextSlot ?? 0),
+      timeTaken: Number(j.timeTaken ?? 0),
+      routePlan: j.routePlan ?? [],
+    };
+  } catch (err: any) {
+    return {
+      inputMint,
+      outputMint,
+      inAmount: amount,
+      outAmount: '0',
+      priceImpactPct: 1,
+      contextSlot: 0,
+      timeTaken: 0,
+      routePlan: [],
+      error: err?.message ?? String(err),
+      httpStatus: err?.status,
+    };
+  }
+}
+
+/** Combined token report: aggregator claims for a mint. */
+export async function tokenReport(mint: string): Promise<TokenReport> {
+  // Fetch both aggregators concurrently but tolerate either failing: a claim
+  // from one source is still evidence, and a hard failure must never be
+  // mistaken for "this token is fine".
+  const [gtRes, dsRes] = await Promise.allSettled([
+    geckoTerminalPools(mint),
+    dexscreenerPairs(mint),
+  ]);
+  const gtPools = gtRes.status === 'fulfilled' ? gtRes.value : [];
+  const dsPools = dsRes.status === 'fulfilled' ? dsRes.value : [];
+
+  // Prefer the pool with the largest claimed liquidity across both sources.
+  const all = [...gtPools, ...dsPools];
+  all.sort((a, b) => b.reportedLiquidityUsd - a.reportedLiquidityUsd);
+  const primary = all[0];
+
+  const report: TokenReport = {
+    mint,
+    pools: all,
+    primaryPool: primary,
+  };
+
+  const dsPrimary = dsPools[0];
+  if (dsPrimary) {
+    report.symbol = dsPrimary.baseTokenSymbol || undefined;
+    report.priceUsd = dsPrimary.basePriceUsd || undefined;
+  }
+  if (primary) {
+    report.baseTokenSymbol ||= primary.baseTokenSymbol;
+    report.priceUsd ||= primary.basePriceUsd || undefined;
+  }
+  return report;
+}

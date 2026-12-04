@@ -1,0 +1,1156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LIQPROOF — on-chain liquidity receipts</title>
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --panel: #11111a;
+    --panel-2: #161622;
+    --line: #262633;
+    --fg: #f2f2f6;
+    --dim: #8b8b9a;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    --red: #ff3b5c;
+    --green: #22c55e;
+    --amber: #ffb020;
+    --gray: #8b8b9a;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--fg); }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.5;
+    padding: 0 0 48px;
+  }
+  .mono, code, th, .bar-label, .bar-count, .stat-value, .tag { font-family: var(--mono); }
+  header {
+    border-bottom: 1px solid var(--line);
+    background: linear-gradient(180deg, #0d0d15 0%, #0a0a0f 100%);
+    padding: 28px 20px 22px;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; }
+  h1 { font-family: var(--mono); font-size: 26px; letter-spacing: 6px; margin: 0 0 6px; }
+  .tagline { color: var(--dim); margin: 0 0 22px; font-size: 15px; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+  .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+  .stat-label { color: var(--dim); font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; font-family: var(--mono); }
+  .stat-value { font-size: 24px; margin-top: 4px; }
+  .stat.bad .stat-value { color: var(--red); }
+  .stat.good .stat-value { color: var(--green); }
+  main { max-width: 1180px; margin: 0 auto; padding: 24px 20px; }
+  section { margin-bottom: 34px; }
+  h2 { font-family: var(--mono); font-size: 14px; letter-spacing: 2px; text-transform: uppercase; color: var(--dim); margin: 0 0 12px; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 16px; }
+  .bar-row { display: grid; grid-template-columns: 150px 1fr 56px; gap: 12px; align-items: center; padding: 5px 0; }
+  .bar-label { font-size: 12px; letter-spacing: 1px; }
+  .bar-track { background: var(--panel-2); border-radius: 4px; height: 14px; overflow: hidden; border: 1px solid var(--line); }
+  .bar-fill { display: block; height: 100%; background: var(--gray); }
+  .bar-count { text-align: right; font-size: 13px; color: var(--fg); }
+  .bar-fill.FAKE_LIQUIDITY, .bar-label.FAKE_LIQUIDITY { color: var(--red); }
+  .bar-fill.FAKE_LIQUIDITY { background: var(--red); }
+  .bar-fill.NO_DEPTH, .bar-label.NO_DEPTH { color: var(--red); }
+  .bar-fill.NO_DEPTH { background: var(--red); }
+  .bar-fill.DRAINED, .bar-label.DRAINED { color: var(--red); }
+  .bar-fill.DRAINED { background: var(--red); }
+  .bar-fill.THIN, .bar-label.THIN { color: var(--amber); }
+  .bar-fill.THIN { background: var(--amber); }
+  .bar-fill.NO_ROUTE, .bar-label.NO_ROUTE { color: #38bdf8; }
+  .bar-fill.NO_ROUTE { background: #38bdf8; }
+  .bar-fill.CONSISTENT, .bar-label.CONSISTENT { color: var(--green); }
+  .bar-fill.CONSISTENT { background: var(--green); }
+  .bar-fill.UNKNOWN, .bar-label.UNKNOWN { color: var(--gray); }
+  .bar-fill.UNKNOWN { background: var(--gray); }
+  .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+  table { border-collapse: collapse; width: 100%; min-width: 900px; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); font-size: 13px; white-space: nowrap; }
+  th { color: var(--dim); font-size: 11px; letter-spacing: 1px; text-transform: uppercase; cursor: pointer; user-select: none; background: var(--panel-2); position: sticky; top: 0; }
+  th:hover { color: var(--fg); }
+  th::after { content: ""; display: inline-block; width: 10px; }
+  th.asc::after { content: " ▲"; color: var(--fg); }
+  th.desc::after { content: " ▼"; color: var(--fg); }
+  tbody tr:hover { background: #14141f; }
+  td.num { text-align: right; font-family: var(--mono); }
+  td.dim { color: var(--dim); }
+  a { color: #6ea8fe; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .tag { font-size: 11px; letter-spacing: 1px; padding: 2px 7px; border-radius: 4px; border: 1px solid currentColor; }
+  .tag.FAKE_LIQUIDITY, .tag.NO_DEPTH, .tag.DRAINED { color: var(--red); }
+  .tag.THIN { color: var(--amber); }
+  .tag.NO_ROUTE { color: #38bdf8; }
+  .tag.CONSISTENT { color: var(--green); }
+  .tag.UNKNOWN { color: var(--gray); }
+  .copy { margin-left: 8px; background: var(--panel-2); color: var(--dim); border: 1px solid var(--line); border-radius: 4px; font-family: var(--mono); font-size: 10px; padding: 1px 6px; cursor: pointer; }
+  .copy:hover { color: var(--fg); border-color: var(--dim); }
+  .copy.ok { color: var(--green); border-color: var(--green); }
+  footer { max-width: 1180px; margin: 0 auto; padding: 0 20px; color: var(--dim); font-size: 12px; border-top: 1px solid var(--line); padding-top: 16px; }
+  .empty { color: var(--dim); font-family: var(--mono); padding: 18px; }
+  @media (max-width: 640px) {
+    h1 { font-size: 20px; letter-spacing: 4px; }
+    .bar-row { grid-template-columns: 110px 1fr 40px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>LIQPROOF</h1>
+    <p class="tagline">The chain doesn&#39;t lie. We keep receipts.</p>
+    <div class="stats">
+      <div class="stat"><div class="stat-label">tokens audited</div><div class="stat-value">64</div></div>
+      <div class="stat bad"><div class="stat-label">fake / no depth</div><div class="stat-value">7</div></div>
+      <div class="stat good"><div class="stat-label">consistent</div><div class="stat-value">43</div></div>
+      <div class="stat"><div class="stat-label">avg coverage</div><div class="stat-value">30.08%</div></div>
+    </div>
+  </div>
+</header>
+<main>
+  <section>
+    <h2>Verdict breakdown</h2>
+    <div class="panel">
+      
+      <div class="bar-row">
+        <span class="bar-label CONSISTENT">CONSISTENT</span>
+        <span class="bar-track"><span class="bar-fill CONSISTENT" style="width:100%"></span></span>
+        <span class="bar-count">43</span>
+      </div>
+
+      <div class="bar-row">
+        <span class="bar-label UNKNOWN">UNKNOWN</span>
+        <span class="bar-track"><span class="bar-fill UNKNOWN" style="width:21%"></span></span>
+        <span class="bar-count">9</span>
+      </div>
+
+      <div class="bar-row">
+        <span class="bar-label FAKE_LIQUIDITY">FAKE_LIQUIDITY</span>
+        <span class="bar-track"><span class="bar-fill FAKE_LIQUIDITY" style="width:12%"></span></span>
+        <span class="bar-count">5</span>
+      </div>
+
+      <div class="bar-row">
+        <span class="bar-label THIN">THIN</span>
+        <span class="bar-track"><span class="bar-fill THIN" style="width:7%"></span></span>
+        <span class="bar-count">3</span>
+      </div>
+
+      <div class="bar-row">
+        <span class="bar-label UNBACKED_LIQUIDITY">UNBACKED_LIQUIDITY</span>
+        <span class="bar-track"><span class="bar-fill UNBACKED_LIQUIDITY" style="width:5%"></span></span>
+        <span class="bar-count">2</span>
+      </div>
+
+      <div class="bar-row">
+        <span class="bar-label NO_DEPTH">NO_DEPTH</span>
+        <span class="bar-track"><span class="bar-fill NO_DEPTH" style="width:2%"></span></span>
+        <span class="bar-count">1</span>
+      </div>
+
+      <div class="bar-row">
+        <span class="bar-label DRAINED">DRAINED</span>
+        <span class="bar-track"><span class="bar-fill DRAINED" style="width:2%"></span></span>
+        <span class="bar-count">1</span>
+      </div>
+    </div>
+  </section>
+  <section>
+    <h2>Audited tokens — click a column header to sort</h2>
+    <div class="table-wrap">
+      <table id="tokens">
+        <thead>
+          <tr>
+            <th data-type="text">mint</th>
+            <th data-type="text">symbol</th>
+            <th data-type="text">verdict</th>
+            <th data-type="num">claimed usd</th>
+            <th data-type="num">deposited usd</th>
+            <th data-type="num">coverage</th>
+            <th data-type="num">self-denominated %</th>
+            <th data-type="num">price impact</th>
+            <th data-type="text">first seen</th>
+            <th data-type="text">last seen</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+      <tr>
+        <td class="mono"><a href="https://solscan.io/token/9GV3oZL4p5uGFhtSxS4JsyP64Dqvw4ZuvzgX7FzJ7eTD" target="_blank" rel="noopener">9GV3oZL4p5uGFhtSxS4JsyP64Dqvw4ZuvzgX7FzJ7eTD</a>
+          <button class="copy" type="button" data-mint="9GV3oZL4p5uGFhtSxS4JsyP64Dqvw4ZuvzgX7FzJ7eTD" title="copy mint">copy</button></td>
+        <td>USDB</td>
+        <td class="mono"><span class="tag NO_DEPTH">NO_DEPTH</span></td>
+        <td class="num" data-sort="500000294.79">$500.00M</td>
+        <td class="num" data-sort="5430.837446">$5.43K</td>
+        <td class="num" data-sort="0.000010861668488177494">0.001086%</td>
+        <td class="num" data-sort="99.99891383314086">100.00%</td>
+        <td class="num" data-sort="1">100.00%</td>
+        <td class="mono dim">2026-12-04 13:27:50Z</td>
+        <td class="mono dim">2026-12-04 19:26:51Z</td>
+      </tr>
+
+      <tr>
+        <td class="mono"><a href="https://solscan.io/token/Bo9jh3wsmcC2AjakLWzNmKJ3SgtZmXEcSaW7L2FAvUsU" target="_blank" rel="noopener">Bo9jh3wsmcC2AjakLWzNmKJ3SgtZmXEcSaW7L2FAvUsU</a>
+          <button class="copy" type="button" data-mint="Bo9jh3wsmcC2AjakLWzNmKJ3SgtZmXEcSaW7L2FAvUsU" title="copy mint">copy</button></td>
+        <td>LIBRA</td>
+        <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="num" data-sort="20900470.78">$20.90M</td>
+        <td class="num" data-sort="4553877.610313">$4.55M</td>
+        <td class="num" data-sort="0.2178839729615411">21.79%</td>
+        <td class="num" data-sort="78.2116027108074">78.21%</td>
+        <td class="num" data-sort="0.9895452066060862">98.95%</td>
+        <td class="mono dim">2026-12-04 13:27:30Z</td>
+        <td class="mono dim">2026-12-04 19:26:41Z</td>
+      </tr>
+
+      <tr>
+        <td class="mono"><a href="https://solscan.io/token/DrZ26cKJDksVRWib3DVVsjo9eeXccc7hKhDJviiYEEZY" target="_blank" rel="noopener">DrZ26cKJDksVRWib3DVVsjo9eeXccc7hKhDJviiYEEZY</a>
+          <button class="copy" type="button" data-mint="DrZ26cKJDksVRWib3DVVsjo9eeXccc7hKhDJviiYEEZY" title="copy mint">copy</button></td>
+        <td>YZY</td>
+        <td class="mono"><span class="tag THIN">THIN</span></td>
+        <td class="num" data-sort="37405432.0993">$37.41M</td>
+        <td class="num" data-sort="1535510.225863">$1.54M</td>
+        <td class="num" data-sort="0.04105046084714886">4.11%</td>
+        <td class="num" data-sort="95.88520383278104">95.89%</td>
+        <td class="num" data-sort="0.019877751130744553">1.99%</td>
+        <td class="mono dim">2026-12-04 07:38:04Z</td>
+        <td class="mono dim">2026-12-04 19:26:26Z</td>
+      </tr>
+
+      <tr>
+        <td class="mono"><a href="https://solscan.io/token/TaoJ9yZUozEjBYfhGNwQGspVeXP4JqoPhu4K4gLGj1C" target="_blank" rel="noopener">TaoJ9yZUozEjBYfhGNwQGspVeXP4JqoPhu4K4gLGj1C</a>
+          <button class="copy" type="button" data-mint="TaoJ9yZUozEjBYfhGNwQGspVeXP4JqoPhu4K4gLGj1C" title="copy mint">copy</button></td>
+        <td>TAO</td>
+        <td class="mono"><span class="tag FAKE_LIQUIDITY">FAKE_LIQUIDITY</span></td>
+        <td class="num" data-sort="6074041807.45">$6.07B</td>
+        <td class="num" data-sort="4.573943">$4.57</td>
+        <td class="num" data-sort="0.0000000007530312014629069">7.530e-8%</td>
+        <td class="num" data-sort="99.99999992469498">100.00%</td>
+        <td class="num" data-sort="1">100.00%</td>
+        <td class="mono dim">2026-12-04 13:56:21Z</td>
+        <td class="mono dim">2026-12-04 19:26:25Z</td>
+      </tr>
+
+      <tr>
+        <td class="mono"><a href="https://solscan.io/token/7BgBvyjrZX1YKz4oh9mjb8ZScatkkwb8DzFx7LoiVkM3" target="_blank" rel="noopener">7BgBvyjrZX1YKz4oh9mjb8ZScatkkwb8DzFx7LoiVkM3</a>
+          <button class="copy" type="button" data-mint="7BgBvyjrZX1YKz4oh9mjb8ZScatkkwb8DzFx7LoiVkM3" title="copy mint">copy</button></td>
+        <td>Old Slerf</td>
+        <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="num" data-sort="10727325.13">$10.73M</td>
+        <td class="num" data-sort="5368037.8437121855">$5.37M</td>
+        <td class="num" data-sort="0.5004078629722846">50.04%</td>
+        <td class="num" data-sort="49.99796704722254">50.00%</td>
+        <td class="num" data-sort="0">0.00%</td>
+        <td class="mono dim">2026-12-04 13:28:06Z</td>
+        <td class="mono dim">2026-12-04 19:26:19Z</td>
+      </tr>
+
+      <tr>
+        <td class="mono"><a href="https://solscan.io/token/7ZBzZ6f1i65RzzQ3iJtQWuDXxh3WNgsmT4rVWxkrtA8w" target="_blank" rel="noopener">7ZBzZ6f1i65RzzQ3iJtQWuDXxh3WNgsmT4rVWxkrtA8w</a>
+          <button class="copy" type="button" data-mint="7ZBzZ6f1i65RzzQ3iJtQWuDXxh3WNgsmT4rVWxkrtA8w" title="copy mint">copy</button></td>
+        <td>USDT  </td>
+        <td class="mono"><span class="tag FAKE_LIQUIDITY">FAKE_LIQUIDITY</span></td>
+        <td class="num" data-sort="5713819514.9576">$5.71B</td>
+        <td class="num" data-sort="14.62437216443117">$14.62</td>
+        <td class="num" data-sort="0.0000000025594739431561645">2.559e-7%</td>
+        <td class="num" data-sort="99.99999974498263">100.00%</td>
+        <td class="num" data-sort="1">100.00%</td>
+        <td class="mono dim">2026-12-04 13:56:26Z</td>
+        <td class="mono dim">2026-12-04 19:26:15Z</td>
+      </tr>
+
+      <tr>
+        <td class="mono"><a href="https://solscan.io/token/FUAfBo2jgks6gB4Z4LfZkqSZgzNucisEHqnNebaRxM1P" target="_blank" rel="noopener">FUAfBo2jgks6gB4Z4LfZkqSZgzNucisEHqnNebaRxM1P</a>
+          <button class="copy" type="button" data-mint="FUAfBo2jgks6gB4Z4LfZkqSZgzNucisEHqnNebaRxM1P" title="copy mint">copy</button></td>
+        <td>MELANIA</td>
+        <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="num" data-sort="6782295.37">$6.78M</td>
+        <td class="num" data-sort="1963157.849495">$1.96M</td>
+        <td class="num" data-sort="0.2894533107741959">28.95%</td>
+        <td class="num" data-sort="71.05035366314665">71.05%</td>
+        <td class="num" data-sort="0.0017942725086351398">0.18%</td>
+        <td class="mono dim">2026-12-04 07:38:18Z</td>
+        <td class="mono dim">2026-12-04 19:25:57Z</td>
+      </tr>
+
+      <tr>
+        <td class="mono"><a href="https://solscan.io/token/4G86CMxGsMdLETrYnavMFKPhQzKTvDBYGMRAdVtr72nu" target="_blank" rel="noopener">4G86CMxGsMdLETrYnavMFKPhQzKTvDBYGMRAdVtr72nu</a>
+          <button class="copy" type="button" data-mint="4G86CMxGsMdLETrYnavMFKPhQzKTvDBYGMRAdVtr72nu" title="copy mint">copy</button></td>
+        <td>$NAP</td>
+        <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="num" data-sort="3817649.5676">$3.82M</td>
+        <td class="num" data-sort="1907739.576154672">$1.91M</td>
+        <td class="num" data-sort="0.49971573932439006">49.97%</td>
+        <td class="num" data-sort="50.10764664754518">50.11%</td>
+        <td class="num" data-sort="0">0.00%</td>
+        <td class="mono dim">2026-12-04 13:28:36Z</td>
+        <td class="mono dim">2026-12-04 19:25:45Z</td>
+      </tr>
+
+      <tr>
+        <td class="mono"><a href="https://solscan.io/token/9Ttyez3xiruyj6cqaR495hbBkJU6SUWdV6AmQ9MvbyyS" target="_blank" rel="noopener">9Ttyez3xiruyj6cqaR495hbBkJU6SUWdV6AmQ9MvbyyS</a>
+          <button class="copy" type="button" data-mint="9Ttyez3xiruyj6cqaR495hbBkJU6SUWdV6AmQ9MvbyyS" title="copy mint">copy</button></td>
+        <td>smole</td>
+        <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="num" data-sort="10414549.068">$10.41M</td>
+        <td class="num" data-sort="5212395.898895536">$5.21M</td>
+        <td class="num" data-sort="0.5004917509977721">50.05%</td>
+        <td class="num" data-sort="49.74993907948145">49.75%</td>
+        <td class="num" data-sort="0">0.00%</td>
+        <td class="mono dim">2026-12-04 13:28:21Z</td>
+        <td class="mono dim">2026-12-04 19:25:32Z</td>
+      </tr>
+
+      <tr>
+        <td class="mono"><a href="https://solscan.io/token/TaoFYsbq8b45Qxig2pkMHFCKq62hvxQrU8aXZwHb1XY" target="_blank" rel="noopener">TaoFYsbq8b45Qxig2pkMHFCKq62hvxQrU8aXZwHb1XY</a>
+          <button class="copy" type="button" data-mint="TaoFYsbq8b45Qxig2pkMHFCKq62hvxQrU8aXZwHb1XY" title="copy mint">copy</button></td>
+        <td>TAO</td>
+        <td class="mono"><span class="tag FAKE_LIQUIDITY">FAKE_LIQUIDITY</span></td>
+        <td class="num" data-sort="5526530195.64">$5.53B</td>
+        <td class="num" data-sort="10.166674">$10.17</td>
+        <td class="num" data-sort="0.0000000018396124946572644">1.840e-7%</td>
+        <td class="num" data-sort="99.99999981603487">100.00%</td>
+        <td class="num" data-sort="1">100.00%</td>
+        <td class="mono dim">2026-12-04 13:56:35Z</td>
+        <td class="mono dim">2026-12-04 19:25:14Z</td>
+      </tr>
+
+      <tr>
+        <td class="mono"><a href="https://solscan.io/token/BTNiaZb6HaEFWeEtND4SXtZ7T6mgtDwSryHTAj6PuPyp" target="_blank" rel="noopener">BTNiaZb6HaEFWeEtND4SXtZ7T6mgtDwSryHTAj6PuPyp</a>
+          <button class="copy" type="button" data-mint="BTNiaZb6HaEFWeEtND4SXtZ7T6mgtDwSryHTAj6PuPyp" title="copy mint">copy</button></td>
+        <td>BAT</td>
+        <td class="mono"><span class="tag DRAINED">DRAINED</span></td>
+        <td class="num" data-sort="136269005.5622">$136.27M</td>
+        <td class="num" data-sort="27.637767">$27.64</td>
+        <td class="num" data-sort="0.00000020281770521459288">2.028e-5%</td>
+        <td class="num" data-sort="99.99997973896681">100.00%</td>
+        <td class="num" data-sort="1">100.00%</td>
+        <td class="mono dim">2026-12-04 02:47:37Z</td>
+        <td class="mono dim">2026-12-04 19:24:56Z</td>
+      </tr>
+
+      <tr>
+        <td class="mono"><a href="https://solscan.io/token/5Jqu7q5ghkGeKbeA4TPyGQUjsrK4iosRv9Csx3xkpump" target="_blank" rel="noopener">5Jqu7q5ghkGeKbeA4TPyGQUjsrK4iosRv9Csx3xkpump</a>
+          <button class="copy" type="button" data-mint="5Jqu7q5ghkGeKbeA4TPyGQUjsrK4iosRv9Csx3xkpump" title="copy mint">copy</button></td>
+        <td>FIGHT</td>
+        <td class="mono"><span class="tag UNKNOWN">UNKNOWN</span></td>
+        <td class="num" data-sort="1393.3251">$1.39K</td>
+        <td class="num" data-sort="0">$0.0000</td>
+        <td class="num" data-sort="0">0%</td>
+        <td class="num" data-sort="100">100.00%</td>
+        <td class="num" data-sort="0">0.00%</td>
+        <td class="mono dim">2026-12-04 06:14:01Z</td>
+        <td class="mono dim">2026-12-04 19:23:19Z</td>
+      </tr>
+
+      <tr>
+        <td class="mono"><a href="https://solscan.io/token/7yMoPDUbtJL53ah1nCngNTqjtx2jxnUEQCsDFip4pump" target="_blank" rel="noopener">7yMoPDUbtJL53ah1nCngNTqjtx2jxnUEQCsDFip4pump</a>
+          <button class="copy" type="button" data-mint="7yMoPDUbtJL53ah1nCngNTqjtx2jxnUEQCsDFip4pump" title="copy mint">copy</button></td>
+        <td>POM</td>
+        <td class="mono"><span class="tag UNKNOWN">UNKNOWN</span></td>
+        <td class="num" data-sort="1393.3816">$1.39K</td>
+        <td class="num" data-sort="0">$0.0000</td>
+        <td class="num" data-sort="0">0%</td>
+        <td class="num" data-sort="100">100.00%</td>
+        <td class="num" data-sort="0">0.00%</td>
+        <td class="mono dim">2026-12-04 06:14:13Z</td>
+        <td class="mono dim">2026-12-04 19:22:48Z</td>
+      </tr>
+
+      <tr>
+        <td class="mono"><a href="https://solscan.io/token/5UboSH5u1oQmDPXyrJ5juFEAh7Vnuyt2beYxLKE8pump" target="_blank" rel="noopener">5UboSH5u1oQmDPXyrJ5juFEAh7Vnuyt2beYxLKE8pump</a>
+          <button class="copy" type="button" data-mint="5UboSH5u1oQmDPXyrJ5juFEAh7Vnuyt2beYxLKE8pump" title="copy mint">copy</button></td>
+        <td>Jordape</td>
+        <td class="mono"><span class="tag UNKNOWN">UNKNOWN</span></td>
+        <td class="num" data-sort="842.5704">$842.57</td>
+        <td class="num" data-sort="0">$0.0000</td>
+        <td class="num" data-sort="0">0%</td>
+        <td class="num" data-sort="100">100.00%</td>
+        <td class="num" data-sort="0">0.00%</td>
+        <td class="mono dim">2026-12-04 06:14:34Z</td>
+        <td class="mono dim">2026-12-04 19:22:20Z</td>
+      </tr>
+
+      <tr>
+        <td class="mono"><a href="https://solscan.io/token/4c6t8XcdH8uZTmASrtweJfiHZdjgEu1rFkVCxHRipump" target="_blank" rel="noopener">4c6t8XcdH8uZTmASrtweJfiHZdjgEu1rFkVCxHRipump</a>
+          <button class="copy" type="button" data-mint="4c6t8XcdH8uZTmASrtweJfiHZdjgEu1rFkVCxHRipump" title="copy mint">copy</button></td>
+        <td>xQAM</td>
+        <td class="mono"><span class="tag UNKNOWN">UNKNOWN</span></td>
+        <td class="num" data-sort="41.346">$41.35</td>
+        <td class="num" data-sort="0">$0.0000</td>
+        <td class="num" data-sort="0">0%</td>
+        <td class="num" data-sort="100">100.00%</td>
+        <td class="num" data-sort="0">0.00%</td>
+        <td class="mono dim">2026-12-04 06:14:47Z</td>
+        <td class="mono dim">2026-12-04 19:21:55Z</td>
+      </tr>
+
+      <tr>
+        <td class="mono"><a href="https://solscan.io/token/7phJ7UurTR5BYSCzbXG5gK51eFM1gX6UTbHJbqjcpump" target="_blank" rel="noopener">7phJ7UurTR5BYSCzbXG5gK51eFM1gX6UTbHJbqjcpump</a>
+          <button class="copy" type="button" data-mint="7phJ7UurTR5BYSCzbXG5gK51eFM1gX6UTbHJbqjcpump" title="copy mint">copy</button></td>
+        <td>$Gigolo</td>
+        <td class="mono"><span class="tag UNKNOWN">UNKNOWN</span></td>
+        <td class="num" data-sort="117.7052">$117.71</td>
+        <td class="num" data-sort="0">$0.0000</td>
+        <td class="num" data-sort="0">0%</td>
+        <td class="num" data-sort="100">100.00%</td>
+        <td class="num" data-sort="0">0.00%</td>
+        <td class="mono dim">2026-12-04 06:14:55Z</td>
+        <td class="mono dim">2026-12-04 19:21:25Z</td>
+      </tr>
+
+      <tr>
+        <td class="mono"><a href="https://solscan.io/token/4JKqHEPVhnLtCMq2KMhy2yG11Kwf6d9uJYGXd1DYpump" target="_blank" rel="noopener">4JKqHEPVhnLtCMq2KMhy2yG11Kwf6d9uJYGXd1DYpump</a>
+          <button class="copy" type="button" data-mint="4JKqHEPVhnLtCMq2KMhy2yG11Kwf6d9uJYGXd1DYpump" title="copy mint">copy</button></td>
+        <td>CHAOS</td>
+        <td class="mono"><span class="tag UNKNOWN">UNKNOWN</span></td>
+        <td class="num" data-sort="189.9178">$189.92</td>
+        <td class="num" data-sort="0">$0.0000</td>
+        <td class="num" data-sort="0">0%</td>
+        <td class="num" data-sort="100">100.00%</td>
+        <td class="num" data-sort="0">0.00%</td>
+        <td class="mono dim">2026-12-04 06:15:16Z</td>
+        <td class="mono dim">2026-12-04 19:21:05Z</td>
+      </tr>
+
+      <tr>
+        <td class="mono"><a href="https://solscan.io/token/69mrGzeq4QaPn8r3cgdjXTmhrEVUqHGjhFs4hxLrpump" target="_blank" rel="noopener">69mrGzeq4QaPn8r3cgdjXTmhrEVUqHGjhFs4hxLrpump</a>
+          <button class="copy" type="button" data-mint="69mrGzeq4QaPn8r3cgdjXTmhrEVUqHGjhFs4hxLrpump" title="copy mint">copy</button></td>
+        <td>PUMP</td>
+        <td class="mono"><span class="tag UNKNOWN">UNKNOWN</span></td>
+        <td class="num" data-sort="93.3977">$93.40</td>
+        <td class="num" data-sort="0">$0.0000</td>
+        <td class="num" data-sort="0">0%</td>
+        <td class="num" data-sort="100">100.00%</td>
+        <td class="num" data-sort="0">0.00%</td>
+        <td class="mono dim">2026-12-04 06:15:27Z</td>
+        <td class="mono dim">2026-12-04 19:20:38Z</td>
+      </tr>
+
+      <tr>
+        <td class="mono"><a href="https://solscan.io/token/9Ei87L3TCMcf2rQMKfHx786imHbFU1q6jnTciSaSuxC" target="_blank" rel="noopener">9Ei87L3TCMcf2rQMKfHx786imHbFU1q6jnTciSaSuxC</a>
+          <button class="copy" type="button" data-mint="9Ei87L3TCMcf2rQMKfHx786imHbFU1q6jnTciSaSuxC" title="copy mint">copy</button></td>
+        <td>Jesus</td>
+        <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="num" data-sort="27.8195">$27.82</td>
+        <td class="num" data-sort="0.00000006292000000000001">$0.0000</td>
+        <td class="num" data-sort="0.000000002261722892215892">2.262e-7%</td>
+        <td class="num" data-sort="99.99999972950273">100.00%</td>
+        <td class="num" data-sort="1">100.00%</td>
+        <td class="mono dim">2026-12-04 06:14:22Z</td>
+        <td class="mono dim">2026-12-04 19:20:12Z</td>
+      </tr>
+
+      <tr>
+        <td class="mono"><a href="https://solscan.io/token/Cw9q6VdetoK3GWhkBWH77L2NngyT3faZ23TXC5knpump" target="_blank" rel="noopener">Cw9q6VdetoK3GWhkBWH77L2NngyT3faZ23TXC5knpump</a>
+          <button class="copy" type="button" data-mint="Cw9q6VdetoK3GWhkBWH77L2NngyT3faZ23TXC5knpump" title="copy mint">copy</button></td>
+        <td>QFUCKED</td>
+        <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="num" data-sort="1393.2685">$1.39K</td>
+        <td class="num" data-sort="0.02337616424">$0.0234</td>
+        <td class="num" data-sort="0.00001677793206406375">0.001678%</td>
+        <td class="num" data-sort="99.99874912035706">100.00%</td>
+        <td class="num" data-sort="0">0.00%</td>
+        <td class="mono dim">2026-12-04 06:15:55Z</td>
+        <td class="mono dim">2026-12-04 19:20:03Z</td>
+      </tr>
+
+      <tr>
+        <td class="mono"><a href="https://solscan.io/token/2aPpgDhsMd4KEqfigrGqjzctBezCjAetsMbVr9yzpump" target="_blank" rel="noopener">2aPpgDhsMd4KEqfigrGqjzctBezCjAetsMbVr9yzpump</a>
+          <button class="copy" type="button" data-mint="2aPpgDhsMd4KEqfigrGqjzctBezCjAetsMbVr9yzpump" title="copy mint">copy</button></td>
+        <td>BBL</td>
+        <td class="mono"><span class="tag UNKNOWN">UNKNOWN</span></td>
+        <td class="num" data-sort="635.2938">$635.29</td>
+        <td class="num" data-sort="0">$0.0000</td>
+        <td class="num" data-sort="0">0%</td>
+        <td class="num" data-sort="100">100.00%</td>
+        <td class="num" data-sort="0">0.00%</td>
+        <td class="mono dim">2026-12-04 06:16:02Z</td>
+        <td class="mono dim">2026-12-04 19:19:31Z</td>
+      </tr>
+
+      <tr>
+        <td class="mono"><a href="https://solscan.io/token/CUaHQ3Ej8DTbyir9MJrGsdtW5t7qSgwUfVAiHufNpump" target="_blank" rel="noopener">CUaHQ3Ej8DTbyir9MJrGsdtW5t7qSgwUfVAiHufNpump</a>
+          <button class="copy" type="button" data-mint="CUaHQ3Ej8DTbyir9MJrGsdtW5t7qSgwUfVAiHufNpump" title="copy mint">copy</button></td>
+        <td>Shekels</td>
+        <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="num" data-sort="1420.3027">$1.42K</td>
+        <td class="num" data-sort="2.75165254936">$2.75</td>
+        <td class="num" data-sort="0.0019373704981057913">0.1937%</td>
+        <td class="num" data-sort="99.84758988723263">99.85%</td>
+        <td class="num" data-sort="0">0.00%</td>
+        <td class="mono dim">2026-12-04 06:16:12Z</td>
+        <td class="mono dim">2026-12-04 19:19:07Z</td>
+      </tr>
+
+      <tr>
+        <td class="mono"><a href="https://solscan.io/token/EJFaWZHaySFmDiA5uR8eribX65aTXYUoidW6FucsMmp1" target="_blank" rel="noopener">EJFaWZHaySFmDiA5uR8eribX65aTXYUoidW6FucsMmp1</a>
+          <button class="copy" type="button" data-mint="EJFaWZHaySFmDiA5uR8eribX65aTXYUoidW6FucsMmp1" title="copy mint">copy</button></td>
+        <td>ELON</td>
+        <td class="mono"><span class="tag FAKE_LIQUIDITY">FAKE_LIQUIDITY</span></td>
+        <td class="num" data-sort="13240195.8444">$13.24M</td>
+        <td class="num" data-sort="0.0012584629200000001">$0.0013</td>
+        <td class="num" data-sort="0.00000000009504866353863434">9.505e-9%</td>
+        <td class="num" data-sort="28.881512795508353">28.88%</td>
+        <td class="num" data-sort="1">100.00%</td>
+        <td class="mono dim">2026-12-04 06:16:15Z</td>
+        <td class="mono dim">2026-12-04 19:18:39Z</td>
+      </tr>
+
+      <tr>
+        <td class="mono"><a href="https://solscan.io/token/So11111111111111111111111111111111111111112" target="_blank" rel="noopener">So11111111111111111111111111111111111111112</a>
+          <button class="copy" type="button" data-mint="So11111111111111111111111111111111111111112" title="copy mint">copy</button></td>
+        <td>SOL</td>
+        <td class="mono"><span class="tag THIN">THIN</span></td>
+        <td class="num" data-sort="15946464.8869">$15.95M</td>
+        <td class="num" data-sort="1500819.718692">$1.50M</td>
+        <td class="num" data-sort="0.09411613980506246">9.41%</td>
+        <td class="num" data-sort="90.59135281043494">90.59%</td>
+        <td class="num" data-sort="0.000016719778671924934">0.00%</td>
+        <td class="mono dim">2026-12-04 06:33:13Z</td>
+        <td class="mono dim">2026-12-04 19:18:21Z</td>
+      </tr>
+
+      <tr>
+        <td class="mono"><a href="https://solscan.io/token/Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB" target="_blank" rel="noopener">Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB</a>
+          <button class="copy" type="button" data-mint="Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB" title="copy mint">copy</button></td>
+        <td>USDT</td>
+        <td class="mono"><span class="tag UNKNOWN">UNKNOWN</span></td>
+        <td class="num" data-sort="3014078.0638">$3.01M</td>
+        <td class="num" data-sort="0">$0.0000</td>
+        <td class="num" data-sort="0">0%</td>
+        <td class="num" data-sort="0">0.00%</td>
+        <td class="num" data-sort="0.000014638544034398263">0.00%</td>
+        <td class="mono dim">2026-12-04 06:35:25Z</td>
+        <td class="mono dim">2026-12-04 19:18:15Z</td>
+      </tr>
+
+      <tr>
+        <td class="mono"><a href="https://solscan.io/token/Sn8hgDXVY3K6Drd8jTQziEprh4dzUQeJtAkZLsjpump" target="_blank" rel="noopener">Sn8hgDXVY3K6Drd8jTQziEprh4dzUQeJtAkZLsjpump</a>
+          <button class="copy" type="button" data-mint="Sn8hgDXVY3K6Drd8jTQziEprh4dzUQeJtAkZLsjpump" title="copy mint">copy</button></td>
+        <td>ACR</td>
+        <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="num" data-sort="4428938.7">$4.43M</td>
+        <td class="num" data-sort="2208344.1571636703">$2.21M</td>
+        <td class="num" data-sort="0.49861700663494624">49.86%</td>
+        <td class="num" data-sort="50.052810033155126">50.05%</td>
+        <td class="num" data-sort="0">0.00%</td>
+        <td class="mono dim">2026-12-04 06:33:30Z</td>
+        <td class="mono dim">2026-12-04 19:18:07Z</td>
+      </tr>
+
+      <tr>
+        <td class="mono"><a href="https://solscan.io/token/6p6xgHyF7AeE6TZkSmFsko444wqoP15icUSqi2jfGiPN" target="_blank" rel="noopener">6p6xgHyF7AeE6TZkSmFsko444wqoP15icUSqi2jfGiPN</a>
+          <button class="copy" type="button" data-mint="6p6xgHyF7AeE6TZkSmFsko444wqoP15icUSqi2jfGiPN" title="copy mint">copy</button></td>
+        <td>TRUMP</td>
+        <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="num" data-sort="3277359.4595">$3.28M</td>
+        <td class="num" data-sort="803544.814549">$803.54K</td>
+        <td class="num" data-sort="0.24518055601737085">24.52%</td>
+        <td class="num" data-sort="75.41892845878552">75.42%</td>
+        <td class="num" data-sort="0">0.00%</td>
+        <td class="mono dim">2026-12-04 06:33:53Z</td>
+        <td class="mono dim">2026-12-04 19:17:54Z</td>
+      </tr>
+
+      <tr>
+        <td class="mono"><a href="https://solscan.io/token/A7bdiYdS5GjqGFtxf17ppRHtDKPkkRqbKtR27dxvQXaS" target="_blank" rel="noopener">A7bdiYdS5GjqGFtxf17ppRHtDKPkkRqbKtR27dxvQXaS</a>
+          <button class="copy" type="button" data-mint="A7bdiYdS5GjqGFtxf17ppRHtDKPkkRqbKtR27dxvQXaS" title="copy mint">copy</button></td>
+        <td>ZEC</td>
+        <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="num" data-sort="3531619.61">$3.53M</td>
+        <td class="num" data-sort="2532308.598934621">$2.53M</td>
+        <td class="num" data-sort="0.7170388882665144">71.70%</td>
+        <td class="num" data-sort="28.140376707789454">28.14%</td>
+        <td class="num" data-sort="0.0002708749166900186">0.03%</td>
+        <td class="mono dim">2026-12-04 06:33:43Z</td>
+        <td class="mono dim">2026-12-04 19:17:45Z</td>
+      </tr>
+
+      <tr>
+        <td class="mono"><a href="https://solscan.io/token/Dz9mQ9NzkBcCsuGPFJ3r1bS4wgqKMHBPiVuniW8Mbonk" target="_blank" rel="noopener">Dz9mQ9NzkBcCsuGPFJ3r1bS4wgqKMHBPiVuniW8Mbonk</a>
+          <button class="copy" type="button" data-mint="Dz9mQ9NzkBcCsuGPFJ3r1bS4wgqKMHBPiVuniW8Mbonk" title="copy mint">copy</button></td>
+        <td>USELESS</td>
+        <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="num" data-sort="2294366.03">$2.29M</td>
+        <td class="num" data-sort="1142695.7644580202">$1.14M</td>
+        <td class="num" data-sort="0.498044230744656">49.80%</td>
+        <td class="num" data-sort="50.12137407038569">50.12%</td>
+        <td class="num" data-sort="0">0.00%</td>
+        <td class="mono dim">2026-12-04 06:34:27Z</td>
+        <td class="mono dim">2026-12-04 19:17:31Z</td>
+      </tr>
+
+      <tr>
+        <td class="mono"><a href="https://solscan.io/token/qLqDwUwViL7sM9BrGw4dbfEP6Np8FqBgaU3sKUupump" target="_blank" rel="noopener">qLqDwUwViL7sM9BrGw4dbfEP6Np8FqBgaU3sKUupump</a>
+          <button class="copy" type="button" data-mint="qLqDwUwViL7sM9BrGw4dbfEP6Np8FqBgaU3sKUupump" title="copy mint">copy</button></td>
+        <td>VIDA</td>
+        <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="num" data-sort="2129032.45">$2.13M</td>
+        <td class="num" data-sort="1059805.2032981426">$1.06M</td>
+        <td class="num" data-sort="0.49778724758194387">49.78%</td>
+        <td class="num" data-sort="50.14195358150657">50.14%</td>
+        <td class="num" data-sort="0">0.00%</td>
+        <td class="mono dim">2026-12-04 06:34:39Z</td>
+        <td class="mono dim">2026-12-04 19:17:17Z</td>
+      </tr>
+
+      <tr>
+        <td class="mono"><a href="https://solscan.io/token/13qp25B4TbLcFeYY1Rs27mug1fYKDmfCqkzfj9uwpump" target="_blank" rel="noopener">13qp25B4TbLcFeYY1Rs27mug1fYKDmfCqkzfj9uwpump</a>
+          <button class="copy" type="button" data-mint="13qp25B4TbLcFeYY1Rs27mug1fYKDmfCqkzfj9uwpump" title="copy mint">copy</button></td>
+        <td>VIDA</td>
+        <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="num" data-sort="1727666.79">$1.73M</td>
+        <td class="num" data-sort="859926.0114674993">$859.93K</td>
+        <td class="num" data-sort="0.49773834656363297">49.77%</td>
+        <td class="num" data-sort="50.15039663630204">50.15%</td>
+        <td class="num" data-sort="0.0031211180236621326">0.31%</td>
+        <td class="mono dim">2026-12-04 06:34:42Z</td>
+        <td class="mono dim">2026-12-04 19:17:11Z</td>
+      </tr>
+
+      <tr>
+        <td class="mono"><a href="https://solscan.io/token/G7vQWurMkMMm2dU3iZpXYFTHT9Biio4F4gZCrwFpKNwG" target="_blank" rel="noopener">G7vQWurMkMMm2dU3iZpXYFTHT9Biio4F4gZCrwFpKNwG</a>
+          <button class="copy" type="button" data-mint="G7vQWurMkMMm2dU3iZpXYFTHT9Biio4F4gZCrwFpKNwG" title="copy mint">copy</button></td>
+        <td>BIRB</td>
+        <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="num" data-sort="1454726.1381">$1.45M</td>
+        <td class="num" data-sort="1087297.906493">$1.09M</td>
+        <td class="num" data-sort="0.7474244656888522">74.74%</td>
+        <td class="num" data-sort="25.115129856364494">25.12%</td>
+        <td class="num" data-sort="0.00019492654178556568">0.02%</td>
+        <td class="mono dim">2026-12-04 06:34:55Z</td>
+        <td class="mono dim">2026-12-04 19:17:07Z</td>
+      </tr>
+
+      <tr>
+        <td class="mono"><a href="https://solscan.io/token/Bn9oW3GVKQdgNJG5w5P53dbuZfUtAehwFAniZYry68T8" target="_blank" rel="noopener">Bn9oW3GVKQdgNJG5w5P53dbuZfUtAehwFAniZYry68T8</a>
+          <button class="copy" type="button" data-mint="Bn9oW3GVKQdgNJG5w5P53dbuZfUtAehwFAniZYry68T8" title="copy mint">copy</button></td>
+        <td>QTC</td>
+        <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="num" data-sort="1349998.5766">$1.35M</td>
+        <td class="num" data-sort="292808.878184">$292.81K</td>
+        <td class="num" data-sort="0.21689569400987468">21.69%</td>
+        <td class="num" data-sort="78.26150855433842">78.26%</td>
+        <td class="num" data-sort="0.00499506169372917">0.50%</td>
+        <td class="mono dim">2026-12-04 06:35:08Z</td>
+        <td class="mono dim">2026-12-04 19:16:46Z</td>
+      </tr>
+
+      <tr>
+        <td class="mono"><a href="https://solscan.io/token/3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh" target="_blank" rel="noopener">3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh</a>
+          <button class="copy" type="button" data-mint="3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh" title="copy mint">copy</button></td>
+        <td>WBTC</td>
+        <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="num" data-sort="1228431.54">$1.23M</td>
+        <td class="num" data-sort="452450.5136521099">$452.45K</td>
+        <td class="num" data-sort="0.3683156113462455">36.83%</td>
+        <td class="num" data-sort="63.12737739973153">63.13%</td>
+        <td class="num" data-sort="0">0.00%</td>
+        <td class="mono dim">2026-12-04 06:35:15Z</td>
+        <td class="mono dim">2026-12-04 19:16:30Z</td>
+      </tr>
+
+      <tr>
+        <td class="mono"><a href="https://solscan.io/token/cbbtcf3aa214zXHbiAZQwf4122FBYbraNdFqgw4iMij" target="_blank" rel="noopener">cbbtcf3aa214zXHbiAZQwf4122FBYbraNdFqgw4iMij</a>
+          <button class="copy" type="button" data-mint="cbbtcf3aa214zXHbiAZQwf4122FBYbraNdFqgw4iMij" title="copy mint">copy</button></td>
+        <td>cbBTC</td>
+        <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="num" data-sort="3796977.2604">$3.80M</td>
+        <td class="num" data-sort="1734391.8918216247">$1.73M</td>
+        <td class="num" data-sort="0.456782269915125">45.68%</td>
+        <td class="num" data-sort="54.262432129389445">54.26%</td>
+        <td class="num" data-sort="0">0.00%</td>
+        <td class="mono dim">2026-12-04 06:34:05Z</td>
+        <td class="mono dim">2026-12-04 19:16:20Z</td>
+      </tr>
+
+      <tr>
+        <td class="mono"><a href="https://solscan.io/token/CnNQdDejM1sHi5i6hvSK8ciGw9PvrmSgQnKZANUPpump" target="_blank" rel="noopener">CnNQdDejM1sHi5i6hvSK8ciGw9PvrmSgQnKZANUPpump</a>
+          <button class="copy" type="button" data-mint="CnNQdDejM1sHi5i6hvSK8ciGw9PvrmSgQnKZANUPpump" title="copy mint">copy</button></td>
+        <td>GOTF</td>
+        <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="num" data-sort="257297.2019">$257.30K</td>
+        <td class="num" data-sort="127569.76044578697">$127.57K</td>
+        <td class="num" data-sort="0.49580702589749764">49.58%</td>
+        <td class="num" data-sort="50.209236011069834">50.21%</td>
+        <td class="num" data-sort="0">0.00%</td>
+        <td class="mono dim">2026-12-04 06:42:13Z</td>
+        <td class="mono dim">2026-12-04 19:16:16Z</td>
+      </tr>
+
+      <tr>
+        <td class="mono"><a href="https://solscan.io/token/9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump" target="_blank" rel="noopener">9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump</a>
+          <button class="copy" type="button" data-mint="9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump" title="copy mint">copy</button></td>
+        <td>ANSEM</td>
+        <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="num" data-sort="678349.2997">$678.35K</td>
+        <td class="num" data-sort="338494.26644530107">$338.49K</td>
+        <td class="num" data-sort="0.4989970013899921">49.90%</td>
+        <td class="num" data-sort="50.095894178062636">50.10%</td>
+        <td class="num" data-sort="0.0040618557171505495">0.41%</td>
+        <td class="mono dim">2026-12-04 06:42:16Z</td>
+        <td class="mono dim">2026-12-04 19:15:55Z</td>
+      </tr>
+
+      <tr>
+        <td class="mono"><a href="https://solscan.io/token/ANTBTZQ1EUuTxUs3tfeampxdqTWPHmwyJmcWj4xoAyNe" target="_blank" rel="noopener">ANTBTZQ1EUuTxUs3tfeampxdqTWPHmwyJmcWj4xoAyNe</a>
+          <button class="copy" type="button" data-mint="ANTBTZQ1EUuTxUs3tfeampxdqTWPHmwyJmcWj4xoAyNe" title="copy mint">copy</button></td>
+        <td>ANT</td>
+        <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="num" data-sort="3128591.7391">$3.13M</td>
+        <td class="num" data-sort="2548615.011069">$2.55M</td>
+        <td class="num" data-sort="0.8146205141493337">81.46%</td>
+        <td class="num" data-sort="18.251830803986024">18.25%</td>
+        <td class="num" data-sort="0.00045716957968882933">0.05%</td>
+        <td class="mono dim">2026-12-04 06:42:29Z</td>
+        <td class="mono dim">2026-12-04 19:15:47Z</td>
+      </tr>
+
+      <tr>
+        <td class="mono"><a href="https://solscan.io/token/6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx" target="_blank" rel="noopener">6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx</a>
+          <button class="copy" type="button" data-mint="6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx" title="copy mint">copy</button></td>
+        <td>STONK</td>
+        <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="num" data-sort="856549.7616">$856.55K</td>
+        <td class="num" data-sort="471756.16677310003">$471.76K</td>
+        <td class="num" data-sort="0.5507632923647995">55.08%</td>
+        <td class="num" data-sort="44.93563877636485">44.94%</td>
+        <td class="num" data-sort="0.00003856148658455725">0.00%</td>
+        <td class="mono dim">2026-12-04 06:42:41Z</td>
+        <td class="mono dim">2026-12-04 19:15:38Z</td>
+      </tr>
+
+      <tr>
+        <td class="mono"><a href="https://solscan.io/token/DEW9dSN6QpWyNthphCpMmAbZP1Q4cEKR9xQXAri98WDP" target="_blank" rel="noopener">DEW9dSN6QpWyNthphCpMmAbZP1Q4cEKR9xQXAri98WDP</a>
+          <button class="copy" type="button" data-mint="DEW9dSN6QpWyNthphCpMmAbZP1Q4cEKR9xQXAri98WDP" title="copy mint">copy</button></td>
+        <td>SI</td>
+        <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="num" data-sort="457427.5105">$457.43K</td>
+        <td class="num" data-sort="226230.76595623055">$226.23K</td>
+        <td class="num" data-sort="0.49457184092173345">49.46%</td>
+        <td class="num" data-sort="49.521212365514664">49.52%</td>
+        <td class="num" data-sort="0.010957054120694159">1.10%</td>
+        <td class="mono dim">2026-12-04 06:42:52Z</td>
+        <td class="mono dim">2026-12-04 19:15:31Z</td>
+      </tr>
+
+      <tr>
+        <td class="mono"><a href="https://solscan.io/token/2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM" target="_blank" rel="noopener">2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM</a>
+          <button class="copy" type="button" data-mint="2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM" title="copy mint">copy</button></td>
+        <td>CLAUDIA</td>
+        <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="num" data-sort="435355.8194">$435.36K</td>
+        <td class="num" data-sort="216363.65061529947">$216.36K</td>
+        <td class="num" data-sort="0.4969811840656872">49.70%</td>
+        <td class="num" data-sort="50.32154402676008">50.32%</td>
+        <td class="num" data-sort="0.0032266257290805857">0.32%</td>
+        <td class="mono dim">2026-12-04 06:43:03Z</td>
+        <td class="mono dim">2026-12-04 19:15:09Z</td>
+      </tr>
+
+      <tr>
+        <td class="mono"><a href="https://solscan.io/token/DtcicPCKTKeAh7TDEzTym3hXeoHAoMiBdYJhMYxZpump" target="_blank" rel="noopener">DtcicPCKTKeAh7TDEzTym3hXeoHAoMiBdYJhMYxZpump</a>
+          <button class="copy" type="button" data-mint="DtcicPCKTKeAh7TDEzTym3hXeoHAoMiBdYJhMYxZpump" title="copy mint">copy</button></td>
+        <td>CBUCKS</td>
+        <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="num" data-sort="197003.56">$197.00K</td>
+        <td class="num" data-sort="94182.464072">$94.18K</td>
+        <td class="num" data-sort="0.4780749346458511">47.81%</td>
+        <td class="num" data-sort="52.220053889464104">52.22%</td>
+        <td class="num" data-sort="0.0002727299816265611">0.03%</td>
+        <td class="mono dim">2026-12-04 06:55:22Z</td>
+        <td class="mono dim">2026-12-04 19:14:57Z</td>
+      </tr>
+
+      <tr>
+        <td class="mono"><a href="https://solscan.io/token/4CZuQ8DbAf7abPwuXCRA6gJxsQEyCHJrw3vhDahGpump" target="_blank" rel="noopener">4CZuQ8DbAf7abPwuXCRA6gJxsQEyCHJrw3vhDahGpump</a>
+          <button class="copy" type="button" data-mint="4CZuQ8DbAf7abPwuXCRA6gJxsQEyCHJrw3vhDahGpump" title="copy mint">copy</button></td>
+        <td>Emmy</td>
+        <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="num" data-sort="1529.13">$1.53K</td>
+        <td class="num" data-sort="189.74956482203999">$189.75</td>
+        <td class="num" data-sort="0.12408988432771574">12.41%</td>
+        <td class="num" data-sort="87.55366088535311">87.55%</td>
+        <td class="num" data-sort="0">0.00%</td>
+        <td class="mono dim">2026-12-04 06:55:23Z</td>
+        <td class="mono dim">2026-12-04 19:14:48Z</td>
+      </tr>
+
+      <tr>
+        <td class="mono"><a href="https://solscan.io/token/BB843oCDKgqZyQXiGfF5RAHF1ZYsEBQx8oxGq5dPZqHq" target="_blank" rel="noopener">BB843oCDKgqZyQXiGfF5RAHF1ZYsEBQx8oxGq5dPZqHq</a>
+          <button class="copy" type="button" data-mint="BB843oCDKgqZyQXiGfF5RAHF1ZYsEBQx8oxGq5dPZqHq" title="copy mint">copy</button></td>
+        <td>BB84</td>
+        <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="num" data-sort="35193.44">$35.19K</td>
+        <td class="num" data-sort="17667.020229130972">$17.67K</td>
+        <td class="num" data-sort="0.5019975378687327">50.20%</td>
+        <td class="num" data-sort="49.88765457860755">49.89%</td>
+        <td class="num" data-sort="0.04790092270986214">4.79%</td>
+        <td class="mono dim">2026-12-04 06:55:26Z</td>
+        <td class="mono dim">2026-12-04 19:14:29Z</td>
+      </tr>
+
+      <tr>
+        <td class="mono"><a href="https://solscan.io/token/WskzsKqEW3ZsmrhPAevfVZb6PuuLzWov9mJWZsfDePC" target="_blank" rel="noopener">WskzsKqEW3ZsmrhPAevfVZb6PuuLzWov9mJWZsfDePC</a>
+          <button class="copy" type="button" data-mint="WskzsKqEW3ZsmrhPAevfVZb6PuuLzWov9mJWZsfDePC" title="copy mint">copy</button></td>
+        <td>PUNDU</td>
+        <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="num" data-sort="2564932.8883">$2.56M</td>
+        <td class="num" data-sort="1283252.3533281093">$1.28M</td>
+        <td class="num" data-sort="0.5003064053573074">50.03%</td>
+        <td class="num" data-sort="49.79733945139345">49.80%</td>
+        <td class="num" data-sort="0.009263114444085327">0.93%</td>
+        <td class="mono dim">2026-12-04 13:28:57Z</td>
+        <td class="mono dim">2026-12-04 19:14:24Z</td>
+      </tr>
+
+      <tr>
+        <td class="mono"><a href="https://solscan.io/token/GVzhPxhxLNBvV7jQJBBa5RvzGexxm6PxcE2NGohLpump" target="_blank" rel="noopener">GVzhPxhxLNBvV7jQJBBa5RvzGexxm6PxcE2NGohLpump</a>
+          <button class="copy" type="button" data-mint="GVzhPxhxLNBvV7jQJBBa5RvzGexxm6PxcE2NGohLpump" title="copy mint">copy</button></td>
+        <td>FUNNY</td>
+        <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="num" data-sort="30397.2761">$30.40K</td>
+        <td class="num" data-sort="14624.798737591509">$14.62K</td>
+        <td class="num" data-sort="0.4811220153239819">48.11%</td>
+        <td class="num" data-sort="51.60859041555609">51.61%</td>
+        <td class="num" data-sort="0.0024315216189821067">0.24%</td>
+        <td class="mono dim">2026-12-04 06:55:28Z</td>
+        <td class="mono dim">2026-12-04 19:14:06Z</td>
+      </tr>
+
+      <tr>
+        <td class="mono"><a href="https://solscan.io/token/9NrYqxtu8iunrtYABoKnYvqX3zxKziVrkBquCmm8pump" target="_blank" rel="noopener">9NrYqxtu8iunrtYABoKnYvqX3zxKziVrkBquCmm8pump</a>
+          <button class="copy" type="button" data-mint="9NrYqxtu8iunrtYABoKnYvqX3zxKziVrkBquCmm8pump" title="copy mint">copy</button></td>
+        <td>SQI</td>
+        <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="num" data-sort="18822.0302">$18.82K</td>
+        <td class="num" data-sort="7000.130086296899">$7.00K</td>
+        <td class="num" data-sort="0.37191153196093046">37.19%</td>
+        <td class="num" data-sort="63.19074529376286">63.19%</td>
+        <td class="num" data-sort="0.024654429702407457">2.47%</td>
+        <td class="mono dim">2026-12-04 06:55:31Z</td>
+        <td class="mono dim">2026-12-04 19:14:02Z</td>
+      </tr>
+
+      <tr>
+        <td class="mono"><a href="https://solscan.io/token/24wZwCMRFeqrgt7CyBsALmFgx3LxXWKEKZwPkQjYpump" target="_blank" rel="noopener">24wZwCMRFeqrgt7CyBsALmFgx3LxXWKEKZwPkQjYpump</a>
+          <button class="copy" type="button" data-mint="24wZwCMRFeqrgt7CyBsALmFgx3LxXWKEKZwPkQjYpump" title="copy mint">copy</button></td>
+        <td>NAUGHTY</td>
+        <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="num" data-sort="23573.32">$23.57K</td>
+        <td class="num" data-sort="11131.390985507549">$11.13K</td>
+        <td class="num" data-sort="0.47220293897964094">47.22%</td>
+        <td class="num" data-sort="52.701700324275826">52.70%</td>
+        <td class="num" data-sort="0.0013370665873550095">0.13%</td>
+        <td class="mono dim">2026-12-04 06:55:34Z</td>
+        <td class="mono dim">2026-12-04 19:13:50Z</td>
+      </tr>
+
+      <tr>
+        <td class="mono"><a href="https://solscan.io/token/EwUVBpdM5vw1CJHRMSLywzVjyQSJZpy6qboxEPBKpump" target="_blank" rel="noopener">EwUVBpdM5vw1CJHRMSLywzVjyQSJZpy6qboxEPBKpump</a>
+          <button class="copy" type="button" data-mint="EwUVBpdM5vw1CJHRMSLywzVjyQSJZpy6qboxEPBKpump" title="copy mint">copy</button></td>
+        <td>PumpMas</td>
+        <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="num" data-sort="17840.44">$17.84K</td>
+        <td class="num" data-sort="8459.628999960909">$8.46K</td>
+        <td class="num" data-sort="0.4741827555800703">47.42%</td>
+        <td class="num" data-sort="52.6678543718104">52.67%</td>
+        <td class="num" data-sort="0.000940184343648923">0.09%</td>
+        <td class="mono dim">2026-12-04 06:55:46Z</td>
+        <td class="mono dim">2026-12-04 19:13:47Z</td>
+      </tr>
+
+      <tr>
+        <td class="mono"><a href="https://solscan.io/token/ousd2mJsPEckLHcSCDxyKD7NDGARZcfLbDZkKiatYHB" target="_blank" rel="noopener">ousd2mJsPEckLHcSCDxyKD7NDGARZcfLbDZkKiatYHB</a>
+          <button class="copy" type="button" data-mint="ousd2mJsPEckLHcSCDxyKD7NDGARZcfLbDZkKiatYHB" title="copy mint">copy</button></td>
+        <td>OUSD</td>
+        <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="num" data-sort="18721729.18">$18.72M</td>
+        <td class="num" data-sort="12688530.789609">$12.69M</td>
+        <td class="num" data-sort="0.6777435282614744">67.77%</td>
+        <td class="num" data-sort="32.225551290267404">32.23%</td>
+        <td class="num" data-sort="1">100.00%</td>
+        <td class="mono dim">2026-12-04 07:38:04Z</td>
+        <td class="mono dim">2026-12-04 19:13:40Z</td>
+      </tr>
+
+      <tr>
+        <td class="mono"><a href="https://solscan.io/token/Ex8hKasfFCfj3yGuN5TyYRUjHePgVs3uYUJRT8geT7rv" target="_blank" rel="noopener">Ex8hKasfFCfj3yGuN5TyYRUjHePgVs3uYUJRT8geT7rv</a>
+          <button class="copy" type="button" data-mint="Ex8hKasfFCfj3yGuN5TyYRUjHePgVs3uYUJRT8geT7rv" title="copy mint">copy</button></td>
+        <td>apyUSD</td>
+        <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="num" data-sort="7030064.19">$7.03M</td>
+        <td class="num" data-sort="4170803.947065331">$4.17M</td>
+        <td class="num" data-sort="0.5932810617857717">59.33%</td>
+        <td class="num" data-sort="40.180381858926964">40.18%</td>
+        <td class="num" data-sort="0.004420359564071291">0.44%</td>
+        <td class="mono dim">2026-12-04 07:38:15Z</td>
+        <td class="mono dim">2026-12-04 19:13:36Z</td>
+      </tr>
+
+      <tr>
+        <td class="mono"><a href="https://solscan.io/token/6FrrzDk5mQARGc1TDYoyVnSyRdds1t4PbtohCD6p3tgG" target="_blank" rel="noopener">6FrrzDk5mQARGc1TDYoyVnSyRdds1t4PbtohCD6p3tgG</a>
+          <button class="copy" type="button" data-mint="6FrrzDk5mQARGc1TDYoyVnSyRdds1t4PbtohCD6p3tgG" title="copy mint">copy</button></td>
+        <td>USX</td>
+        <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="num" data-sort="6021819.1039">$6.02M</td>
+        <td class="num" data-sort="2938831.906247">$2.94M</td>
+        <td class="num" data-sort="0.48803058603066984">48.80%</td>
+        <td class="num" data-sort="51.084465465997056">51.08%</td>
+        <td class="num" data-sort="0.000029551614509869397">0.00%</td>
+        <td class="mono dim">2026-12-04 07:38:21Z</td>
+        <td class="mono dim">2026-12-04 19:13:19Z</td>
+      </tr>
+
+      <tr>
+        <td class="mono"><a href="https://solscan.io/token/A1KLoBrKBde8Ty9qtNQUtq3C2ortoC3u7twggz7sEto6" target="_blank" rel="noopener">A1KLoBrKBde8Ty9qtNQUtq3C2ortoC3u7twggz7sEto6</a>
+          <button class="copy" type="button" data-mint="A1KLoBrKBde8Ty9qtNQUtq3C2ortoC3u7twggz7sEto6" title="copy mint">copy</button></td>
+        <td>USDY</td>
+        <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="num" data-sort="2932957.1375">$2.93M</td>
+        <td class="num" data-sort="2109508.615462">$2.11M</td>
+        <td class="num" data-sort="0.7192429062431193">71.92%</td>
+        <td class="num" data-sort="27.827094737262016">27.83%</td>
+        <td class="num" data-sort="0.003172577923118085">0.32%</td>
+        <td class="mono dim">2026-12-04 07:38:24Z</td>
+        <td class="mono dim">2026-12-04 19:13:12Z</td>
+      </tr>
+
+      <tr>
+        <td class="mono"><a href="https://solscan.io/token/9ckR7pPPvyPadACDTzLwK2ZAEeUJ3qGSnzPs8bVaHrSy" target="_blank" rel="noopener">9ckR7pPPvyPadACDTzLwK2ZAEeUJ3qGSnzPs8bVaHrSy</a>
+          <button class="copy" type="button" data-mint="9ckR7pPPvyPadACDTzLwK2ZAEeUJ3qGSnzPs8bVaHrSy" title="copy mint">copy</button></td>
+        <td>USDu</td>
+        <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="num" data-sort="2604644.7146">$2.60M</td>
+        <td class="num" data-sort="942459.324785">$942.46K</td>
+        <td class="num" data-sort="0.3618379579764433">36.18%</td>
+        <td class="num" data-sort="63.595940037946384">63.60%</td>
+        <td class="num" data-sort="0.00015610464078789023">0.02%</td>
+        <td class="mono dim">2026-12-04 07:38:27Z</td>
+        <td class="mono dim">2026-12-04 19:13:06Z</td>
+      </tr>
+
+      <tr>
+        <td class="mono"><a href="https://solscan.io/token/2Wu1g2ft7qZHfTpfzP3wLdfPeV1is4EwQ3CXBfRYAciD" target="_blank" rel="noopener">2Wu1g2ft7qZHfTpfzP3wLdfPeV1is4EwQ3CXBfRYAciD</a>
+          <button class="copy" type="button" data-mint="2Wu1g2ft7qZHfTpfzP3wLdfPeV1is4EwQ3CXBfRYAciD" title="copy mint">copy</button></td>
+        <td>GOHOME</td>
+        <td class="mono"><span class="tag UNBACKED_LIQUIDITY">UNBACKED_LIQUIDITY</span></td>
+        <td class="num" data-sort="335533.59">$335.53K</td>
+        <td class="num" data-sort="81.71371326085">$81.71</td>
+        <td class="num" data-sort="0.00024353363030166366">0.0244%</td>
+        <td class="num" data-sort="47.74351498566007">47.74%</td>
+        <td class="num" data-sort="0.003334272195323932">0.33%</td>
+        <td class="mono dim">2026-12-04 07:59:40Z</td>
+        <td class="mono dim">2026-12-04 19:13:04Z</td>
+      </tr>
+
+      <tr>
+        <td class="mono"><a href="https://solscan.io/token/DuEy8wWrzCUun5ZbbG9hkVqXqqicpTQw8gB7nEAzpCHQ" target="_blank" rel="noopener">DuEy8wWrzCUun5ZbbG9hkVqXqqicpTQw8gB7nEAzpCHQ</a>
+          <button class="copy" type="button" data-mint="DuEy8wWrzCUun5ZbbG9hkVqXqqicpTQw8gB7nEAzpCHQ" title="copy mint">copy</button></td>
+        <td>FLUID</td>
+        <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="num" data-sort="242187.0334">$242.19K</td>
+        <td class="num" data-sort="87523.39804937411">$87.52K</td>
+        <td class="num" data-sort="0.36138763013302644">36.14%</td>
+        <td class="num" data-sort="63.80147912606732">63.80%</td>
+        <td class="num" data-sort="0">0.00%</td>
+        <td class="mono dim">2026-12-04 07:59:53Z</td>
+        <td class="mono dim">2026-12-04 19:12:47Z</td>
+      </tr>
+
+      <tr>
+        <td class="mono"><a href="https://solscan.io/token/Grass7B4RdKfBCjTKgSqnXkqjwiGvQyFbuSCUJr3XXjs" target="_blank" rel="noopener">Grass7B4RdKfBCjTKgSqnXkqjwiGvQyFbuSCUJr3XXjs</a>
+          <button class="copy" type="button" data-mint="Grass7B4RdKfBCjTKgSqnXkqjwiGvQyFbuSCUJr3XXjs" title="copy mint">copy</button></td>
+        <td>GRASS</td>
+        <td class="mono"><span class="tag THIN">THIN</span></td>
+        <td class="num" data-sort="223855.2906">$223.86K</td>
+        <td class="num" data-sort="14372.20681916634">$14.37K</td>
+        <td class="num" data-sort="0.06420311434518465">6.42%</td>
+        <td class="num" data-sort="93.54977804546022">93.55%</td>
+        <td class="num" data-sort="0.0009386749798622196">0.09%</td>
+        <td class="mono dim">2026-12-04 07:38:30Z</td>
+        <td class="mono dim">2026-12-04 19:12:40Z</td>
+      </tr>
+
+      <tr>
+        <td class="mono"><a href="https://solscan.io/token/7dUKUopcNWW6CcU4eRxCHh1uiMh32zDrmGf6ufqhxann" target="_blank" rel="noopener">7dUKUopcNWW6CcU4eRxCHh1uiMh32zDrmGf6ufqhxann</a>
+          <button class="copy" type="button" data-mint="7dUKUopcNWW6CcU4eRxCHh1uiMh32zDrmGf6ufqhxann" title="copy mint">copy</button></td>
+        <td>BabyDoge</td>
+        <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="num" data-sort="122460.6636">$122.46K</td>
+        <td class="num" data-sort="60877.6097846571">$60.88K</td>
+        <td class="num" data-sort="0.49711971171008007">49.71%</td>
+        <td class="num" data-sort="50.07307989873928">50.07%</td>
+        <td class="num" data-sort="0.009255668426894702">0.93%</td>
+        <td class="mono dim">2026-12-04 08:00:15Z</td>
+        <td class="mono dim">2026-12-04 19:12:35Z</td>
+      </tr>
+
+      <tr>
+        <td class="mono"><a href="https://solscan.io/token/5aLhp9VnUEKcsdtkfsf2DUgpJfomx7GmYVny24dHUZoB" target="_blank" rel="noopener">5aLhp9VnUEKcsdtkfsf2DUgpJfomx7GmYVny24dHUZoB</a>
+          <button class="copy" type="button" data-mint="5aLhp9VnUEKcsdtkfsf2DUgpJfomx7GmYVny24dHUZoB" title="copy mint">copy</button></td>
+        <td>XAUM</td>
+        <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="num" data-sort="129196.86">$129.20K</td>
+        <td class="num" data-sort="44297.495542">$44.30K</td>
+        <td class="num" data-sort="0.3428682054811549">34.29%</td>
+        <td class="num" data-sort="65.7131273249853">65.71%</td>
+        <td class="num" data-sort="0.0010643960504448091">0.11%</td>
+        <td class="mono dim">2026-12-04 07:38:33Z</td>
+        <td class="mono dim">2026-12-04 19:12:26Z</td>
+      </tr>
+
+      <tr>
+        <td class="mono"><a href="https://solscan.io/token/UNTyTuyNPhLufn4K4SMsW6BxbvfYEMgQ4qUT9orPapp" target="_blank" rel="noopener">UNTyTuyNPhLufn4K4SMsW6BxbvfYEMgQ4qUT9orPapp</a>
+          <button class="copy" type="button" data-mint="UNTyTuyNPhLufn4K4SMsW6BxbvfYEMgQ4qUT9orPapp" title="copy mint">copy</button></td>
+        <td>UNT</td>
+        <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="num" data-sort="86091.5479">$86.09K</td>
+        <td class="num" data-sort="43136.00517581688">$43.14K</td>
+        <td class="num" data-sort="0.5010480846031679">50.10%</td>
+        <td class="num" data-sort="49.83519846165631">49.84%</td>
+        <td class="num" data-sort="1">100.00%</td>
+        <td class="mono dim">2026-12-04 07:38:46Z</td>
+        <td class="mono dim">2026-12-04 19:12:20Z</td>
+      </tr>
+
+      <tr>
+        <td class="mono"><a href="https://solscan.io/token/MangoCzJ36AjZyKwVj3VnYU4GTonjfVEnJmvvWaxLac" target="_blank" rel="noopener">MangoCzJ36AjZyKwVj3VnYU4GTonjfVEnJmvvWaxLac</a>
+          <button class="copy" type="button" data-mint="MangoCzJ36AjZyKwVj3VnYU4GTonjfVEnJmvvWaxLac" title="copy mint">copy</button></td>
+        <td>MNGO</td>
+        <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="num" data-sort="44346.2391">$44.35K</td>
+        <td class="num" data-sort="21981.137698">$21.98K</td>
+        <td class="num" data-sort="0.4956708425360021">49.57%</td>
+        <td class="num" data-sort="49.9781655877904">49.98%</td>
+        <td class="num" data-sort="0.004102438305527545">0.41%</td>
+        <td class="mono dim">2026-12-04 07:38:58Z</td>
+        <td class="mono dim">2026-12-04 19:12:12Z</td>
+      </tr>
+
+      <tr>
+        <td class="mono"><a href="https://solscan.io/token/6eftxVbSAunVEoxUWdGhPdxg5UdsJ8Wkwy5w5YFuxouw" target="_blank" rel="noopener">6eftxVbSAunVEoxUWdGhPdxg5UdsJ8Wkwy5w5YFuxouw</a>
+          <button class="copy" type="button" data-mint="6eftxVbSAunVEoxUWdGhPdxg5UdsJ8Wkwy5w5YFuxouw" title="copy mint">copy</button></td>
+        <td>CHZ</td>
+        <td class="mono"><span class="tag UNBACKED_LIQUIDITY">UNBACKED_LIQUIDITY</span></td>
+        <td class="num" data-sort="38908.8">$38.91K</td>
+        <td class="num" data-sort="128.645749">$128.65</td>
+        <td class="num" data-sort="0.003306340699276256">0.3306%</td>
+        <td class="num" data-sort="99.66911224601648">99.67%</td>
+        <td class="num" data-sort="0.004596564709089376">0.46%</td>
+        <td class="mono dim">2026-12-04 07:39:14Z</td>
+        <td class="mono dim">2026-12-04 19:12:06Z</td>
+      </tr>
+
+      <tr>
+        <td class="mono"><a href="https://solscan.io/token/GAehkgN1ZDNvavX81FmzCcwRnzekKMkSyUNq8WkMsjX1" target="_blank" rel="noopener">GAehkgN1ZDNvavX81FmzCcwRnzekKMkSyUNq8WkMsjX1</a>
+          <button class="copy" type="button" data-mint="GAehkgN1ZDNvavX81FmzCcwRnzekKMkSyUNq8WkMsjX1" title="copy mint">copy</button></td>
+        <td>SWOP</td>
+        <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="num" data-sort="26891.94">$26.89K</td>
+        <td class="num" data-sort="13443.125682">$13.44K</td>
+        <td class="num" data-sort="0.49989423158016866">49.99%</td>
+        <td class="num" data-sort="50.00723228797887">50.01%</td>
+        <td class="num" data-sort="1">100.00%</td>
+        <td class="mono dim">2026-12-04 08:01:24Z</td>
+        <td class="mono dim">2026-12-04 19:11:57Z</td>
+      </tr>
+
+      <tr>
+        <td class="mono"><a href="https://solscan.io/token/ENGkoidj2jNs73A7GZuseVmnkRg6EVF9tDtViwPz8o85" target="_blank" rel="noopener">ENGkoidj2jNs73A7GZuseVmnkRg6EVF9tDtViwPz8o85</a>
+          <button class="copy" type="button" data-mint="ENGkoidj2jNs73A7GZuseVmnkRg6EVF9tDtViwPz8o85" title="copy mint">copy</button></td>
+        <td>BCH </td>
+        <td class="mono"><span class="tag FAKE_LIQUIDITY">FAKE_LIQUIDITY</span></td>
+        <td class="num" data-sort="1853957258.1745">$1.85B</td>
+        <td class="num" data-sort="0.0000009934642994386467">$0.0000</td>
+        <td class="num" data-sort="0.0000000000000005358614903651348">5.359e-14%</td>
+        <td class="num" data-sort="99.99949908098208">100.00%</td>
+        <td class="num" data-sort="1">100.00%</td>
+        <td class="mono dim">2026-12-04 16:09:17Z</td>
+        <td class="mono dim">2026-12-04 19:11:50Z</td>
+      </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+<footer>
+  <p>LIQPROOF reports on-chain measurements only. It does not issue investment advice or legal conclusions.</p>
+  <p>Read-only on-chain measurements. No gas, no paid APIs, no chain mutation.</p>
+</footer>
+<script>
+(function () {
+  var table = document.getElementById('tokens');
+  if (!table) return;
+  var tbody = table.tBodies[0];
+  var headers = table.querySelectorAll('thead th');
+  var current = { index: -1, asc: true };
+
+  function cellValue(row, index) {
+    var cell = row.cells[index];
+    if (!cell) return '';
+    var sort = cell.getAttribute('data-sort');
+    if (sort !== null && sort !== '') return sort;
+    return (cell.textContent || '').trim();
+  }
+
+  function compare(a, b, index, type) {
+    if (type === 'num') {
+      var x = parseFloat(cellValue(a, index));
+      var y = parseFloat(cellValue(b, index));
+      if (isNaN(x)) x = -Infinity;
+      if (isNaN(y)) y = -Infinity;
+      return x - y;
+    }
+    return cellValue(a, index).localeCompare(cellValue(b, index));
+  }
+
+  headers.forEach(function (th, index) {
+    th.addEventListener('click', function () {
+      var type = th.getAttribute('data-type') || 'text';
+      if (current.index === index) {
+        current.asc = !current.asc;
+      } else {
+        current.index = index;
+        current.asc = true;
+      }
+      headers.forEach(function (other) { other.classList.remove('asc', 'desc'); });
+      th.classList.add(current.asc ? 'asc' : 'desc');
+
+      var rows = Array.prototype.slice.call(tbody.rows);
+      rows.sort(function (a, b) {
+        var r = compare(a, b, index, type);
+        return current.asc ? r : -r;
+      });
+      rows.forEach(function (row) { tbody.appendChild(row); });
+    });
+  });
+
+  document.addEventListener('click', function (event) {
+    var target = event.target;
+    if (!target || !target.classList || !target.classList.contains('copy')) return;
+    var mint = target.getAttribute('data-mint');
+    if (!mint) return;
+    var done = function () {
+      target.textContent = 'copied';
+      target.classList.add('ok');
+      setTimeout(function () {
+        target.textContent = 'copy';
+        target.classList.remove('ok');
+      }, 1200);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(mint).then(done, function () {});
+    } else {
+      var area = document.createElement('textarea');
+      area.value = mint;
+      document.body.appendChild(area);
+      area.select();
+      try { document.execCommand('copy'); done(); } catch (e) {}
+      document.body.removeChild(area);
+    }
+  });
+})();
+</script>
+</body>
+</html>

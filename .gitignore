@@ -1,0 +1,46 @@
+# ── dependencies ────────────────────────────────────────────────────────────
+node_modules/
+
+# ── build output ────────────────────────────────────────────────────────────
+# `dist/` is compiled in CI (and by `npm run build`) — never committed.
+dist/
+
+# ── local state ─────────────────────────────────────────────────────────────
+# The HTTP cache and the sqlite store. Both are regenerable and both are
+# machine-local; the cache is restored in CI through actions/cache.
+.liqproof/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# ── regenerable large datasets ──────────────────────────────────────────────
+# The operator registry is a 2.4 MB scan of 9,053 mints. Regenerate it with
+#   node scripts/operator-sweep.mjs
+# and it will be at least as fresh as the code that reads it.
+data/operator-registry.json
+
+# ── the local survival timeline ─────────────────────────────────────────────
+# This one grows without bound and is rebuilt from data/snapshots/.
+data/survival-timeline.json
+
+# ── one-off investigation scripts ───────────────────────────────────────────
+# 73 throwaway probes kept locally for provenance. See scripts/attic/README.md.
+scripts/attic/
+
+# ── noise ───────────────────────────────────────────────────────────────────
+*.log
+*.tgz
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# ── kept, explicitly ────────────────────────────────────────────────────────
+# src/            the engine
+# out/            the receipts, the dataset and the dashboard (GitHub Pages)
+# bugs/           the four bug-bounty reports and their evidence bundles
+# data/           the impersonation datasets and the dated snapshots
+# docs/           x402 pricing, MCP registry, outreach emails, llms.txt
+# deploy/         wrangler.toml for the Cloudflare Worker
+# .github/        the CI and Pages workflows

@@ -1,0 +1,32 @@
+# LIQPROOF
+
+> On-chain liquidity receipts for Solana. Read-only, $0 infrastructure, no
+> gas, no paid APIs, no chain mutation.
+
+For any Solana mint, LIQPROOF compares what the market **claimed** against
+what is **actually deposited** in the pool vault, read directly from the
+chain, and issues a receipt with the evidence attached.
+
+- **API:** `GET https://liqproof.example.workers.dev/receipt/{mint}`
+  (add `?format=md` for markdown). `GET /health`, `GET /openapi.json`.
+- **MCP:** `https://liqproof.example.workers.dev/mcp` (streamable HTTP),
+  or `npx -y liqproof mcp` (stdio). Tools: `verify_token`,
+  `liquidity_timeline`, `find_fake_liquidity`, `survival_stats`.
+- **CLI:** `npm i -g liqproof` → `liqproof receipt <mint>`,
+  `liqproof serve`, `liqproof x402 <mint>`.
+- **Price:** free tier 25 receipts/day per client. Then USDC on Solana over
+  x402 v2: $0.25 receipt, $2.00 receipt+timeline, $5.00 batch (30 mints),
+  $25.00 dataset snapshot.
+- **Metric:** `coverage = deposited USD / claimed USD`. Honest pools land at
+  25–75%; the traps we have measured land at 0.00002%.
+
+Verdicts: `FAKE_LIQUIDITY`, `UNBACKED_LIQUIDITY`, `NO_DEPTH`, `DRAINED`,
+`THIN`, `CONSISTENT`, `NO_ROUTE`, `UNKNOWN`.
+
+The server verifies payments through a free x402 facilitator's `/verify`
+endpoint only. It never calls `/settle`, never holds a wallet and never
+submits anything to a chain.
+
+Details: [pricing](https://github.com/liqproof/liqproof/blob/main/docs/x402-pricing.md)
+· [MCP registry entry](https://github.com/liqproof/liqproof/blob/main/docs/mcp-registry.md)
+· [repository](https://github.com/liqproof/liqproof)

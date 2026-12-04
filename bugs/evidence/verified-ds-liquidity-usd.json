@@ -1,0 +1,1197 @@
+{
+  "slug": "verified-ds-liquidity-usd",
+  "title": "DexScreener liquidity.usd vs the real quote-side balance, for every verified mint",
+  "generatedAt": "2026-12-04T19:54:51.453Z",
+  "tool": {
+    "name": "LIQPROOF",
+    "version": "0.1.0",
+    "command": "node bugs/collect-ds-aggregate.mjs"
+  },
+  "method": {
+    "claim": "GET https://api.dexscreener.com/tokens/v1/solana/{mint} -> pairs[].liquidity.usd (cross-checked against GET /latest/dex/pairs/solana/{pool})",
+    "truth": "JSON-RPC getTokenAccountsByOwner(pool, {programId: Tokenkeg…}) on Solana mainnet, then the SPL balance of the quote vault.",
+    "note": "Read-only. No key, no account, no signature, no paid API."
+  },
+  "usdcMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+  "usdtMint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+  "totals": {
+    "tokens": 16,
+    "mintsWithADexScreenerPair": 15,
+    "dexscreenerLiquidityUsd": 30085143588.74,
+    "realDepositedUsd": 165.831881,
+    "overstatement": 181419540.12292728,
+    "coverage": 5.5120854088948434e-9
+  },
+  "rows": [
+    {
+      "mint": "7ZBzZ6f1i65RzzQ3iJtQWuDXxh3WNgsmT4rVWxkrtA8w",
+      "name": "Tether  ",
+      "symbol": "USDT  ",
+      "canonicalName": "Tether",
+      "canonicalMint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+      "proof": "https://www.coingecko.com/en/coins/tether",
+      "pool": "286pzEkNXKjipszXtdjPm62qvDw74Dz8wCjPUEHPpwSF",
+      "dexscreener": {
+        "tokenEndpoint": "https://api.dexscreener.com/tokens/v1/solana/7ZBzZ6f1i65RzzQ3iJtQWuDXxh3WNgsmT4rVWxkrtA8w",
+        "tokenEndpointHttpStatus": 200,
+        "tokenEndpointPairCount": 0,
+        "poolListed": false,
+        "pool": null,
+        "pairEndpoint": "https://api.dexscreener.com/latest/dex/pairs/solana/286pzEkNXKjipszXtdjPm62qvDw74Dz8wCjPUEHPpwSF",
+        "pairEndpointHttpStatus": 200,
+        "pairEndpointListed": false,
+        "pairEndpointLiquidityUsd": null,
+        "claimUsd": 0
+      },
+      "onChain": {
+        "tokenAccountsInPool": [
+          {
+            "address": "6bPGNNbjQNNLtHPm5nmz382oZ77ELhiS5JVBtVWRp4Xc",
+            "mint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+            "uiAmount": 14.68188,
+            "decimals": 6,
+            "amountRaw": "14681880"
+          },
+          {
+            "address": "92j4xt5hCynvSaseKzVXWxHKVJdFFWXgZgvF9AEBTR5U",
+            "mint": "7ZBzZ6f1i65RzzQ3iJtQWuDXxh3WNgsmT4rVWxkrtA8w",
+            "uiAmount": 5757208139.780421,
+            "decimals": 6,
+            "amountRaw": "5757208139780421"
+          }
+        ],
+        "baseVault": {
+          "address": "92j4xt5hCynvSaseKzVXWxHKVJdFFWXgZgvF9AEBTR5U",
+          "mint": "7ZBzZ6f1i65RzzQ3iJtQWuDXxh3WNgsmT4rVWxkrtA8w",
+          "uiAmount": 5757208139.780421,
+          "decimals": 6,
+          "amountRaw": "5757208139780421"
+        },
+        "quoteVault": {
+          "address": "6bPGNNbjQNNLtHPm5nmz382oZ77ELhiS5JVBtVWRp4Xc",
+          "mint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+          "uiAmount": 14.68188,
+          "decimals": 6,
+          "amountRaw": "14681880"
+        },
+        "quoteMint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+        "quoteSymbol": "USDT",
+        "realQuoteUsd": 14.68188
+      },
+      "ratio": 0,
+      "coverage": null,
+      "receiptVerdict": "FAKE_LIQUIDITY",
+      "receiptDeposited": 14.62437216443117
+    },
+    {
+      "mint": "83kw8RbTvD3192wYPfb9D3msgV2ABoEnD4hEZrUDyyVh",
+      "name": "Aave",
+      "symbol": "AAVE",
+      "canonicalName": "Aave",
+      "canonicalMint": "AavE1kKKnesPw4MuRJmJ9jZs9QzEE8CPxQ3ViczUDfc1",
+      "proof": "https://www.coingecko.com/en/coins/aave",
+      "pool": "BXsWsZe4VUquBNbL3q765Ya8quJyN8Ehqmeb8EJ1ctUp",
+      "dexscreener": {
+        "tokenEndpoint": "https://api.dexscreener.com/tokens/v1/solana/83kw8RbTvD3192wYPfb9D3msgV2ABoEnD4hEZrUDyyVh",
+        "tokenEndpointHttpStatus": 200,
+        "tokenEndpointPairCount": 1,
+        "poolListed": true,
+        "pool": {
+          "pairAddress": "BXsWsZe4VUquBNbL3q765Ya8quJyN8Ehqmeb8EJ1ctUp",
+          "dexId": "raydium",
+          "labels": [
+            "CLMM"
+          ],
+          "url": "https://dexscreener.com/solana/bxswsze4vuqubnbl3q765ya8qujyn8ehqmeb8ej1ctup",
+          "liquidityUsd": 3317523013.26,
+          "liquidityBase": 20997992,
+          "liquidityQuote": 20.2522,
+          "priceUsd": 157.99,
+          "volume24hUsd": 167251.44,
+          "baseToken": "83kw8RbTvD3192wYPfb9D3msgV2ABoEnD4hEZrUDyyVh",
+          "quoteToken": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+        },
+        "pairEndpoint": "https://api.dexscreener.com/latest/dex/pairs/solana/BXsWsZe4VUquBNbL3q765Ya8quJyN8Ehqmeb8EJ1ctUp",
+        "pairEndpointHttpStatus": 200,
+        "pairEndpointListed": true,
+        "pairEndpointLiquidityUsd": 3317523013.26,
+        "claimUsd": 3317523013.26
+      },
+      "onChain": {
+        "tokenAccountsInPool": [
+          {
+            "address": "BxFizcGrgUFM2dynMDNmwXAmMN9XoN85xN8zFF9JvfJE",
+            "mint": "83kw8RbTvD3192wYPfb9D3msgV2ABoEnD4hEZrUDyyVh",
+            "uiAmount": 20997992.12589,
+            "decimals": 6,
+            "amountRaw": "20997992125890"
+          },
+          {
+            "address": "EMbp2uRMJQxbk6HHFGSc2sQepy3rx3p4uUSPXjVYKZk8",
+            "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "uiAmount": 20.252256,
+            "decimals": 6,
+            "amountRaw": "20252256"
+          }
+        ],
+        "baseVault": {
+          "address": "BxFizcGrgUFM2dynMDNmwXAmMN9XoN85xN8zFF9JvfJE",
+          "mint": "83kw8RbTvD3192wYPfb9D3msgV2ABoEnD4hEZrUDyyVh",
+          "uiAmount": 20997992.12589,
+          "decimals": 6,
+          "amountRaw": "20997992125890"
+        },
+        "quoteVault": {
+          "address": "EMbp2uRMJQxbk6HHFGSc2sQepy3rx3p4uUSPXjVYKZk8",
+          "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+          "uiAmount": 20.252256,
+          "decimals": 6,
+          "amountRaw": "20252256"
+        },
+        "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "quoteSymbol": "USDC",
+        "realQuoteUsd": 20.252256
+      },
+      "ratio": 163810047.29843432,
+      "coverage": 6.104631654114405e-9,
+      "receiptVerdict": "FAKE_LIQUIDITY",
+      "receiptDeposited": 20.252256
+    },
+    {
+      "mint": "9SuoKpshLWiuDj1rgnLvMJGtPi1TrD4CYgRQgCpTuxF5",
+      "name": "PayPal USD",
+      "symbol": "PYUSD",
+      "canonicalName": "PayPal USD",
+      "canonicalMint": "2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo",
+      "proof": "https://www.coingecko.com/en/coins/paypal-usd",
+      "pool": "4cTJdTayuxa81zCAzLCoTRvvVFmcs8Sj1MiFK1KTMDhf",
+      "dexscreener": {
+        "tokenEndpoint": "https://api.dexscreener.com/tokens/v1/solana/9SuoKpshLWiuDj1rgnLvMJGtPi1TrD4CYgRQgCpTuxF5",
+        "tokenEndpointHttpStatus": 200,
+        "tokenEndpointPairCount": 1,
+        "poolListed": true,
+        "pool": {
+          "pairAddress": "4cTJdTayuxa81zCAzLCoTRvvVFmcs8Sj1MiFK1KTMDhf",
+          "dexId": "raydium",
+          "labels": [
+            "CLMM"
+          ],
+          "url": "https://dexscreener.com/solana/4ctjdtayuxa81zcazlcotrvvvfmcs8sj1mifk1ktmdhf",
+          "liquidityUsd": 2790829656.68,
+          "liquidityBase": 2791666987,
+          "liquidityQuote": 1.8955,
+          "priceUsd": 0.9997,
+          "volume24hUsd": 53.97,
+          "baseToken": "9SuoKpshLWiuDj1rgnLvMJGtPi1TrD4CYgRQgCpTuxF5",
+          "quoteToken": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+        },
+        "pairEndpoint": "https://api.dexscreener.com/latest/dex/pairs/solana/4cTJdTayuxa81zCAzLCoTRvvVFmcs8Sj1MiFK1KTMDhf",
+        "pairEndpointHttpStatus": 200,
+        "pairEndpointListed": true,
+        "pairEndpointLiquidityUsd": 2790829656.68,
+        "claimUsd": 2790829656.68
+      },
+      "onChain": {
+        "tokenAccountsInPool": [
+          {
+            "address": "WwsZrsskuTdFKJd7FXbgfWXehMTYTbLDLY1FnYDKnaw",
+            "mint": "9SuoKpshLWiuDj1rgnLvMJGtPi1TrD4CYgRQgCpTuxF5",
+            "uiAmount": 2791666987.299322,
+            "decimals": 6,
+            "amountRaw": "2791666987299322"
+          },
+          {
+            "address": "DYmpTmAAJzbhUs6A7fWfkoAgyfgxhXMFduzri4jVWw5k",
+            "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "uiAmount": 1.895549,
+            "decimals": 6,
+            "amountRaw": "1895549"
+          }
+        ],
+        "baseVault": {
+          "address": "WwsZrsskuTdFKJd7FXbgfWXehMTYTbLDLY1FnYDKnaw",
+          "mint": "9SuoKpshLWiuDj1rgnLvMJGtPi1TrD4CYgRQgCpTuxF5",
+          "uiAmount": 2791666987.299322,
+          "decimals": 6,
+          "amountRaw": "2791666987299322"
+        },
+        "quoteVault": {
+          "address": "DYmpTmAAJzbhUs6A7fWfkoAgyfgxhXMFduzri4jVWw5k",
+          "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+          "uiAmount": 1.895549,
+          "decimals": 6,
+          "amountRaw": "1895549"
+        },
+        "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "quoteSymbol": "USDC",
+        "realQuoteUsd": 1.895549
+      },
+      "ratio": 1472306786.4138567,
+      "coverage": 6.792062695273795e-10,
+      "receiptVerdict": "FAKE_LIQUIDITY",
+      "receiptDeposited": 1.895549
+    },
+    {
+      "mint": "DQEV6m1mtJvk9197YQanUVP5xsgDRKpYRFXhvrSSp96h",
+      "name": "Aave",
+      "symbol": "AAVE",
+      "canonicalName": "Aave",
+      "canonicalMint": "AavE1kKKnesPw4MuRJmJ9jZs9QzEE8CPxQ3ViczUDfc1",
+      "proof": "https://www.coingecko.com/en/coins/aave",
+      "pool": "JDQE5EyDAzwTc5XkqND227da7sXnn4LaGqREhRb7gTNM",
+      "dexscreener": {
+        "tokenEndpoint": "https://api.dexscreener.com/tokens/v1/solana/DQEV6m1mtJvk9197YQanUVP5xsgDRKpYRFXhvrSSp96h",
+        "tokenEndpointHttpStatus": 200,
+        "tokenEndpointPairCount": 1,
+        "poolListed": true,
+        "pool": {
+          "pairAddress": "JDQE5EyDAzwTc5XkqND227da7sXnn4LaGqREhRb7gTNM",
+          "dexId": "raydium",
+          "labels": [
+            "CLMM"
+          ],
+          "url": "https://dexscreener.com/solana/jdqe5eydazwtc5xkqnd227da7sxnn4lagqrehrb7gtnm",
+          "liquidityUsd": 2668263605.94,
+          "liquidityBase": 20997963,
+          "liquidityQuote": 8.3477,
+          "priceUsd": 127.072,
+          "volume24hUsd": 53.97,
+          "baseToken": "DQEV6m1mtJvk9197YQanUVP5xsgDRKpYRFXhvrSSp96h",
+          "quoteToken": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+        },
+        "pairEndpoint": "https://api.dexscreener.com/latest/dex/pairs/solana/JDQE5EyDAzwTc5XkqND227da7sXnn4LaGqREhRb7gTNM",
+        "pairEndpointHttpStatus": 200,
+        "pairEndpointListed": true,
+        "pairEndpointLiquidityUsd": 2668263605.94,
+        "claimUsd": 2668263605.94
+      },
+      "onChain": {
+        "tokenAccountsInPool": [
+          {
+            "address": "7MipjuLbwPRtcBRTtgDnqvdNi3C64sGTDQ6gjq7pP1G1",
+            "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "uiAmount": 8.347711,
+            "decimals": 6,
+            "amountRaw": "8347711"
+          },
+          {
+            "address": "AGfVAk41y3R3CanqsNiZTTuiNansUiBpHTY9GMFcYycJ",
+            "mint": "DQEV6m1mtJvk9197YQanUVP5xsgDRKpYRFXhvrSSp96h",
+            "uiAmount": 20997963.053616,
+            "decimals": 6,
+            "amountRaw": "20997963053616"
+          }
+        ],
+        "baseVault": {
+          "address": "AGfVAk41y3R3CanqsNiZTTuiNansUiBpHTY9GMFcYycJ",
+          "mint": "DQEV6m1mtJvk9197YQanUVP5xsgDRKpYRFXhvrSSp96h",
+          "uiAmount": 20997963.053616,
+          "decimals": 6,
+          "amountRaw": "20997963053616"
+        },
+        "quoteVault": {
+          "address": "7MipjuLbwPRtcBRTtgDnqvdNi3C64sGTDQ6gjq7pP1G1",
+          "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+          "uiAmount": 8.347711,
+          "decimals": 6,
+          "amountRaw": "8347711"
+        },
+        "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "quoteSymbol": "USDC",
+        "realQuoteUsd": 8.347711
+      },
+      "ratio": 319640151.1671882,
+      "coverage": 3.128518104964068e-9,
+      "receiptVerdict": "FAKE_LIQUIDITY",
+      "receiptDeposited": 8.347711
+    },
+    {
+      "mint": "2Syibr4EcKieM4f717yzSLMS92iJZYL4mYhAW5anxRZK",
+      "name": "PancakeSwap",
+      "symbol": "CAKE",
+      "canonicalName": "PancakeSwap",
+      "canonicalMint": "4qQeZ5LwSz6HuupUu8jCtgXyW1mYQcNbFAW1sWZp89HL",
+      "proof": "https://www.coingecko.com/en/coins/pancakeswap-token",
+      "pool": "3Wt1bEBuWVLDpmMh46KFdBMC7SwnHerNi5XuY3nqH5qy",
+      "dexscreener": {
+        "tokenEndpoint": "https://api.dexscreener.com/tokens/v1/solana/2Syibr4EcKieM4f717yzSLMS92iJZYL4mYhAW5anxRZK",
+        "tokenEndpointHttpStatus": 200,
+        "tokenEndpointPairCount": 1,
+        "poolListed": true,
+        "pool": {
+          "pairAddress": "3Wt1bEBuWVLDpmMh46KFdBMC7SwnHerNi5XuY3nqH5qy",
+          "dexId": "raydium",
+          "labels": [
+            "CLMM"
+          ],
+          "url": "https://dexscreener.com/solana/3wt1bebuwvldpmmh46kfdbmc7swnherni5xuy3nqh5qy",
+          "liquidityUsd": 2549840210.16,
+          "liquidityBase": 999877501,
+          "liquidityQuote": 18.4926,
+          "priceUsd": 2.55,
+          "volume24hUsd": 167251.44,
+          "baseToken": "2Syibr4EcKieM4f717yzSLMS92iJZYL4mYhAW5anxRZK",
+          "quoteToken": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+        },
+        "pairEndpoint": "https://api.dexscreener.com/latest/dex/pairs/solana/3Wt1bEBuWVLDpmMh46KFdBMC7SwnHerNi5XuY3nqH5qy",
+        "pairEndpointHttpStatus": 200,
+        "pairEndpointListed": true,
+        "pairEndpointLiquidityUsd": 2549840210.16,
+        "claimUsd": 2549840210.16
+      },
+      "onChain": {
+        "tokenAccountsInPool": [
+          {
+            "address": "F7BnvNpAGH8tCuuYYZoQAoohEC9shB7YTPKTnjsAh4E4",
+            "mint": "2Syibr4EcKieM4f717yzSLMS92iJZYL4mYhAW5anxRZK",
+            "uiAmount": 999877501.142593,
+            "decimals": 6,
+            "amountRaw": "999877501142593"
+          },
+          {
+            "address": "HCVK29CdePpfbQNy3MLc32LcWk1C54JWQzQ1mSbBbLqL",
+            "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "uiAmount": 18.492635,
+            "decimals": 6,
+            "amountRaw": "18492635"
+          }
+        ],
+        "baseVault": {
+          "address": "F7BnvNpAGH8tCuuYYZoQAoohEC9shB7YTPKTnjsAh4E4",
+          "mint": "2Syibr4EcKieM4f717yzSLMS92iJZYL4mYhAW5anxRZK",
+          "uiAmount": 999877501.142593,
+          "decimals": 6,
+          "amountRaw": "999877501142593"
+        },
+        "quoteVault": {
+          "address": "HCVK29CdePpfbQNy3MLc32LcWk1C54JWQzQ1mSbBbLqL",
+          "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+          "uiAmount": 18.492635,
+          "decimals": 6,
+          "amountRaw": "18492635"
+        },
+        "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "quoteSymbol": "USDC",
+        "realQuoteUsd": 18.492635
+      },
+      "ratio": 137884093.3247209,
+      "coverage": 7.252468184600323e-9,
+      "receiptVerdict": "FAKE_LIQUIDITY",
+      "receiptDeposited": 18.492635
+    },
+    {
+      "mint": "PAXpQGbDdyBYbq1chTzMQ1aD7pRvZzAZqNhKPrBZab5",
+      "name": "PAX Gold",
+      "symbol": "PAXG",
+      "canonicalName": "PAX Gold",
+      "canonicalMint": "5GgRAEmv8ZxF2PR5hY72Qs5x1bnQ6UK2RbTPoqJ3wSwW",
+      "proof": "https://www.coingecko.com/en/coins/pax-gold",
+      "pool": "9uRg3iYJ51qdg4oNPGUFXeqf1xJQuEHgbmfPjrb5hNQ1",
+      "dexscreener": {
+        "tokenEndpoint": "https://api.dexscreener.com/tokens/v1/solana/PAXpQGbDdyBYbq1chTzMQ1aD7pRvZzAZqNhKPrBZab5",
+        "tokenEndpointHttpStatus": 200,
+        "tokenEndpointPairCount": 1,
+        "poolListed": true,
+        "pool": {
+          "pairAddress": "9uRg3iYJ51qdg4oNPGUFXeqf1xJQuEHgbmfPjrb5hNQ1",
+          "dexId": "raydium",
+          "labels": [
+            "CLMM"
+          ],
+          "url": "https://dexscreener.com/solana/9urg3iyj51qdg4onpgufxeqf1xjquehgbmfpjrb5hnq1",
+          "liquidityUsd": 2503955356.62,
+          "liquidityBase": 500000,
+          "liquidityQuote": 16.9286,
+          "priceUsd": 5007.91,
+          "volume24hUsd": 0.61,
+          "baseToken": "PAXpQGbDdyBYbq1chTzMQ1aD7pRvZzAZqNhKPrBZab5",
+          "quoteToken": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+        },
+        "pairEndpoint": "https://api.dexscreener.com/latest/dex/pairs/solana/9uRg3iYJ51qdg4oNPGUFXeqf1xJQuEHgbmfPjrb5hNQ1",
+        "pairEndpointHttpStatus": 200,
+        "pairEndpointListed": true,
+        "pairEndpointLiquidityUsd": 2503955356.62,
+        "claimUsd": 2503955356.62
+      },
+      "onChain": {
+        "tokenAccountsInPool": [
+          {
+            "address": "91cFpHi5ZpXD4oMwaysCkV5erwSbEJHTLjfUq1UnH1c",
+            "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "uiAmount": 16.928603,
+            "decimals": 6,
+            "amountRaw": "16928603"
+          },
+          {
+            "address": "ofTEqMdhHpo6sUM17hqMiEbmPEsYahFqviBWuBcrcSf",
+            "mint": "PAXpQGbDdyBYbq1chTzMQ1aD7pRvZzAZqNhKPrBZab5",
+            "uiAmount": 500000.004211,
+            "decimals": 6,
+            "amountRaw": "500000004211"
+          }
+        ],
+        "baseVault": {
+          "address": "ofTEqMdhHpo6sUM17hqMiEbmPEsYahFqviBWuBcrcSf",
+          "mint": "PAXpQGbDdyBYbq1chTzMQ1aD7pRvZzAZqNhKPrBZab5",
+          "uiAmount": 500000.004211,
+          "decimals": 6,
+          "amountRaw": "500000004211"
+        },
+        "quoteVault": {
+          "address": "91cFpHi5ZpXD4oMwaysCkV5erwSbEJHTLjfUq1UnH1c",
+          "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+          "uiAmount": 16.928603,
+          "decimals": 6,
+          "amountRaw": "16928603"
+        },
+        "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "quoteSymbol": "USDC",
+        "realQuoteUsd": 16.928603
+      },
+      "ratio": 147912698.7985955,
+      "coverage": 6.7607447374186886e-9,
+      "receiptVerdict": "FAKE_LIQUIDITY",
+      "receiptDeposited": 16.928603
+    },
+    {
+      "mint": "8CWSgbfBwpsEjzesgfR9trwhymkQgnWxoXZNPnbfMrfn",
+      "name": "Aave",
+      "symbol": "AAVE",
+      "canonicalName": "Aave",
+      "canonicalMint": "AavE1kKKnesPw4MuRJmJ9jZs9QzEE8CPxQ3ViczUDfc1",
+      "proof": "https://www.coingecko.com/en/coins/aave",
+      "pool": "4oFFHmRVDDgZhvamMWQMZxStfuvDrGjgTd661uQx2UyP",
+      "dexscreener": {
+        "tokenEndpoint": "https://api.dexscreener.com/tokens/v1/solana/8CWSgbfBwpsEjzesgfR9trwhymkQgnWxoXZNPnbfMrfn",
+        "tokenEndpointHttpStatus": 200,
+        "tokenEndpointPairCount": 1,
+        "poolListed": true,
+        "pool": {
+          "pairAddress": "4oFFHmRVDDgZhvamMWQMZxStfuvDrGjgTd661uQx2UyP",
+          "dexId": "raydium",
+          "labels": [
+            "CLMM"
+          ],
+          "url": "https://dexscreener.com/solana/4offhmrvddgzhvammwqmzxstfuvdrgjgtd661uqx2uyp",
+          "liquidityUsd": 2233370235.42,
+          "liquidityBase": 15998804,
+          "liquidityQuote": 5.0487,
+          "priceUsd": 139.59,
+          "volume24hUsd": 0.62,
+          "baseToken": "8CWSgbfBwpsEjzesgfR9trwhymkQgnWxoXZNPnbfMrfn",
+          "quoteToken": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+        },
+        "pairEndpoint": "https://api.dexscreener.com/latest/dex/pairs/solana/4oFFHmRVDDgZhvamMWQMZxStfuvDrGjgTd661uQx2UyP",
+        "pairEndpointHttpStatus": 200,
+        "pairEndpointListed": true,
+        "pairEndpointLiquidityUsd": 2233370235.42,
+        "claimUsd": 2233370235.42
+      },
+      "onChain": {
+        "tokenAccountsInPool": [
+          {
+            "address": "Ayf9U6k5i2qCj8h3Wxzqio7arAYzVdjUFzdDwQGwM7mw",
+            "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "uiAmount": 5.048702,
+            "decimals": 6,
+            "amountRaw": "5048702"
+          },
+          {
+            "address": "GNUZbEGQM9KrwgLCvBR5hcVs9d5pyg2jV39TSHy1tT4j",
+            "mint": "8CWSgbfBwpsEjzesgfR9trwhymkQgnWxoXZNPnbfMrfn",
+            "uiAmount": 15998804.025648,
+            "decimals": 6,
+            "amountRaw": "15998804025648"
+          }
+        ],
+        "baseVault": {
+          "address": "GNUZbEGQM9KrwgLCvBR5hcVs9d5pyg2jV39TSHy1tT4j",
+          "mint": "8CWSgbfBwpsEjzesgfR9trwhymkQgnWxoXZNPnbfMrfn",
+          "uiAmount": 15998804.025648,
+          "decimals": 6,
+          "amountRaw": "15998804025648"
+        },
+        "quoteVault": {
+          "address": "Ayf9U6k5i2qCj8h3Wxzqio7arAYzVdjUFzdDwQGwM7mw",
+          "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+          "uiAmount": 5.048702,
+          "decimals": 6,
+          "amountRaw": "5048702"
+        },
+        "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "quoteSymbol": "USDC",
+        "realQuoteUsd": 5.048702
+      },
+      "ratio": 442365232.7707201,
+      "coverage": 2.260575483603397e-9,
+      "receiptVerdict": "FAKE_LIQUIDITY",
+      "receiptDeposited": 5.048702
+    },
+    {
+      "mint": "F6edeQG8x2p5k1SWMRBoxpdLc5HvBj8Sv1n1DBbTnmR5",
+      "name": "Aave",
+      "symbol": "AAVE",
+      "canonicalName": "Aave",
+      "canonicalMint": "AavE1kKKnesPw4MuRJmJ9jZs9QzEE8CPxQ3ViczUDfc1",
+      "proof": "https://www.coingecko.com/en/coins/aave",
+      "pool": "6SmEcVmEtQydAP6xkkc9J4angMmQMfn1sGsbYrCLCRSi",
+      "dexscreener": {
+        "tokenEndpoint": "https://api.dexscreener.com/tokens/v1/solana/F6edeQG8x2p5k1SWMRBoxpdLc5HvBj8Sv1n1DBbTnmR5",
+        "tokenEndpointHttpStatus": 200,
+        "tokenEndpointPairCount": 1,
+        "poolListed": true,
+        "pool": {
+          "pairAddress": "6SmEcVmEtQydAP6xkkc9J4angMmQMfn1sGsbYrCLCRSi",
+          "dexId": "raydium",
+          "labels": [
+            "CLMM"
+          ],
+          "url": "https://dexscreener.com/solana/6smecvmetqydap6xkkc9j4angmmqmfn1sgsbyrclcrsi",
+          "liquidityUsd": 2100161296.44,
+          "liquidityBase": 15998793,
+          "liquidityQuote": 5.8168,
+          "priceUsd": 131.26,
+          "volume24hUsd": 0.94,
+          "baseToken": "F6edeQG8x2p5k1SWMRBoxpdLc5HvBj8Sv1n1DBbTnmR5",
+          "quoteToken": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+        },
+        "pairEndpoint": "https://api.dexscreener.com/latest/dex/pairs/solana/6SmEcVmEtQydAP6xkkc9J4angMmQMfn1sGsbYrCLCRSi",
+        "pairEndpointHttpStatus": 200,
+        "pairEndpointListed": true,
+        "pairEndpointLiquidityUsd": 2100161296.44,
+        "claimUsd": 2100161296.44
+      },
+      "onChain": {
+        "tokenAccountsInPool": [
+          {
+            "address": "8qQmWEtfjLdYmQFhpufewBXfmSB5Ec1sQhi64gyK84Xc",
+            "mint": "F6edeQG8x2p5k1SWMRBoxpdLc5HvBj8Sv1n1DBbTnmR5",
+            "uiAmount": 15998793.042115,
+            "decimals": 6,
+            "amountRaw": "15998793042115"
+          },
+          {
+            "address": "BD82v9k6vcD4hwiL9znyft6ycnR7mjCKffuDZp29u5Vx",
+            "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "uiAmount": 5.816875,
+            "decimals": 6,
+            "amountRaw": "5816875"
+          }
+        ],
+        "baseVault": {
+          "address": "8qQmWEtfjLdYmQFhpufewBXfmSB5Ec1sQhi64gyK84Xc",
+          "mint": "F6edeQG8x2p5k1SWMRBoxpdLc5HvBj8Sv1n1DBbTnmR5",
+          "uiAmount": 15998793.042115,
+          "decimals": 6,
+          "amountRaw": "15998793042115"
+        },
+        "quoteVault": {
+          "address": "BD82v9k6vcD4hwiL9znyft6ycnR7mjCKffuDZp29u5Vx",
+          "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+          "uiAmount": 5.816875,
+          "decimals": 6,
+          "amountRaw": "5816875"
+        },
+        "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "quoteSymbol": "USDC",
+        "realQuoteUsd": 5.816875
+      },
+      "ratio": 361046317.2132804,
+      "coverage": 2.769727739417077e-9,
+      "receiptVerdict": "FAKE_LIQUIDITY",
+      "receiptDeposited": 5.816605
+    },
+    {
+      "mint": "FJkTpy5rTZYCAUn3FXDzz9hgJYHYwBsxGm5ee75rAZNC",
+      "name": "Raydium",
+      "symbol": "RAY",
+      "canonicalName": "Raydium",
+      "canonicalMint": "4k3Dyjzvzp8eMZWUXbBCjEvwSkkk59S5iCNLY3QrkX6R",
+      "proof": "https://www.coingecko.com/en/coins/raydium",
+      "pool": "EXxDoqE28AHRrSa4ZrGqzeHJuLz96FaJUMLYKtZo1KZt",
+      "dexscreener": {
+        "tokenEndpoint": "https://api.dexscreener.com/tokens/v1/solana/FJkTpy5rTZYCAUn3FXDzz9hgJYHYwBsxGm5ee75rAZNC",
+        "tokenEndpointHttpStatus": 200,
+        "tokenEndpointPairCount": 1,
+        "poolListed": true,
+        "pool": {
+          "pairAddress": "EXxDoqE28AHRrSa4ZrGqzeHJuLz96FaJUMLYKtZo1KZt",
+          "dexId": "raydium",
+          "labels": [
+            "CLMM"
+          ],
+          "url": "https://dexscreener.com/solana/exxdoqe28ahrrsa4zrgqzehjulz96fajumlyktzo1kzt",
+          "liquidityUsd": 2069709604.03,
+          "liquidityBase": 999844693,
+          "liquidityQuote": 12.1745,
+          "priceUsd": 2.07,
+          "volume24hUsd": 54.56,
+          "baseToken": "FJkTpy5rTZYCAUn3FXDzz9hgJYHYwBsxGm5ee75rAZNC",
+          "quoteToken": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+        },
+        "pairEndpoint": "https://api.dexscreener.com/latest/dex/pairs/solana/EXxDoqE28AHRrSa4ZrGqzeHJuLz96FaJUMLYKtZo1KZt",
+        "pairEndpointHttpStatus": 200,
+        "pairEndpointListed": true,
+        "pairEndpointLiquidityUsd": 2069709604.03,
+        "claimUsd": 2069709604.03
+      },
+      "onChain": {
+        "tokenAccountsInPool": [
+          {
+            "address": "s1mwNvUK8JvZ1b62KELF2t5MUHDkAdvP3U3rHjBdwtW",
+            "mint": "FJkTpy5rTZYCAUn3FXDzz9hgJYHYwBsxGm5ee75rAZNC",
+            "uiAmount": 999844693.147723,
+            "decimals": 6,
+            "amountRaw": "999844693147723"
+          },
+          {
+            "address": "24a1KZbBr6QKE7cHxSRazKcAfLGvVUHo2N2XwQgmgkFp",
+            "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "uiAmount": 12.174597,
+            "decimals": 6,
+            "amountRaw": "12174597"
+          }
+        ],
+        "baseVault": {
+          "address": "s1mwNvUK8JvZ1b62KELF2t5MUHDkAdvP3U3rHjBdwtW",
+          "mint": "FJkTpy5rTZYCAUn3FXDzz9hgJYHYwBsxGm5ee75rAZNC",
+          "uiAmount": 999844693.147723,
+          "decimals": 6,
+          "amountRaw": "999844693147723"
+        },
+        "quoteVault": {
+          "address": "24a1KZbBr6QKE7cHxSRazKcAfLGvVUHo2N2XwQgmgkFp",
+          "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+          "uiAmount": 12.174597,
+          "decimals": 6,
+          "amountRaw": "12174597"
+        },
+        "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "quoteSymbol": "USDC",
+        "realQuoteUsd": 12.174597
+      },
+      "ratio": 170002309.23701212,
+      "coverage": 5.882273037866975e-9,
+      "receiptVerdict": "FAKE_LIQUIDITY",
+      "receiptDeposited": 12.174597
+    },
+    {
+      "mint": "7wcT8pY4Anv31b6QyPWFcXTmLVUcBkr2S7hNDqk4Qf9r",
+      "name": "Render",
+      "symbol": "RENDER",
+      "canonicalName": "Render",
+      "canonicalMint": "rndrizKT3MK1iimdxRdWabcF7Zg7AR5T4nud4EkHBof",
+      "proof": "https://www.coingecko.com/en/coins/render-token",
+      "pool": "8QxgksYE3fjVtTSaDQwYKPjBR7noxwEfDwpt7sSePQ2i",
+      "dexscreener": {
+        "tokenEndpoint": "https://api.dexscreener.com/tokens/v1/solana/7wcT8pY4Anv31b6QyPWFcXTmLVUcBkr2S7hNDqk4Qf9r",
+        "tokenEndpointHttpStatus": 200,
+        "tokenEndpointPairCount": 1,
+        "poolListed": true,
+        "pool": {
+          "pairAddress": "8QxgksYE3fjVtTSaDQwYKPjBR7noxwEfDwpt7sSePQ2i",
+          "dexId": "raydium",
+          "labels": [
+            "CLMM"
+          ],
+          "url": "https://dexscreener.com/solana/8qxgksye3fjvttsadqwykpjbr7noxwefdwpt7ssepq2i",
+          "liquidityUsd": 1709830957.92,
+          "liquidityBase": 999821344,
+          "liquidityQuote": 18.02741,
+          "priceUsd": 1.71,
+          "volume24hUsd": 167251.44,
+          "baseToken": "7wcT8pY4Anv31b6QyPWFcXTmLVUcBkr2S7hNDqk4Qf9r",
+          "quoteToken": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+        },
+        "pairEndpoint": "https://api.dexscreener.com/latest/dex/pairs/solana/8QxgksYE3fjVtTSaDQwYKPjBR7noxwEfDwpt7sSePQ2i",
+        "pairEndpointHttpStatus": 200,
+        "pairEndpointListed": true,
+        "pairEndpointLiquidityUsd": 1709830957.92,
+        "claimUsd": 1709830957.92
+      },
+      "onChain": {
+        "tokenAccountsInPool": [
+          {
+            "address": "9x7HeGL8eNdtB9MC3WryVjjjkJ3WZjHq6g2v6KSjYPSB",
+            "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "uiAmount": 18.027418,
+            "decimals": 6,
+            "amountRaw": "18027418"
+          },
+          {
+            "address": "BCVRs1u397wj3VqVuqHQUpnEmBceqwwBEjhcBfELhtZn",
+            "mint": "7wcT8pY4Anv31b6QyPWFcXTmLVUcBkr2S7hNDqk4Qf9r",
+            "uiAmount": 999821344.174203,
+            "decimals": 6,
+            "amountRaw": "999821344174203"
+          }
+        ],
+        "baseVault": {
+          "address": "BCVRs1u397wj3VqVuqHQUpnEmBceqwwBEjhcBfELhtZn",
+          "mint": "7wcT8pY4Anv31b6QyPWFcXTmLVUcBkr2S7hNDqk4Qf9r",
+          "uiAmount": 999821344.174203,
+          "decimals": 6,
+          "amountRaw": "999821344174203"
+        },
+        "quoteVault": {
+          "address": "9x7HeGL8eNdtB9MC3WryVjjjkJ3WZjHq6g2v6KSjYPSB",
+          "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+          "uiAmount": 18.027418,
+          "decimals": 6,
+          "amountRaw": "18027418"
+        },
+        "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "quoteSymbol": "USDC",
+        "realQuoteUsd": 18.027418
+      },
+      "ratio": 94846137.02971773,
+      "coverage": 1.054339197480098e-8,
+      "receiptVerdict": "FAKE_LIQUIDITY",
+      "receiptDeposited": 18.027418
+    },
+    {
+      "mint": "HT21wEtwzU4V1YFpbi5Ew4g6KLaAgnhkqNUoTzo4KKwH",
+      "name": "Dash",
+      "symbol": "DASH",
+      "canonicalName": "DASH",
+      "canonicalMint": "8RWFpyz9VW7Wyv626v49f8ybzREcYhYDC19vaWedpump",
+      "proof": "https://www.coingecko.com/en/coins/dash-3",
+      "pool": "2hE6qhUqencNL1KU5t88yxcaBm5TdMRLepAndR2YxpCv",
+      "dexscreener": {
+        "tokenEndpoint": "https://api.dexscreener.com/tokens/v1/solana/HT21wEtwzU4V1YFpbi5Ew4g6KLaAgnhkqNUoTzo4KKwH",
+        "tokenEndpointHttpStatus": 200,
+        "tokenEndpointPairCount": 1,
+        "poolListed": true,
+        "pool": {
+          "pairAddress": "2hE6qhUqencNL1KU5t88yxcaBm5TdMRLepAndR2YxpCv",
+          "dexId": "raydium",
+          "labels": [
+            "CLMM"
+          ],
+          "url": "https://dexscreener.com/solana/2he6qhuqencnl1ku5t88yxcabm5tdmrlepandr2yxpcv",
+          "liquidityUsd": 1456692802.25,
+          "liquidityBase": 20993984,
+          "liquidityQuote": 1.9858,
+          "priceUsd": 69.38,
+          "volume24hUsd": 53.97,
+          "baseToken": "HT21wEtwzU4V1YFpbi5Ew4g6KLaAgnhkqNUoTzo4KKwH",
+          "quoteToken": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+        },
+        "pairEndpoint": "https://api.dexscreener.com/latest/dex/pairs/solana/2hE6qhUqencNL1KU5t88yxcaBm5TdMRLepAndR2YxpCv",
+        "pairEndpointHttpStatus": 200,
+        "pairEndpointListed": true,
+        "pairEndpointLiquidityUsd": 1456692802.25,
+        "claimUsd": 1456692802.25
+      },
+      "onChain": {
+        "tokenAccountsInPool": [
+          {
+            "address": "88EKXon3c9cnzsNRLVyMw1f8kfJxDhZedjMRah72snHS",
+            "mint": "HT21wEtwzU4V1YFpbi5Ew4g6KLaAgnhkqNUoTzo4KKwH",
+            "uiAmount": 20993984.001159,
+            "decimals": 6,
+            "amountRaw": "20993984001159"
+          },
+          {
+            "address": "BbMasqQhQLnti8UrWsh4xhemRfjgXd96hZwAVdPVSqUr",
+            "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "uiAmount": 1.985873,
+            "decimals": 6,
+            "amountRaw": "1985873"
+          }
+        ],
+        "baseVault": {
+          "address": "88EKXon3c9cnzsNRLVyMw1f8kfJxDhZedjMRah72snHS",
+          "mint": "HT21wEtwzU4V1YFpbi5Ew4g6KLaAgnhkqNUoTzo4KKwH",
+          "uiAmount": 20993984.001159,
+          "decimals": 6,
+          "amountRaw": "20993984001159"
+        },
+        "quoteVault": {
+          "address": "BbMasqQhQLnti8UrWsh4xhemRfjgXd96hZwAVdPVSqUr",
+          "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+          "uiAmount": 1.985873,
+          "decimals": 6,
+          "amountRaw": "1985873"
+        },
+        "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "quoteSymbol": "USDC",
+        "realQuoteUsd": 1.985873
+      },
+      "ratio": 733527673.8492341,
+      "coverage": 1.3632750823870558e-9,
+      "receiptVerdict": "FAKE_LIQUIDITY",
+      "receiptDeposited": 1.985873
+    },
+    {
+      "mint": "29ezTKKQhPpNR4yHBFQTL8rEb84euCK8zoWrDEwYXp1i",
+      "name": "Dash",
+      "symbol": "DASH",
+      "canonicalName": "DASH",
+      "canonicalMint": "8RWFpyz9VW7Wyv626v49f8ybzREcYhYDC19vaWedpump",
+      "proof": "https://www.coingecko.com/en/coins/dash-3",
+      "pool": "FwZ8dEjJJQz857VkpjkDcAQStd2XgziA5tuJ73JJJdrb",
+      "dexscreener": {
+        "tokenEndpoint": "https://api.dexscreener.com/tokens/v1/solana/29ezTKKQhPpNR4yHBFQTL8rEb84euCK8zoWrDEwYXp1i",
+        "tokenEndpointHttpStatus": 200,
+        "tokenEndpointPairCount": 1,
+        "poolListed": true,
+        "pool": {
+          "pairAddress": "FwZ8dEjJJQz857VkpjkDcAQStd2XgziA5tuJ73JJJdrb",
+          "dexId": "raydium",
+          "labels": [
+            "CLMM"
+          ],
+          "url": "https://dexscreener.com/solana/fwz8dejjjqz857vkpjkdcaqstd2xgzia5tuj73jjjdrb",
+          "liquidityUsd": 1455964744.62,
+          "liquidityBase": 20993985,
+          "liquidityQuote": 2.5401,
+          "priceUsd": 69.35,
+          "volume24hUsd": 53.97,
+          "baseToken": "29ezTKKQhPpNR4yHBFQTL8rEb84euCK8zoWrDEwYXp1i",
+          "quoteToken": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+        },
+        "pairEndpoint": "https://api.dexscreener.com/latest/dex/pairs/solana/FwZ8dEjJJQz857VkpjkDcAQStd2XgziA5tuJ73JJJdrb",
+        "pairEndpointHttpStatus": 200,
+        "pairEndpointListed": true,
+        "pairEndpointLiquidityUsd": 1455964744.62,
+        "claimUsd": 1455964744.62
+      },
+      "onChain": {
+        "tokenAccountsInPool": [
+          {
+            "address": "DZB1cDHZitNwdLe22zR6y16V9hntfXEVRstdbexJCF4",
+            "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "uiAmount": 2.540149,
+            "decimals": 6,
+            "amountRaw": "2540149"
+          },
+          {
+            "address": "FtxtjwUBtEgshE8T4UNARdzsXwvN43q9hzfmptdg6jJM",
+            "mint": "29ezTKKQhPpNR4yHBFQTL8rEb84euCK8zoWrDEwYXp1i",
+            "uiAmount": 20993985.006689,
+            "decimals": 6,
+            "amountRaw": "20993985006689"
+          }
+        ],
+        "baseVault": {
+          "address": "FtxtjwUBtEgshE8T4UNARdzsXwvN43q9hzfmptdg6jJM",
+          "mint": "29ezTKKQhPpNR4yHBFQTL8rEb84euCK8zoWrDEwYXp1i",
+          "uiAmount": 20993985.006689,
+          "decimals": 6,
+          "amountRaw": "20993985006689"
+        },
+        "quoteVault": {
+          "address": "DZB1cDHZitNwdLe22zR6y16V9hntfXEVRstdbexJCF4",
+          "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+          "uiAmount": 2.540149,
+          "decimals": 6,
+          "amountRaw": "2540149"
+        },
+        "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "quoteSymbol": "USDC",
+        "realQuoteUsd": 2.540149
+      },
+      "ratio": 573180842.7852067,
+      "coverage": 1.7446500743827882e-9,
+      "receiptVerdict": "FAKE_LIQUIDITY",
+      "receiptDeposited": 2.540149
+    },
+    {
+      "mint": "D5EDAYy1SLqu5zvCURdrBY1umpmDPzdwcAGEwckv4vsZ",
+      "name": "Dash",
+      "symbol": "DASH",
+      "canonicalName": "DASH",
+      "canonicalMint": "8RWFpyz9VW7Wyv626v49f8ybzREcYhYDC19vaWedpump",
+      "proof": "https://www.coingecko.com/en/coins/dash-3",
+      "pool": "BENuRSEviJuvZAiq4HsBtyjCsyc14gaSJRrKhKCiWLK6",
+      "dexscreener": {
+        "tokenEndpoint": "https://api.dexscreener.com/tokens/v1/solana/D5EDAYy1SLqu5zvCURdrBY1umpmDPzdwcAGEwckv4vsZ",
+        "tokenEndpointHttpStatus": 200,
+        "tokenEndpointPairCount": 1,
+        "poolListed": true,
+        "pool": {
+          "pairAddress": "BENuRSEviJuvZAiq4HsBtyjCsyc14gaSJRrKhKCiWLK6",
+          "dexId": "raydium",
+          "labels": [
+            "CLMM"
+          ],
+          "url": "https://dexscreener.com/solana/benursevijuvzaiq4hsbtyjcsyc14gasjrrkhkciwlk6",
+          "liquidityUsd": 1415062549.61,
+          "liquidityBase": 20994060,
+          "liquidityQuote": 4.1743,
+          "priceUsd": 67.4,
+          "volume24hUsd": 53.97,
+          "baseToken": "D5EDAYy1SLqu5zvCURdrBY1umpmDPzdwcAGEwckv4vsZ",
+          "quoteToken": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+        },
+        "pairEndpoint": "https://api.dexscreener.com/latest/dex/pairs/solana/BENuRSEviJuvZAiq4HsBtyjCsyc14gaSJRrKhKCiWLK6",
+        "pairEndpointHttpStatus": 200,
+        "pairEndpointListed": true,
+        "pairEndpointLiquidityUsd": 1415062549.61,
+        "claimUsd": 1415062549.61
+      },
+      "onChain": {
+        "tokenAccountsInPool": [
+          {
+            "address": "4JKG5Bgg8dFuC4phs8cAAoRZPVPnUpZc2t7v5t9QW6nY",
+            "mint": "D5EDAYy1SLqu5zvCURdrBY1umpmDPzdwcAGEwckv4vsZ",
+            "uiAmount": 20994060.0167,
+            "decimals": 6,
+            "amountRaw": "20994060016700"
+          },
+          {
+            "address": "HNiAKwvszBPuo9GpEeL85Xvgyab8N6QZePTiqc2gjQub",
+            "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "uiAmount": 4.174394,
+            "decimals": 6,
+            "amountRaw": "4174394"
+          }
+        ],
+        "baseVault": {
+          "address": "4JKG5Bgg8dFuC4phs8cAAoRZPVPnUpZc2t7v5t9QW6nY",
+          "mint": "D5EDAYy1SLqu5zvCURdrBY1umpmDPzdwcAGEwckv4vsZ",
+          "uiAmount": 20994060.0167,
+          "decimals": 6,
+          "amountRaw": "20994060016700"
+        },
+        "quoteVault": {
+          "address": "HNiAKwvszBPuo9GpEeL85Xvgyab8N6QZePTiqc2gjQub",
+          "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+          "uiAmount": 4.174394,
+          "decimals": 6,
+          "amountRaw": "4174394"
+        },
+        "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "quoteSymbol": "USDC",
+        "realQuoteUsd": 4.174394
+      },
+      "ratio": 338986341.39709854,
+      "coverage": 2.9499713642697204e-9,
+      "receiptVerdict": "FAKE_LIQUIDITY",
+      "receiptDeposited": 4.174394
+    },
+    {
+      "mint": "2Rc5zjfAxxiBD94jnHT3YfawULbigpvxSWJVNcbMYhGU",
+      "name": "Dash",
+      "symbol": "DASH",
+      "canonicalName": "DASH",
+      "canonicalMint": "8RWFpyz9VW7Wyv626v49f8ybzREcYhYDC19vaWedpump",
+      "proof": "https://www.coingecko.com/en/coins/dash-3",
+      "pool": "8jFTMuf1MKeiH1BU1WQVbjzuSDf13W5WwdDpZoYP58pv",
+      "dexscreener": {
+        "tokenEndpoint": "https://api.dexscreener.com/tokens/v1/solana/2Rc5zjfAxxiBD94jnHT3YfawULbigpvxSWJVNcbMYhGU",
+        "tokenEndpointHttpStatus": 200,
+        "tokenEndpointPairCount": 1,
+        "poolListed": true,
+        "pool": {
+          "pairAddress": "8jFTMuf1MKeiH1BU1WQVbjzuSDf13W5WwdDpZoYP58pv",
+          "dexId": "raydium",
+          "labels": [
+            "CLMM"
+          ],
+          "url": "https://dexscreener.com/solana/8jftmuf1mkeih1bu1wqvbjzusdf13w5wwddpzoyp58pv",
+          "liquidityUsd": 1327047839.11,
+          "liquidityBase": 20993637,
+          "liquidityQuote": 9.329,
+          "priceUsd": 63.21,
+          "volume24hUsd": 53.97,
+          "baseToken": "2Rc5zjfAxxiBD94jnHT3YfawULbigpvxSWJVNcbMYhGU",
+          "quoteToken": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+        },
+        "pairEndpoint": "https://api.dexscreener.com/latest/dex/pairs/solana/8jFTMuf1MKeiH1BU1WQVbjzuSDf13W5WwdDpZoYP58pv",
+        "pairEndpointHttpStatus": 200,
+        "pairEndpointListed": true,
+        "pairEndpointLiquidityUsd": 1327047839.11,
+        "claimUsd": 1327047839.11
+      },
+      "onChain": {
+        "tokenAccountsInPool": [
+          {
+            "address": "3DQCKn7wuyQqyog8dvzZ3n7U7zpTgZPHqYi2wxzBe8ce",
+            "mint": "2Rc5zjfAxxiBD94jnHT3YfawULbigpvxSWJVNcbMYhGU",
+            "uiAmount": 20993637.135529,
+            "decimals": 6,
+            "amountRaw": "20993637135529"
+          },
+          {
+            "address": "AJcqS14LAEkUdMG2U7WWP3mUxCFpZyXMUn8f9qzACUK1",
+            "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "uiAmount": 9.329097,
+            "decimals": 6,
+            "amountRaw": "9329097"
+          }
+        ],
+        "baseVault": {
+          "address": "3DQCKn7wuyQqyog8dvzZ3n7U7zpTgZPHqYi2wxzBe8ce",
+          "mint": "2Rc5zjfAxxiBD94jnHT3YfawULbigpvxSWJVNcbMYhGU",
+          "uiAmount": 20993637.135529,
+          "decimals": 6,
+          "amountRaw": "20993637135529"
+        },
+        "quoteVault": {
+          "address": "AJcqS14LAEkUdMG2U7WWP3mUxCFpZyXMUn8f9qzACUK1",
+          "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+          "uiAmount": 9.329097,
+          "decimals": 6,
+          "amountRaw": "9329097"
+        },
+        "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "quoteSymbol": "USDC",
+        "realQuoteUsd": 9.329097
+      },
+      "ratio": 142248262.5177978,
+      "coverage": 7.02996284313056e-9,
+      "receiptVerdict": "FAKE_LIQUIDITY",
+      "receiptDeposited": 9.329097
+    },
+    {
+      "mint": "GMWrcQ185wqe7HNKg5m4qCtC3NQhAwS5fFMhbEgm8BiN",
+      "name": "Backpack",
+      "symbol": "BP",
+      "canonicalName": "Backpack",
+      "canonicalMint": "BPxxfRCXkUVhig4HS1Lh7kZqV6SPJhzfEk4x6fVBjPCy",
+      "proof": "https://www.coingecko.com/en/coins/backpack",
+      "pool": "RPJKwqJFq1Xqe5aXrnN6TEQChqFvUjy4t138Ebjqk2d",
+      "dexscreener": {
+        "tokenEndpoint": "https://api.dexscreener.com/tokens/v1/solana/GMWrcQ185wqe7HNKg5m4qCtC3NQhAwS5fFMhbEgm8BiN",
+        "tokenEndpointHttpStatus": 200,
+        "tokenEndpointPairCount": 1,
+        "poolListed": true,
+        "pool": {
+          "pairAddress": "RPJKwqJFq1Xqe5aXrnN6TEQChqFvUjy4t138Ebjqk2d",
+          "dexId": "raydium",
+          "labels": [
+            "CLMM"
+          ],
+          "url": "https://dexscreener.com/solana/rpjkwqjfq1xqe5axrnn6teqchqfvujy4t138ebjqk2d",
+          "liquidityUsd": 1249791624.84,
+          "liquidityBase": 999787999,
+          "liquidityQuote": 22.829,
+          "priceUsd": 1.25,
+          "volume24hUsd": 167240.96,
+          "baseToken": "GMWrcQ185wqe7HNKg5m4qCtC3NQhAwS5fFMhbEgm8BiN",
+          "quoteToken": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+        },
+        "pairEndpoint": "https://api.dexscreener.com/latest/dex/pairs/solana/RPJKwqJFq1Xqe5aXrnN6TEQChqFvUjy4t138Ebjqk2d",
+        "pairEndpointHttpStatus": 200,
+        "pairEndpointListed": true,
+        "pairEndpointLiquidityUsd": 1249791624.84,
+        "claimUsd": 1249791624.84
+      },
+      "onChain": {
+        "tokenAccountsInPool": [
+          {
+            "address": "R6Zv4UtDvJvi4EK6ebFrTF6tbFjYwC7NsFZF7NQYDcF",
+            "mint": "GMWrcQ185wqe7HNKg5m4qCtC3NQhAwS5fFMhbEgm8BiN",
+            "uiAmount": 999787999.526562,
+            "decimals": 6,
+            "amountRaw": "999787999526562"
+          },
+          {
+            "address": "CHbWuprWcRjaiNcbfJJkmvnApcvViz1UCTVcP9wzYePf",
+            "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "uiAmount": 22.829023,
+            "decimals": 6,
+            "amountRaw": "22829023"
+          }
+        ],
+        "baseVault": {
+          "address": "R6Zv4UtDvJvi4EK6ebFrTF6tbFjYwC7NsFZF7NQYDcF",
+          "mint": "GMWrcQ185wqe7HNKg5m4qCtC3NQhAwS5fFMhbEgm8BiN",
+          "uiAmount": 999787999.526562,
+          "decimals": 6,
+          "amountRaw": "999787999526562"
+        },
+        "quoteVault": {
+          "address": "CHbWuprWcRjaiNcbfJJkmvnApcvViz1UCTVcP9wzYePf",
+          "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+          "uiAmount": 22.829023,
+          "decimals": 6,
+          "amountRaw": "22829023"
+        },
+        "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "quoteSymbol": "USDC",
+        "realQuoteUsd": 22.829023
+      },
+      "ratio": 54745734.18406911,
+      "coverage": 1.8266263388444936e-8,
+      "receiptVerdict": "FAKE_LIQUIDITY",
+      "receiptDeposited": 22.829006
+    },
+    {
+      "mint": "8UyAe2kkna3XKoqWVsaJW1GZXnwRWB25WThYCY7xsSpN",
+      "name": "Dash",
+      "symbol": "DASH",
+      "canonicalName": "DASH",
+      "canonicalMint": "8RWFpyz9VW7Wyv626v49f8ybzREcYhYDC19vaWedpump",
+      "proof": "https://www.coingecko.com/en/coins/dash-3",
+      "pool": "4PXFZYZzKsHwoTHNbXSWD1hWBSu4vBM8SPss4snFw5n6",
+      "dexscreener": {
+        "tokenEndpoint": "https://api.dexscreener.com/tokens/v1/solana/8UyAe2kkna3XKoqWVsaJW1GZXnwRWB25WThYCY7xsSpN",
+        "tokenEndpointHttpStatus": 200,
+        "tokenEndpointPairCount": 1,
+        "poolListed": true,
+        "pool": {
+          "pairAddress": "4PXFZYZzKsHwoTHNbXSWD1hWBSu4vBM8SPss4snFw5n6",
+          "dexId": "raydium",
+          "labels": [
+            "CLMM"
+          ],
+          "url": "https://dexscreener.com/solana/4pxfzyzzkshwothnbxswd1hwbsu4vbm8spss4snfw5n6",
+          "liquidityUsd": 1237100091.84,
+          "liquidityBase": 20995940,
+          "liquidityQuote": 3.3071,
+          "priceUsd": 58.92,
+          "volume24hUsd": 53.97,
+          "baseToken": "8UyAe2kkna3XKoqWVsaJW1GZXnwRWB25WThYCY7xsSpN",
+          "quoteToken": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+        },
+        "pairEndpoint": "https://api.dexscreener.com/latest/dex/pairs/solana/4PXFZYZzKsHwoTHNbXSWD1hWBSu4vBM8SPss4snFw5n6",
+        "pairEndpointHttpStatus": 200,
+        "pairEndpointListed": true,
+        "pairEndpointLiquidityUsd": 1237100091.84,
+        "claimUsd": 1237100091.84
+      },
+      "onChain": {
+        "tokenAccountsInPool": [
+          {
+            "address": "2hQfmr7NX7XyEWuQpP5eL9pNBtqubDTP56MXiBqy97HY",
+            "mint": "8UyAe2kkna3XKoqWVsaJW1GZXnwRWB25WThYCY7xsSpN",
+            "uiAmount": 20995940.042083,
+            "decimals": 6,
+            "amountRaw": "20995940042083"
+          },
+          {
+            "address": "6AMNdCpGcWiq921NkGPgXFNu5sxFUnbFbA2RmA64gj9Q",
+            "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "uiAmount": 3.307119,
+            "decimals": 6,
+            "amountRaw": "3307119"
+          }
+        ],
+        "baseVault": {
+          "address": "2hQfmr7NX7XyEWuQpP5eL9pNBtqubDTP56MXiBqy97HY",
+          "mint": "8UyAe2kkna3XKoqWVsaJW1GZXnwRWB25WThYCY7xsSpN",
+          "uiAmount": 20995940.042083,
+          "decimals": 6,
+          "amountRaw": "20995940042083"
+        },
+        "quoteVault": {
+          "address": "6AMNdCpGcWiq921NkGPgXFNu5sxFUnbFbA2RmA64gj9Q",
+          "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+          "uiAmount": 3.307119,
+          "decimals": 6,
+          "amountRaw": "3307119"
+        },
+        "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "quoteSymbol": "USDC",
+        "realQuoteUsd": 3.307119
+      },
+      "ratio": 374071840.7290454,
+      "coverage": 2.6732832871115214e-9,
+      "receiptVerdict": "FAKE_LIQUIDITY",
+      "receiptDeposited": 3.307119
+    }
+  ]
+}

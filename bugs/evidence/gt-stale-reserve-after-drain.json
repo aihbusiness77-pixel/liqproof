@@ -1,0 +1,141 @@
+{
+  "slug": "gt-stale-reserve-after-drain",
+  "generatedAt": "2026-12-04T17:36:02.454Z",
+  "finding": "GeckoTerminal keeps reporting ~$1.92B of reserve_in_usd for a Raydium CLMM pool whose entire reserve was withdrawn in one transaction.",
+  "pool": "CEvMnd2b79GFzsxSvJntvBZyjwJvrEaXbEfUURkyHg4f",
+  "mint": "ENGkoidj2jNs73A7GZuseVmnkRg6EVF9tDtViwPz8o85",
+  "geckoterminal": {
+    "endpoint": "https://api.geckoterminal.com/api/v2/networks/solana/tokens/ENGkoidj2jNs73A7GZuseVmnkRg6EVF9tDtViwPz8o85/pools",
+    "poolName": "BCH / USDT",
+    "dex": "raydium-clmm",
+    "reserve_in_usd": 1913975762.2617,
+    "base_token_price_usd": 194.8205617424,
+    "quote_token_price_usd": 0.9934642994386467,
+    "fdv_usd": 1948205617.424,
+    "pool_created_at": "2026-12-04T08:58:05.000Z",
+    "volume_usd_h24": 12405.568726925,
+    "transactions_h24": {
+      "buys": 5,
+      "sells": 0,
+      "buyers": 3,
+      "sellers": 0,
+      "unique_traders": 3
+    },
+    "price_change_percentage_h24": -0.55,
+    "implied_base_tokens_in_pool": 9824300.603303052,
+    "implied_token_supply": 10000000
+  },
+  "dexscreener": {
+    "endpoint": "https://api.dexscreener.com/latest/dex/pairs/solana/CEvMnd2b79GFzsxSvJntvBZyjwJvrEaXbEfUURkyHg4f",
+    "liquidity_usd": 0.19,
+    "liquidity_base": 0.001018,
+    "liquidity_quote": 0.000001,
+    "fdv": 1960826160,
+    "priceUsd": 196.082,
+    "pairCreatedAt": "2026-12-04T08:58:05.000Z",
+    "volume_h24": 12459.13,
+    "txns_h24": {
+      "buys": 5,
+      "sells": 0
+    }
+  },
+  "chain": {
+    "poolOwnerProgram": "CAMMCzo5YL8w4VFF8KVHrK22GGUsp5VTaW7grrKgrWqK",
+    "isClmm": true,
+    "poolState": {
+      "ownerProgram": "CAMMCzo5YL8w4VFF8KVHrK22GGUsp5VTaW7grrKgrWqK",
+      "dataLength": 1544,
+      "lamports": 8493760,
+      "ammConfig": "9iFER3bpjf1PTTCQCfTRu17EJgvsxo9pVyA9QWwEuX4x",
+      "poolCreator": "FtuzFKtDHkmHM8bcguv9M1XQF48uGsMqe2VEWxfyaMgM",
+      "token0Mint": "ENGkoidj2jNs73A7GZuseVmnkRg6EVF9tDtViwPz8o85",
+      "token1Mint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+      "token0Vault": "HVNbASctQaKzjxKMpFY87YAQp4gJL4Fy4kuYiUJkVVVs",
+      "token1Vault": "8u9C39jfCjGog7Px2qRHBfaMu1hjk3KAz97CveNpy87c",
+      "lpMint": "sGY2VWHjkpWQ7NHuTtbenbwZ3JKi3TErumFzQLbE4U6"
+    },
+    "vault0": {
+      "address": "HVNbASctQaKzjxKMpFY87YAQp4gJL4Fy4kuYiUJkVVVs",
+      "exists": true,
+      "owner": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+      "mint": "ENGkoidj2jNs73A7GZuseVmnkRg6EVF9tDtViwPz8o85",
+      "rawAmount": "1018",
+      "uiAmount": 0.001018,
+      "decimals": 6
+    },
+    "vault1": {
+      "address": "8u9C39jfCjGog7Px2qRHBfaMu1hjk3KAz97CveNpy87c",
+      "exists": true,
+      "owner": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+      "mint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+      "rawAmount": "1",
+      "uiAmount": 0.000001,
+      "decimals": 6
+    },
+    "tokenAccountsOwnedByPool": null,
+    "mint": {
+      "address": "ENGkoidj2jNs73A7GZuseVmnkRg6EVF9tDtViwPz8o85",
+      "decimals": 6,
+      "supplyRaw": "10000000000000",
+      "supplyTokens": 10000000,
+      "mintAuthority": null,
+      "freezeAuthority": null
+    }
+  },
+  "drain": {
+    "signature": "4b2SgzpTcPaTNguxWMFH6aUAD14NJq78muypWbf46Rk3Rre6aHAAs37cqUgZQHpLhC7E45iTuLyvCU49LfMEhUMj",
+    "at": "2026-12-04T09:25:29.000Z",
+    "failed": null,
+    "tokenBalanceDeltas": [
+      {
+        "mint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+        "owner": "FtuzFKtDHkmHM8bcguv9M1XQF48uGsMqe2VEWxfyaMgM",
+        "from": 295.602866,
+        "to": 12754.740499,
+        "delta": 12459.137633
+      },
+      {
+        "mint": "ENGkoidj2jNs73A7GZuseVmnkRg6EVF9tDtViwPz8o85",
+        "owner": "FtuzFKtDHkmHM8bcguv9M1XQF48uGsMqe2VEWxfyaMgM",
+        "from": 16.028086,
+        "to": 9999952.493182,
+        "delta": 9999936.465096
+      },
+      {
+        "mint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+        "owner": "CEvMnd2b79GFzsxSvJntvBZyjwJvrEaXbEfUURkyHg4f",
+        "from": 12459.137634,
+        "to": 0.000001,
+        "delta": -12459.137633
+      },
+      {
+        "mint": "3nYHQTCooo5eBsE9wwpfKoFrCciHHuZ5hTxsLKLGQpGw",
+        "owner": "FtuzFKtDHkmHM8bcguv9M1XQF48uGsMqe2VEWxfyaMgM",
+        "from": 1,
+        "to": 0,
+        "delta": -1
+      },
+      {
+        "mint": "ENGkoidj2jNs73A7GZuseVmnkRg6EVF9tDtViwPz8o85",
+        "owner": "CEvMnd2b79GFzsxSvJntvBZyjwJvrEaXbEfUURkyHg4f",
+        "from": 9999936.466114,
+        "to": 0.001018,
+        "delta": -9999936.465095999
+      }
+    ],
+    "poolCreator": "FtuzFKtDHkmHM8bcguv9M1XQF48uGsMqe2VEWxfyaMgM",
+    "minutesFromCreation": 27.4
+  },
+  "diagnosis": {
+    "gt_implied_base_tokens": 9824300.603303052,
+    "chain_actual_base_tokens": 0.001018,
+    "gt_overstatement_factor": 10073556643.482632,
+    "explanation": "reserve_in_usd is base_amount x price. The price is live, the amount is a stale snapshot: the advertised liquidity keeps moving with the token price even though the tokens were withdrawn from the vault."
+  },
+  "reproduce": [
+    "curl -s \"https://api.geckoterminal.com/api/v2/networks/solana/tokens/ENGkoidj2jNs73A7GZuseVmnkRg6EVF9tDtViwPz8o85/pools\" | jq '.data[] | select(.id | endswith(\"CEvMnd2b79GFzsxSvJntvBZyjwJvrEaXbEfUURkyHg4f\")) | .attributes | {reserve_in_usd, base_token_price_usd, fdv_usd}'",
+    "curl -s \"https://api.dexscreener.com/latest/dex/pairs/solana/CEvMnd2b79GFzsxSvJntvBZyjwJvrEaXbEfUURkyHg4f\" | jq '.pair.liquidity'",
+    "curl -s https://api.mainnet-beta.solana.com -H \"content-type: application/json\" -d '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"getAccountInfo\",\"params\":[\"8u9C39jfCjGog7Px2qRHBfaMu1hjk3KAz97CveNpy87c\",{\"encoding\":\"jsonParsed\"}]}' | jq '.result.value.data.parsed.info.tokenAmount'",
+    "curl -s https://api.mainnet-beta.solana.com -H \"content-type: application/json\" -d '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"getTransaction\",\"params\":[\"4b2SgzpTcPaTNguxWMFH6aUAD14NJq78muypWbf46Rk3Rre6aHAAs37cqUgZQHpLhC7E45iTuLyvCU49LfMEhUMj\",{\"encoding\":\"jsonParsed\",\"maxSupportedTransactionVersion\":1}]}' | jq '.result.meta.postTokenBalances'"
+  ]
+}
