@@ -256,7 +256,13 @@ export function ratio(n: number): string {
 }
 
 // ── tiny ANSI palette (disabled when NO_COLOR is set) ────────────────────────
-const useColor = !process.env.NO_COLOR && process.stdout.isTTY;
+//
+// FORCE_COLOR=1 forces the colours on even when stdout is not a TTY (piping
+// to a file, a CI log, a screen recording). It is the de-facto convention
+// used by curl, npm and every other CLI that ships coloured output, and it
+// is what makes `liqproof receipt … > receipt.txt` keep its formatting.
+const useColor =
+  !process.env.NO_COLOR && (process.stdout.isTTY || process.env.FORCE_COLOR === '1');
 export const c = {
   bold: (s: string) => (useColor ? `\x1b[1m${s}\x1b[0m` : s),
   dim: (s: string) => (useColor ? `\x1b[2m${s}\x1b[0m` : s),

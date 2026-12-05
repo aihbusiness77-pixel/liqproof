@@ -207,7 +207,7 @@ where `base_value = live base balance × market price` and `quote_value = live q
 |---|---|---|
 | `FAKE_LIQUIDITY` | the advertised liquidity is essentially not there | coverage < 0.5% **and** depth < $1,000, claim > $10K |
 | `UNBACKED_LIQUIDITY` | the money is not there, but the token is not an impostor — a finding about the **pool** | same money test, issued when the mint is canonical or the index was unavailable |
-| `NO_DEPTH` | a $1 trade costs ~the whole position | Jupiter impact ≥ 95% **and** depth < $10,000, claim > $100K |
+| `NO_DEPTH` | a $1 trade costs ~the whole position | quote impact >= 95% **and** depth < $10,000, claim > $100K |
 | `DRAINED` | the money was there and a transaction took it | depth < $100 **and** a drain event we can link |
 | `NO_ROUTE` | the money is there, but no router can reach it | quote fails **and** depth ≥ $10,000 |
 | `THIN` | a fact, not an accusation | coverage < 10%, claim > $10K |

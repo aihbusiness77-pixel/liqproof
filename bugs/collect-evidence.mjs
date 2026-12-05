@@ -11,7 +11,6 @@
 //                                            claims vs on-chain vault balances
 //   verified-aggregate.{json,md}           — the verified name collisions
 //
-//
 // It is READ-ONLY: it only calls GET endpoints and read-only JSON-RPC
 // methods (getTokenAccountsByOwner, getAccountInfo). It signs nothing.
 
@@ -395,10 +394,8 @@ for (const r of claimCases) {
 }
 writeFileSync(join(OUT, 'aggregator-liquidity-claims.md'), cm.join('\n'));
 
-// 2. The verified name collisions (aggregate)
-
 // ─────────────────────────────────────────────────────────────────────────────
-// 3. The verified name collisions (aggregate)
+// 2. The verified name collisions (aggregate)
 // ─────────────────────────────────────────────────────────────────────────────
 const verified = JSON.parse(
   readFileSync(join(HERE, '..', 'data', 'verified-impersonators.json'), 'utf8'),

@@ -14,7 +14,6 @@
 #   outside this repository entirely, so there is nothing to exclude here.
 #   docs/OPEN-REQUESTS.md is the public engineering spec (it stays).
 # The authoritative list is the `files` allowlist in package.json.
-# Those are excluded by the `files` allowlist in package.json.
 
 # ── throwaway investigation scripts ───────────────────────────────────────
 # 73 one-off probes. Useful provenance in the repo, dead weight in the

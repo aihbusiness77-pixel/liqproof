@@ -28,6 +28,12 @@ data/survival-timeline.json
 # 73 throwaway probes kept locally for provenance. See scripts/attic/README.md.
 scripts/attic/
 
+# ── sealed material ─────────────────────────────────────────────────────────
+# Internal commercial plans, unreleased outreach copy and private security
+# reports live OUTSIDE this repository, in a local sealed copy. Nothing that
+# is under a non-disclosure request may ever be committed here.
+sealed/
+
 # ── noise ───────────────────────────────────────────────────────────────────
 *.log
 *.tgz
