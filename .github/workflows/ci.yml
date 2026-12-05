@@ -80,6 +80,25 @@ jobs:
           NO_COLOR: '1'
         run: node dist/cli.js x402 --selftest
 
+      # Keccak-256 is implemented from scratch here (Node ships NIST SHA3-256,
+      # not Keccak-256, and the project has zero dependencies by design). A
+      # wrong-but-self-consistent hash would still produce a checksum
+      # function that looked fine, so the implementation is pinned to the
+      # published Keccak digests and the canonical EIP-55 addresses.
+      - name: Keccak-256 / EIP-55 test vectors
+        env:
+          NO_COLOR: '1'
+        run: node scripts/test-keccak.mjs
+
+      # The receiving addresses must stay verifiable. This is a read-only
+      # check of a public address — it reads chain state and signs nothing.
+      - name: Wallet checker (Solana + Base)
+        env:
+          NO_COLOR: '1'
+        run: |
+          node dist/cli.js wallet 8oApra2ycYtmuC9DDhwX3YFti5GY21H8GndF2FnRgHhe
+          node dist/cli.js wallet 0xe17907369DA8733DBc84b3Cfc13651977e700b7D
+
   harness:
     name: falsifiability harness
     runs-on: ubuntu-latest

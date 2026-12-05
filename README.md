@@ -372,6 +372,7 @@ Register it with any MCP client:
 | `liqproof export [--out=out]` | Build the offline HTML dashboard and the CSV dataset from the local store. |
 | `liqproof mcp` | Start the MCP server on stdio. |
 | `liqproof doctor` | Check every free endpoint. |
+| `liqproof wallet <address> [--network=solana\|base] [--json]` | Validate a receiving address before a payout points at it: base58 + ed25519 on Solana, EIP-55 checksum on EVM, plus live chain state. |
 | `liqproof verify` | Assert the read-only + zero-cost constraints. |
 | `liqproof version` | Print the version. |
 
@@ -401,9 +402,17 @@ in error? **We want to hear from you before you publish anything.**
 | | |
 |---|---|
 | **Email** | `aih.business77@gmail.com` |
+| **Payouts — Solana (USDC SPL)** | `8oApra2ycYtmuC9DDhwX3YFti5GY21H8GndF2FnRgHhe` |
+| **Payouts — Base (USDC ERC-20)** | `0xe17907369DA8733DBc84b3Cfc13651977e700b7D` |
 | **Bug reports** | `bugs/` — four ready-to-send reports with regenerable evidence |
 | **Responsible disclosure** | We will not tweet or publish about a report before the target has accepted it. If we got something wrong about your pool, tell us and we will fix the rule in the engine, not just the row. |
 | **What we never do** | accuse a canonical token, accuse on operator lineage alone, or publish a ticker-only collision as fraud |
+
+Both payout addresses are public on purpose, and both are verified with
+[`liqproof wallet`](#commands) — base58 + ed25519 curve + derived USDC
+associated-token account on Solana, EIP-55 checksum on Base. A receiving
+address is not a secret; a seed phrase is, and no seed phrase appears
+anywhere in this repository.
 
 The full disclosure statement we send with every report is in
 [`bugs/README.md`](bugs/README.md).

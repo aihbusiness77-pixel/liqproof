@@ -1,0 +1,23 @@
+{
+  "_comment": "Public receiving addresses for LIQPROOF payouts. These are PUBLIC by design — a receiving address is not a secret. Never put a seed phrase or a private key anywhere in this repository.",
+  "updated": "2026-12-05",
+  "solana": {
+    "address": "8oApra2ycYtmuC9DDhwX3YFti5GY21H8GndF2FnRgHhe",
+    "usdcAta": "GnMgfGMBEPpxsbTGKdCiV3sZh2mvd8JmgQS7GMU4oo5R",
+    "asset": "USDC (SPL)",
+    "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "role": "primary — bug-bounty prizes, hackathon prizes, on-chain receipts",
+    "note": "Receiving is free: the sender pays the associated-token-account rent. The wallet was verified with `liqproof wallet` (base58, 32 bytes, on the ed25519 curve, ATA derived)."
+  },
+  "base": {
+    "address": "0xe17907369DA8733DBc84b3Cfc13651977e700b7D",
+    "asset": "USDC (ERC-20)",
+    "contract": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    "role": "secondary — x402 pay-per-call settlement (Coinbase CDP / Dexter facilitator settles on Base)",
+    "note": "EIP-55 checksum verified: the mixed-case spelling matches the Keccak-256 hash of the address, so it was copied correctly."
+  },
+  "offRamp": {
+    "note": "USDC is converted to EGP over P2P (Bybit or Binance) at roughly 0.5–1%. The exchange address is deliberately NOT recorded here — it is a custodial account, not a payout destination, and it does not belong in a public repository.",
+    "keep": "the exchange account holds nothing long-term; move USDC out after each cash-out"
+  }
+}

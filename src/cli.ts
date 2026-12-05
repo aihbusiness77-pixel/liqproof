@@ -9,6 +9,7 @@
  *   liqproof export                                  dashboard + CSV → out/
  *   liqproof mcp                                     MCP server on stdio
  *   liqproof doctor                                 check every free endpoint
+ *   liqproof wallet <address>                       validate a receiving address
  *   liqproof serve                                   local HTTP server (x402)
  *   liqproof x402 <mint>                             print the 402 challenge
  *
@@ -40,6 +41,7 @@ import {
   type PoolReport,
 } from './sources.js';
 import { buildDashboard } from './dashboard.js';
+import { inspectWallet } from './wallet.js';
 import { c, num, usd, fetchJson, DiskCache } from './util.js';
 import type { WorkerEnv } from './worker.js';
 
@@ -766,6 +768,55 @@ async function cmdX402(): Promise<void> {
   }
 }
 
+/**
+ * Check a receiving address before a bounty, prize or x402 payment points at
+ * it. Read-only: it reads chain state and never signs anything.
+ */
+async function cmdWallet(): Promise<void> {
+  const target = process.argv[3];
+  if (!target) {
+    console.error('usage: liqproof wallet <address> [--network=solana|base] [--json]');
+    process.exit(2);
+  }
+
+  const netArg = arg('network', 'auto');
+  const network = (netArg === 'solana' || netArg === 'base' ? netArg : 'auto') as
+    | 'solana'
+    | 'base'
+    | 'auto';
+
+  const report = await inspectWallet(target, network);
+
+  if (has('json')) {
+    console.log(JSON.stringify(report, null, 2));
+    return;
+  }
+
+  const badge = (s: string): string =>
+    s === 'ok' ? c.green('OK  ') : s === 'warn' ? c.yellow('WARN') : s === 'fail' ? c.red('FAIL') : c.gray('INFO');
+
+  console.log('');
+  console.log(c.bold('  LIQPROOF · WALLET CHECK') + c.gray('  ·  read-only'));
+  console.log(c.gray('  ' + '─'.repeat(56)));
+  console.log(`  address   ${report.address}`);
+  console.log(`  network   ${report.network}`);
+  console.log('');
+  for (const check of report.checks) {
+    console.log(`  ${badge(check.status)} ${check.name.padEnd(18)} ${check.detail}`);
+  }
+  if (report.balances.length > 0) {
+    console.log('');
+    console.log('  BALANCES');
+    for (const b of report.balances) {
+      console.log(`  ${b.label.padEnd(18)} ${b.value}`);
+    }
+  }
+  console.log('');
+  console.log(`  ${report.ready ? c.green('READY') : c.red('NOT READY')}  ${report.summary}`);
+  console.log('');
+  if (!report.ready) process.exit(1);
+}
+
 async function main(): Promise<void> {
   const cmd = process.argv[2] ?? 'help';
   switch (cmd) {
@@ -789,6 +840,8 @@ async function main(): Promise<void> {
       return cmdServe();
     case 'x402':
       return cmdX402();
+    case 'wallet':
+      return cmdWallet();
     case 'version':
       console.log(VERSION);
       return;
@@ -828,6 +881,10 @@ ${c.bold('liqproof')} — on-chain liquidity receipts
   ${c.bold('liqproof x402')} <mint> [--url=...] [--payto=...] [--price=0.25]
       Print the exact 402 challenge JSON for a receipt. Use --selftest for
       the module self-check.
+
+  ${c.bold('liqproof wallet')} <address> [--network=solana|base] [--json]
+      Validate a receiving address before a payout points at it: base58 and
+      ed25519 on Solana, EIP-55 checksum on EVM, plus live chain state.
 
 ${c.gray('Read-only. No gas. No paid APIs. No chain mutation.')}
 `);
