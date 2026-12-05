@@ -1,5 +1,11 @@
 # LIQPROOF
 
+[![CI](https://github.com/aihbusiness77-pixel/liqproof/actions/workflows/ci.yml/badge.svg)](https://github.com/aihbusiness77-pixel/liqproof/actions/workflows/ci.yml)
+[![Pages](https://github.com/aihbusiness77-pixel/liqproof/actions/workflows/pages.yml/badge.svg)](https://aihbusiness77-pixel.github.io/liqproof/)
+[![npm](https://img.shields.io/npm/v/liqproof.svg)](https://www.npmjs.com/package/liqproof)
+[![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![costs](https://img.shields.io/badge/cost-%240%20%7C%20read--only-brightgreen.svg)](#architecture)
+
 **On-chain liquidity receipts.** Every token claim gets a receipt: what the market *claimed*, what is *actually deposited* in the pool vault, when the money left, and whether you can really trade it.
 
 > **The chain doesn't lie. We keep receipts.**

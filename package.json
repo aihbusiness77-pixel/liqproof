@@ -1,9 +1,31 @@
 {
   "name": "liqproof",
   "version": "0.1.0",
-  "private": true,
+  "private": false,
   "description": "On-chain liquidity receipts — prove fake liquidity with signed on-chain evidence. $0 budget, read-only.",
   "type": "module",
+  "license": "MIT",
+  "author": "Ahmed Ibrahim Hassan <aih.business77@gmail.com>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aihbusiness77-pixel/liqproof.git"
+  },
+  "homepage": "https://github.com/aihbusiness77-pixel/liqproof#readme",
+  "bugs": {
+    "url": "https://github.com/aihbusiness77-pixel/liqproof/issues"
+  },
+  "keywords": [
+    "solana",
+    "liquidity",
+    "mev",
+    "rug-pull",
+    "on-chain",
+    "receipts",
+    "x402",
+    "mcp",
+    "audit",
+    "read-only"
+  ],
   "engines": {
     "node": ">=22.5.0"
   },
@@ -21,6 +43,7 @@
     "serve": "node dist/cli.js serve",
     "x402": "node dist/cli.js x402",
     "verify": "node dist/cli.js verify",
+    "wallet": "node dist/cli.js wallet",
     "miner": "node scripts/survival-miner.mjs",
     "backfill": "node scripts/backfill.mjs",
     "refresh": "node scripts/daily-refresh.mjs",

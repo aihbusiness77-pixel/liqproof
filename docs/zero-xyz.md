@@ -1,7 +1,7 @@
 ---
 title: LIQPROOF
 slug: liqproof
-one_liner: On-chain liquidity receipts — prove fake liquidity with signed on-chain evidence.
+one_liner: On-chain liquidity receipts â€” prove fake liquidity with signed on-chain evidence.
 categories:
   - crypto
   - finance
@@ -39,22 +39,22 @@ pricing:
       unit: USD
       description: CSV snapshot of the whole audited dataset.
 homepage: https://liqproof.example.workers.dev
-repository: https://github.com/liqproof/liqproof
+repository: https://github.com/aihbusiness77-pixel/liqproof
 license: MIT
-pricing_url: https://github.com/liqproof/liqproof/blob/main/docs/x402-pricing.md
+pricing_url: https://github.com/aihbusiness77-pixel/liqproof/blob/main/docs/x402-pricing.md
 ---
 
 # LIQPROOF
 
 ## One-liner
 
-**On-chain liquidity receipts — prove fake liquidity with signed on-chain evidence.**
+**On-chain liquidity receipts â€” prove fake liquidity with signed on-chain evidence.**
 
 ## Long description
 
 A pool can claim **$1,914,000,000** of liquidity. Its vault holds
 **$0.000001**. The money was pulled out in one transaction, **27 minutes**
-after the pool was created — and the aggregator still shows the number.
+after the pool was created â€” and the aggregator still shows the number.
 
 A second pool can claim **$136,104,320**. LIQPROOF reads the vault on
 Solana mainnet and finds **$27.64** of real USDC. The receipt says so, links
@@ -65,7 +65,7 @@ it answers four questions with on-chain evidence:
 
 1. **What did the market claim?** The aggregator-reported liquidity, in USD.
 2. **What is actually there?** The pool vault's token-account balance, read
-   straight from the chain — not from the same source that made the claim.
+   straight from the chain â€” not from the same source that made the claim.
 3. **When did it change?** A liquidity curve reconstructed from
    `preTokenBalances`/`postTokenBalances` in transaction metadata, with the
    drain event and the drain transaction identified.
@@ -81,7 +81,7 @@ It is falsifiable, timestampable, and impossible to fake without actually
 depositing the money. It needs no account, no API key and no paid indexer.
 
 **Cost:** $0 infrastructure. No gas, no paid APIs, no chain mutation, no
-npm runtime dependencies. The server cannot move money — it only reads
+npm runtime dependencies. The server cannot move money â€” it only reads
 public chain state and verifies other people's payments through a free
 x402 facilitator.
 
@@ -97,26 +97,26 @@ real token behind a name, it refuses to issue an accusation and says
 | Tier | Price | What you get |
 |---|---|---|
 | **Free** | **$0.00** | Up to 25 receipts per client per UTC day. No payment, no wallet, no account. |
-| **`receipt`** | **$0.25** | One liquidity receipt for one mint — JSON. |
+| **`receipt`** | **$0.25** | One liquidity receipt for one mint â€” JSON. |
 | **`receipt+timeline`** | **$2.00** | One receipt plus the full reconstructed liquidity timeline and drain event. |
 | **`batch`** | **$5.00** | Up to 30 mints, receipt each, in one request. |
 | **`dataset-snapshot`** | **$25.00** | CSV snapshot of the whole audited dataset. |
 
 Paid in USDC on Solana over **x402 v2**. See
-[the full pricing and unit economics](https://github.com/liqproof/liqproof/blob/main/docs/x402-pricing.md).
+[the full pricing and unit economics](https://github.com/aihbusiness77-pixel/liqproof/blob/main/docs/x402-pricing.md).
 
 ## Categories
 
-- **crypto** — Solana, SPL tokens, DEX pools
-- **finance** — liquidity, market depth, tradeability
-- **data** — reproducible on-chain datasets, CSV exports
-- **developer-tools** — REST API, OpenAPI 3.1, MCP server, CLI
+- **crypto** â€” Solana, SPL tokens, DEX pools
+- **finance** â€” liquidity, market depth, tradeability
+- **data** â€” reproducible on-chain datasets, CSV exports
+- **developer-tools** â€” REST API, OpenAPI 3.1, MCP server, CLI
 
 ## Tags
 
-`solana` · `liquidity` · `due-diligence` · `on-chain-data` · `x402` · `mcp` ·
-`read-only` · `zero-cost` · `market-manipulation` · `rug-detection` ·
-`defi` · `usdc`
+`solana` Â· `liquidity` Â· `due-diligence` Â· `on-chain-data` Â· `x402` Â· `mcp` Â·
+`read-only` Â· `zero-cost` Â· `market-manipulation` Â· `rug-detection` Â·
+`defi` Â· `usdc`
 
 ---
 
@@ -180,7 +180,7 @@ Tools exposed by the MCP server:
 | `survival_stats` | `days?` | fake vs consistent counts, average coverage, verdict breakdown |
 
 The full MCP Registry `server.json` is in
-[`docs/mcp-registry.md`](https://github.com/liqproof/liqproof/blob/main/docs/mcp-registry.md).
+[`docs/mcp-registry.md`](https://github.com/aihbusiness77-pixel/liqproof/blob/main/docs/mcp-registry.md).
 
 ## Payment configuration
 
