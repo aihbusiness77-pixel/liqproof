@@ -1,0 +1,11 @@
+# The throwaway investigation probes live here (73 one-off scripts).
+#
+# They are kept in the repository for provenance — the reasoning they encode
+# is how the vault layouts and the canonical resolver were found — but they
+# are not part of the published tool and they do not belong in the npm
+# tarball.
+#
+# NOTE: this file exists because a top-level .npmignore pattern does NOT
+# exclude a directory that the package.json "files" allowlist already
+# includes. npm only honours .npmignore INSIDE an included directory.
+attic/

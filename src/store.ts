@@ -7,6 +7,29 @@ import { DatabaseSync } from 'node:sqlite';
 import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 
+/**
+ * The verdicts that name the TOKEN.
+ *
+ * FAKE_LIQUIDITY says "this token's liquidity is fake"; DRAINED says "this
+ * token's pool was emptied"; NO_DEPTH says "this token cannot be traded".
+ * All three can be read as an accusation against a real project, so all
+ * three are protected by exactly one rule: a CANONICAL mint never carries
+ * one. It gets UNBACKED_LIQUIDITY, which is a statement about a POOL.
+ *
+ * THIN, NO_ROUTE and CONSISTENT are measurements, not accusations, and are
+ * deliberately NOT in this set.
+ */
+const ACCUSATORY_VERDICTS = new Set(['FAKE_LIQUIDITY', 'NO_DEPTH', 'DRAINED']);
+
+/** Local money formatter — the store must not depend on the receipt engine. */
+function fmtUsd(n: number): string {
+  if (!Number.isFinite(n)) return '$0';
+  if (n >= 1_000_000_000) return `$${(n / 1_000_000_000).toFixed(2)}B`;
+  if (n >= 1_000_000) return `$${(n / 1_000_000).toFixed(2)}M`;
+  if (n >= 1_000) return `$${(n / 1_000).toFixed(2)}K`;
+  return `$${n.toFixed(2)}`;
+}
+
 export interface TokenRow {
   mint: string;
   symbol?: string;
@@ -158,12 +181,153 @@ export class Store {
       .run(e.mint, e.pool, e.slot, e.ts, e.signature, e.kind, e.delta_usd, e.deposited_usd);
   }
 
+  /**
+   * THE CANONICAL GUARD — applied at STORE time, for every writer.
+   *
+   * WHY HERE AND NOT ONLY IN THE RECEIPT BUILDER
+   *
+   * The receipt builder resolves the canonical index and refuses to accuse a
+   * canonical mint. That is the first line of defence. It used to be the
+   * ONLY line, and the second defence lived inside one mining script
+   * (`scripts/backfill.mjs`), which meant every other writer — the CLI
+   * `scan`, the MCP server, the verification scripts — could write an
+   * accusatory verdict for a real project. It did: the canonical USDB mint
+   * (9GV3oZL4p5uGFhtSxS4JsyP64Dqvw4ZuvzgX7FzJ7eTD) reached the published
+   * dataset as NO_DEPTH on a $500M claim.
+   *
+   * So the guard is now a property of the STORE, not of a caller. Whatever
+   * a writer passes in, a receipt that says "this mint is canonical" can
+   * never be stored with an accusatory verdict. The receipt's own identity
+   * block carries the canonical resolution, so this check needs no network
+   * access and no new dependency — it is a pure function of the payload.
+   *
+   * The same check re-reads the payload of every stored receipt, so a row
+   * written by an older build is repaired rather than trusted.
+   */
+  private guardCanonical(
+    verdict: string,
+    payload: string,
+  ): { verdict: string; payload: string; protectedMint: boolean } {
+    let parsed: {
+      verdict?: string;
+      headline?: string;
+      summary?: string;
+      flags?: string[];
+      identity?: { canonical?: Record<string, unknown> };
+      claimed?: { liquidityUsd?: number };
+      real?: { depositedUsd?: number };
+    };
+    try {
+      parsed = JSON.parse(payload);
+    } catch {
+      // A payload we cannot parse is left exactly as it is. The store does
+      // not destroy data it does not understand.
+      return { verdict, payload, protectedMint: false };
+    }
+
+    const identity = parsed.identity ?? {};
+    const canonical = identity.canonical ?? {};
+    const flags = Array.isArray(parsed.flags) ? parsed.flags : [];
+    const isCanonical =
+      canonical.isCanonical === true ||
+      canonical.status === 'canonical' ||
+      flags.includes('CANONICAL');
+
+    if (!isCanonical || !ACCUSATORY_VERDICTS.has(verdict)) {
+      return { verdict, payload, protectedMint: false };
+    }
+
+    const claimed = Number(parsed.claimed?.liquidityUsd ?? 0);
+    const deposited = Number(parsed.real?.depositedUsd ?? 0);
+
+    parsed.verdict = 'UNBACKED_LIQUIDITY';
+    parsed.headline =
+      `${fmtUsd(claimed)} advertised, ${fmtUsd(deposited)} deposited` +
+      ' — a finding about this pool, not about the token.';
+    parsed.summary =
+      `claimed ${fmtUsd(claimed)} vs deposited ${fmtUsd(deposited)}` +
+      ' · canonical token — pool finding only, never an accusation';
+    parsed.flags = [...new Set([...flags, 'CANONICAL_PROTECTED'])];
+    parsed.identity = {
+      ...identity,
+      canonical: {
+        ...canonical,
+        status: 'canonical',
+        isCanonical: true,
+        confidence: 'confirmed',
+      },
+    };
+
+    return {
+      verdict: 'UNBACKED_LIQUIDITY',
+      payload: JSON.stringify(parsed),
+      protectedMint: true,
+    };
+  }
+
+  /**
+   * Store a receipt — guarded.
+   *
+   * The verdict that lands in the database is the guarded one, and the
+   * denormalised `tokens` row is kept in step with it, because the dashboard
+   * and the CSV export read `tokens.verdict`. A row that drifts from its
+   * receipt is exactly how an unguarded verdict reaches the published
+   * dataset, so it cannot drift.
+   */
   saveReceipt(mint: string, generatedAt: string, verdict: string, payload: string): void {
+    const guarded = this.guardCanonical(verdict, payload);
     this.db
       .prepare(
         `INSERT OR REPLACE INTO receipts (mint, generated_at, verdict, payload) VALUES (?, ?, ?, ?)`,
       )
-      .run(mint, generatedAt, verdict, payload);
+      .run(mint, generatedAt, guarded.verdict, guarded.payload);
+
+    if (guarded.protectedMint) {
+      this.db.prepare(`UPDATE tokens SET verdict = ? WHERE mint = ?`).run(guarded.verdict, mint);
+    }
+  }
+
+  /**
+   * Re-apply the canonical guard to every receipt already in the store.
+   *
+   * Used to repair rows written by older builds (or by a writer that bypassed
+   * the guard). It never touches a receipt whose verdict is already safe,
+   * and it never invents a verdict — it only downgrades an accusatory one
+   * for a mint that its own payload says is canonical.
+   */
+  repairCanonicalRows(): { receipts: number; tokens: number } {
+    const rows = this.db
+      .prepare('SELECT mint, generated_at, verdict, payload FROM receipts')
+      .all() as unknown as ReceiptRow[];
+
+    let repairedReceipts = 0;
+    for (const r of rows) {
+      const guarded = this.guardCanonical(r.verdict, r.payload);
+      if (guarded.verdict === r.verdict && guarded.payload === r.payload) continue;
+      this.db
+        .prepare(
+          'UPDATE receipts SET verdict = ?, payload = ? WHERE mint = ? AND generated_at = ?',
+        )
+        .run(guarded.verdict, guarded.payload, r.mint, r.generated_at);
+      repairedReceipts++;
+    }
+
+    // The tokens table is denormalised; repair it from the receipts it owns.
+    const latestByMint = new Map<string, ReceiptRow>();
+    for (const r of this.latestReceipts()) latestByMint.set(r.mint, r);
+
+    let repairedTokens = 0;
+    for (const t of this.allTokens()) {
+      if (!ACCUSATORY_VERDICTS.has(t.verdict ?? '')) continue;
+      const latest = latestByMint.get(t.mint);
+      if (!latest) continue;
+      const guarded = this.guardCanonical(t.verdict ?? '', latest.payload);
+      if (guarded.verdict === t.verdict) continue;
+      this.db.prepare('UPDATE tokens SET verdict = ? WHERE mint = ?').run(guarded.verdict, t.mint);
+      repairedTokens++;
+    }
+
+    return { receipts: repairedReceipts, tokens: repairedTokens };
   }
 
   getToken(mint: string): TokenRow | undefined {

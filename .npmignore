@@ -1,9 +1,20 @@
 # What ships to npm, and what does not.
 #
+# The authoritative list is the `files` array in package.json — npm always
+# includes package.json, README.md and LICENSE, plus exactly the paths named
+# there. This file still matters for what is EXCLUDED inside those paths.
+#
 # The npm package is the tool. The GitHub repo is the evidence. We do not
 # need to make one do the other's job — but the pieces that ARE the product
 # (the receipts, the dataset, the bug-bounty package, the source) must all be
 # in the tarball, because a reviewer on npm will never clone the repo.
+#
+# NOT in the tarball, on purpose:
+#   the internal commercial plan and the unreleased outreach copy live
+#   outside this repository entirely, so there is nothing to exclude here.
+#   docs/OPEN-REQUESTS.md is the public engineering spec (it stays).
+# The authoritative list is the `files` allowlist in package.json.
+# Those are excluded by the `files` allowlist in package.json.
 
 # ── throwaway investigation scripts ───────────────────────────────────────
 # 73 one-off probes. Useful provenance in the repo, dead weight in the

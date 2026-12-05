@@ -26,6 +26,25 @@
     "audit",
     "read-only"
   ],
+  "mcpName": "io.github.aihbusiness77-pixel/liqproof",
+  "files": [
+    "dist/",
+    "src/",
+    "out/",
+    "scripts/",
+    "bugs/",
+    "data/impersonators.json",
+    "data/verified-impersonators.json",
+    "data/dataset-summary.md",
+    "data/wallets.json",
+    "docs/x402-pricing.md",
+    "docs/mcp-registry.md",
+    "docs/zero-xyz.md",
+    "docs/llms.txt",
+    "docs/liqproof-plan.md",
+    "README.md",
+    "LICENSE"
+  ],
   "engines": {
     "node": ">=22.5.0"
   },
@@ -44,6 +63,8 @@
     "x402": "node dist/cli.js x402",
     "verify": "node dist/cli.js verify",
     "wallet": "node dist/cli.js wallet",
+    "assert:safety": "node scripts/assert-no-canonical-accusations.mjs",
+    "test": "npm run build && node dist/cli.js verify && node scripts/test-keccak.mjs && node scripts/assert-no-canonical-accusations.mjs",
     "miner": "node scripts/survival-miner.mjs",
     "backfill": "node scripts/backfill.mjs",
     "refresh": "node scripts/daily-refresh.mjs",

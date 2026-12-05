@@ -850,7 +850,26 @@ export async function buildReceipt(
    */
   const canAccuse =
     canonicalIndexAvailable && !tokenIsCanonical && orientation !== 'quote';
-  const unbacked = fake && !canAccuse;
+
+  /**
+   * EVERY verdict that can read as an accusation goes through the SAME gate.
+   *
+   * This gate used to protect FAKE_LIQUIDITY only. DRAINED and NO_DEPTH were
+   * issued without it, which is how the canonical USDB mint
+   * (9GV3oZL4p5uGFhtSxS4JsyP64Dqvw4ZuvzgX7FzJ7eTD) ended up in the
+   * published dataset as NO_DEPTH on a $500M claim — one real project, one
+   * accusation we never meant to make, and exactly the class of mistake this
+   * product exists to avoid.
+   *
+   * The rule is now the rule it always should have been: a verdict that
+   * names the token as fake, drained or untradeable is only issued against a
+   * mint that is NOT the canonical token, AND only when the canonical index
+   * was available, AND only when the audited mint is the base side of the
+   * pool. Everything else is a finding about a POOL and is reported as
+   * UNBACKED_LIQUIDITY.
+   */
+  const accusation = fake || soldOut || noDepth;
+  const unbacked = accusation && !canAccuse;
 
   /**
    * THIN — a fact, not an accusation.
@@ -867,13 +886,13 @@ export async function buildReceipt(
   let verdict: Verdict = 'UNKNOWN';
   if (!hasDepositEvidence) {
     verdict = 'UNKNOWN';
-  } else if (soldOut) {
+  } else if (soldOut && canAccuse) {
     verdict = 'DRAINED';
   } else if (fake && canAccuse) {
     verdict = 'FAKE_LIQUIDITY';
   } else if (unbacked) {
     verdict = 'UNBACKED_LIQUIDITY';
-  } else if (noDepth) {
+  } else if (noDepth && canAccuse) {
     verdict = 'NO_DEPTH';
   } else if (noRoute) {
     verdict = 'NO_ROUTE';
@@ -935,6 +954,7 @@ export async function buildReceipt(
     identitySymbol,
     canonicalName: canonical.impersonates?.name,
     canonicalConfirmed: canonical.confidence === 'confirmed',
+    tokenIsCanonical,
   });
 
   const summary = buildSummary({
@@ -948,6 +968,7 @@ export async function buildReceipt(
     peakDepositedUsd,
     selfDenominatedPct,
     flags,
+    tokenIsCanonical,
   });
 
   const timelinePoints = (curve?.points ?? []).map((p) => {
@@ -1127,6 +1148,7 @@ function buildHeadline(x: {
   identitySymbol?: string;
   canonicalName?: string;
   canonicalConfirmed?: boolean;
+  tokenIsCanonical?: boolean;
 }): string {
   switch (x.verdict) {
     case 'FAKE_LIQUIDITY':
@@ -1138,6 +1160,12 @@ function buildHeadline(x: {
       }
       return `Market claims ${fmtUsd(x.claimedLiquidityUsd)}. The pool actually holds ${fmtUsd(x.depositedUsd)}.`;
     case 'UNBACKED_LIQUIDITY':
+      // A canonical mint gets the plainest possible sentence: the NUMBER is
+      // wrong, the TOKEN is not. The reader must never be able to quote this
+      // receipt as an accusation against a real project.
+      if (x.tokenIsCanonical) {
+        return `${fmtUsd(x.claimedLiquidityUsd)} advertised, ${fmtUsd(x.depositedUsd)} deposited — a finding about this pool, not about the token.`;
+      }
       return `${fmtUsd(x.claimedLiquidityUsd)} advertised, ${fmtUsd(x.depositedUsd)} deposited — ${Number.isFinite(x.divergenceRatio) ? fmtRatio(x.divergenceRatio) + ' overstated' : 'unbacked'}.`;
     case 'NO_DEPTH':
       return `${fmtUsd(x.claimedLiquidityUsd)} claimed, but a $1 buy costs ${(x.impact * 100).toFixed(0)}% of the position.`;
@@ -1163,10 +1191,14 @@ function buildSummary(x: {
   peakDepositedUsd?: number;
   selfDenominatedPct: number;
   flags: string[];
+  tokenIsCanonical?: boolean;
 }): string {
   const parts: string[] = [];
   parts.push(`claimed ${fmtUsd(x.claimedLiquidityUsd)} vs deposited ${fmtUsd(x.depositedUsd)}`);
   parts.push(`coverage ${pct(x.coverage)}`);
+  if (x.tokenIsCanonical) {
+    parts.push('canonical token — pool finding only, never an accusation');
+  }
   if (x.selfDenominatedPct > 0.5) {
     parts.push(`${pct(x.selfDenominatedPct)} of the claim is the token itself`);
   }

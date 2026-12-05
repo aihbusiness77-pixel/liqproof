@@ -12,12 +12,14 @@ https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json
 
 ## `server.json`
 
-Place this at the repository root:
+**It exists.** The real file is [`server.json`](../server.json) at the
+repository root — that is the file the publisher CLI reads; this document only
+explains it.
 
 ```json
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "io.github.liqproof/liqproof",
+  "name": "io.github.aihbusiness77-pixel/liqproof",
   "title": "LIQPROOF",
   "description": "On-chain liquidity receipts: prove claimed liquidity against real pool vault balances.",
   "version": "0.1.0",
@@ -25,7 +27,7 @@ Place this at the repository root:
     "url": "https://github.com/aihbusiness77-pixel/liqproof",
     "source": "github"
   },
-  "websiteUrl": "https://liqproof.example.workers.dev",
+  "websiteUrl": "https://aihbusiness77-pixel.github.io/liqproof/",
   "packages": [
     {
       "registryType": "npm",
@@ -35,12 +37,6 @@ Place this at the repository root:
       "transport": {
         "type": "stdio"
       }
-    }
-  ],
-  "remotes": [
-    {
-      "type": "streamable-http",
-      "url": "https://liqproof.example.workers.dev/mcp"
     }
   ],
   "_meta": {
@@ -57,41 +53,54 @@ Place this at the repository root:
 }
 ```
 
+> **There is no `remotes[]` entry yet, on purpose.** A registry entry that
+> points at a URL which answers 404 is worse than no entry at all. The remote
+> is added the moment the Worker is deployed and answers `POST /mcp` with a
+> valid `initialize` response.
+
 ### Field-by-field, against the schema
 
 | Field | Required | Why this value |
 |---|---|---|
 | `$schema` | no | Points at the official schema so editors validate it. |
-| `name` | **yes** | Reverse-DNS. `io.github.<owner>/<repo>` is the convention for a GitHub-published server. The schema's pattern is `^[a-zA-Z0-9.-]+/[a-zA-Z0-9._-]+$` â€” exactly one slash. |
-| `description` | **yes** | 1â€“100 characters. **81 here** â€” the schema rejects anything longer, so keep it short and say what the server *does*, not how it does it. |
+| `name` | **yes** | Reverse-DNS. `io.github.<owner>/<repo>` is the convention for a GitHub-published server. The schema's pattern is `^[a-zA-Z0-9.-]+/[a-zA-Z0-9._-]+$` — exactly one slash. |
+| `description` | **yes** | 1–100 characters. **86 here** — the schema rejects anything longer, so keep it short and say what the server *does*, not how it does. |
 | `version` | **yes** | SemVer, no ranges. `latest` is rejected. |
 | `title` | no | Display name. |
 | `repository` | no | `url` + `source` (`github`). The registry uses it for ownership verification of the npm package. |
-| `websiteUrl` | no | The deployment. |
+| `websiteUrl` | no | The public site (GitHub Pages) — a real URL that answers 200 today. |
 | `packages[]` | no | The npm package, started over stdio. `registryType`, `identifier` and `transport` are required per package; `version` is optional but a range is rejected. |
-| `remotes[]` | no | The hosted Worker, over streamable HTTP. `type` and `url` are required per remote. |
-| `_meta` | no | Reverse-DNS extension namespace. `io.modelcontextprotocol.registry/publisher-provided` is the registry's own slot for publisher metadata â€” the x402 payment configuration lives there so it does not pollute the schema. |
+| `remotes[]` | no | The hosted Worker, over streamable HTTP. **Added only after the Worker is live.** |
+| `_meta` | no | Reverse-DNS extension namespace. `io.modelcontextprotocol.registry/publisher-provided` is the registry's own slot for publisher metadata — the x402 payment configuration lives there so it does not pollute the schema. |
 
-### The remote endpoint
+### The npm ownership proof
+
+The registry verifies that the npm package really belongs to this repository.
+Two things make that work:
+
+1. `package.json` carries `"mcpName": "io.github.aihbusiness77-pixel/liqproof"`
+   — the same name as `server.json`.
+2. The package is published to npm **first**, at the version `server.json`
+   declares. A published version cannot be edited afterwards, so the order is
+   fixed: **npm → registry**.
+
+### The remote endpoint (pending)
 
 ```json
-{ "type": "streamable-http", "url": "https://liqproof.example.workers.dev/mcp" }
+{ "type": "streamable-http", "url": "https://<worker>.<subdomain>.workers.dev/mcp" }
 ```
 
 The schema's `StreamableHttpTransport` requires `type` (`"streamable-http"`)
 and `url` (must match `^https?://[^\s]+$`). Optional `headers` is an array of
-`KeyValueInput` â€” use it only if the endpoint ever needs a static header.
+`KeyValueInput` — use it only if the endpoint ever needs a static header.
 
-> **Status: not yet implemented.** The Worker currently serves the receipt
-> API (`/receipt/{mint}`, `/health`, `/openapi.json`). The `/mcp` endpoint
-> needs a streamable-HTTP transport in `src/mcp.ts`, which today speaks
-> JSON-RPC over stdio only. The exact change is specified in
-> [`docs/OPEN-REQUESTS.md`](./OPEN-REQUESTS.md) â€” including the JSON-RPC
-> framing and the function signatures â€” so it can be implemented without a
+> **Status: transport specified, endpoint not deployed.** The Worker currently
+> serves the receipt API (`/receipt/{mint}`, `/health`, `/openapi.json`). The
+> `/mcp` endpoint needs a streamable-HTTP transport in `src/mcp.ts`, which
+> today speaks JSON-RPC over stdio only. The exact change is specified in
+> [`docs/OPEN-REQUESTS.md`](./OPEN-REQUESTS.md) — including the JSON-RPC
+> framing and the function signatures — so it can be implemented without a
 > follow-up question.
->
-> Publish the entry anyway or not at all: a registry entry that points at a
-> 404 is worse than no entry.
 
 ---
 
@@ -105,19 +114,6 @@ useful:
 
 LIQPROOF exposes the same receipts over the Model Context Protocol.
 
-**Remote (no install):**
-
-```json
-{
-  "mcpServers": {
-    "liqproof": {
-      "type": "http",
-      "url": "https://liqproof.example.workers.dev/mcp"
-    }
-  }
-}
-```
-
 **Local (stdio):**
 
 ```bash
@@ -126,13 +122,13 @@ npx -y liqproof mcp
 
 The server answers four questions about any Solana mint:
 
-- `verify_token` â€” what the market claimed, what is actually deposited in
+- `verify_token` — what the market claimed, what is actually deposited in
   the pool vault, the deposit coverage, the token's on-chain identity, and
   the verdict.
-- `liquidity_timeline` â€” the reconstructed liquidity curve and the drain event.
-- `find_fake_liquidity` â€” mine new pools from the free discovery feeds and
+- `liquidity_timeline` — the reconstructed liquidity curve and the drain event.
+- `find_fake_liquidity` — mine new pools from the free discovery feeds and
   audit them.
-- `survival_stats` â€” survival statistics from the local store.
+- `survival_stats` — survival statistics from the local store.
 
 Everything is read-only. No gas, no paid APIs, no chain mutation.
 ```
@@ -142,13 +138,28 @@ Everything is read-only. No gas, no paid APIs, no chain mutation.
 ## Publishing checklist
 
 1. `server.json` is at the repository root and validates against the schema.
-2. `npm publish` has run for the version in `packages[].version` â€” the
+2. `npm publish` has run for the version in `packages[].version` — the
    registry verifies that the published package and the repository agree.
-3. The remote URL answers `POST /mcp` with a valid `initialize` response.
-4. `description` is â‰¤ 100 characters.
+3. `package.json` carries the same `mcpName` as `server.json`.
+4. `description` is ≤ 100 characters.
 5. `version` is a concrete SemVer string, not a range and not `latest`.
+6. (Optional, after the Worker is live) The remote URL answers `POST /mcp`
+   with a valid `initialize` response — and only then is `remotes[]` added.
 
 The registry's publishing flow is `mcp-publisher` (or
 `npx @modelcontextprotocol/publisher`); it reads `server.json`, checks the
 schema, and either creates the entry or prints the `_meta` block you need to
 paste into the GitHub release notes.
+
+```
+mcp-publisher init                 # scaffold server.json
+mcp-publisher login github         # GitHub OAuth — this proves the namespace
+mcp-publisher publish              # validate + publish
+mcp-publisher publish --dry-run    # validate without publishing
+```
+
+To check that the entry is live:
+
+```
+curl "https://registry.modelcontextprotocol.io/v0.1/servers?search=liqproof"
+```

@@ -99,6 +99,20 @@ jobs:
           node dist/cli.js wallet 8oApra2ycYtmuC9DDhwX3YFti5GY21H8GndF2FnRgHhe
           node dist/cli.js wallet 0xe17907369DA8733DBc84b3Cfc13651977e700b7D
 
+      # A canonical token must NEVER appear in the published dataset with an
+      # accusatory verdict (FAKE_LIQUIDITY / DRAINED / NO_DEPTH).
+      #
+      # This assertion does not trust the dataset: for every accusatory row it
+      # re-reads the mint's own metadata account and re-resolves it against the
+      # canonical index, exactly the way an outside reviewer would. It is the
+      # third line of defence after the gate in src/receipt.ts and the guard in
+      # src/store.ts, and it exists because the canonical USDB mint once
+      # reached the public dataset as NO_DEPTH.
+      - name: Assert no canonical token is accused in the published dataset
+        env:
+          NO_COLOR: '1'
+        run: node scripts/assert-no-canonical-accusations.mjs
+
   harness:
     name: falsifiability harness
     runs-on: ubuntu-latest

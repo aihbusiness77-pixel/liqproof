@@ -1,8 +1,8 @@
-# LIQPROOF receipt â€” `ENGkoidj2jNs73A7GZuseVmnkRg6EVF9tDtViwPz8o85`
+# LIQPROOF receipt — `ENGkoidj2jNs73A7GZuseVmnkRg6EVF9tDtViwPz8o85`
 
 > **Pool drained to $0.0000 while still advertising $1.87B.**
 
-`claimed $1.87B vs deposited $0.0000 Â· coverage 5.32e-14% Â· 100.00% of the claim is the token itself Â· 1880.86TÃ— overstated Â· peak ever deposited $12.38K Â· buy price impact 100% Â· CREATOR_LINEAGE + SELF_DENOMINATED + STALE_CLAIM_AFTER_DRAIN`
+`claimed $1.87B vs deposited $0.0000 · coverage 5.32e-14% · 100.00% of the claim is the token itself · 1880.86T× overstated · peak ever deposited $12.38K · buy price impact 100% · CREATOR_LINEAGE + SELF_DENOMINATED + STALE_CLAIM_AFTER_DRAIN`
 
 | | |
 |---|---|
@@ -11,8 +11,8 @@
 | **Actually deposited** | $9.93e-7 |
 | **Coverage** | 5.32e-14% |
 | **Self-denominated** | 100.00% of the claim is the token itself |
-| **Overstatement** | 1880.86TÃ— |
-| **Audited pool** | [`CEvMnd2b79GFzsxSvJntvBZyjwJvrEaXbEfUURkyHg4f`](https://solscan.io/account/CEvMnd2b79GFzsxSvJntvBZyjwJvrEaXbEfUURkyHg4f) â€” raydium-clmm |
+| **Overstatement** | 1880.86T× |
+| **Audited pool** | [`CEvMnd2b79GFzsxSvJntvBZyjwJvrEaXbEfUURkyHg4f`](https://solscan.io/account/CEvMnd2b79GFzsxSvJntvBZyjwJvrEaXbEfUURkyHg4f) — raydium-clmm |
 
 | Claim source | Says |
 |---|---|
@@ -30,33 +30,33 @@
 | **Metadata account** | [`AuNyrPvdndTBDtF8rjfQpVGjxjSirM1RLLRSeyp6SwDc`](https://solscan.io/account/AuNyrPvdndTBDtF8rjfQpVGjxjSirM1RLLRSeyp6SwDc) |
 | **Canonical status** | `unresolved` |
 | **How we resolved it** | no registered token claims this name or ticker |
-| **Metadata creator** | [`HxidcC14CX7BoaeCwV1jfbi1Qa8pKmhLz1FkPuwu48Gf`](https://solscan.io/account/HxidcC14CX7BoaeCwV1jfbi1Qa8pKmhLz1FkPuwu48Gf) â€” shared with 183 other tokens (a lineage, not evidence of wrongdoing) |
+| **Metadata creator** | [`HxidcC14CX7BoaeCwV1jfbi1Qa8pKmhLz1FkPuwu48Gf`](https://solscan.io/account/HxidcC14CX7BoaeCwV1jfbi1Qa8pKmhLz1FkPuwu48Gf) — shared with 183 other tokens (a lineage, not evidence of wrongdoing) |
 | **Flags** | `CREATOR_LINEAGE` `SELF_DENOMINATED` `STALE_CLAIM_AFTER_DRAIN` |
 
 ## On-chain evidence
 
 | Pool | Vault | Side | Balance |
 |---|---|---|---|
-| [`CEvMnd2b79â€¦`](https://solscan.io/account/CEvMnd2b79GFzsxSvJntvBZyjwJvrEaXbEfUURkyHg4f) | [`8u9C39jfCjâ€¦`](https://solscan.io/account/8u9C39jfCjGog7Px2qRHBfaMu1hjk3KAz97CveNpy87c) | quote | 0.000001 |
-| [`CEvMnd2b79â€¦`](https://solscan.io/account/CEvMnd2b79GFzsxSvJntvBZyjwJvrEaXbEfUURkyHg4f) | [`HVNbASctQaâ€¦`](https://solscan.io/account/HVNbASctQaKzjxKMpFY87YAQp4gJL4Fy4kuYiUJkVVVs) | base | 0.001018 |
+| [`CEvMnd2b79…`](https://solscan.io/account/CEvMnd2b79GFzsxSvJntvBZyjwJvrEaXbEfUURkyHg4f) | [`8u9C39jfCj…`](https://solscan.io/account/8u9C39jfCjGog7Px2qRHBfaMu1hjk3KAz97CveNpy87c) | quote | 0.000001 |
+| [`CEvMnd2b79…`](https://solscan.io/account/CEvMnd2b79GFzsxSvJntvBZyjwJvrEaXbEfUURkyHg4f) | [`HVNbASctQa…`](https://solscan.io/account/HVNbASctQaKzjxKMpFY87YAQp4gJL4Fy4kuYiUJkVVVs) | base | 0.001018 |
 
 ## Liquidity timeline
 
-| When | Slot | Deposited | Î” | Transaction |
+| When | Slot | Deposited | Δ | Transaction |
 |---|---|---|---|---|
-| 2026-12-04T08:57:33.000Z | 477314811 | $0.00 | $0.00 | [`3rjJy2tQR5â€¦`](https://solscan.io/tx/3rjJy2tQR5QhPHWmG6DTGu8CnBFD1ZDccKq6CVrwUP2eUEQYSZvNxvzrdBmmGm7yAM87odxXJ25qmiFdf5ssGERA) |
-| 2026-12-04T08:58:05.000Z | 477314954 | $5.07K | $5.07K | [`2NHzKtb5iQâ€¦`](https://solscan.io/tx/2NHzKtb5iQwNfcNxxmVNeWPTAeTM5AKWmNioiB57rwkwgkszM4FZ2wBotdLg7gmS58SSUGFzrMcvequzJzmFQBq3) |
-| 2026-12-04T08:58:32.000Z | 477315082 | $5.08K | $9.88 | [`3FGzTsVEB8â€¦`](https://solscan.io/tx/3FGzTsVEB8Fmo5h6xkBWnaim9SPXZdhVdQspwPk847FE6YXB6bXVVw9CwS9GSyv7DRipSsszw4XL3jBYcmn8kwCi) |
-| 2026-12-04T08:58:39.000Z | 477315114 | $5.08K | $0.0988 | [`3oaemro152â€¦`](https://solscan.io/tx/3oaemro152UkFhEpMHvwvN1sg4KrSbqW5eDrTAnbrpijhhdLepBisJB2UJdsJtYnNJ5C2YvokNHe9eDQRddrVjUQ) |
-| 2026-12-04T09:19:41.000Z | 477321011 | $5.08K | $0.0180 | [`5k1jfS8gW6â€¦`](https://solscan.io/tx/5k1jfS8gW6EZxpcuQY2Mh1XtQhUv5nCN92VhWizMsjkHzEoLy8LNFouSHqHZnq3PPAtrf5gzr34ppuMXXPkoJg3u) |
-| 2026-12-04T09:24:52.000Z | 477322463 | $12.38K | $7.30K | [`sH9EA16hL3â€¦`](https://solscan.io/tx/sH9EA16hL32UTyLWEHjPkEci7wsZSRp8bJPuBFijEHPeR7TY2RYq8v2NrCkpRfBLjedXQdtjFqV6x39RfY2uGys) |
-| 2026-12-04T09:25:29.000Z | 477322636 | $9.93e-7 | $-12.38K | [`4b2SgzpTcPâ€¦`](https://solscan.io/tx/4b2SgzpTcPaTNguxWMFH6aUAD14NJq78muypWbf46Rk3Rre6aHAAs37cqUgZQHpLhC7E45iTuLyvCU49LfMEhUMj) |
+| 2026-12-04T08:57:33.000Z | 477314811 | $0.00 | $0.00 | [`3rjJy2tQR5…`](https://solscan.io/tx/3rjJy2tQR5QhPHWmG6DTGu8CnBFD1ZDccKq6CVrwUP2eUEQYSZvNxvzrdBmmGm7yAM87odxXJ25qmiFdf5ssGERA) |
+| 2026-12-04T08:58:05.000Z | 477314954 | $5.07K | $5.07K | [`2NHzKtb5iQ…`](https://solscan.io/tx/2NHzKtb5iQwNfcNxxmVNeWPTAeTM5AKWmNioiB57rwkwgkszM4FZ2wBotdLg7gmS58SSUGFzrMcvequzJzmFQBq3) |
+| 2026-12-04T08:58:32.000Z | 477315082 | $5.08K | $9.88 | [`3FGzTsVEB8…`](https://solscan.io/tx/3FGzTsVEB8Fmo5h6xkBWnaim9SPXZdhVdQspwPk847FE6YXB6bXVVw9CwS9GSyv7DRipSsszw4XL3jBYcmn8kwCi) |
+| 2026-12-04T08:58:39.000Z | 477315114 | $5.08K | $0.0988 | [`3oaemro152…`](https://solscan.io/tx/3oaemro152UkFhEpMHvwvN1sg4KrSbqW5eDrTAnbrpijhhdLepBisJB2UJdsJtYnNJ5C2YvokNHe9eDQRddrVjUQ) |
+| 2026-12-04T09:19:41.000Z | 477321011 | $5.08K | $0.0180 | [`5k1jfS8gW6…`](https://solscan.io/tx/5k1jfS8gW6EZxpcuQY2Mh1XtQhUv5nCN92VhWizMsjkHzEoLy8LNFouSHqHZnq3PPAtrf5gzr34ppuMXXPkoJg3u) |
+| 2026-12-04T09:24:52.000Z | 477322463 | $12.38K | $7.30K | [`sH9EA16hL3…`](https://solscan.io/tx/sH9EA16hL32UTyLWEHjPkEci7wsZSRp8bJPuBFijEHPeR7TY2RYq8v2NrCkpRfBLjedXQdtjFqV6x39RfY2uGys) |
+| 2026-12-04T09:25:29.000Z | 477322636 | $9.93e-7 | $-12.38K | [`4b2SgzpTcP…`](https://solscan.io/tx/4b2SgzpTcPaTNguxWMFH6aUAD14NJq78muypWbf46Rk3Rre6aHAAs37cqUgZQHpLhC7E45iTuLyvCU49LfMEhUMj) |
 
 ## Methodology
 
 - Deposited USD = SPL token-account balance of the pool's quote-side vault, read directly from Solana mainnet (no aggregator, no paid API).
 - Claimed USD = reserve_in_usd as reported by GeckoTerminal (CoinGecko) and DexScreener.
-- Historical liquidity curve reconstructed from preTokenBalances/postTokenBalances in transaction metadata â€” no archive node required.
+- Historical liquidity curve reconstructed from preTokenBalances/postTokenBalances in transaction metadata — no archive node required.
 - Executable price derived from a live Jupiter swap quote (lite-api), which simulates the actual route and reports price impact.
 - Every number above is reproducible with the read-only public RPC; no private indexer, no paid API, no chain mutation.
 
@@ -64,4 +64,4 @@
 
 _LIQPROOF reports on-chain measurements only. It does not issue investment advice or legal conclusions. Values are derived from public chain state at the stated slot and may differ from the state at the time of reading._
 
-Generated by [LIQPROOF](https://github.com/aihbusiness77-pixel/liqproof) â€” read-only, $0 infrastructure.
+Generated by [LIQPROOF](https://github.com/aihbusiness77-pixel/liqproof) — read-only, $0 infrastructure.

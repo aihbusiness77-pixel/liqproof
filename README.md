@@ -86,6 +86,11 @@ npm run build
 node dist/cli.js receipt ENGkoidj2jNs73A7GZuseVmnkRg6EVF9tDtViwPz8o85
 ```
 
+> Installed from npm? The same receipt, no clone:
+> ```bash
+> npx -y liqproof receipt ENGkoidj2jNs73A7GZuseVmnkRg6EVF9tDtViwPz8o85
+> ```
+
 > "This pool advertises **$1.91 billion**. LIQPROOF read the vault directly on chain: **one millionth of a dollar**. Coverage: **0.00000000000005%**. The verdict is DRAINED — and the receipt names the transaction that emptied it, 27 minutes after the pool was born. GeckoTerminal still shows the $1.91 billion. DexScreener shows $0.19. Same pool. The chain settles it."
 
 ### 2. Show the drain (45 seconds)
@@ -152,6 +157,23 @@ A tool that flags everything is worthless. This one has **zero false positives**
 **Result: traps caught 4/4, false positives 0/12, clean passed 12/12, precision 100.0%, recall 100.0%, real projects protected 12.**
 
 > **We publish the harness.** A tool that flags everything is worthless; this one has zero false positives on a labelled set.
+>
+> ### The safety net CI runs on every push
+>
+> A harness proves the engine is right about the cases it knows. It does not
+> prove the **published dataset** is right — and the published dataset is what
+> a judge, a journalist or a bug-bounty reviewer reads.
+>
+> So CI does one more thing: it re-reads every accusatory row in
+> `out/dataset.csv` straight from the chain and the canonical index, and
+> **fails the build** if a canonical token is carrying `FAKE_LIQUIDITY`,
+> `DRAINED` or `NO_DEPTH`. It does not trust the dataset's own verdict or
+> flags; it re-derives the answer the way an outside reviewer would.
+>
+> It exists because the canonical USDB mint once reached the published
+> dataset as `NO_DEPTH` on a $500M claim. The engine gate, the store-time
+> guard and this assertion are three independent lines, and the third one is
+> the one that goes red before a reviewer can find the mistake.
 >
 > The `SAFE` row is the one that matters most. `6eftxVbSA…` was **originally in our TRAP list**, labelled a Chiliz copycat. The very next probe proved it is the official $CHZ mint on Solana — listed in Chiliz's own documentation, mapped correctly by CoinGecko, priced live by Jupiter, with an active custodial mint authority. We shipped a **canonical resolver** instead of a patch, and the row is now a permanent regression test. *We caught ourselves before anyone else could.*
 >
@@ -225,7 +247,7 @@ Ticker collisions are observations, not accusations — 49 CoinGecko coins share
 
 ### What the sweep found
 
-A sweep of **9,053 mints** (7,019 from CoinGecko's platform map + 2,432 from DexScreener across 400 tickers), joined against the canonical index, produced **119 confirmed name collisions**. The top 16 were then verified against the chain with the real receipt engine — **16/16 came back `FAKE_LIQUIDITY`**:
+A sweep of **9,053 mints** (7,019 from CoinGecko's platform map + 2,432 from DexScreener across 400 tickers) → **4,950** of them had readable on-chain metadata → **212 creator clusters** → joined against the canonical index: **191 name collisions**, of which **119** survived the representation and ambiguity filters as confirmed impersonations (the remaining **72** are ticker-only observations, reported separately and never as an accusation). The top 16 were then verified against the chain with the real receipt engine — **16/16 came back `FAKE_LIQUIDITY`**:
 
 | mint | claims to be | advertised | actually deposited |
 |---|---|---:|---:|
@@ -268,6 +290,8 @@ A sweep of **9,053 mints** (7,019 from CoinGecko's platform map + 2,432 from Dex
 > | TRX / LUNC / HYPE / AVAX / DYDX / ZEC | bridge representations — **all legitimate** | a bridge/wrapper name owns nothing; it can be neither victim nor culprit |
 >
 > We publish the error rate, because a tool that cries wolf is worthless even when it is right. `data/impersonators.json` keeps the raw 191 and the verified 119 side by side; `data/verified-impersonators.json` keeps only what the chain confirmed.
+>
+> (The 240 → 119 story above is the FIRST sweep. The run committed to the repository today is smaller — 191 raw matches, 119 confirmed — because the registry and the filters changed since. The errors are the point, so both numbers are published rather than the flattering one.)
 
 ---
 
