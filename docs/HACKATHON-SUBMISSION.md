@@ -18,7 +18,7 @@ repository. Nothing is typed by hand.
 | Tagline | "The chain doesn't lie. We keep receipts." |
 | Repo | https://github.com/aihbusiness77-pixel/liqproof |
 | Live dashboard | https://aihbusiness77-pixel.github.io/liqproof/ |
-| npm package | **`liqproof` - published** - https://www.npmjs.com/package/liqproof (`npx -y liqproof receipt <mint>`) |
+| npm package | **`liqproof` - published** - https://www.npmjs.com/package/liqproof (`npx -y liqproof receipt MINT_ADDRESS`) |
 | Demo video | https://github.com/aihbusiness77-pixel/liqproof/releases/download/v0.1.0/liqproof-demo.mp4 (2:56, with narration) |
 | Submitter | **Ahmed Ibrahim Hassan** |
 | Contact | aih.business77@gmail.com |
@@ -61,7 +61,7 @@ Submission page: https://superteam.fun/earn/listing/long-tail-analytics-data-and
 |---|---|
 | Usefulness - a real problem for a specific user | A trader who sees a liquidity badge and needs to know whether the money is there. One command, under 10 seconds, no account. |
 | CoinGecko data at work | The CoinGecko data **is** the thing being tested. Section 4 below. |
-| Execution - a judge can run it from the README | `npm install && npm run build && node dist/cli.js receipt <mint>` - plus a live dashboard and an npm package. |
+| Execution - a judge can run it from the README | `npm install && npm run build && node dist/cli.js receipt MINT_ADDRESS` - plus a live dashboard and an npm package. |
 | Solana integration | The vault balances, the transaction history and the token metadata are read from Solana mainnet. Section 5 below. |
 | Design and demo | A self-contained dashboard, four screenshots, and a 2:56 demo video. |
 
@@ -300,7 +300,7 @@ ready to paste.
 > runtime dependencies. The CLI, the dashboard and the MCP server all run
 > locally or as static files.
 >
-> Install: `npx -y liqproof receipt <mint>` - https://www.npmjs.com/package/liqproof
+> Install: `npx -y liqproof receipt MINT_ADDRESS` - https://www.npmjs.com/package/liqproof
 > Dashboard: https://aihbusiness77-pixel.github.io/liqproof/
 
 **4. What role does Coingecko API play in your project?**

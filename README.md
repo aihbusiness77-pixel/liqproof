@@ -100,29 +100,33 @@ That is not a pool that is slightly illiquid. That is a number printed on a bill
 
 The video is **rendered from real captured CLI output** - every frame is the
 actual terminal output of the actual command, not a mock-up. The capture
-scripts, the storyboard and the raw output are in [`demo/`](./demo/), and the
-renderer is [`demo/render.py`](./demo/render.py).
+scripts, the storyboard and the raw output are in [`demo/`](https://github.com/aihbusiness77-pixel/liqproof/tree/main/demo),
+and the renderer is [`demo/render.py`](https://github.com/aihbusiness77-pixel/liqproof/blob/main/demo/render.py).
 
 | | |
 |---|---|
 | Video | **[Download the demo (2:56)](https://github.com/aihbusiness77-pixel/liqproof/releases/download/v0.1.0/liqproof-demo.mp4)** - 1920x1080, 30fps, with narration |
 | Release | https://github.com/aihbusiness77-pixel/liqproof/releases/tag/v0.1.0 |
-| Storyboard | [`demo/storyboard.json`](./demo/storyboard.json) |
-| Captured output | [`demo/raw/`](./demo/raw/) - the exact terminal output every frame is rendered from |
-| Renderer | [`demo/render.py`](./demo/render.py) and [`demo/capture.mjs`](./demo/capture.mjs) |
+| Storyboard | [`demo/storyboard.json`](https://github.com/aihbusiness77-pixel/liqproof/blob/main/demo/storyboard.json) |
+| Captured output | [`demo/raw/`](https://github.com/aihbusiness77-pixel/liqproof/tree/main/demo/raw) - the exact terminal output every frame is rendered from |
+| Renderer | [`demo/render.py`](https://github.com/aihbusiness77-pixel/liqproof/blob/main/demo/render.py) and [`demo/capture.mjs`](https://github.com/aihbusiness77-pixel/liqproof/blob/main/demo/capture.mjs) |
 
 <p align="center">
-  <img src="docs/screenshots/01-dashboard.png" alt="LIQPROOF dashboard - the published dataset" width="900">
+  <img src="https://raw.githubusercontent.com/aihbusiness77-pixel/liqproof/main/docs/screenshots/01-dashboard.png" alt="LIQPROOF dashboard - the published dataset" width="900">
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/02-receipt-drained.png" alt="A drained pool receipt" width="49%">
-  <img src="docs/screenshots/03-receipt-impersonator.png" alt="An impersonator receipt" width="49%">
+  <img src="https://raw.githubusercontent.com/aihbusiness77-pixel/liqproof/main/docs/screenshots/02-receipt-drained.png" alt="A drained pool receipt" width="49%">
+  <img src="https://raw.githubusercontent.com/aihbusiness77-pixel/liqproof/main/docs/screenshots/03-receipt-impersonator.png" alt="An impersonator receipt" width="49%">
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/04-receipt-canonical.png" alt="A canonical token receipt - a finding about the pool, never an accusation" width="900">
+  <img src="https://raw.githubusercontent.com/aihbusiness77-pixel/liqproof/main/docs/screenshots/04-receipt-canonical.png" alt="A canonical token receipt - a finding about the pool, never an accusation" width="900">
 </p>
+
+> The screenshots are linked with absolute URLs on purpose: this README is
+> rendered on the npm package page as well as on GitHub, and a relative path
+> would be broken on one of them.
 
 ---
 
