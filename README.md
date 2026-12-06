@@ -423,7 +423,7 @@ Solana is not a payment rail in LIQPROOF. It is the **source of truth**.
 
 | layer | choice | why |
 |---|---|---|
-| language | **TypeScript + Node 22** | strict mode, native ESM, `node:sqlite` built in |
+| language | **TypeScript + Node 20+** | strict mode, native ESM, no build step at install time |
 | storage | **`node:sqlite`** | zero native dependencies, zero hosted database, zero cost |
 | edge | **Cloudflare Workers** | serve the dashboard and receipts globally, free tier |
 | pages | **GitHub Pages** | publish the dataset and the dashboard from the repo, free |
@@ -511,7 +511,10 @@ npm run build
 node dist/cli.js doctor
 ```
 
-There are **zero runtime dependencies**. `node:sqlite` is built into Node 22.
+There are **zero runtime dependencies**. The local cache uses `node:sqlite`,
+which is built into Node 22.5+. On an older Node the receipt commands still
+work in full and simply skip the local cache - the receipt itself never needs
+the store.
 
 ---
 

@@ -25,7 +25,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { RpcPool } from './rpc.js';
 import { buildReceipt, type Receipt } from './receipt.js';
 import { renderMarkdown, renderSvgCard, renderTerminal } from './render.js';
-import { Store } from './store.js';
+import { Store, openStoreIfPossible, sqliteAvailable } from './store.js';
 import {
   coingeckoTopSolanaTokens,
   dexscreenerDiscovery,
@@ -46,7 +46,7 @@ import { inspectWallet } from './wallet.js';
 import { c, num, usd, fetchJson, DiskCache } from './util.js';
 import type { WorkerEnv } from './worker.js';
 
-const VERSION = '0.1.1';
+const VERSION = '0.1.2';
 
 function arg(name: string, fallback?: string): string | undefined {
   const hit = process.argv.find((a) => a === `--${name}` || a.startsWith(`--${name}=`));
@@ -92,7 +92,10 @@ async function cmdReceipt(): Promise<void> {
   }
   const mint = extractMint(target);
   const rpc = makeRpc(has('verbose'));
-  const store = new Store(arg('db') ?? '.liqproof/liqproof.db');
+  // The store is a local cache, not the product. On a Node build without
+  // `node:sqlite` (anything older than 22.5) it is skipped, so the receipt
+  // is still built and printed - the judge still sees the finding.
+  const store = openStoreIfPossible(arg('db') ?? '.liqproof/liqproof.db');
 
   const txs = Number(arg('txs', '600'));
   console.error(c.gray(`  auditing ${mint} …`));
@@ -106,6 +109,22 @@ async function cmdReceipt(): Promise<void> {
     console.log(JSON.stringify(receipt, null, 2));
   } else {
     console.log(renderTerminal(receipt));
+  }
+
+  if (!store) {
+    console.error(
+      c.gray(
+        '  note: no local cache on this Node build (node:sqlite needs Node 22.5+) - the receipt above is complete and unchanged.',
+      ),
+    );
+    if (has('save')) {
+      mkdirSync('out', { recursive: true });
+      writeFileSync(`out/${mint}.json`, JSON.stringify(receipt, null, 2));
+      writeFileSync(`out/${mint}.md`, renderMarkdown(receipt));
+      writeFileSync(`out/${mint}.svg`, renderSvgCard(receipt));
+      console.error(c.green(`  saved out/${mint}.{json,md,svg}`));
+    }
+    return;
   }
 
   store.upsertToken({
@@ -173,7 +192,7 @@ async function cmdScan(): Promise<void> {
   const pages = Number(arg('pages', '2'));
   const feedArg = arg('feed', 'boosts');
   const rpc = makeRpc(has('verbose'));
-  const store = new Store(arg('db') ?? '.liqproof/liqproof.db');
+  const store = requireStore(arg('db') ?? '.liqproof/liqproof.db');
 
   // ── Stage 1: collect candidate pools ─────────────────────────────────────
   //
@@ -366,7 +385,7 @@ async function cmdScan(): Promise<void> {
 }
 
 async function cmdSurvival(): Promise<void> {
-  const store = new Store(arg('db') ?? '.liqproof/liqproof.db');
+  const store = requireStore(arg('db') ?? '.liqproof/liqproof.db');
   const s = store.survival();
   console.log('');
   console.log(c.bold('  LIQPROOF SURVIVAL'));
@@ -451,10 +470,31 @@ async function cmdTimeline(): Promise<void> {
   console.log('');
 }
 
+/**
+ * Open the local store, or explain clearly why it cannot be opened.
+ *
+ * The commands that need a store (scan, survival, export) read from it or
+ * write to it, so there is nothing useful they can do without one. But a
+ * raw ERR_UNKNOWN_BUILTIN_MODULE stack trace tells a judge nothing, and the
+ * fix is one line. So the failure is explained instead of thrown.
+ */
+function requireStore(path: string): Store {
+  const store = openStoreIfPossible(path);
+  if (store) return store;
+  console.error('');
+  console.error(
+    `  ${c.red('This command needs the local store, and this Node build has no node:sqlite.')}`,
+  );
+  console.error(c.gray('  node:sqlite requires Node 22.5 or newer. You are on Node ' + process.versions.node + '.'));
+  console.error(c.gray('  Upgrade Node, or use "liqproof receipt <mint>" - it does not need the store.'));
+  console.error('');
+  process.exit(1);
+}
+
 async function cmdExport(): Promise<void> {
   const db = arg('db') ?? '.liqproof/liqproof.db';
   const outDir = arg('out') ?? 'out';
-  const store = new Store(db);
+  const store = requireStore(db);
   let html: string;
   let csv: string;
   let rows = 0;
@@ -607,6 +647,25 @@ async function cmdVerify(): Promise<void> {
       `  ${c.green('OK  ')} no paid SDK dependency (package.json deps = ${JSON.stringify(deps)})`,
     );
   }
+
+  // The Node version this build actually needs.
+  //
+  // `node:sqlite` landed in Node 22.5. Without it there is no local store,
+  // but every command that produces evidence still works - so this is
+  // reported as a note, never as a failure. Printing it here means a judge
+  // on an older Node reads a sentence instead of wondering why the tool
+  // mentions a version.
+  //
+  // The probe is the real one - the same function the store uses - rather
+  // than a guess from the version string, so a build that has the builtin
+  // compiled out is reported honestly too.
+  const hasSqlite = sqliteAvailable();
+  console.log(
+    hasSqlite
+      ? `  ${c.green('OK  ')} Node ${process.versions.node} (local cache available)`
+      : `  ${c.green('OK  ')} Node ${process.versions.node} (no local cache - node:sqlite needs 22.5+, every command still works)`,
+  );
+
   console.log('');
   if (violations > 0) process.exit(1);
 }

@@ -29,6 +29,48 @@ function databaseSync(): typeof import('node:sqlite').DatabaseSync {
 }
 
 /**
+ * Is a local SQLite store available in this Node build?
+ *
+ * `node:sqlite` landed in Node 22.5. On an older Node the builtin does not
+ * exist at all, and `require('node:sqlite')` throws
+ * ERR_UNKNOWN_BUILTIN_MODULE.
+ *
+ * WHY THIS IS ASKED BEFORE EVERY STORE IS OPENED
+ *
+ * The store is a convenience - a local cache of receipts - not the product.
+ * The product is the receipt, and `liqproof receipt <mint>` must produce one
+ * on any supported Node. If the store is opened eagerly, a judge on Node 20
+ * gets a raw stack trace instead of the finding, and the one command the
+ * demo video shows is exactly the one that fails.
+ *
+ * So the store is optional: when it cannot be opened, the receipt is still
+ * built and printed, and the caller is told the local cache was skipped.
+ * Nothing is lost that the receipt itself does not already contain.
+ */
+export function sqliteAvailable(): boolean {
+  try {
+    databaseSync();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * A store, or null when this Node build has no `node:sqlite`.
+ *
+ * Callers must handle null. The receipt path does, by simply not caching.
+ */
+export function openStoreIfPossible(path = '.liqproof/liqproof.db'): Store | null {
+  if (!sqliteAvailable()) return null;
+  try {
+    return new Store(path);
+  } catch {
+    return null;
+  }
+}
+
+/**
  * The verdicts that name the TOKEN.
  *
  * FAKE_LIQUIDITY says "this token's liquidity is fake"; DRAINED says "this

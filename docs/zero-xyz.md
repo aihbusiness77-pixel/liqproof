@@ -128,7 +128,7 @@ Paid in USDC on Solana over **x402 v2**. See
   "version": "0.1.0",
   "license": "MIT",
   "runtime": {
-    "node": ">=22.5.0",
+    "node": ">=20.0.0",
     "install": "npm i -g liqproof"
   },
   "entrypoints": {

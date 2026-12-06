@@ -83,7 +83,7 @@ import {
 // ── constants ────────────────────────────────────────────────────────────────
 
 /** Version reported by `/health` and embedded in the OpenAPI document. */
-export const VERSION = '0.1.1';
+export const VERSION = '0.1.2';
 
 /** When this isolate started. `/health` reports uptime against it. */
 const STARTED_AT = Date.now();

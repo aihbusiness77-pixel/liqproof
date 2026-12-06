@@ -18,7 +18,7 @@ database, no domain, no gas.
 
 ## 0. Prerequisites
 
-- Node **>= 22.5.0**
+- Node **>= 20** (the CLI itself); **22.5+** if you want the local SQLite cache
 - A free Cloudflare account
 - `npm install` (this project has **zero runtime dependencies** — only
   `typescript` and `@types/node` as dev dependencies)
