@@ -220,9 +220,22 @@ step('npm publish --access public', () => {
   return pkg.version;
 });
 
+/** The npm registry is eventually consistent: right after `npm publish`, a
+ *  read can still return the previous version for a while. Retry until the
+ *  registry catches up, then fail loudly if it never does. */
+function waitForRegistryVersion(name, expected, attempts = 12, delayMs = 5000) {
+  let seen = '';
+  for (let i = 0; i < attempts; i++) {
+    seen = quiet('npm', ['view', name, 'version']).trim();
+    if (seen === expected) return seen;
+    if (i > 0) process.stdout.write(C.dim(` (registry still says ${seen || 'nothing'})`));
+    execFileSync(process.execPath, ['-e', `setTimeout(()=>{}, ${delayMs})`], { stdio: 'ignore' });
+  }
+  throw new Error(`the registry says ${seen || 'nothing'}, expected ${expected} - it did not propagate`);
+}
+
 step('published metadata matches the intent', () => {
-  const version = quiet('npm', ['view', pkg.name, 'version']).trim();
-  if (version !== pkg.version) throw new Error(`registry says ${version}, expected ${pkg.version}`);
+  const version = waitForRegistryVersion(pkg.name, pkg.version);
   const desc = quiet('npm', ['view', pkg.name, 'description']).trim();
   const homepage = quiet('npm', ['view', pkg.name, 'homepage']).trim();
   const license = quiet('npm', ['view', pkg.name, 'license']).trim();
@@ -242,10 +255,17 @@ if (!SKIP_REGISTRY) {
   console.log('');
   console.log('  The registry verifies that the published npm package belongs to this');
   console.log('  repository, so it must come after the npm publish (done above).');
-  console.log('  It needs a GitHub OAuth login, so it is never run unattended:');
+  console.log('  It needs a GitHub OAuth login, so it is never run unattended.');
+  console.log('  The tool is a released binary, not an npm package:');
   console.log('');
-  console.log(C.bold('    npx @modelcontextprotocol/publisher login github'));
-  console.log(C.bold(`    npx @modelcontextprotocol/publisher publish --server ${serverJson.name}`));
+  console.log(C.bold('    mcp-publisher login github'));
+  console.log(C.bold('    mcp-publisher publish'));
+  console.log('');
+  console.log('  Windows, if the binary is not on PATH:');
+  console.log('');
+  console.log(C.bold('    $arch = "amd64"'));
+  console.log(C.bold('    Invoke-WebRequest -Uri "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_windows_$arch.tar.gz" -OutFile mcp-publisher.tar.gz'));
+  console.log(C.bold('    tar xf mcp-publisher.tar.gz mcp-publisher.exe; rm mcp-publisher.tar.gz'));
   console.log('');
   console.log('  Then confirm the entry is live:');
   console.log('');
@@ -262,5 +282,6 @@ console.log(C.ok('RELEASE COMPLETE'));
 console.log('');
 console.log(`  install:   npx -y ${pkg.name} receipt ENGkoidj2jNs73A7GZuseVmnkRg6EVF9tDtViwPz8o85`);
 console.log(`  repo:      https://github.com/aihbusiness77-pixel/liqproof`);
-console.log(`  release:   https://github.com/aihbusiness77-pixel/liqproof/releases/tag/v0.1.0`);
+console.log(`  demo:      https://www.youtube.com/watch?v=TzWXsyfWm1U`);
+console.log(`  release:   https://github.com/aihbusiness77-pixel/liqproof/releases/tag/v${pkg.version}`);
 console.log('');

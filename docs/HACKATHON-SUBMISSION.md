@@ -267,22 +267,27 @@ The storyboard is `demo/storyboard.json`; the captured output is in
 
 ## 10. The submission form, field by field
 
-The Analytics listing asks for exactly seven fields. Here is every answer,
-ready to paste.
+The Analytics listing has ten fields. Here is every answer, ready to paste,
+in the order the form asks for them.
 
-**1. Public GitHub repository**
+**1. Link to Your Submission** (the most useful link: the demo video)
+
+> https://www.youtube.com/watch?v=TzWXsyfWm1U
+
+**2. Tweet Link**
+
+> Leave this empty for now. It is for a X thread bounty, and this submission
+> is not one.
+
+**3. Public GitHub repository**
 
 > https://github.com/aihbusiness77-pixel/liqproof
 
-**2. Demo video, up to 3 minutes (YouTube, Loom or X)**
+**4. Demo video, up to 3 minutes (YouTube, Loom or X)**
 
 > https://www.youtube.com/watch?v=TzWXsyfWm1U
->
-> The rendered video is 2:56, 1920x1080, with narration, and every frame is
-> real captured CLI output. The direct file is here:
-> https://github.com/aihbusiness77-pixel/liqproof/releases/download/v0.1.0/liqproof-demo.mp4
 
-**3. Project name and one-line pitch**
+**5. Project name and one-line pitch**
 
 > **LIQPROOF** - on-chain liquidity receipts: every liquidity claim is checked
 > against the chain, and the evidence ships with the verdict.
@@ -302,7 +307,7 @@ ready to paste.
 > Install: `npx -y liqproof receipt MINT_ADDRESS` - https://www.npmjs.com/package/liqproof
 > Dashboard: https://aihbusiness77-pixel.github.io/liqproof/
 
-**4. What role does Coingecko API play in your project?**
+**6. What role does Coingecko API play in your project?**
 
 > The CoinGecko data is the thing being tested, not decoration. LIQPROOF is a
 > cross-examination of CoinGecko and GeckoTerminal data: the market publishes
@@ -325,7 +330,7 @@ ready to paste.
 > The keyless public endpoints are enough to run it. `COINGECKO_API_KEY` is
 > optional and only moves the calls to the Pro host.
 
-**5. How does your project use Solana?**
+**7. How does your project use Solana?**
 
 > Solana is not a payment rail in LIQPROOF, it is the source of truth.
 >
@@ -345,11 +350,14 @@ ready to paste.
 > receiving address is a Solana address and the facilitator settles in USDC on
 > Solana mainnet.
 
-**6. Team members' X handles**
+**8. Team members' X handles**
 
-> `X_HANDLE`
+> @aihassan77
 
-**7. Any feedback on building with Coingecko API?**
+> Ahmed Ibrahim Hassan - @aihassan77
+> https://x.com/aihassan77
+
+**9. Any feedback on building with Coingecko API?**
 
 > The API is a good foundation to build on, and one endpoint did most of the
 > work: `/coins/list?include_platform=true` is the platform map that lets a
@@ -374,3 +382,27 @@ ready to paste.
 >
 > The docs and the attribution guide were clear, and the API terms match how
 > the data is actually used: read-only, no resale, no fabricated results.
+
+**10. Anything Else?**
+
+> The dashboard: https://aihbusiness77-pixel.github.io/liqproof/
+>
+> The published dataset: https://github.com/aihbusiness77-pixel/liqproof/blob/main/out/dataset.csv
+>
+> The npm package: https://www.npmjs.com/package/liqproof
+>
+> The falsifiability harness is the part to look at. LIQPROOF is checked
+> against a labelled set of 16 tokens: it catches 4 traps, refuses to accuse
+> 12 real projects, and publishes its own error rate. A tool that only finds
+> rugs is not a tool, it is a search engine for bad news.
+>
+> The canonical guard is enforced in three independent places: the receipt
+> engine refuses to emit an accusatory verdict against a real token, the
+> store refuses to write one, and CI re-derives the canonical answer for
+> every published row. That is what makes a false accusation impossible
+> rather than merely unlikely.
+>
+> Read-only, zero cost, no signing, no paid API, no fabricated results.
+>
+> Data provided by CoinGecko.
+
