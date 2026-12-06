@@ -262,3 +262,116 @@ The storyboard is `demo/storyboard.json`; the captured output is in
 | 8 | The safety net | the CI assertion re-checks every accusatory row against the canonical index and fails the build |
 | 9 | The agent surface | `liqproof mcp` - one JSON-RPC call, four tools, the same receipt |
 | 10 | Close | "Prove it, do not trust it." + the install line |
+
+---
+
+## 10. The submission form, field by field
+
+The Analytics listing asks for exactly seven fields. Here is every answer,
+ready to paste.
+
+**1. Public GitHub repository**
+
+> https://github.com/aihbusiness77-pixel/liqproof
+
+**2. Demo video, up to 3 minutes (YouTube, Loom or X)**
+
+> The rendered video is 2:56, 1920x1080, with narration, and every frame is
+> real captured CLI output. Uploaded to YouTube (unlisted):
+> `VIDEO_URL`
+>
+> Fallback if a public video host is not available:
+> https://github.com/aihbusiness77-pixel/liqproof/releases/download/v0.1.0/liqproof-demo.mp4
+
+**3. Project name and one-line pitch**
+
+> **LIQPROOF** - on-chain liquidity receipts: every liquidity claim is checked
+> against the chain, and the evidence ships with the verdict.
+>
+> LIQPROOF reads a Solana pool's vault balances and transaction history
+> directly from mainnet and publishes what the market claimed against what is
+> actually deposited, with the drain transaction attached. Across the 16
+> impersonator mints verified on chain, the aggregators publish
+> $35,798,963,104 of liquidity and the pool vaults hold $165.77. One pool
+> advertised $1.91 billion while its vault held $0.000001, drained in a single
+> transaction 27 minutes after creation.
+>
+> It is read-only and free: no signing, no gas, no paid API, no server, zero
+> runtime dependencies. The CLI, the dashboard and the MCP server all run
+> locally or as static files.
+>
+> Install: `npx -y liqproof receipt <mint>` - https://www.npmjs.com/package/liqproof
+> Dashboard: https://aihbusiness77-pixel.github.io/liqproof/
+
+**4. What role does Coingecko API play in your project?**
+
+> The CoinGecko data is the thing being tested, not decoration. LIQPROOF is a
+> cross-examination of CoinGecko and GeckoTerminal data: the market publishes
+> a liquidity claim, LIQPROOF reads the same pool on-chain, and the receipt
+> says whether the claim is true.
+>
+> - GeckoTerminal v2 `/networks/solana/tokens/{mint}/pools` - the claim side of
+>   every receipt: `reserve_in_usd`, token price, pool address, DEX, creation
+>   time.
+> - GeckoTerminal v2 `/networks/solana/pools`, `/trending_pools`, `/new_pools` -
+>   the discovery feeds the scanner mines.
+> - CoinGecko `/coins/list?include_platform=true` - the platform map, which
+>   becomes the canonical index: which mint is the real one for a name
+>   (7,000+ mints). This is what makes a false accusation impossible.
+> - CoinGecko `/coins/markets` - the Solana market list the sweep ranks by
+>   how badly the claim overstates the deposit.
+> - CoinGecko `/simple/price` - spot prices, so an on-chain vault balance can
+>   be stated in dollars and compared with the claim.
+>
+> The keyless public endpoints are enough to run it. `COINGECKO_API_KEY` is
+> optional and only moves the calls to the Pro host.
+
+**5. How does your project use Solana?**
+
+> Solana is not a payment rail in LIQPROOF, it is the source of truth.
+>
+> - SPL token vaults - the pool vault balance is read directly from the chain:
+>   the "real" side of every receipt, against the aggregator's "claimed" side.
+> - Transaction history - `getSignaturesForAddress` plus `getTransaction`
+>   reconstruct every deposit and withdrawal, so the drain event has a
+>   timestamp, a slot and a signature.
+> - Metaplex metadata accounts - the token's own on-chain name and symbol,
+>   read from its PDA: the one identity statement that cannot be edited
+>   without touching the chain.
+> - Mint accounts - supply and decimals, read from the mint account itself.
+> - `node:sqlite` (built into Node 22) - the local store of receipts,
+>   snapshots and events, with zero native dependencies.
+>
+> Solana is also the deployment target for the x402 paid endpoint: the
+> receiving address is a Solana address and the facilitator settles in USDC on
+> Solana mainnet.
+
+**6. Team members' X handles**
+
+> `X_HANDLE`
+
+**7. Any feedback on building with Coingecko API?**
+
+> The API is a good foundation to build on, and one endpoint did most of the
+> work: `/coins/list?include_platform=true` is the platform map that lets a
+> tool tell the real token from the impostor. We use it to build a canonical
+> index of 7,000+ mints, and that index is what makes an accusation safe - a
+> canonical token can never be accused, enforced in code and asserted in CI
+> on every published row.
+>
+> Three practical notes for other builders:
+>
+> 1. Batch your ids. `/coins/markets` accepts comma-separated ids, so a
+>    universe sweep is one request instead of hundreds - the difference
+>    between finishing and being rate limited.
+> 2. `reserve_in_usd` is a claim, and a claim can outlive the money. After a
+>    drain it can stay high while the vault is empty. Comparing it against the
+>    chain found a stale $1.91B reserve on a pool whose vault held $0.000001,
+>    and that mismatch is the whole finding of this project.
+> 3. The complimentary Analyst access made the daily refresh cheap enough to
+>    run in CI. A market-wide sweep on the keyless tier is possible but
+>    slow, so the plan is what turns this from a one-off script into a
+>    product that refreshes itself.
+>
+> The docs and the attribution guide were clear, and the API terms match how
+> the data is actually used: read-only, no resale, no fabricated results.
