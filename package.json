@@ -52,7 +52,7 @@
     "node": ">=22.5.0"
   },
   "bin": {
-    "liqproof": "./dist/cli.js"
+    "liqproof": "dist/cli.js"
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
