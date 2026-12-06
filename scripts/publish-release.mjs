@@ -155,13 +155,31 @@ step('npm is authenticated', () => {
   return who;
 });
 
-step('npm name is free or already ours', () => {
+/** Compare two semver strings. Returns -1, 0 or 1. */
+function semverCompare(a, b) {
+  const pa = String(a).split('.').map((n) => parseInt(n, 10) || 0);
+  const pb = String(b).split('.').map((n) => parseInt(n, 10) || 0);
+  for (let i = 0; i < 3; i++) {
+    if ((pa[i] ?? 0) !== (pb[i] ?? 0)) return (pa[i] ?? 0) < (pb[i] ?? 0) ? -1 : 1;
+  }
+  return 0;
+}
+
+step('npm name is free, ours, or an older version of ours', () => {
   try {
     const out = quiet('npm', ['view', pkg.name, 'version']).trim();
-    if (out && out !== pkg.version) {
-      throw new Error(`${pkg.name}@${out} is already published - bump the version first`);
+    if (!out) return `${pkg.name} is free`;
+    if (out === pkg.version) return `already published at ${out}`;
+    // The registry holds an OLDER latest than the tree: that is the normal
+    // case when a patch version is about to be published. It is only a
+    // failure when the registry is AHEAD of the tree, which would mean the
+    // tree was rolled back and publishing would overwrite nothing useful.
+    if (semverCompare(pkg.version, out) > 0) {
+      return `bumping ${out} -> ${pkg.version}`;
     }
-    return out ? `already published at ${out}` : `${pkg.name} is free`;
+    throw new Error(
+      `the registry already has ${pkg.name}@${out}, which is newer than this tree (${pkg.version}) - check the version numbers`,
+    );
   } catch (err) {
     if (/E404|404 Not Found|not found/i.test(err.message ?? '')) return `${pkg.name} is free`;
     throw err;
