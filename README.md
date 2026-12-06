@@ -20,6 +20,28 @@ And a token named **Tether** can claim **$5,713,819,515** — its pool holds **$
 
 ---
 
+## Built during the Long Tail hackathon (4-6 December 2026)
+
+**Everything in this repository was built inside the hackathon window** (1-15
+December 2026). The first commit is 4 December; there is no pre-existing
+version of LIQPROOF.
+
+| Date | What was built |
+|---|---|
+| **4 Dec** | The receipt engine: Solana RPC pool with batching, rotation and a rate governor; the vault reader that reads a pool's quote-side token balances; the aggregator clients; the liquidity-curve reconstruction from transaction history; the receipt builder, the store and the CLI. |
+| **4 Dec** | The first finding: a pool advertised at **$1.91 billion** whose vault held **$0.000001**, drained in one transaction 27 minutes after creation. The falsifiability harness and the first bug-bounty reports. |
+| **5 Dec** | The canonical resolver and the impersonation sweep: 9,053 mints -> 4,950 with readable metadata -> 212 creator clusters -> **191 name collisions, 119 confirmed**, 72 ticker-only observations never called fraud. The zero-dependency receiving-wallet checker. |
+| **6 Dec** | The **canonical-protection fix**: the accusation gate now covers every accusatory verdict, the store guards every writer, and CI re-derives the canonical answer for every published row. The daily dataset refresh, the self-contained dashboard, the demo video pipeline and this README. |
+
+**What is new in this project, as a single feature:** LIQPROOF turns an
+aggregator's liquidity claim into a **falsifiable on-chain receipt** - the
+claimed number, the deposited number, the deposit coverage, the reconstructed
+timeline with the drain transaction, and links to every piece of evidence - and
+it refuses to accuse a canonical token, with that refusal enforced in code and
+asserted in CI.
+
+---
+
 ## The headline finding — $1.91 BILLION
 
 **Pool** `CEvMnd2b79GFzsxSvJntvBZyjwJvrEaXbEfUURkyHg4f` (Raydium CLMM) · **created** 2026-12-04 08:58:05 UTC
