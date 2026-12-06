@@ -394,6 +394,7 @@ export function buildHtml(rows: DashboardRow[], store: Store): string {
 <footer>
   <p>${escapeHtml(DISCLAIMER)}</p>
   <p>Read-only on-chain measurements. No gas, no paid APIs, no chain mutation.</p>
+  <p>On-chain data powered by <a href="https://www.geckoterminal.com" target="_blank" rel="noopener">GeckoTerminal</a> &middot; price data provided by <a href="https://www.coingecko.com" target="_blank" rel="noopener">CoinGecko</a> &middot; powered by <a href="https://www.coingecko.com/en/api/" target="_blank" rel="noopener">CoinGecko API</a></p>
 </footer>
 <script>
 (function () {

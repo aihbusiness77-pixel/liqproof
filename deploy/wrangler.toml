@@ -37,8 +37,10 @@ enabled = true
 #   npx wrangler secret put PAY_TO --config deploy/wrangler.toml
 
 [vars]
-# The address that receives USDC. Replace with your own.
-PAY_TO = ""
+# The address that receives USDC. This is the project's published Solana
+# receiving address, and it is checked by `liqproof wallet` in CI, so a typo
+# here fails the build instead of losing a payment.
+PAY_TO = "8oApra2ycYtmuC9DDhwX3YFti5GY21H8GndF2FnRgHhe"
 
 # Free facilitator, tried first. No account, no key, no fee.
 # Fallbacks (always tried after this one): x402.dexter.cash, x402.org/facilitator

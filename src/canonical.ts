@@ -51,6 +51,7 @@
  */
 
 import { DiskCache, fetchJson } from './util.js';
+import { coingeckoTarget } from './sources.js';
 
 // ── first-party registry ─────────────────────────────────────────────────────
 
@@ -233,10 +234,12 @@ export async function loadCanonicalIndex(): Promise<CanonicalIndex> {
   const seen = new Set(entries.map((e) => e.mint));
 
   try {
-    const list = await fetchJson<any[]>(
-      'https://api.coingecko.com/api/v3/coins/list?include_platform=true',
-      { retries: 4, timeoutMs: 60_000 },
-    );
+    const cg = coingeckoTarget();
+    const list = await fetchJson<any[]>(`${cg.base}/coins/list?include_platform=true`, {
+      retries: 4,
+      timeoutMs: 60_000,
+      headers: cg.headers,
+    });
     for (const c of list ?? []) {
       const mint = c?.platforms?.solana;
       if (!mint || typeof mint !== 'string') continue;

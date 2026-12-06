@@ -1,26 +1,26 @@
 # LIQPROOF receipt — `BTNiaZb6HaEFWeEtND4SXtZ7T6mgtDwSryHTAj6PuPyp`
 
-> **Pool drained to $27.64 while still advertising $136.27M.**
+> **Pool drained to $34.92 while still advertising $139.48M.**
 
-`claimed $136.27M vs deposited $27.64 · coverage 0.0000203% · 100.00% of the claim is the token itself · 4.93M× overstated · peak ever deposited $28.36K · buy price impact 100% · IMPERSONATION + CREATOR_LINEAGE + SELF_DENOMINATED + STALE_CLAIM_AFTER_DRAIN`
+`claimed $139.48M vs deposited $34.92 · coverage 0.0000250% · 100.00% of the claim is the token itself · 3.99M× overstated · peak ever deposited $27.99K · buy price impact 100% · IMPERSONATION + CREATOR_LINEAGE + SELF_DENOMINATED + STALE_CLAIM_AFTER_DRAIN`
 
 | | |
 |---|---|
 | **Verdict** | `DRAINED` |
-| **Claimed liquidity** | $136.27M |
-| **Actually deposited** | $27.64 |
-| **Coverage** | 0.0000203% |
+| **Claimed liquidity** | $139.48M |
+| **Actually deposited** | $34.92 |
+| **Coverage** | 0.0000250% |
 | **Self-denominated** | 100.00% of the claim is the token itself |
-| **Overstatement** | 4.93M× |
+| **Overstatement** | 3.99M× |
 | **Audited pool** | [`9NBCuxsfd8vsfTzNzHHAgoSXoSowgAhemtE3JfpwDTyD`](https://solscan.io/account/9NBCuxsfd8vsfTzNzHHAgoSXoSowgAhemtE3JfpwDTyD) — raydium-clmm |
 
 | Claim source | Says |
 |---|---|
-| geckoterminal | $136.27M |
+| geckoterminal | $139.48M |
 | dexscreener | $136.10M |
-| **Peak ever deposited** | $28.36K (2026-10-12T06:10:15.000Z) |
-| **Drain event** | 2026-11-22T23:29:45.000Z |
-| **Drain tx** | [`2mKVBNLx1kByLR8ia7f4G3Lms2McfPebVGdQou4FQzH2fnsUMzUMcYqCDpu79FvhiCoA22UtwqBoFarspk7Yeemc`](https://solscan.io/tx/2mKVBNLx1kByLR8ia7f4G3Lms2McfPebVGdQou4FQzH2fnsUMzUMcYqCDpu79FvhiCoA22UtwqBoFarspk7Yeemc) |
+| **Peak ever deposited** | $27.99K (2026-10-30T06:39:40.000Z) |
+| **Drain event** | 2026-11-13T22:49:28.000Z |
+| **Drain tx** | [`46MdJQPAPaXjUHxPbAA6SH8D1vZ82kkj5h5FZ5VroGiffFnKC88z5zNPZMX4uRqXogexjNpPa4fXheDoTr7hrzDh`](https://solscan.io/tx/46MdJQPAPaXjUHxPbAA6SH8D1vZ82kkj5h5FZ5VroGiffFnKC88z5zNPZMX4uRqXogexjNpPa4fXheDoTr7hrzDh) |
 
 ## Identity
 
@@ -41,40 +41,39 @@
 | Pool | Vault | Side | Balance |
 |---|---|---|---|
 | [`9NBCuxsfd8…`](https://solscan.io/account/9NBCuxsfd8vsfTzNzHHAgoSXoSowgAhemtE3JfpwDTyD) | [`7nGe6YMd99…`](https://solscan.io/account/7nGe6YMd99oMN1ZsYHTpF88zqd6M91QQyik5iGf9pMkS) | base | 9.978e+8 |
-| [`9NBCuxsfd8…`](https://solscan.io/account/9NBCuxsfd8vsfTzNzHHAgoSXoSowgAhemtE3JfpwDTyD) | [`4uQTB9gJxo…`](https://solscan.io/account/4uQTB9gJxomvXezA7NAD33UoX4hgWCzs23Y3Aqc6fjnf) | quote | 27.637767 |
+| [`9NBCuxsfd8…`](https://solscan.io/account/9NBCuxsfd8vsfTzNzHHAgoSXoSowgAhemtE3JfpwDTyD) | [`4uQTB9gJxo…`](https://solscan.io/account/4uQTB9gJxomvXezA7NAD33UoX4hgWCzs23Y3Aqc6fjnf) | quote | 34.923982 |
 
 ## Liquidity timeline
 
 | When | Slot | Deposited | Δ | Transaction |
 |---|---|---|---|---|
 | 2026-10-10T02:11:09.000Z | 455085566 | $0.00 | $0.00 | [`4bxPD1J5Cp…`](https://solscan.io/tx/4bxPD1J5Cpfqfj8H6X412zeP7wqyNSt8XGHexEribTikrUrHr4XL8Mo5GV3Zk1QR6xDRyjrgxFDxdZMGnptPhFnZ) |
-| 2026-10-10T02:22:22.000Z | 455088643 | $7.01K | $1.70 | [`5ZgtztdZhb…`](https://solscan.io/tx/5ZgtztdZhbi3uXU7bw56TPysfi86mKZGqvTjrsyyaHVWyj2xEmGQNVLmzKwbMjxmygv61dxJZAt56raBMDSgkZjw) |
-| 2026-10-12T06:10:15.000Z | 455942847 | $28.36K | $21.32K | [`xuktaNGK3t…`](https://solscan.io/tx/xuktaNGK3tzpSkDBHNaALtx4bcXKSs6DkwrX7CfB3FRcujiotTWJYUXcWdcEgkiLwDD7rnnNeSwC7ZUTfdjypEP) |
-| 2026-10-14T17:46:13.000Z | 456926231 | $27.28K | $20.20K | [`4MJvFpzAnf…`](https://solscan.io/tx/4MJvFpzAnfqvXpJRw6CsnfNB14Kry9rvddano5DvqNbTyKdS5GZ2kbm6dFw5wWy3LxFHUAinhyG1Z99qr1NUPZSZ) |
-| 2026-10-17T05:58:19.000Z | 457928653 | $7.05K | $0.154 | [`36Amjcxcy3…`](https://solscan.io/tx/36Amjcxcy3gbYuRyveAhAEUztXJFBv4s6dsjTq8ziTVUaqVGg1yyUENWDvQyHp71UiKkmzKyhPKPQRyieQxxNNtm) |
-| 2026-10-19T08:24:10.000Z | 458765665 | $7.01K | $0.155 | [`2ojL989EfH…`](https://solscan.io/tx/2ojL989EfHFsF5j2rJDZsEZP8Z2gxqt7jgbd6AgLBmo5eEo8m9XGcwQpcVuimq87zVnZKiSwMCjhtVkTiguquQDq) |
-| 2026-10-19T18:54:01.000Z | 458939841 | $7.01K | $0.157 | [`2Gip2iwSbn…`](https://solscan.io/tx/2Gip2iwSbnx7vhD7BUQyxqzd84dBqc3ms6PVYS1wwPbWoFZSYUqSQwhnLWFyXRVeHxzwLYnMARw9Dspt1czYhqHP) |
-| 2026-10-22T11:35:13.000Z | 460020295 | $7.05K | $-3.89 | [`2ThuaivH9z…`](https://solscan.io/tx/2ThuaivH9zhjHrdRqXcXkwnrAmDh65huzzfQMhdvMoW4BNbi8SGkbktjoicpvA4hZjM5wBJ6Vmywo4K9df2vXmHR) |
-| 2026-10-25T14:08:08.000Z | 461285496 | $7.01K | $-0.154 | [`7goSN5Xcua…`](https://solscan.io/tx/7goSN5Xcuap91HwDeWLFeQLshHwyoM8BT9rxayEEKTf7sxQNfWMDFrHqNHacKV5Cj6HNmwJm6s8dPEmHoteRXsD) |
-| 2026-10-30T00:20:24.000Z | 463080575 | $6.99K | $-0.157 | [`3rcvmvUXxh…`](https://solscan.io/tx/3rcvmvUXxhUCDCDxxhWnohrSRKHZbmArLfMzuXetg4pY6Eg3nN1XEKHr3GmmApvy7kWvDmpvHDoGkvcYyNyxZ1Ff) |
-| 2026-11-03T14:31:50.000Z | 464933423 | $24.88 | $0.154 | [`2tXQSehurR…`](https://solscan.io/tx/2tXQSehurRF7qdaWL7hvwvviPxTUH1ptXsc3K3s7PaRZdkWn68n2HDtpkKkqXKhWdnhf35B69LBe8qq6zXae5TbT) |
-| 2026-11-08T00:11:17.000Z | 466708867 | $38.77 | $-21.65K | [`TG5Edroao4…`](https://solscan.io/tx/TG5Edroao4nkNCWQYidaeUXv3SNUVP52RJYWywudb9PnSXsVbzjjPKT3tSPRSmqKw6YSAvjZWX716HGmdd5sHFA) |
-| 2026-11-08T12:51:09.000Z | 466921456 | $39.42 | $-0.152 | [`E9rbfP2tx3…`](https://solscan.io/tx/E9rbfP2tx3qQ9hTPUZQD61WJJXR6ZYSwjnjuhE1Uf8RCfRjvKyy6zWhAeDTgsoXmeeHKEAKmU3wHPAtdmuJSdj3) |
-| 2026-11-13T10:31:50.000Z | 468893999 | $48.82 | $-0.153 | [`2AZ3yy2csp…`](https://solscan.io/tx/2AZ3yy2cspfNfsAxodnHy9uk2vQrY9HTBp39FkaXivaDrvbAescvWRMY4LgVkSYYABG6Vtzakss2t6bxXhLePLMt) |
-| 2026-11-18T09:15:20.000Z | 470881087 | $21.06K | $21.00K | [`4T5xFphRau…`](https://solscan.io/tx/4T5xFphRau1xtyp28ktR5eCysDZxNquerAhqYurU3WaiGPwyg8eFAih8tHoVFCu6gdccfv1povTzbYSp4kpA3STS) |
-| 2026-11-20T11:52:20.000Z | 471727267 | $32.31 | $0.159 | [`2HA7Mj33a4…`](https://solscan.io/tx/2HA7Mj33a4XpbjeKRMz8VKUpkJx4nvoRS2Zy8R6fQvDuiWAnZWiQSNLomexwhVFNQC17atKeWdSDwwdZmBzViAG) |
-| 2026-11-22T23:29:45.000Z | 472725408 | $54.01 | $-22.80K | [`2mKVBNLx1k…`](https://solscan.io/tx/2mKVBNLx1kByLR8ia7f4G3Lms2McfPebVGdQou4FQzH2fnsUMzUMcYqCDpu79FvhiCoA22UtwqBoFarspk7Yeemc) |
-| 2026-11-26T12:54:52.000Z | 474155615 | $34.57 | $-0.158 | [`3d4btRyCq9…`](https://solscan.io/tx/3d4btRyCq9Ak8KhcGP1XDh3Z7TFxHDH2unCiz5gkt5P7Bd5eiEVj9KMKGzUaGyeuVydgAJv16FWoGDjSGksF8AwB) |
-| 2026-11-27T19:31:28.000Z | 474668409 | $54.65 | $0.157 | [`26mJxG5pWX…`](https://solscan.io/tx/26mJxG5pWXLdyqtrGhyeCLjoqKh3ptRPc9bER3JjZaPtM8YStEsH2wtSffsApY6gCqwX6LU5EwW5X1yE4oXrVLEu) |
-| 2026-11-29T21:55:45.000Z | 475517277 | $27.90 | $-0.157 | [`3Bg34PhYJh…`](https://solscan.io/tx/3Bg34PhYJhiMdxfrww5URzAJpMmyt1fNxdsNW3f5R9nNUhuaJhVVBKFt1KhKST3aHX2GbB36qTWH7pS6wHzJvkPG) |
-| 2026-12-02T12:52:11.000Z | 476575204 | $27.74 | $5.24 | [`5Wj42eowHE…`](https://solscan.io/tx/5Wj42eowHELUFnNhAtZM4nY6JWH2KQARQquFxYJrSkQmNoKTpXUz3FxDVUi5YNTQANpygHvntjfGMZEGAAGvLtLZ) |
+| 2026-10-12T04:25:43.000Z | 455914078 | $7.05K | $8.24 | [`2sirNy3Ljm…`](https://solscan.io/tx/2sirNy3LjmSxGXXie8qt7RQarSUcawLZhesDSRwGtZnUnFv1W2hq96e3fWvZpZ2oQyEjXefGzz1nLnaKnxreWDMS) |
+| 2026-10-14T15:40:51.000Z | 456891639 | $27.78K | $20.70K | [`25yN6xGoQc…`](https://solscan.io/tx/25yN6xGoQc8ocUxNaXBuVtCbKexY2LP2yBJznoYhjdqmfPKeoWnNdH8wKLWKacFcMR58hXygF8GFWHxvgE98A31j) |
+| 2026-10-17T05:55:31.000Z | 457927881 | $7.05K | $-0.152 | [`4N94oq66Ys…`](https://solscan.io/tx/4N94oq66YssZ7kmzq2cZ7mRuD15mspWb8gBY4EmphT5sr5JbAadryoxUAF72aS9B99MZaw4BWHVeEmNSHxWtrCff) |
+| 2026-10-19T18:48:05.000Z | 458938228 | $7.01K | $0.152 | [`5647YaoZDY…`](https://solscan.io/tx/5647YaoZDYU2Vqzi47C4Rh3KdybdZreoMaPwU6Y6LJtz2iUoXQvDhGHYWpT9eV5JJqD4kf1i8zk23JcENQdGZJJT) |
+| 2026-10-19T19:57:34.000Z | 458957307 | $7.01K | $0.153 | [`3AK87tysGj…`](https://solscan.io/tx/3AK87tysGjgwK15QhdgZbVvttxjBsNzycjchYW2yv9ZieYqSu7KrNpgBMszRMY4ndZf6Vg9rPDSWH8zK6FnJNsGd) |
+| 2026-10-22T14:34:44.000Z | 460070999 | $7.05K | $0.111 | [`3VDWcbpQPA…`](https://solscan.io/tx/3VDWcbpQPALMjrGGAvfg7Hsu1cDc1X2LeWQpTnhNDXqXfvQQBw3aSABSF97Qm8D5ZKtoJGudGMmUC2tsSvrghhFr) |
+| 2026-10-25T17:22:11.000Z | 461340325 | $7.01K | $-0.157 | [`5yHN3VEfkK…`](https://solscan.io/tx/5yHN3VEfkKbdkCnmNa3A4dAqp2WToqoqn8vacTXCGAhYeb7jPsP8xdK1ZaMztWvcSgdESUXxtUGEHgnWd3CEskJi) |
+| 2026-10-30T06:39:40.000Z | 463187148 | $27.99K | $21.00K | [`3VnojHqaY5…`](https://solscan.io/tx/3VnojHqaY51zXt9aADuoF6gV1dHikH7HDtr67pdYeLkhbZJTuaMoGLJBQFatHc1yxJDGGVgzU6UHFDt4RaDXt6HQ) |
+| 2026-11-03T21:26:17.000Z | 465049308 | $27.10 | $0.154 | [`5aif6dyEd6…`](https://solscan.io/tx/5aif6dyEd6YWrNAPk3ib3jR5RpzAjGPi2vZNt518hnKrUqXtENzY718y26qNsZpj8PQ3oPayDhrH2hCdjMASBye7) |
+| 2026-11-08T23:44:50.000Z | 467104124 | $44.48 | $0.163 | [`4g5wds8stB…`](https://solscan.io/tx/4g5wds8stBcgmSvuHd4q8zPcxKwCvkFiSEMkd1zyFEwc1vDFkhKbiQcoA97y5eVskyQf2sZEaVwRHgwdEPZJsJ4F) |
+| 2026-11-09T01:00:58.000Z | 467125421 | $50.10 | $3.45 | [`4jNX2p8EaV…`](https://solscan.io/tx/4jNX2p8EaV1TB1RCninNLc87Eds7vjnDoGDgr5J1wP1HAi8DiS6diZx6hBxDcsbETCwYpD874VD2D41VE8AzF73X) |
+| 2026-11-13T22:49:28.000Z | 469099390 | $57.41 | $-21.60K | [`46MdJQPAPa…`](https://solscan.io/tx/46MdJQPAPaXjUHxPbAA6SH8D1vZ82kkj5h5FZ5VroGiffFnKC88z5zNPZMX4uRqXogexjNpPa4fXheDoTr7hrzDh) |
+| 2026-11-18T19:49:54.000Z | 471057447 | $70.23 | $-21.00K | [`3sJ5s4da7X…`](https://solscan.io/tx/3sJ5s4da7XGRpeDaWxefaZWS4Y7pMSmpP6M2Dya8dQ4jQxptz4EgPW6yTfRu5rn9H4ocmWoFCRavW3CFBbdQ6Si3) |
+| 2026-11-21T03:08:53.000Z | 471982901 | $37.82 | $-20.70K | [`3HReXAtr2r…`](https://solscan.io/tx/3HReXAtr2rGiUP1sRvxbxn4rZEj721e8pmUBxsXWj81UJL1R2DVcZaPKApgUw5vC8sqMLWxxM6QC4L715VqovQRw) |
+| 2026-11-23T13:31:02.000Z | 472960091 | $60.46 | $0.155 | [`4Yvc8i2Z4T…`](https://solscan.io/tx/4Yvc8i2Z4TD9fVKBRZXwXwKDUBB628T3fDsopiY6GaPmviH5NMGUGKDrntwkDh5oeVkS2YhMNyKsMotH7yhwY3M4) |
+| 2026-11-27T10:12:45.000Z | 474512279 | $50.31 | $-20.50K | [`5hyLWkv88e…`](https://solscan.io/tx/5hyLWkv88eBdHRscgZY7VpicSPkjwhA6DnZfDbeGekks7iYjmxCSxihRLwPHQDejBxTNANf6kxuzTq2eZirkmTNt) |
+| 2026-11-28T12:19:54.000Z | 474950686 | $22.82K | $22.80K | [`4hPvmkwEDU…`](https://solscan.io/tx/4hPvmkwEDU3xi5QX4fKihrqqYaWV68vuw1XwLSnQ1CBUCbkHduErAWoJ1WpTzSbwYjBB3JeLgg3epcej5otQEwaa) |
+| 2026-12-01T06:37:08.000Z | 476067121 | $10.24 | $0.157 | [`CMsWdN8mbX…`](https://solscan.io/tx/CMsWdN8mbXemxHPqH9fmk6mQPksRQMQ7oZ98AS3XZgLmg16kLMLn9DFKNd5pHCnDcxexLPvp1YrufF58Rx1Myvd) |
 | 2026-12-03T17:07:53.000Z | 477049014 | $16.45 | $-0.157 | [`5pk6XGtZNo…`](https://solscan.io/tx/5pk6XGtZNoSaMZsaeAbL4eBN5n2P5yrbujknVdgn6yLnNGJHXgSPpWLorVJnGZGH51AvEv3hy1f1xo8xW47zFQ1H) |
-| 2026-12-04T05:42:29.000Z | 477260248 | $23.53 | $-20.30K | [`4hV8yG2E8F…`](https://solscan.io/tx/4hV8yG2E8FTuq73tzF4pvkU1fmrP8KZVTM9yAGVp9dC1VFuuHUscWKtzgYDzNxbnt2eAdL7CkGtZqCwaUJfVADjd) |
-| 2026-12-04T12:18:10.000Z | 477371035 | $25.60 | $-0.157 | [`kKNkKmnN57…`](https://solscan.io/tx/kKNkKmnN57p7TGQefCz12CyM1qQbHXBzwNTnqfKbx5NfKmpC7XGW8QYjXYYZAdGLLDWV9X27UuQDjUDSqyo4srM) |
-| 2026-12-04T17:06:37.000Z | 477451660 | $25.60 | $-0.157 | [`2qwX5Q4uxj…`](https://solscan.io/tx/2qwX5Q4uxjuxHZqzfaV4PCDoR89jffmPrfTPHVFRWtrSNzy33kWMAfjWj4jMEMbnidzJ4Qp7ev6QJsriajJDAoDH) |
-| 2026-12-04T17:33:50.000Z | 477459285 | $27.64 | $-20.00K | [`HvkBAgcmFq…`](https://solscan.io/tx/HvkBAgcmFqAXoTT25tvHwbVB6Ls8BWUdP6cBGYe1mdqKTmjDSJ4wmeePdcHafUXNggDQBb2q3ZBXxMa5d3f8Xcd) |
-| 2026-12-04T18:20:25.000Z | 477472341 | $32.88 | $5.24 | [`4PjuRuSKtH…`](https://solscan.io/tx/4PjuRuSKtHjCAGnPEKwacqXLwMoEa9HhDkh3svL5tk4wttWMxm5FbdXED5ra5RnffHdnsW8qaaEHhSno1nnJbth8) |
 | 2026-12-04T18:20:44.000Z | 477472429 | $27.64 | $-5.24 | [`5Swst3sAPd…`](https://solscan.io/tx/5Swst3sAPdWQ3PChCkUirjsLYkH5jmCTE9Hq8hxjZoxVLsrr84P9RSDz3dCUi5i9QPB98uAQPXeqmkHFPP5gViLX) |
+| 2026-12-05T08:38:59.000Z | 477712617 | $31.33 | $-5.24 | [`MvJ3AFnMpg…`](https://solscan.io/tx/MvJ3AFnMpgdv9hDwZ3bEtoJnQKNJdY57CzPFzXXPF2R5asW9bJod6AEswWzzkp4edTue7Dtcho7Ln3YTWS7Wmqx) |
+| 2026-12-05T16:53:26.000Z | 477851464 | $33.18 | $-0.157 | [`4vHMc6NYuh…`](https://solscan.io/tx/4vHMc6NYuhAZ7txE7DnWc62s8Mv125UcF9jniWEughyhWCuCuE2hiikkuNm9CSvuCNJK6A4NU7h5t2BGJTUYieRr) |
+| 2026-12-05T19:45:08.000Z | 477899626 | $34.92 | $-17.10K | [`c5rMYZch5G…`](https://solscan.io/tx/c5rMYZch5GuzpzgzZKVRJfSTchpfFfhrJs9RHkeSeb4St7f6HbLxapEL6p1ADNJKxVDG43YMhxaaneJgRJ4LJni) |
+| 2026-12-05T21:39:12.000Z | 477931648 | $34.92 | $-0.157 | [`4ooBSj4Npr…`](https://solscan.io/tx/4ooBSj4Npr9KPieDRpq6UB95i5URQJNMxVrabuP5rrMhGBF6HagmUSJaKb6yWe4m7Qy9xQbrWdWY1PV5K7DRUfgY) |
+| 2026-12-05T23:15:29.000Z | 477958734 | $40.16 | $5.24 | [`2kAB3dWmHb…`](https://solscan.io/tx/2kAB3dWmHbFEYWMdTUTxBhk1gMYCmT6bMR1shdqfQKu2mfRaWSw6zaiUxwiWFcTaKvtWuDdhBY2vPiC4cFit4EDo) |
+| 2026-12-05T23:15:50.000Z | 477958830 | $34.92 | $-5.24 | [`2YA66hWhLn…`](https://solscan.io/tx/2YA66hWhLnbUgowtx4GELpDipqY5yhtKNQzLrqzrjSWxTqpc4krqtPcWE6YKYAp7h6QLto3QLZhGLtWDRfND88ev) |
 
 ## Methodology
 

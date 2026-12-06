@@ -1,14 +1,20 @@
 /**
  * sources.ts — the "what they claim" side of the ledger.
  *
- * Every source here is keyless and free:
+ * Every source here is keyless and free by default:
  *  - GeckoTerminal v2 (CoinGecko's on-chain product) — reported pool reserves
  *  - DexScreener — reported liquidity + venue map
  *  - Jupiter quote (lite-api) — on-chain execution oracle (price impact)
  *  - CoinGecko public /simple/price — spot SOL/USD + token/USD
+ *
+ * A CoinGecko Pro API key is OPTIONAL. Set COINGECKO_API_KEY (or put it in
+ * a .env file) and the CoinGecko calls move to the Pro host with the key
+ * attached; without it they stay on the free public endpoints. Nothing in
+ * the tool breaks when the key is missing, and no key is ever required.
  */
 
 import { fetchJson, DiskCache, TtlCache } from './util.js';
+import { readFileSync } from 'node:fs';
 
 export const MINT = {
   SOL: 'So11111111111111111111111111111111111111112',
@@ -43,6 +49,64 @@ const GT_BASE = 'https://api.geckoterminal.com/api/v2';
 const CG_BASE = 'https://api.coingecko.com/api/v3';
 const JUP_BASE = 'https://lite-api.jup.ag';
 const DS_BASE = 'https://api.dexscreener.com';
+
+/**
+ * The CoinGecko Pro API key, if one was provided.
+ *
+ * LIQPROOF runs entirely on the free public endpoints, so the key is
+ * optional by design. When one is present the CoinGecko calls move to the
+ * Pro host and carry it in the `x-cg-pro-api-key` header, which raises the
+ * rate limit and unlocks the deeper endpoints.
+ *
+ * The key is read from the environment and from a local .env file. It is
+ * never written to disk, never printed, and never committed.
+ */
+function readEnvFile(): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const path of ['.env', '.env.local']) {
+    try {
+      const text = readFileSync(path, 'utf8');
+      for (const line of text.split('\n')) {
+        const trimmed = line.trim();
+        if (!trimmed || trimmed.startsWith('#')) continue;
+        const eq = trimmed.indexOf('=');
+        if (eq <= 0) continue;
+        const key = trimmed.slice(0, eq).trim();
+        let value = trimmed.slice(eq + 1).trim();
+        if (
+          (value.startsWith('"') && value.endsWith('"')) ||
+          (value.startsWith("'") && value.endsWith("'"))
+        ) {
+          value = value.slice(1, -1);
+        }
+        out[key] = value;
+      }
+    } catch {
+      // no .env file: the environment alone is enough
+    }
+  }
+  return out;
+}
+
+function coingeckoKey(): string {
+  return (
+    process.env.COINGECKO_API_KEY ||
+    process.env.CG_API_KEY ||
+    process.env.X_CG_PRO_API_KEY ||
+    readEnvFile().COINGECKO_API_KEY ||
+    ''
+  );
+}
+
+/** The base URL and headers for the CoinGecko API, keyless or with a key. */
+export function coingeckoTarget(): { base: string; headers: Record<string, string> } {
+  const key = coingeckoKey();
+  if (!key) return { base: CG_BASE, headers: {} };
+  return {
+    base: 'https://pro-api.coingecko.com/api/v3',
+    headers: { 'x-cg-pro-api-key': key },
+  };
+}
 
 export interface PoolReport {
   address: string;
@@ -392,10 +456,12 @@ export async function coingeckoSolanaPlatforms(): Promise<Map<string, string>> {
   if (cached) {
     list = cached as any[];
   } else {
-    list = await fetchJson<any[]>(
-      'https://api.coingecko.com/api/v3/coins/list?include_platform=true',
-      { retries: 4, timeoutMs: 60_000 },
-    );
+    const cg = coingeckoTarget();
+    list = await fetchJson<any[]>(`${cg.base}/coins/list?include_platform=true`, {
+      retries: 4,
+      timeoutMs: 60_000,
+      headers: cg.headers,
+    });
     priceCache.set(key, list);
   }
   const map = new Map<string, string>();
@@ -418,12 +484,13 @@ export async function coingeckoSolanaPlatforms(): Promise<Map<string, string>> {
  */
 export async function coingeckoTopSolanaTokens(pages = 1): Promise<UniverseToken[]> {
   const platforms = await coingeckoSolanaPlatforms();
+  const cg = coingeckoTarget();
   const out: UniverseToken[] = [];
   const seen = new Set<string>();
   for (let page = 1; page <= pages; page++) {
     const markets = await fetchJson<any[]>(
-      `https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=250&page=${page}`,
-      { retries: 4, timeoutMs: 60_000 },
+      `${cg.base}/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=250&page=${page}`,
+      { retries: 4, timeoutMs: 60_000, headers: cg.headers },
     );
     for (const m of markets ?? []) {
       const mint = platforms.get(m.id);
@@ -495,9 +562,10 @@ export async function spotPriceUsd(coinIds: string[]): Promise<Record<string, nu
   const ids = coinIds.join(',');
   let j: Record<string, { usd?: number }>;
   try {
+    const cg = coingeckoTarget();
     j = await fetchJson<Record<string, { usd?: number }>>(
-      `${CG_BASE}/simple/price?ids=${encodeURIComponent(ids)}&vs_currencies=usd`,
-      { retries: 4, timeoutMs: 30_000 },
+      `${cg.base}/simple/price?ids=${encodeURIComponent(ids)}&vs_currencies=usd`,
+      { retries: 4, timeoutMs: 30_000, headers: cg.headers },
     );
     priceCache.set(key, j);
   } catch {

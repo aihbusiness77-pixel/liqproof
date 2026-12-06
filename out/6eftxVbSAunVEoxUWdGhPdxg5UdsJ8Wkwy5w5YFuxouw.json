@@ -1,0 +1,1171 @@
+{
+  "version": "1.0",
+  "generatedAt": "2026-12-06T01:21:43.452Z",
+  "mint": "6eftxVbSAunVEoxUWdGhPdxg5UdsJ8Wkwy5w5YFuxouw",
+  "symbol": "CHZ",
+  "name": "Chiliz",
+  "verdict": "UNBACKED_LIQUIDITY",
+  "headline": "$39.22K advertised, $131.33 deposited — a finding about this pool, not about the token.",
+  "summary": "claimed $39.22K vs deposited $131.33 · coverage 0.33% · canonical token — pool finding only, never an accusation · 99.66% of the claim is the token itself · 299× overstated · buy price impact 0% · CREATOR_LINEAGE + SELF_DENOMINATED + CANONICAL",
+  "identity": {
+    "onChainName": "Chiliz",
+    "onChainSymbol": "CHZ",
+    "metadataPda": "CexGW6d1GYiQN3R67WTmGGCNNAmaq3BikpgAxGGtuKfv",
+    "creators": [
+      {
+        "address": "147mQy5nkpscj4dFFdYXu3RvSRw79og6Jcz9iLa1qhQm",
+        "verified": false,
+        "share": 1
+      },
+      {
+        "address": "7jMmrEsTS6BaeFpg3MQRQ84zMeq68pGZmtfLrf4PgcyD",
+        "verified": false,
+        "share": 0
+      },
+      {
+        "address": "11111111111111111111111111111111",
+        "verified": false,
+        "share": 0
+      },
+      {
+        "address": "11111111111111111111111111111111",
+        "verified": false,
+        "share": 0
+      },
+      {
+        "address": "11111111111111111111111111111111",
+        "verified": false,
+        "share": 0
+      },
+      {
+        "address": "11111111111111111111111111111111",
+        "verified": false,
+        "share": 0
+      },
+      {
+        "address": "11111111111111111111111111111111",
+        "verified": false,
+        "share": 0
+      },
+      {
+        "address": "11111111111111111111111111111111",
+        "verified": false,
+        "share": 0
+      }
+    ],
+    "canonical": {
+      "status": "canonical",
+      "isCanonical": true,
+      "method": "mint is the canonical Chiliz (first-party)",
+      "confidence": "confirmed"
+    },
+    "operator": {
+      "creator": "7jMmrEsTS6BaeFpg3MQRQ84zMeq68pGZmtfLrf4PgcyD",
+      "link": "identical",
+      "cluster": "creator:7jMmrEsTS6Ba…",
+      "clusterSize": 141,
+      "peers": [
+        {
+          "mint": "3xvLSHrLcM7246X1vu34cM9gNX741kQrzqj6T2HhLvXp",
+          "name": "8-Bit COIN",
+          "symbol": "COIN",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "H5qGPniSX2uCNtAnxr7RpdfFAZcGkr6dknjgpa1AKHe1",
+          "name": "AC Milan",
+          "symbol": "ACM",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "Dm5BxyMetG3Aq5PaG1BrG7rBYqEMtnkjvPNMExfacVk7",
+          "name": "Aethir Token",
+          "symbol": "ATH",
+          "liquidity": 1409.94,
+          "origin": "coingecko+dexscreener"
+        },
+        {
+          "mint": "8TC4ZJA5cwB5gmLemBfPP95v1Mft82kHGF9a87kepNno",
+          "name": "AGENTLAUNCHER Token",
+          "symbol": "CVAI",
+          "liquidity": 7282.79,
+          "origin": "coingecko+dexscreener"
+        },
+        {
+          "mint": "xgC6VcsoC43ejNvPjwVLgp8KpPVfau9aYqHGX3WDrop",
+          "name": "Airdrops Quest",
+          "symbol": "DROP",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "7hoDr3WJbQD25b2foZqEretHUD4fY1MWkKNp1dytnY2v",
+          "name": "Alanyaspor",
+          "symbol": "ALA",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "FX2XCcCv1qLuSagGgK8oRR7vzb9iyQgaM45DSG7gJQsF",
+          "name": "Alfa Romeo Racing ORLEN",
+          "symbol": "SAUBER",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "Trj7guTUcpDFqkycDzvMNjwRN1W4fYtsxSYbj3veBsP",
+          "name": "AMATO",
+          "symbol": "AMATO",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "Dst93spXQEXxFzwYbFrQRnFYBYpw7AzB2QyALEeP4NGQ",
+          "name": "Arsenal FC",
+          "symbol": "AFC",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "6VdpC1hcx7byFtJ5M6Xhspa6Uup5rZHruzXvuJhXAyXm",
+          "name": "Atlético de Madrid",
+          "symbol": "ATM",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "7pmuGLLYdJ2mc7chZwEJAaxuWALAYqaVqbUwzzyHcA7D",
+          "name": "Baby Wen",
+          "symbol": "BWen",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "EtBc6gkCvsB9c6f5wSbwG8wPjRqXMB5euptK6bqG1R4X",
+          "name": "batcat",
+          "symbol": "BTC",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "9GV3oZL4p5uGFhtSxS4JsyP64Dqvw4ZuvzgX7FzJ7eTD",
+          "name": "Blockchain USD",
+          "symbol": "USDB",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "Bobo54AXWLGQWqCK6EZdrBQz4bKJXeBE9ExD1HJGbXed",
+          "name": "Bobo the Bear",
+          "symbol": "BOBO",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "GMEhF4sFXd9PRR9KJo7hyPjeHdcdg5yxTNP22KKNyWvZ",
+          "name": "BOGGY",
+          "symbol": "BOGGY",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "bonerpW3GSWw9RHsMKRE757EohtsYDf1kpDdxG2S4t1",
+          "name": "BONER.com",
+          "symbol": "BONER.com",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "boopkpWqe68MSxLqBGogs8ZbUDN4GXaLhFwNP7mpP1i",
+          "name": "BOOP",
+          "symbol": "BOOP",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "FQgtfugBdpFN7PZ6NdPrZpVLDBrPGxXesi4gVu3vErhY",
+          "name": "Bubblemaps",
+          "symbol": "BMT",
+          "liquidity": 99123.94,
+          "origin": "coingecko+dexscreener"
+        },
+        {
+          "mint": "9dnDosD15dKqPTJqvFwzB99HXjEuMaVZr2Xju5QuwzkR",
+          "name": "Byte",
+          "symbol": "BYTE",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "D6xWgRCSHoMEB5fqPwk3p6Stxirn5ytm2WwboSTTx4oE",
+          "name": "Capybobo",
+          "symbol": "PYBOBO",
+          "liquidity": 0.5,
+          "origin": "coingecko+dexscreener"
+        },
+        {
+          "mint": "FGf1Us3kqu9AXu2x1yWKfiKE8uSx42ACvRiUrbuAodzq",
+          "name": "CatGPT",
+          "symbol": "CatGPT",
+          "liquidity": 387281.38,
+          "origin": "coingecko+dexscreener"
+        },
+        {
+          "mint": "EnYkmHKm13mLnBgpvHJZE2T6rqi8weQXoFuPccW9ZiD5",
+          "name": "Catton AI",
+          "symbol": "CATTON",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "CCDfDXZxzZtkZLuhY48gyKdXc5KywqpR8xEVHHh8ck1G",
+          "name": "ChainGPT",
+          "symbol": "CGPT",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "CQvadZTR8vikRqqwyhvYV8YpdfCRjUCGyQwCuY4rxBQt",
+          "name": "Conan",
+          "symbol": "Conan",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "6QztfmSoxygymjzKwGHiWBcVEUxJEkXVQedKycYyyQHS",
+          "name": "CYLA",
+          "symbol": "CYLA",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "A7n89LqW67HJKzJkdWZa2xojuK4N5GBKHz3dfjATCZPz",
+          "name": "Degen",
+          "symbol": "DEGEN",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "J2LWsSXx4r3pYbJ1fwuX5Nqo7PPxjcGPpUb2zHNadWKa",
+          "name": "DePlan",
+          "symbol": "DPLN",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "A2khRbhRJNrAEHj95htivC4cR4VbJwfssDH5FPPbP4m9",
+          "name": "duk",
+          "symbol": "duk",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "5g6wVay8NYQ5Tspo4irj9YqSFfQoPDW7apkX352N29PP",
+          "name": "Edel",
+          "symbol": "EDEL",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "EFFECT1A1R3Dz8Hg4q5SXKjkiPc6KDRUWQ7Czjvy4H7E",
+          "name": "Effect AI",
+          "symbol": "EFFECT",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "5cbq1HriesW4zHpFEk9Gc8UT4ccmfHcBTDCa2XcBduTo",
+          "name": "Elixir Games",
+          "symbol": "ELIX",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "DuMbhu7mvQvqQHGcnikDgb4XegXJRyhUBfdU22uELiZA",
+          "name": "elizaOS",
+          "symbol": "elizaOS",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "EuroszHk1AL7fHBBsxgeGHsamUqwBpb26oEyt9BcfZ6G",
+          "name": "Etherfuse EUROB",
+          "symbol": "EUROB",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "GiLTSeSFnNse7xQVYeKdMyckGw66AoRmyggGg1NNd4yr",
+          "name": "Etherfuse GILTS",
+          "symbol": "GILTS",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "BRNTNaZeTJANz9PeuD8drNbBHwGgg7ZTjiQYrFgWQ48p",
+          "name": "Etherfuse TESOURO",
+          "symbol": "TESOURO",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "EDzhmkPa5gToYGowjH66xycCRgPmfWNzfqpXdCzsYb8M",
+          "name": "Galatasaray S.K.",
+          "symbol": "GAL",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "svy5ErijNYy9hEVzxknCdwWdZ3NeXJTdpb9Ndnso17f",
+          "name": "G*BOY",
+          "symbol": "GBOY",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "7JA5eZdCzztSfQbJvS8aVVxMFfd81Rs9VvwnocV1mKHu",
+          "name": "Geodnet Token",
+          "symbol": "GEOD",
+          "liquidity": 275099.46,
+          "origin": "coingecko+dexscreener"
+        },
+        {
+          "mint": "GMai1NvHreNe135cvxya1gHaUJZiT1NAvbJkF4hPHQJ9",
+          "name": "gmAI Token",
+          "symbol": "GM",
+          "liquidity": 352494.77,
+          "origin": "coingecko+dexscreener"
+        },
+        {
+          "mint": "3KzAE8dPyJRgZ36Eh81v7WPwi6dm7bDhdMb8EAus2RAf",
+          "name": "GoMining",
+          "symbol": "GOMINING",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "HC3jUdgy3r66RPc9hbAq6ia88ARChVPcdxDkCmQJELtt",
+          "name": "Göztepe S.K.",
+          "symbol": "GOZ",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "H7bTHGb5Cvo5fGe5jBDNDPUv8KykQnzyZA3qZ8sH7yxw",
+          "name": "GUMMY",
+          "symbol": "GUMMY",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "3jUf2RTyXp867piSB2dt8uUcNiLDW58asjGtXkRAkBbe",
+          "name": "GUNZ",
+          "symbol": "GUN",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "GNE6oDS6jHrfaV3GQVVCCp37fDnT7PiPuewMKBj2bqNm",
+          "name": "Hastra AUTO",
+          "symbol": "AUTO",
+          "liquidity": 3520288.77,
+          "origin": "coingecko+dexscreener"
+        },
+        {
+          "mint": "3b8X44fLF9ooXaUm3hhSgjpmVs6rZZ3pPoGnGahc3Uu7",
+          "name": "",
+          "symbol": "PRIME",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "Gbnmn7yywbbzmGjWwvwRD2KBWbNxA35CRyaVk3Faou3C",
+          "name": "Hastra SMB",
+          "symbol": "SMB",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "8fr7WGTVFszfyNWRMXj6fRjZZAnDwmXwEpCrtzmUkdih",
+          "name": "wYLDS",
+          "symbol": "wYLDS",
+          "liquidity": 35.49,
+          "origin": "coingecko+dexscreener"
+        },
+        {
+          "mint": "4h49hPGphLNJNDRyiBwzvKoasR3rw1WJCEv19PhUbSS4",
+          "name": "Hello Token",
+          "symbol": "HELLO",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "6UpQcMAb5xMzxc7ZfPaVMgx3KqsvKZdT5U718BzD5We2",
+          "name": "Wrapped XRP",
+          "symbol": "wXRP",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "J3umBWqhSjd13sag1E1aUojViWvPYA5dFNyqpKuX3WXj",
+          "name": "Home",
+          "symbol": "HOME",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "8vBMibwpn8wpfYKbQ9xqzodymg3LjmYec2tSNGRy23K8",
+          "name": "Hyperfy",
+          "symbol": "HYPER",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "3orqhCKM5admbcHkHQhRAEKbXhUT5VPgsQqz7fBa6QdF",
+          "name": "FunctionBTC",
+          "symbol": "FBTC",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "8z5VhoM97qYGZM4UH9VH2BWhKb6Xyf7kB3J55hM4JUNF",
+          "name": "IMO",
+          "symbol": "IMO",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "1NJMqVM4PadjuzYmeB7zV7q7DV8oB3ExaQCd9x6KsLz",
+          "name": "Injective",
+          "symbol": "INJ",
+          "liquidity": 191364.23,
+          "origin": "coingecko+dexscreener"
+        },
+        {
+          "mint": "BZLbGTNCSFfoth2GYDtwr7e4imWzpR5jqcUuGEwr646K",
+          "name": "IO",
+          "symbol": "IO",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "21rweMLGYeMNonHW7H3xa5py17X6ZFRcHirCp9inRBQA",
+          "name": "IQ50",
+          "symbol": "IQ50",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "HX6zNkjJ7zy653VoDWzbaYpSg7BrgLfq4i4RA7D5nkkz",
+          "name": "ISLAND",
+          "symbol": "ISLAND",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "Gi7tY2BixXnj9XiSFFRFbjJ2h4Su146h6iF4ipALaDuX",
+          "name": "FIGC",
+          "symbol": "ITA",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "5yes8vgfrsqP31JZnFxKVU8A5X1brigqkxySYvgS5kLk",
+          "name": "Laura Ai Agent",
+          "symbol": "LAAI",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "5k84VjAKoGPXa7ias1BNgKUrX7e61eMPWhZDqsiD4Bpe",
+          "name": "Layer3",
+          "symbol": "L3",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "HW1hgpqo5njF5yDGe7tkKEgYzYHmyU4QwizXQs3pgC2G",
+          "name": "Legia Warsaw",
+          "symbol": "LEG",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "Bo9jh3wsmcC2AjakLWzNmKJ3SgtZmXEcSaW7L2FAvUsU",
+          "name": "LIBRA",
+          "symbol": "LIBRA",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "Co5WwGeZfpfqGE1tUyAp1SBjcmumoY9sNN99MXRbX98K",
+          "name": "Lily's Coin",
+          "symbol": "LILY",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "3bSGpKYPut6RXDxp41nvb2GM7eR4kEmJExFFHoYkW3w2",
+          "name": "Luxxcoin",
+          "symbol": "LUX",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "DHsUQZYRqZ5WNEHZxL5evnAt7A7W19BJ5GxUdJz3NcPh",
+          "name": "Lydia",
+          "symbol": "USAD",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "E1R4RF89GcKxz62DVfojxDJteLFFs8rtiXcGcrx5HbTj",
+          "name": "Matrix One",
+          "symbol": "$MATRIX",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "6SWgjmuTyPAcYYU77Mzf1gE6QA7ZcZsbsfiThz2cW1VF",
+          "name": "MELEGA",
+          "symbol": "MARCO",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "4s4H5v4TXpmS4Ss66nxcCLgxrU5nunuwtkQceinZfGuw",
+          "name": "Mixin",
+          "symbol": "XIN",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "He8S8wC7KQUH7qGWAaLRNFpjqrVyQBwUud34Eyj82AZo",
+          "name": "MOOMOO THE BULL",
+          "symbol": "MOOMOO",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "moon3CP11XLvrAxUPBnPtueDEJvmjqAyZwPuq7wBC1y",
+          "name": "Moon Rocks",
+          "symbol": "MROCKS",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "68Nq68CrtLVpyvK5Un7UADiNczaGf39hBbj3diRsYj6D",
+          "name": "Nest",
+          "symbol": "NEST",
+          "liquidity": 249349.49,
+          "origin": "coingecko+dexscreener"
+        },
+        {
+          "mint": "GArhnnDj3GYhmQeApKVXaRv4TQFwhPcs3SNF6FXsTeXq",
+          "name": "Nest BlackOpal LiquidStone II",
+          "symbol": "nOPAL",
+          "liquidity": 11027.68,
+          "origin": "coingecko+dexscreener"
+        },
+        {
+          "mint": "BNC5eVJZixJFykygncDuUK5TpRBsWZuT6eSA99YNh2cZ",
+          "name": "NeuralAI",
+          "symbol": "NEURAL",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "jE7q5qieKaUXmyhuWTXmGVtpeBoKtgbMbtks7LKogme",
+          "name": "OG.meme",
+          "symbol": "OGME",
+          "liquidity": 12509.97,
+          "origin": "coingecko+dexscreener"
+        },
+        {
+          "mint": "FDLkS4zH5rGmD7q7qGfzhmzPgQJ88jcX1JFT5nfdNTjg",
+          "name": "Olympique de Marseille",
+          "symbol": "OM",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "BPYhCMNao2XG4UR771LurHrwUg3rcp76jmg4XFfAacvg",
+          "name": "ORA Coin",
+          "symbol": "ORA",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "BGyjasmSzYM9hHiZ1LBU4EJ7KCtRjMSpbN4zTru3W5vf",
+          "name": "Orbitt Token",
+          "symbol": "ORBT",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "yHRM4iRiWEDbknHazSUAfaqaL1E3KTKx28owt3nF5hN",
+          "name": "Palermo Football Club",
+          "symbol": "PMO",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "5eyib4qghYGHNh7VvxSFGYLFJSanjq9hug9fR52kksnm",
+          "name": "Paris Saint-Germain",
+          "symbol": "PSG",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "PAWSxhjTyNJELywYiYTxCN857utnYmWXu7Q59Vgn6ZQ",
+          "name": "PAWS",
+          "symbol": "PAWS",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "GozPNCAseytzxCR3d2k8hTsTYkr4SDpuXy2RQAZFVx2g",
+          "name": "PEPPER",
+          "symbol": "PEPPER",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "BxVQV55MSNF48H3Lur4fj9CTEA7bCVmFJg7gfym1Gs5M",
+          "name": "Phicoin",
+          "symbol": "PHI",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "ADVgDMbbn6LZTdo84UDAgCUew2JMMHe6BnH3KNN3qiLb",
+          "name": "PlayZap Games",
+          "symbol": "PZP",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "xcUwiJe4cfb6VKKyoMkhyqaCeEW8YexXSSxPuswytRm",
+          "name": "Professional Fighters League",
+          "symbol": "PFL",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "qntmuw54sn81ZawbbA7FwHZZQygBnfXUyHJeCCix5ag",
+          "name": "Quan2um",
+          "symbol": "QNTM",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "6zYgzrT7X2wi9a9NeMtUvUWLLmf2a8vBsbYkocYdB9wa",
+          "name": "Real MXN",
+          "symbol": "MXNe",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "8CZuGZ2eneMy513c8759sHWh85NjMRk9UjUR9j8tHL61",
+          "name": "Reservoir",
+          "symbol": "DAM",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "AAeENcfHbTExuTvs4q7r9Bjax98Dg6BGX3aMph4bTLdK",
+          "name": "RIF",
+          "symbol": "RIF",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "8yev7nLen2PFN2uYGhzsUbu243wMa9z4ZrCwuXs6DEQw",
+          "name": "RBTC",
+          "symbol": "RBTC",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "HzC7pNJ1TGZeEvXMu9mb5r3ynsvKt9VKVq3gX4bsVac5",
+          "name": "Samsunspor",
+          "symbol": "SAM",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "Es6h4XKewn9Mr7V44VqQ5cAUPRY6uV5hhD4vnEZhgoQ6",
+          "name": "Seedworld",
+          "symbol": "SWORLD",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "DQxhAK6riCdWuYSHUaHxvZbEs7hCGtPfeXxCzn8fp4jo",
+          "name": "Sevilla FC",
+          "symbol": "SEVILLA",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "SHARKSYJjqaNyxVfrpnBN9pjgkhwDhatnMyicWPnr1s",
+          "name": "Sharky",
+          "symbol": "SHARK",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "6aqQf9dsYAUwyW3jRawBBxZ1oy8ehmBYb519MhjV2eab",
+          "name": "Silencio",
+          "symbol": "SLC",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "3joMReCCSESngJEpFLoKR2dNcChjSRCDtybQet5uSpse",
+          "name": "Simon's Cat",
+          "symbol": "CAT",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "5RhF74yi3uGHjzUjVBqtkCAbsNg8PM6KgL7B85UYM2SN",
+          "name": "Sint-Truidense Voetbalvereniging",
+          "symbol": "STV",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "7BgBvyjrZX1YKz4oh9mjb8ZScatkkwb8DzFx7LoiVkM3",
+          "name": "SLERF",
+          "symbol": "SLERF",
+          "liquidity": 11513013.23,
+          "origin": "coingecko+dexscreener"
+        },
+        {
+          "mint": "9Ttyez3xiruyj6cqaR495hbBkJU6SUWdV6AmQ9MvbyyS",
+          "name": "smolecoin",
+          "symbol": "smole",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "6DSqVXg9WLTWgz6LACqxN757QdHe1sCqkUfojWmxWtok",
+          "name": "Solanacorn",
+          "symbol": "CORN",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "8RZnGj4hdcai1HB9KMr1ZEUwPpWRPKQDduUxLbnnVnmq",
+          "name": "Solland",
+          "symbol": "SLN",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "SLXdx4BUt2v9uJQNzWqSfzTJ9UKLUDsvxHFMEEdrfgq",
+          "name": "Solstice",
+          "symbol": "SLX",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "DBAzBUXaLj1qANCseUPZz4sp9F8d2sc78C4vKjhbTGMA",
+          "name": "Stable Coin",
+          "symbol": "SBC",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "Hax9LTgsQkze1YFychnBLtFH8gYbQKtKfWKKg2SP6gdD",
+          "name": "TARS AI",
+          "symbol": "TAI",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "FiVKSsRESfpevpLREzDiudTzryFQ58uUzmB9P5YwbcNS",
+          "name": "Team Heretics",
+          "symbol": "TH",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "AymATz4TCL9sWNEEV9Kvyz45CHVhDZ6kUgjTJPzLpU9P",
+          "name": "Tether Gold",
+          "symbol": "XAUt0",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "iGG7XyyxGKSR6x5j365S9kcSy6o5kDP3XdqkuayGex6",
+          "name": "The Invincible Game Token",
+          "symbol": "IGGT",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "2zMqyX4AYCk6mgy5UZ2S7zUaLxwERhK5WjqDzkPPbSpW",
+          "name": "tGBP",
+          "symbol": "tGBP",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "ToKeRoWpbMa8bvCTDtyuJtVo7Pos8tgcnM9sVyDBmBS",
+          "name": "TOKERO",
+          "symbol": "TOKERO",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "totuNukof5QgTjr6vW3pNUG669kSuEoh1zVf92eArmQ",
+          "name": "TOTT",
+          "symbol": "TOTT",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "GDNoEjfSAUAvManoEaT3vStGcvwKkcUcSTvUwfvwhqXf",
+          "name": "Tottenham Hotspur",
+          "symbol": "SPURS",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "AMnbxhGifp3gm2YsNwmfcF2ZCLsZN6iP3LdzBPZgGpzW",
+          "name": "Trabzonspor",
+          "symbol": "TRA",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "FG44Jffowai8hqQifkwtNLbADkH3EjG5txMc54yaJ4cN",
+          "name": "UFC",
+          "symbol": "UFC",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "FArDgWGo5ojumaA5BqFvGjGosZT1KaQM4qYBBYXFWNBo",
+          "name": "Unich",
+          "symbol": "UN",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "7Zhxshgt7Ft6pHFYMrHE1epWdWre7sJ1Af1GhEUnitas",
+          "name": "Unitas",
+          "symbol": "UP",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "usdsfJbX78ktZUnoRC7dwvvQz7xH3WdkpGne76gdUia",
+          "name": "USD+",
+          "symbol": "USD+",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "4nQBeMMsLJXfFQRS5VnLxCCk74iVguJMhZ2etSHq1nFz",
+          "name": "Vasco da Gama",
+          "symbol": "VASCO",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "3iQL8BFS2vE7mww4ehAqQHAsbmRNCrPxizWAT2Zfyr9y",
+          "name": "Virtual Protocol",
+          "symbol": "VIRTUAL",
+          "liquidity": 631052.46,
+          "origin": "coingecko+dexscreener"
+        },
+        {
+          "mint": "GTH3wG3NErjwcf7VGCoXEXkgXSHvYhx5gtATeeM5JAS1",
+          "name": "Whales Market",
+          "symbol": "WHALES",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "FVvd3s9dZYzsgitkJyWbmycSc8MkYZjyF7oqAEvmSxTZ",
+          "name": "Wilder World",
+          "symbol": "WILD",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "Dz8VutERqbHR2aFL5A3s1Ky4dG1unJT1jUFXXPaY9ytX",
+          "name": "WOO",
+          "symbol": "WOO",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "gNyJyS9pQt33o4y4L3gdWZAF2XHgPrCBRQuaiCZStMe",
+          "name": "Wrapped 0G",
+          "symbol": "W0G",
+          "liquidity": 124318.13,
+          "origin": "coingecko+dexscreener"
+        },
+        {
+          "mint": "WFRGJnQt5pK8Dv4cDAbrSsgPcmboysrmX3RYhmRRyTR",
+          "name": "Wrapped Fragmetric Staked JTO",
+          "symbol": "wfragJTO",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "zZbQjiRg8uSxZaPu996XuviuZeSY6nsaMuutKZQBJga",
+          "name": "Wrapped Frax",
+          "symbol": "WFRAX",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "AKbyFYEgueHwS7V4S3gXsWpGJZvv3f7WMkRMFdrenSG1",
+          "name": "Redbelly Network coin",
+          "symbol": "RBNT",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "9b2FQBXgUZTpZk4PNfJa2sNPK3qf6kS4PxnQQmWpoa5E",
+          "name": "Wukong",
+          "symbol": "Wukong",
+          "origin": "coingecko"
+        },
+        {
+          "mint": "7JoGUTeaXkjcMGa6xJP2idYNYiLreto1WnsACHnpw3Gd",
+          "name": "XMAQUINA",
+          "symbol": "DEUS",
+          "liquidity": 28238.04,
+          "origin": "coingecko+dexscreener"
+        },
+        {
+          "mint": "ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU",
+          "name": "Zebec Network",
+          "symbol": "ZBCN",
+          "liquidity": 123332.2,
+          "origin": "coingecko+dexscreener"
+        },
+        {
+          "mint": "A27uy1QD9wbag7wuqNFdFrgVfuMcZJXnAeAtTU7jgd1C",
+          "name": "Pump",
+          "symbol": "PUMP",
+          "liquidity": 20836627.97,
+          "origin": "dexscreener"
+        },
+        {
+          "mint": "BhmPSRoEYPT7epsM87xWKcSoLkgaf7b5SqTzZpufApMQ",
+          "name": "SuuZcoin",
+          "symbol": "SZ",
+          "liquidity": 16569.66,
+          "origin": "dexscreener"
+        },
+        {
+          "mint": "CP4w2B3og2TaFUpye1kr8pdeJwwahtESKppZnffN9n9d",
+          "name": "Beldex",
+          "symbol": "BDX",
+          "liquidity": 49.58,
+          "origin": "dexscreener"
+        },
+        {
+          "mint": "DTDQEQWgBmnnJ7YGVoQrXkkroTEUkYgAfhEVb8CrnkpC",
+          "name": "Aptos Coin",
+          "symbol": "APT",
+          "liquidity": 62.85,
+          "origin": "dexscreener"
+        },
+        {
+          "mint": "BFgvTe3pGQuAAGzZ28SVhPcHjBSh2BzPfsZWNtG7g8UK",
+          "name": "Wrapped Tron",
+          "symbol": "WTRX",
+          "liquidity": 1994987.56,
+          "origin": "dexscreener"
+        },
+        {
+          "mint": "CUMsPdvyg9T9myxDuQ4deBkMUrXGok9DXnUt98ixL77z",
+          "name": "Horse Shit",
+          "symbol": "HorseShit",
+          "liquidity": 73119.97,
+          "origin": "dexscreener"
+        },
+        {
+          "mint": "5xgsnby6P9zqGK71J7H4yJLxzqPvNbC7rDZxNzjHmj7e",
+          "name": "leOS",
+          "symbol": "LEOS",
+          "liquidity": 25371.03,
+          "origin": "dexscreener"
+        },
+        {
+          "mint": "8fyRazwomAvS33NC5SpktbAAf8YaZdMo59wjQAqHthud",
+          "name": "TarelGo Coin",
+          "symbol": "TARELGO",
+          "liquidity": 0,
+          "origin": "dexscreener"
+        },
+        {
+          "mint": "3iLDkQgwyotMWno1E2WiDvMZnirNUeDZirCLoeCNNuGo",
+          "name": "RedStone",
+          "symbol": "RED",
+          "liquidity": 480814204.23,
+          "origin": "dexscreener"
+        },
+        {
+          "mint": "HipYKXiDh3Kjd1jb7ji6jCEsKQMSGWiFJMdtvH8yb5r",
+          "name": "Seige",
+          "symbol": "seige",
+          "liquidity": 21953.78,
+          "origin": "dexscreener"
+        },
+        {
+          "mint": "tarvwhnKDbAkNait5J52mDqsQ48q1sJt9kMhjZLhFH7",
+          "name": "OpenRoboto",
+          "symbol": "ROBOTO",
+          "liquidity": 39430.01,
+          "origin": "dexscreener"
+        },
+        {
+          "mint": "HSzZi8PEYgtzpqGiVxxzjF3LwK659beA4diDTJ7vKsWH",
+          "name": "Amanah Bisnis",
+          "symbol": "AB",
+          "liquidity": 6024.39,
+          "origin": "dexscreener"
+        },
+        {
+          "mint": "8ZZanFyAvTnHu7tarkmpSQ7koAjf5XWfhKs49FjZCSNm",
+          "name": "DeFender",
+          "symbol": "DFN",
+          "liquidity": 6038.33,
+          "origin": "dexscreener"
+        }
+      ]
+    }
+  },
+  "flags": [
+    "CREATOR_LINEAGE",
+    "SELF_DENOMINATED",
+    "CANONICAL"
+  ],
+  "claimed": {
+    "liquidityUsd": 39224.633,
+    "priceUsd": 0.011,
+    "sources": [
+      {
+        "source": "geckoterminal",
+        "liquidityUsd": 39224.633,
+        "priceUsd": 0.01102802731,
+        "pool": "2QMi9jiqxuQABCLXS5AzpuG3Cp46xG8shUDr5JDGSpRc"
+      },
+      {
+        "source": "dexscreener",
+        "liquidityUsd": 39103.49,
+        "priceUsd": 0.011,
+        "pool": "2QMi9jiqxuQABCLXS5AzpuG3Cp46xG8shUDr5JDGSpRc"
+      }
+    ]
+  },
+  "real": {
+    "depositedUsd": 131.325396,
+    "heldTokens": 3541834.89913205,
+    "coverage": 0.003348033772553079,
+    "divergenceRatio": 298.68276962972186,
+    "selfDenominatedPct": 0.9966490739724471
+  },
+  "oracle": {
+    "buyQuote": {
+      "inputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "outputMint": "6eftxVbSAunVEoxUWdGhPdxg5UdsJ8Wkwy5w5YFuxouw",
+      "inAmount": "1000000",
+      "outAmount": "9088114609",
+      "priceImpactPct": 0.00004138249140852898,
+      "contextSlot": 477994192,
+      "timeTaken": 0.000275623,
+      "routePlan": [
+        {
+          "swapInfo": {
+            "ammKey": "2QMi9jiqxuQABCLXS5AzpuG3Cp46xG8shUDr5JDGSpRc",
+            "label": "Meteora DLMM",
+            "inputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "outputMint": "6eftxVbSAunVEoxUWdGhPdxg5UdsJ8Wkwy5w5YFuxouw",
+            "inAmount": "1000000",
+            "outAmount": "9088114609",
+            "updateContextSlot": "477850867"
+          },
+          "percent": 100,
+          "bps": null
+        }
+      ]
+    },
+    "sellQuote": {
+      "inputMint": "6eftxVbSAunVEoxUWdGhPdxg5UdsJ8Wkwy5w5YFuxouw",
+      "outputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "inAmount": "100000000",
+      "outAmount": "10948",
+      "priceImpactPct": 0.004992036698187245,
+      "contextSlot": 477994193,
+      "timeTaken": 0.000058645,
+      "routePlan": [
+        {
+          "swapInfo": {
+            "ammKey": "2QMi9jiqxuQABCLXS5AzpuG3Cp46xG8shUDr5JDGSpRc",
+            "label": "Meteora DLMM",
+            "inputMint": "6eftxVbSAunVEoxUWdGhPdxg5UdsJ8Wkwy5w5YFuxouw",
+            "outputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "inAmount": "100000000",
+            "outAmount": "10948",
+            "updateContextSlot": "477850867"
+          },
+          "percent": 100,
+          "bps": null
+        }
+      ]
+    },
+    "executablePriceUsd": 0.01100338236282469,
+    "displayedPriceUsd": 0.011,
+    "priceDivergence": 0.99969260699,
+    "tokensPerDollar": 90.88114609,
+    "solToTokenRoutable": true,
+    "tokenToSolRoutable": true
+  },
+  "timeline": {
+    "points": [],
+    "scanned": 0,
+    "unavailable": 0,
+    "truncated": false,
+    "strategy": "none",
+    "totalSignatures": 0
+  },
+  "pools": [
+    {
+      "pool": "2QMi9jiqxuQABCLXS5AzpuG3Cp46xG8shUDr5JDGSpRc",
+      "dexId": "meteora",
+      "claimedLiquidityUsd": 39224.633,
+      "realQuoteUsd": 131.325396,
+      "realBaseTokens": 3541834.89913205,
+      "selfDenominatedPct": 0.9966490739724471,
+      "selfDenominatedBySource": [
+        {
+          "source": "geckoterminal",
+          "claimUsd": 39224.633,
+          "priceUsd": 0.01102802731,
+          "selfDenominatedPct": 0.9966490739724471
+        },
+        {
+          "source": "dexscreener",
+          "claimUsd": 39103.49,
+          "priceUsd": 0.011,
+          "selfDenominatedPct": 0.9966405647058116
+        }
+      ],
+      "baseMint": "6eftxVbSAunVEoxUWdGhPdxg5UdsJ8Wkwy5w5YFuxouw",
+      "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "quoteSymbol": "USDC",
+      "baseSymbol": "CHZ",
+      "coverage": 0.003348033772553079,
+      "divergenceRatio": 298.68276962972186,
+      "vaults": [
+        {
+          "address": "73ciZugsrVvdp6DS46exZPLWpsAoXeVSEy7wZyix45JF",
+          "mint": "6eftxVbSAunVEoxUWdGhPdxg5UdsJ8Wkwy5w5YFuxouw",
+          "side": "base",
+          "amount": "354183489913205",
+          "uiAmount": 3541834.89913205,
+          "decimals": 8
+        },
+        {
+          "address": "EzKjxMxCYgHHTJYMpe1yn6cSsacfsAfiQhGZvYRVjthQ",
+          "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+          "side": "quote",
+          "amount": "131325396",
+          "uiAmount": 131.325396,
+          "decimals": 6
+        }
+      ],
+      "poolOwnerProgram": "LBUZKhRxPF3XUpBCjp4YzTKgLccjZhTSDM9YuVaPwxo",
+      "poolLamports": 7183720,
+      "method": "txProbe"
+    }
+  ],
+  "audited": {
+    "pool": "2QMi9jiqxuQABCLXS5AzpuG3Cp46xG8shUDr5JDGSpRc",
+    "dexId": "meteora",
+    "name": "CHZ / USDC",
+    "orientation": "base",
+    "counterpartyOnly": false,
+    "candidatePools": 5,
+    "baseSidePools": 5
+  },
+  "evidence": [
+    {
+      "kind": "pool",
+      "url": "https://solscan.io/account/2QMi9jiqxuQABCLXS5AzpuG3Cp46xG8shUDr5JDGSpRc",
+      "label": "pool 2QMi9jiqxuQABCLXS5AzpuG3Cp46xG8shUDr5JDGSpRc"
+    },
+    {
+      "kind": "vault",
+      "url": "https://solscan.io/account/73ciZugsrVvdp6DS46exZPLWpsAoXeVSEy7wZyix45JF",
+      "label": "base vault 73ciZugsrVvdp6DS46exZPLWpsAoXeVSEy7wZyix45JF"
+    },
+    {
+      "kind": "vault",
+      "url": "https://solscan.io/account/EzKjxMxCYgHHTJYMpe1yn6cSsacfsAfiQhGZvYRVjthQ",
+      "label": "quote vault EzKjxMxCYgHHTJYMpe1yn6cSsacfsAfiQhGZvYRVjthQ"
+    },
+    {
+      "kind": "source",
+      "url": "https://dexscreener.com/solana/6eftxVbSAunVEoxUWdGhPdxg5UdsJ8Wkwy5w5YFuxouw",
+      "label": "aggregator claim"
+    },
+    {
+      "kind": "metadata",
+      "url": "https://solscan.io/account/CexGW6d1GYiQN3R67WTmGGCNNAmaq3BikpgAxGGtuKfv",
+      "label": "on-chain metadata \"Chiliz\" / \"CHZ\""
+    },
+    {
+      "kind": "creator",
+      "url": "https://solscan.io/account/147mQy5nkpscj4dFFdYXu3RvSRw79og6Jcz9iLa1qhQm",
+      "label": "metadata creator 147mQy5nkpsc…"
+    },
+    {
+      "kind": "creator",
+      "url": "https://solscan.io/account/7jMmrEsTS6BaeFpg3MQRQ84zMeq68pGZmtfLrf4PgcyD",
+      "label": "metadata creator 7jMmrEsTS6Ba…"
+    },
+    {
+      "kind": "creator",
+      "url": "https://solscan.io/account/11111111111111111111111111111111",
+      "label": "metadata creator 111111111111…"
+    },
+    {
+      "kind": "creator",
+      "url": "https://solscan.io/account/11111111111111111111111111111111",
+      "label": "metadata creator 111111111111…"
+    },
+    {
+      "kind": "creator",
+      "url": "https://solscan.io/account/11111111111111111111111111111111",
+      "label": "metadata creator 111111111111…"
+    },
+    {
+      "kind": "creator",
+      "url": "https://solscan.io/account/11111111111111111111111111111111",
+      "label": "metadata creator 111111111111…"
+    },
+    {
+      "kind": "creator",
+      "url": "https://solscan.io/account/11111111111111111111111111111111",
+      "label": "metadata creator 111111111111…"
+    },
+    {
+      "kind": "creator",
+      "url": "https://solscan.io/account/11111111111111111111111111111111",
+      "label": "metadata creator 111111111111…"
+    }
+  ],
+  "methodology": [
+    "Deposited USD = SPL token-account balance of the pool's quote-side vault, read directly from Solana mainnet (no aggregator, no paid API).",
+    "Claimed USD = reserve_in_usd as reported by GeckoTerminal (CoinGecko) and DexScreener.",
+    "Historical liquidity curve reconstructed from preTokenBalances/postTokenBalances in transaction metadata — no archive node required.",
+    "Executable price derived from a live Jupiter swap quote (lite-api), which simulates the actual route and reports price impact.",
+    "Every number above is reproducible with the read-only public RPC; no private indexer, no paid API, no chain mutation."
+  ],
+  "disclaimer": "LIQPROOF reports on-chain measurements only. It does not issue investment advice or legal conclusions. Values are derived from public chain state at the stated slot and may differ from the state at the time of reading."
+}

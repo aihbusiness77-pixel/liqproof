@@ -1,0 +1,7 @@
+(node:3324) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3324) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[90m  wrote out/dataset.csv[0m
+[90m  wrote out/index.html[0m
+[90m  66 token rows · 12208 csv bytes · 68278 html bytes[0m
+exported 66 audited tokens → out/dataset.csv + out/index.html (open out/index.html in a browser)

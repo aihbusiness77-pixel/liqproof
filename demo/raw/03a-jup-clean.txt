@@ -1,0 +1,52 @@
+(node:2360) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:2360) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[90m  auditing JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN …[0m
+
+[1m  LIQPROOF[0m[90m  ·  on-chain liquidity receipt[0m
+[90m  ────────────────────────────────────────────────────────────────[0m
+
+  [1mJUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN[0m
+  [90msymbol[0m JUP
+
+  [1mVERDICT[0m  [32m[1mCONSISTENT[0m[0m
+
+  [1m$1.32M claimed, $662.83K verified on-chain.[0m
+  [90mclaimed $1.32M vs deposited $662.83K · coverage 50.39% · canonical token — pool finding only, never an accusation · 1.98× overstated · buy price impact 0% · CREATOR_LINEAGE + CANONICAL[0m
+
+[90m  ────────────────────────────────────────────────────────────────[0m
+
+  [1mCLAIMED[0m (aggregators)
+    liquidity        $1.32M
+    price            $0.1895
+      [90mgeckoterminal  [0m       $1.32M  [90mC8Gr6AUuq9hE…[0m
+
+  [1mAUDITED POOL[0m  [90mC8Gr6AUuq9hEdSYJzoEpNcdjpojPZwqG5MtQbeouNNwg[0m  [90m(meteora)[0m
+    [90mbase-side pool (15/20 candidate pools) — the mint IS this pool's base token[0m
+
+  [1mREAL[0m (read from the chain)
+    deposited        $662.83K
+    tokens held      3.394e+6
+    coverage         [1m50.39%[0m [90m(deposited / claimed)[0m
+    divergence       [31m[1m1.98× overstated[0m[0m
+
+  [1mEXECUTION ORACLE[0m (Jupiter live route)
+    $1 buy           5.2669 tokens  [90mimpact[0m [1m0.15%[0m
+    executable price $0.18986392
+    sol→token        [32mroutes[0m
+    token→sol        [32mroutes[0m
+
+[90m  ────────────────────────────────────────────────────────────────[0m
+
+[1m  IDENTITY[0m[90m  (read from the mint's own metadata account)[0m
+    on-chain name    "Jupiter"  [90mJUP[0m
+    metadata PDA     5pddDLA4taryBwRYGdtKmS9qkwssXD8vHECeNbCZnwUy
+    [32mcanonical[0m        this IS the registered token
+      [90mmint is the canonical Jupiter (coingecko-platform)[0m
+    [90mcreator[0m         J6XSuBTDzC6ccxt9xVYdTTCTvbGMjfuA9jsXQJZtVjbM  [90m(shared with 594 other tokens — lineage, not evidence)[0m
+    [90mflags[0m           CREATOR_LINEAGE  CANONICAL
+
+[90m  ────────────────────────────────────────────────────────────────[0m
+[90m  generated 2026-12-05T23:09:59.837Z[0m
+[90m  LIQPROOF reports on-chain measurements only. It does not issue investment advice or legal conclusions. Values are derived from public chain state at the stated slot and may differ from the state at the time of reading.[0m
+

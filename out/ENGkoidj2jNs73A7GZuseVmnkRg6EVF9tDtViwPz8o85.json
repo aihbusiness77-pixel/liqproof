@@ -1,12 +1,12 @@
 {
   "version": "1.0",
-  "generatedAt": "2026-12-04T19:32:58.672Z",
+  "generatedAt": "2026-12-06T01:21:58.167Z",
   "mint": "ENGkoidj2jNs73A7GZuseVmnkRg6EVF9tDtViwPz8o85",
   "symbol": "BCH ",
   "name": "BCH ",
   "verdict": "DRAINED",
-  "headline": "Pool drained to $0.0000 while still advertising $1.87B.",
-  "summary": "claimed $1.87B vs deposited $0.0000 · coverage 5.32e-14% · 100.00% of the claim is the token itself · 1880.86T× overstated · peak ever deposited $12.38K · buy price impact 100% · CREATOR_LINEAGE + SELF_DENOMINATED + STALE_CLAIM_AFTER_DRAIN",
+  "headline": "Pool drained to $0.0000 while still advertising $1.71B.",
+  "summary": "claimed $1.71B vs deposited $0.0000 · coverage 5.82e-14% · 100.00% of the claim is the token itself · 1719.15T× overstated · peak ever deposited $12.38K · buy price impact 100% · CREATOR_LINEAGE + SELF_DENOMINATED + STALE_CLAIM_AFTER_DRAIN",
   "identity": {
     "onChainName": "BCH ",
     "onChainSymbol": "BCH ",
@@ -1197,19 +1197,13 @@
     "STALE_CLAIM_AFTER_DRAIN"
   ],
   "claimed": {
-    "liquidityUsd": 1868564076.6873,
-    "priceUsd": 196.082,
+    "liquidityUsd": 1707917043.8151,
+    "priceUsd": 194.8205617424,
     "sources": [
       {
         "source": "geckoterminal",
-        "liquidityUsd": 1868564076.6873,
+        "liquidityUsd": 1707917043.8151,
         "priceUsd": 194.8205617424,
-        "pool": "CEvMnd2b79GFzsxSvJntvBZyjwJvrEaXbEfUURkyHg4f"
-      },
-      {
-        "source": "dexscreener",
-        "liquidityUsd": 0.19,
-        "priceUsd": 196.082,
         "pool": "CEvMnd2b79GFzsxSvJntvBZyjwJvrEaXbEfUURkyHg4f"
       }
     ]
@@ -1217,8 +1211,8 @@
   "real": {
     "depositedUsd": 9.934642994386467e-7,
     "heldTokens": 0.001018,
-    "coverage": 5.31672588504387e-16,
-    "divergenceRatio": 1880856793488326.8,
+    "coverage": 5.81681822917741e-16,
+    "divergenceRatio": 1719152912470183.5,
     "selfDenominatedPct": 0.9999949908098208,
     "peakDepositedUsd": 12377.708441171488,
     "peakAt": "2026-12-04T09:24:52.000Z",
@@ -1252,7 +1246,7 @@
       "error": "HTTP 400 for https://lite-api.jup.ag/swap/v1/quote?inputMint=ENGkoidj2jNs73A7GZuseVmnkRg6EVF9tDtViwPz8o85&outputMint=EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v&amount=1000000&slippageBps=100&restrictIntermediateTokens=true",
       "httpStatus": 400
     },
-    "displayedPriceUsd": 196.082,
+    "displayedPriceUsd": 194.8205617424,
     "solToTokenRoutable": false,
     "tokenToSolRoutable": false
   },
@@ -1319,30 +1313,24 @@
     {
       "pool": "CEvMnd2b79GFzsxSvJntvBZyjwJvrEaXbEfUURkyHg4f",
       "dexId": "raydium-clmm",
-      "claimedLiquidityUsd": 1868564076.6873,
+      "claimedLiquidityUsd": 1707917043.8151,
       "realQuoteUsd": 9.934642994386467e-7,
       "realBaseTokens": 0.001018,
       "selfDenominatedPct": 0.9999949908098208,
       "selfDenominatedBySource": [
         {
           "source": "geckoterminal",
-          "claimUsd": 1868564076.6873,
+          "claimUsd": 1707917043.8151,
           "priceUsd": 194.8205617424,
           "selfDenominatedPct": 0.9999949908098208
-        },
-        {
-          "source": "dexscreener",
-          "claimUsd": 0.19,
-          "priceUsd": 196.082,
-          "selfDenominatedPct": 0.999995023034873
         }
       ],
       "baseMint": "ENGkoidj2jNs73A7GZuseVmnkRg6EVF9tDtViwPz8o85",
       "quoteMint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
-      "quoteSymbol": "USDT",
-      "baseSymbol": "BCH ",
-      "coverage": 5.31672588504387e-16,
-      "divergenceRatio": 1880856793488326.8,
+      "quoteSymbol": "",
+      "baseSymbol": "",
+      "coverage": 5.81681822917741e-16,
+      "divergenceRatio": 1719152912470183.5,
       "vaults": [
         {
           "address": "8u9C39jfCjGog7Px2qRHBfaMu1hjk3KAz97CveNpy87c",

@@ -74,6 +74,36 @@ That is not a pool that is slightly illiquid. That is a number printed on a bill
 
 ---
 
+## Watch the demo (2:56)
+
+The video is **rendered from real captured CLI output** - every frame is the
+actual terminal output of the actual command, not a mock-up. The capture
+scripts, the storyboard and the raw output are in [`demo/`](./demo/), and the
+renderer is [`demo/render.py`](./demo/render.py).
+
+| | |
+|---|---|
+| Video | **[Download the demo (2:56)](https://github.com/aihbusiness77-pixel/liqproof/releases/download/v0.1.0/liqproof-demo.mp4)** - 1920x1080, 30fps, with narration |
+| Release | https://github.com/aihbusiness77-pixel/liqproof/releases/tag/v0.1.0 |
+| Storyboard | [`demo/storyboard.json`](./demo/storyboard.json) |
+| Captured output | [`demo/raw/`](./demo/raw/) - the exact terminal output every frame is rendered from |
+| Renderer | [`demo/render.py`](./demo/render.py) and [`demo/capture.mjs`](./demo/capture.mjs) |
+
+<p align="center">
+  <img src="docs/screenshots/01-dashboard.png" alt="LIQPROOF dashboard - the published dataset" width="900">
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/02-receipt-drained.png" alt="A drained pool receipt" width="49%">
+  <img src="docs/screenshots/03-receipt-impersonator.png" alt="An impersonator receipt" width="49%">
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/04-receipt-canonical.png" alt="A canonical token receipt - a finding about the pool, never an accusation" width="900">
+</p>
+
+---
+
 ## 3-minute demo script
 
 Copy-paste each command and say the line under it.
@@ -321,6 +351,43 @@ suspicion = claimed_liquidity / (24h_volume + floor)
 ```
 
 A pool advertising **$38,000,000** that traded **$1,761** in the last day is **21,000×** more suspicious than one advertising the same and trading $18,500,000. That single ratio is what turned a sweep that found nothing into a sweep that finds the traps — and it found them **blind**, with no prior knowledge of the token.
+
+---
+
+## How CoinGecko API is used
+
+LIQPROOF's entire product is a **cross-examination of CoinGecko and GeckoTerminal data**. The market publishes a liquidity claim; LIQPROOF reads the same pool on-chain and publishes a receipt that says whether the claim is true. The CoinGecko data is therefore not decoration — it is the *accusation being tested*.
+
+| CoinGecko product | Endpoint LIQPROOF calls | What it is used for |
+|---|---|---|
+| **GeckoTerminal v2** (on-chain) | `/networks/solana/tokens/{mint}/pools` | The **claim side** of every receipt: `reserve_in_usd`, `base_token_price_usd`, pool address, DEX, creation time. |
+| **GeckoTerminal v2** (on-chain) | `/networks/solana/pools`, `/trending_pools`, `/new_pools` | The **discovery feeds** the scanner mines. |
+| **CoinGecko `/coins/list?include_platform=true`** | the platform map | The **canonical index**: which mint is the real one for a name. 7,007 mints. This is what makes a false accusation impossible. |
+| **CoinGecko `/coins/markets`** | the Solana market cap list | The **universe** the `scan --feed=universe` command sweeps, ranked by suspicion. |
+| **CoinGecko `/simple/price`** | SOL/USD and token/USD spot | The USD valuation of the vault balances read on-chain, so coverage and divergence have a price. |
+
+On-chain data powered by [GeckoTerminal](https://www.geckoterminal.com) · price data provided by [CoinGecko](https://www.coingecko.com) · powered by [CoinGecko API](https://www.coingecko.com/en/api/)
+
+**The API key is optional.** LIQPROOF runs on the free public endpoints with no key at all. Copy `.env.example` to `.env` and set `COINGECKO_API_KEY` to move the CoinGecko calls to the Pro host with the key attached — a higher rate limit and the deeper endpoints. Nothing breaks when the key is missing, and no key is ever required.
+
+```bash
+cp .env.example .env       # then paste your key, or leave it empty
+```
+
+## How Solana is used
+
+Solana is not a payment rail in LIQPROOF. It is the **source of truth**.
+
+| Solana element | How LIQPROOF uses it |
+|---|---|
+| **SPL token vaults** | The pool vault balance is read directly from the chain. That number is the "real" side of every receipt; the aggregator's number is the "claimed" side. |
+| **Token metadata accounts (Metaplex)** | The on-chain name and ticker of a mint, read from the mint's own metadata PDA. This is the identity proof: a ticker is not an identity, two mints can both be called `CHZ`. |
+| **Transaction history** | `getSignaturesForAddress` + `getTransaction` reconstruct the pool's liquidity timeline: every deposit and withdrawal, with `preTokenBalances` / `postTokenBalances` as the deltas. The drain event is located by binary search over that history. |
+| **Pool accounts** | The AMM's own account holds the vault addresses, so LIQPROOF cross-checks every candidate vault against the pool itself rather than trusting a transaction's account list. |
+| **Slot numbers** | Every measurement is stamped with the slot it was taken at, so a receipt says *when* it was true. |
+| **Canonical index** | 7,007 Solana mints, resolved against the CoinGecko platform map and first-party sources. |
+
+**Solana is read, never written.** There is no transaction-signing path anywhere in the source tree; `liqproof verify` greps for one and fails the build if it finds it. LIQPROOF cannot move money, because there is nowhere in the code for a signature to go.
 
 ---
 

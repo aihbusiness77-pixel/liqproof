@@ -1,0 +1,20 @@
+(node:13028) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:13028) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[90m  feed universe  132 Solana coins · 104 pools · 12 suspects (claim ÷ volume)[0m
+[90m  auditing 12 pools …
+[0m
+[90m    1. YZY                    [0m[33mTHIN           [0m claimed=     $37.58M  deposited=      $1.54M  cov=4.0857%
+[90m    2. OUSD                   [0m[32mCONSISTENT     [0m claimed=     $18.77M  deposited=     $12.82M  cov=68.3084%
+[90m    3. apyUSD                 [0m[32mCONSISTENT     [0m claimed=      $6.25M  deposited=      $3.64M  cov=58.2964%
+[90m    4. MELANIA                [0m[32mCONSISTENT     [0m claimed=      $6.27M  deposited=      $1.96M  cov=31.3208%
+[90m    5. USDY                   [0m[32mCONSISTENT     [0m claimed=      $2.93M  deposited=      $2.13M  cov=72.7644%
+[90m    6. USDu                   [0m[32mCONSISTENT     [0m claimed=      $2.54M  deposited=    $897.54K  cov=35.2965%
+[90m    7. GRASS                  [0m[33mTHIN           [0m claimed=    $193.24K  deposited=     $12.80K  cov=6.6237%
+[90m    8. XAUM                   [0m[32mCONSISTENT     [0m claimed=    $129.40K  deposited=     $44.34K  cov=34.2638%
+[90m    9. BabyDoge               [0m[32mCONSISTENT     [0m claimed=    $113.87K  deposited=     $55.79K  cov=48.9950%
+[90m   10. UNT                    [0m[32mCONSISTENT     [0m claimed=     $79.61K  deposited=     $39.17K  cov=49.2077%
+[90m   11. OZA                    [0m[32mCONSISTENT     [0m claimed=     $42.92K  deposited=     $21.49K  cov=50.0811%
+[90m   12. CHZ                    [0m[31mUNBACKED_LIQUIDITY[0m claimed=     $39.10K  deposited=     $131.33  cov=0.3358%
+[90m
+  audited 12 pools · 1 adverse · 2 thin · 0 unknown · store: {"tokens":66,"events":47,"receipts":333}[0m

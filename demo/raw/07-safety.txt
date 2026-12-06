@@ -1,0 +1,20 @@
+LIQPROOF SAFETY ASSERTION
+────────────────────────────────────────────────────────────────
+  published rows        66
+  accusatory rows       6
+  checked verdicts      FAKE_LIQUIDITY, NO_DEPTH, DRAINED
+
+  canonical index       7007 entries
+(node:2876) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+  ok         ENGkoidj2jNs73A7GZuseVmnkRg6EVF9tDtViwPz8o85 DRAINED            canonical=unresolved
+  ok         BTNiaZb6HaEFWeEtND4SXtZ7T6mgtDwSryHTAj6PuPyp FAKE_LIQUIDITY     canonical=impersonator
+  ok         TaoJ9yZUozEjBYfhGNwQGspVeXP4JqoPhu4K4gLGj1C  FAKE_LIQUIDITY     canonical=impersonator
+  ok         7ZBzZ6f1i65RzzQ3iJtQWuDXxh3WNgsmT4rVWxkrtA8w FAKE_LIQUIDITY     canonical=impersonator
+  ok         TaoFYsbq8b45Qxig2pkMHFCKq62hvxQrU8aXZwHb1XY  FAKE_LIQUIDITY     canonical=impersonator
+  ok         EJFaWZHaySFmDiA5uR8eribX65aTXYUoidW6FucsMmp1 FAKE_LIQUIDITY     canonical=unresolved
+
+  PASS  6 accusatory rows re-checked against the chain and the
+        canonical index — none of them is a canonical token.
+

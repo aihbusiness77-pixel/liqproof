@@ -359,8 +359,14 @@ export function renderSvgCard(r: Receipt): string {
   const claimed = usd(r.claimed.liquidityUsd);
   const deposited = usd(r.real.depositedUsd);
   const div = Number.isFinite(r.real.divergenceRatio)
-    ? `${ratio(r.real.divergenceRatio)} overstated`
-    : '—';
+    ? ratio(r.real.divergenceRatio)
+    : 'n/a';
+
+  // the three big numbers share the width, so each one is sized to fit
+  const big = 48;
+  const small = 34;
+  const divSize = div.length > 9 ? small : big;
+  const divSuffix = div.length > 9 ? ' overstated' : ' overstated';
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
   <rect width="${W}" height="${H}" fill="${bg}"/>
@@ -373,17 +379,18 @@ export function renderSvgCard(r: Receipt): string {
   <line x1="64" y1="300" x2="1136" y2="300" stroke="#22222c" stroke-width="2"/>
 
   <text x="64" y="352" font-family="ui-monospace,Menlo,monospace" font-size="19" fill="${dim}">CLAIMED LIQUIDITY</text>
-  <text x="64" y="404" font-family="ui-monospace,Menlo,monospace" font-size="48" font-weight="700" fill="${fg}">${esc(claimed)}</text>
+  <text x="64" y="404" font-family="ui-monospace,Menlo,monospace" font-size="${big}" font-weight="700" fill="${fg}">${esc(claimed)}</text>
 
   <text x="440" y="352" font-family="ui-monospace,Menlo,monospace" font-size="19" fill="${dim}">ACTUALLY DEPOSITED</text>
-  <text x="440" y="404" font-family="ui-monospace,Menlo,monospace" font-size="48" font-weight="700" fill="${accent}">${esc(deposited)}</text>
+  <text x="440" y="404" font-family="ui-monospace,Menlo,monospace" font-size="${big}" font-weight="700" fill="${accent}">${esc(deposited)}</text>
 
   <text x="880" y="352" font-family="ui-monospace,Menlo,monospace" font-size="19" fill="${dim}">DIVERGENCE</text>
-  <text x="880" y="404" font-family="ui-monospace,Menlo,monospace" font-size="48" font-weight="700" fill="${accent}">${esc(div)}</text>
+  <text x="880" y="404" font-family="ui-monospace,Menlo,monospace" font-size="${divSize}" font-weight="700" fill="${accent}">${esc(div)}</text>
+  <text x="880" y="436" font-family="ui-monospace,Menlo,monospace" font-size="19" fill="${dim}">${esc(divSuffix)}</text>
 
-  <line x1="64" y1="440" x2="1136" y2="440" stroke="#22222c" stroke-width="2"/>
-  <text x="64" y="486" font-family="system-ui,sans-serif" font-size="24" fill="${fg}">${esc(r.headline.slice(0, 78))}</text>
-  <text x="64" y="524" font-family="system-ui,sans-serif" font-size="24" fill="${fg}">${esc(r.headline.slice(78, 156))}</text>
-  <text x="64" y="586" font-family="ui-monospace,Menlo,monospace" font-size="18" fill="${dim}">read-only · no paid API · reproducible on mainnet · ${esc(r.generatedAt.slice(0, 10))}</text>
+  <line x1="64" y1="468" x2="1136" y2="468" stroke="#22222c" stroke-width="2"/>
+  <text x="64" y="510" font-family="system-ui,sans-serif" font-size="24" fill="${fg}">${esc(r.headline.slice(0, 74))}</text>
+  <text x="64" y="546" font-family="system-ui,sans-serif" font-size="24" fill="${fg}">${esc(r.headline.slice(74, 148))}</text>
+  <text x="64" y="596" font-family="ui-monospace,Menlo,monospace" font-size="18" fill="${dim}">read-only · no paid API · reproducible on mainnet · ${esc(r.generatedAt.slice(0, 10))}</text>
 </svg>`;
 }

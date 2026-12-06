@@ -42,7 +42,9 @@
     "docs/zero-xyz.md",
     "docs/llms.txt",
     "docs/liqproof-plan.md",
-    "docs/OPEN-REQUESTS.md",
+    "docs/HACKATHON-SUBMISSION.md",
+    "docs/screenshots/",
+    "server.json",
     "README.md",
     "LICENSE"
   ],

@@ -1,0 +1,48 @@
+(node:14316) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:14316) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[90m  reconstructing liquidity timeline for BTNiaZb6HaEFWeEtND4SXtZ7T6mgtDwSryHTAj6PuPyp …[0m
+
+[1m  LIQPROOF TIMELINE[0m[90m  · BTNiaZb6HaEFWeEtND4SXtZ7T6mgtDwSryHTAj6PuPyp[0m
+[90m  ────────────────────────────────────────────────────────────────────────────────────────[0m
+[90m  timestamp                     slot     deposited         delta  signature[0m
+[90m  ────────────────────────────────────────────────────────────────────────────────────────[0m
+  2026-10-10 02:11:09.000   455085566         $0.00         $0.00  [90m4bxPD1J5Cpfq…[0m
+  2026-10-10 02:23:02.000   455088827        $7.01K         $1.40  [90m3QZii2YVMGEz…[0m
+  2026-10-12 06:12:15.000   455943392        $7.04K        $0.133  [90mUxZPScDJkd3Y…[0m
+  2026-10-14 18:08:16.000   456932340        $7.02K       $-0.157  [90m2vLnN1CouVJd…[0m
+  2026-10-17 08:29:47.000   457970640        $7.05K        $0.154  [90mNA5KDNYLkHF2…[0m
+  2026-10-19 18:46:05.000   458937667       $29.00K       $22.00K  [90mwJMV9rMjeNSx…[0m
+  2026-10-19 21:12:56.000   458978042        $7.01K       $-0.155  [90m4fDwiz1qYUG8…[0m
+  2026-10-22 16:11:51.000   460098530        $7.06K       $-0.111  [90m22tHbnMTQg9v…[0m
+  2026-10-25 21:25:55.000   461409212        $7.01K       $-0.157  [90m4u8txuT7J61X…[0m
+  2026-10-30 09:25:45.000   463233827        $7.00K        $-4.28  [90m5TWRRoUjd2ha…[0m
+  2026-11-03 22:46:45.000   465071795        $34.49         $7.54  [90m2RfCbDWAwZpi…[0m
+  2026-11-08 21:11:02.000   467061109        $44.48        $0.163  [90m5VxGMgH1RNvB…[0m
+  2026-11-09 01:53:58.000   467140241        $46.65       $-0.163  [90m28Zzs4NoGTv6…[0m
+  2026-11-14 01:21:52.000   469141927        $57.41       $-0.157  [90m4YcwSGde64iB…[0m
+  2026-11-18 20:01:27.000   471060669        $70.38        $0.154  [90m3ndduV2VXUhS…[0m
+  2026-11-21 02:15:27.000   471968016        $35.71       $-0.157  [90m56ik7vYXrixt…[0m
+  2026-11-23 13:31:02.000   472960091        $60.46        $0.155  [90m4Yvc8i2Z4TD9…[0m
+  2026-11-27 08:58:44.000   474491610        $48.22       $-0.157  [90m4tvxmVAFPhm4…[0m
+  2026-11-28 10:23:56.000   474918036        $15.66       $-0.158  [90m3REBe6ZjLccm…[0m
+  2026-12-01 01:55:52.000   475988202        $36.20        $-5.21  [90m4aYrc6gfBUYp…[0m
+  2026-12-03 13:06:57.000   476981684        $16.45        $-5.24  [90m4xJem67jVM3i…[0m
+  2026-12-04 17:33:50.000   477459285        $27.64      $-20.00K  [90mHvkBAgcmFqAX…[0m[31m ▼[0m
+  2026-12-05 07:58:59.000   477701397        $31.33      $-18.10K  [90m2ktyqDekq4hc…[0m[31m ▼[0m
+  2026-12-05 13:49:12.000   477799732        $33.18      $-18.10K  [90m4RgMJuRmxc5T…[0m[31m ▼[0m
+  2026-12-05 18:28:13.000   477878053        $33.18        $-5.24  [90m2dEFyS3JqVNi…[0m
+  2026-12-05 19:45:08.000   477899626        $34.92      $-17.10K  [90mc5rMYZch5Guz…[0m[31m ▼[0m
+  2026-12-05 21:38:55.000   477931569        $35.08        $0.157  [90m3nXuuDfGV4tP…[0m
+  2026-12-05 21:39:12.000   477931648        $34.92       $-0.157  [90m4ooBSj4Npr9K…[0m
+[90m  ────────────────────────────────────────────────────────────────────────────────────────[0m
+
+  [31m[1mDRAIN EVENT[0m[0m
+    at          2026-12-04T17:33:50.000Z
+    slot        477459285
+    delta       $-20.00K
+    tx          HvkBAgcmFqAXoTT25tvHwbVB6Ls8BWUdP6cBGYe1mdqKTmjDSJ4wmeePdcHafUXNggDQBb2q3ZBXxMa5d3f8Xcd
+
+[90m  scanned 28 txs · 2854 signatures · strategy bisect[0m
+[90m  LIQPROOF reports on-chain measurements only. It does not issue investment advice or legal conclusions. Values are derived from public chain state at the stated slot and may differ from the state at the time of reading.[0m
+

@@ -120,14 +120,14 @@ Live dashboard + downloadable dataset. This is the Analytics track brief, answer
 | **D5** | `miner.ts`: poll `new_pools` -> receipt -> DB (batch + dedupe) | done |
 | **D6** | `backfill`: token -> survival rates 7d/30d per launchpad -> CSV | done (4,950 mints scanned, 191 name collisions, 119 confirmed) |
 | **D7** | **MCP server** (stdio): `verify_token` / `liquidity_timeline` / `find_fake_liquidity` / `survival_stats` | done |
-| **D8** | **dashboard** (static, GitHub Pages) + dataset + README + 3-min demo script | done (64 audited tokens published) |
+| **D8** | **dashboard** (static, GitHub Pages) + dataset + README + 3-min demo script | done (66 audited tokens published, demo video rendered) |
 
 ### Week 3 (13-15 December) - SUBMIT
 | Day | Task | State |
 |---|---|---|
 | **D9 (6 Dec)** | **Canonical-protection fix shipped**: the accusation gate now covers every accusatory verdict, the store guards every writer, and CI re-derives the canonical answer for every published row | **done** |
 | **D10 (7 Dec)** | Superteam registration + claim the **free CoinGecko Analyst API plan** + submission prepared | pending (needs the account) |
-| **D11 (15 Dec)** | **SUBMIT** - Analytics track (dashboard + dataset) **and** AI Agents track (MCP agent) | pending (needs the demo video) |
+| **D11 (15 Dec)** | **SUBMIT** - Analytics track (dashboard + dataset) **and** AI Agents track (MCP agent) | pending (needs the account and the form) |
 
 ### Week 4 (16-22 December) - RESULTS + MONETIZE
 | Day | Task |

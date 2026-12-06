@@ -1,12 +1,12 @@
 {
   "version": "1.0",
-  "generatedAt": "2026-12-04T19:35:07.316Z",
+  "generatedAt": "2026-12-06T01:22:37.903Z",
   "mint": "BTNiaZb6HaEFWeEtND4SXtZ7T6mgtDwSryHTAj6PuPyp",
   "symbol": "BAT",
   "name": "Basic Attention Token",
   "verdict": "DRAINED",
-  "headline": "Pool drained to $27.64 while still advertising $136.27M.",
-  "summary": "claimed $136.27M vs deposited $27.64 · coverage 0.0000203% · 100.00% of the claim is the token itself · 4.93M× overstated · peak ever deposited $28.36K · buy price impact 100% · IMPERSONATION + CREATOR_LINEAGE + SELF_DENOMINATED + STALE_CLAIM_AFTER_DRAIN",
+  "headline": "Pool drained to $34.92 while still advertising $139.48M.",
+  "summary": "claimed $139.48M vs deposited $34.92 · coverage 0.0000250% · 100.00% of the claim is the token itself · 3.99M× overstated · peak ever deposited $27.99K · buy price impact 100% · IMPERSONATION + CREATOR_LINEAGE + SELF_DENOMINATED + STALE_CLAIM_AFTER_DRAIN",
   "identity": {
     "onChainName": "Basic Attention Token",
     "onChainSymbol": "BAT",
@@ -3533,35 +3533,35 @@
     "STALE_CLAIM_AFTER_DRAIN"
   ],
   "claimed": {
-    "liquidityUsd": 136269005.5622,
+    "liquidityUsd": 139478828.3987,
     "priceUsd": 0.1364,
     "sources": [
       {
         "source": "geckoterminal",
-        "liquidityUsd": 136269005.5622,
-        "priceUsd": 0.1367134512,
+        "liquidityUsd": 139478828.3987,
+        "priceUsd": 0.1366239034,
         "pool": "9NBCuxsfd8vsfTzNzHHAgoSXoSowgAhemtE3JfpwDTyD"
       },
       {
         "source": "dexscreener",
-        "liquidityUsd": 136104320.05,
+        "liquidityUsd": 136104334.39,
         "priceUsd": 0.1364,
         "pool": "9NBCuxsfd8vsfTzNzHHAgoSXoSowgAhemtE3JfpwDTyD"
       }
     ]
   },
   "real": {
-    "depositedUsd": 27.637767,
-    "heldTokens": 997769049.977664,
-    "coverage": 2.0281770521459288e-7,
-    "divergenceRatio": 4930536.014801775,
-    "selfDenominatedPct": 0.9999997973896682,
-    "peakDepositedUsd": 28360.590119,
-    "peakAt": "2026-10-12T06:10:15.000Z",
-    "drainAt": "2026-11-22T23:29:45.000Z",
-    "drainSlot": 472725408,
-    "drainSignature": "2mKVBNLx1kByLR8ia7f4G3Lms2McfPebVGdQou4FQzH2fnsUMzUMcYqCDpu79FvhiCoA22UtwqBoFarspk7Yeemc",
-    "drainDeltaUsd": -22797.6744
+    "depositedUsd": 34.923982,
+    "heldTokens": 997769101.296136,
+    "coverage": 2.503891264426875e-7,
+    "divergenceRatio": 3993783.65269745,
+    "selfDenominatedPct": 0.9999997438072092,
+    "peakDepositedUsd": 27993.66142,
+    "peakAt": "2026-10-30T06:39:40.000Z",
+    "drainAt": "2026-11-13T22:49:28.000Z",
+    "drainSlot": 469099390,
+    "drainSignature": "46MdJQPAPaXjUHxPbAA6SH8D1vZ82kkj5h5FZ5VroGiffFnKC88z5zNPZMX4uRqXogexjNpPa4fXheDoTr7hrzDh",
+    "drainDeltaUsd": -21597.7968
   },
   "oracle": {
     "buyQuote": {
@@ -3570,8 +3570,8 @@
       "inAmount": "1000000",
       "outAmount": "7330182",
       "priceImpactPct": 1,
-      "contextSlot": 477493181,
-      "timeTaken": 0.000046643,
+      "contextSlot": 477994444,
+      "timeTaken": 0.000032737,
       "routePlan": [
         {
           "swapInfo": {
@@ -3581,7 +3581,7 @@
             "outputMint": "BTNiaZb6HaEFWeEtND4SXtZ7T6mgtDwSryHTAj6PuPyp",
             "inAmount": "1000000",
             "outAmount": "7330182",
-            "updateContextSlot": "477472428"
+            "updateContextSlot": "477958829"
           },
           "percent": 100,
           "bps": null
@@ -3594,8 +3594,8 @@
       "inAmount": "1000000",
       "outAmount": "136394",
       "priceImpactPct": 1,
-      "contextSlot": 477493182,
-      "timeTaken": 0.000048424,
+      "contextSlot": 477994446,
+      "timeTaken": 0.000045557,
       "routePlan": [
         {
           "swapInfo": {
@@ -3605,7 +3605,7 @@
             "outputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
             "inAmount": "1000000",
             "outAmount": "136394",
-            "updateContextSlot": "477472428"
+            "updateContextSlot": "477958829"
           },
           "percent": 100,
           "bps": null
@@ -3629,146 +3629,134 @@
         "deltaUsd": 0
       },
       {
-        "at": "2026-10-10T02:22:22.000Z",
-        "slot": 455088643,
-        "signature": "5ZgtztdZhbi3uXU7bw56TPysfi86mKZGqvTjrsyyaHVWyj2xEmGQNVLmzKwbMjxmygv61dxJZAt56raBMDSgkZjw",
-        "depositedUsd": 7007.245,
-        "deltaUsd": 1.699999999999818
+        "at": "2026-10-12T04:25:43.000Z",
+        "slot": 455914078,
+        "signature": "2sirNy3LjmSxGXXie8qt7RQarSUcawLZhesDSRwGtZnUnFv1W2hq96e3fWvZpZ2oQyEjXefGzz1nLnaKnxreWDMS",
+        "depositedUsd": 7046.126004,
+        "deltaUsd": 8.239999999999782
       },
       {
-        "at": "2026-10-12T06:10:15.000Z",
-        "slot": 455942847,
-        "signature": "xuktaNGK3tzpSkDBHNaALtx4bcXKSs6DkwrX7CfB3FRcujiotTWJYUXcWdcEgkiLwDD7rnnNeSwC7ZUTfdjypEP",
-        "depositedUsd": 28360.590119,
-        "deltaUsd": 21323
+        "at": "2026-10-14T15:40:51.000Z",
+        "slot": 456891639,
+        "signature": "25yN6xGoQc8ocUxNaXBuVtCbKexY2LP2yBJznoYhjdqmfPKeoWnNdH8wKLWKacFcMR58hXygF8GFWHxvgE98A31j",
+        "depositedUsd": 27777.150102,
+        "deltaUsd": 20700
       },
       {
-        "at": "2026-10-14T17:46:13.000Z",
-        "slot": 456926231,
-        "signature": "4MJvFpzAnfqvXpJRw6CsnfNB14Kry9rvddano5DvqNbTyKdS5GZ2kbm6dFw5wWy3LxFHUAinhyG1Z99qr1NUPZSZ",
-        "depositedUsd": 27279.262148,
-        "deltaUsd": 20200
+        "at": "2026-10-17T05:55:31.000Z",
+        "slot": 457927881,
+        "signature": "4N94oq66YssZ7kmzq2cZ7mRuD15mspWb8gBY4EmphT5sr5JbAadryoxUAF72aS9B99MZaw4BWHVeEmNSHxWtrCff",
+        "depositedUsd": 7047.320344,
+        "deltaUsd": -0.15248400000018592
       },
       {
-        "at": "2026-10-17T05:58:19.000Z",
-        "slot": 457928653,
-        "signature": "36Amjcxcy3gbYuRyveAhAEUztXJFBv4s6dsjTq8ziTVUaqVGg1yyUENWDvQyHp71UiKkmzKyhPKPQRyieQxxNNtm",
-        "depositedUsd": 7047.474544,
-        "deltaUsd": 0.15419999999994616
+        "at": "2026-10-19T18:48:05.000Z",
+        "slot": 458938228,
+        "signature": "5647YaoZDYU2Vqzi47C4Rh3KdybdZreoMaPwU6Y6LJtz2iUoXQvDhGHYWpT9eV5JJqD4kf1i8zk23JcENQdGZJJT",
+        "depositedUsd": 7005.211056,
+        "deltaUsd": 0.15239999999994325
       },
       {
-        "at": "2026-10-19T08:24:10.000Z",
-        "slot": 458765665,
-        "signature": "2ojL989EfHFsF5j2rJDZsEZP8Z2gxqt7jgbd6AgLBmo5eEo8m9XGcwQpcVuimq87zVnZKiSwMCjhtVkTiguquQDq",
-        "depositedUsd": 7006.77089,
-        "deltaUsd": 0.15520000000014988
+        "at": "2026-10-19T19:57:34.000Z",
+        "slot": 458957307,
+        "signature": "3AK87tysGjgwK15QhdgZbVvttxjBsNzycjchYW2yv9ZieYqSu7KrNpgBMszRMY4ndZf6Vg9rPDSWH8zK6FnJNsGd",
+        "depositedUsd": 7005.212463,
+        "deltaUsd": 0.15319999999974243
       },
       {
-        "at": "2026-10-19T18:54:01.000Z",
-        "slot": 458939841,
-        "signature": "2Gip2iwSbnx7vhD7BUQyxqzd84dBqc3ms6PVYS1wwPbWoFZSYUqSQwhnLWFyXRVeHxzwLYnMARw9Dspt1czYhqHP",
-        "depositedUsd": 7005.216646,
-        "deltaUsd": 0.1574000000000524
+        "at": "2026-10-22T14:34:44.000Z",
+        "slot": 460070999,
+        "signature": "3VDWcbpQPALMjrGGAvfg7Hsu1cDc1X2LeWQpTnhNDXqXfvQQBw3aSABSF97Qm8D5ZKtoJGudGMmUC2tsSvrghhFr",
+        "depositedUsd": 7052.925826,
+        "deltaUsd": 0.11099999999987631
       },
       {
-        "at": "2026-10-22T11:35:13.000Z",
-        "slot": 460020295,
-        "signature": "2ThuaivH9zhjHrdRqXcXkwnrAmDh65huzzfQMhdvMoW4BNbi8SGkbktjoicpvA4hZjM5wBJ6Vmywo4K9df2vXmHR",
-        "depositedUsd": 7050.672508,
-        "deltaUsd": -3.889603000000534
+        "at": "2026-10-25T17:22:11.000Z",
+        "slot": 461340325,
+        "signature": "5yHN3VEfkKbdkCnmNa3A4dAqp2WToqoqn8vacTXCGAhYeb7jPsP8xdK1ZaMztWvcSgdESUXxtUGEHgnWd3CEskJi",
+        "depositedUsd": 7009.778236,
+        "deltaUsd": -0.15728299999955198
       },
       {
-        "at": "2026-10-25T14:08:08.000Z",
-        "slot": 461285496,
-        "signature": "7goSN5Xcuap91HwDeWLFeQLshHwyoM8BT9rxayEEKTf7sxQNfWMDFrHqNHacKV5Cj6HNmwJm6s8dPEmHoteRXsD",
-        "depositedUsd": 7007.721845,
-        "deltaUsd": -0.15358399999968242
-      },
-      {
-        "at": "2026-10-30T00:20:24.000Z",
-        "slot": 463080575,
-        "signature": "3rcvmvUXxhUCDCDxxhWnohrSRKHZbmArLfMzuXetg4pY6Eg3nN1XEKHr3GmmApvy7kWvDmpvHDoGkvcYyNyxZ1Ff",
-        "depositedUsd": 6993.660919,
-        "deltaUsd": -0.15668400000049587
-      },
-      {
-        "at": "2026-11-03T14:31:50.000Z",
-        "slot": 464933423,
-        "signature": "2tXQSehurRF7qdaWL7hvwvviPxTUH1ptXsc3K3s7PaRZdkWn68n2HDtpkKkqXKhWdnhf35B69LBe8qq6zXae5TbT",
-        "depositedUsd": 24.878417,
-        "deltaUsd": 0.15419999999999945
-      },
-      {
-        "at": "2026-11-08T00:11:17.000Z",
-        "slot": 466708867,
-        "signature": "TG5Edroao4nkNCWQYidaeUXv3SNUVP52RJYWywudb9PnSXsVbzjjPKT3tSPRSmqKw6YSAvjZWX716HGmdd5sHFA",
-        "depositedUsd": 38.768304,
-        "deltaUsd": -21652.79119,
-        "note": "LIQUIDITY_REMOVED"
-      },
-      {
-        "at": "2026-11-08T12:51:09.000Z",
-        "slot": 466921456,
-        "signature": "E9rbfP2tx3qQ9hTPUZQD61WJJXR6ZYSwjnjuhE1Uf8RCfRjvKyy6zWhAeDTgsoXmeeHKEAKmU3wHPAtdmuJSdj3",
-        "depositedUsd": 39.418709,
-        "deltaUsd": -0.15238399999999785
-      },
-      {
-        "at": "2026-11-13T10:31:50.000Z",
-        "slot": 468893999,
-        "signature": "2AZ3yy2cspfNfsAxodnHy9uk2vQrY9HTBp39FkaXivaDrvbAescvWRMY4LgVkSYYABG6Vtzakss2t6bxXhLePLMt",
-        "depositedUsd": 48.821974,
-        "deltaUsd": -0.15278400000000403
-      },
-      {
-        "at": "2026-11-18T09:15:20.000Z",
-        "slot": 470881087,
-        "signature": "4T5xFphRau1xtyp28ktR5eCysDZxNquerAhqYurU3WaiGPwyg8eFAih8tHoVFCu6gdccfv1povTzbYSp4kpA3STS",
-        "depositedUsd": 21061.661183,
+        "at": "2026-10-30T06:39:40.000Z",
+        "slot": 463187148,
+        "signature": "3VnojHqaY51zXt9aADuoF6gV1dHikH7HDtr67pdYeLkhbZJTuaMoGLJBQFatHc1yxJDGGVgzU6UHFDt4RaDXt6HQ",
+        "depositedUsd": 27993.66142,
         "deltaUsd": 21000
       },
       {
-        "at": "2026-11-20T11:52:20.000Z",
-        "slot": 471727267,
-        "signature": "2HA7Mj33a4XpbjeKRMz8VKUpkJx4nvoRS2Zy8R6fQvDuiWAnZWiQSNLomexwhVFNQC17atKeWdSDwwdZmBzViAG",
-        "depositedUsd": 32.310379,
-        "deltaUsd": 0.15869999999999607
+        "at": "2026-11-03T21:26:17.000Z",
+        "slot": 465049308,
+        "signature": "5aif6dyEd6YWrNAPk3ib3jR5RpzAjGPi2vZNt518hnKrUqXtENzY718y26qNsZpj8PQ3oPayDhrH2hCdjMASBye7",
+        "depositedUsd": 27.102167,
+        "deltaUsd": 0.15350000000000108
       },
       {
-        "at": "2026-11-22T23:29:45.000Z",
-        "slot": 472725408,
-        "signature": "2mKVBNLx1kByLR8ia7f4G3Lms2McfPebVGdQou4FQzH2fnsUMzUMcYqCDpu79FvhiCoA22UtwqBoFarspk7Yeemc",
-        "depositedUsd": 54.01378,
-        "deltaUsd": -22797.6744,
+        "at": "2026-11-08T23:44:50.000Z",
+        "slot": 467104124,
+        "signature": "4g5wds8stBcgmSvuHd4q8zPcxKwCvkFiSEMkd1zyFEwc1vDFkhKbiQcoA97y5eVskyQf2sZEaVwRHgwdEPZJsJ4F",
+        "depositedUsd": 44.478685,
+        "deltaUsd": 0.16339999999999577
+      },
+      {
+        "at": "2026-11-09T01:00:58.000Z",
+        "slot": 467125421,
+        "signature": "4jNX2p8EaV1TB1RCninNLc87Eds7vjnDoGDgr5J1wP1HAi8DiS6diZx6hBxDcsbETCwYpD874VD2D41VE8AzF73X",
+        "depositedUsd": 50.101102,
+        "deltaUsd": 3.4499999999999957
+      },
+      {
+        "at": "2026-11-13T22:49:28.000Z",
+        "slot": 469099390,
+        "signature": "46MdJQPAPaXjUHxPbAA6SH8D1vZ82kkj5h5FZ5VroGiffFnKC88z5zNPZMX4uRqXogexjNpPa4fXheDoTr7hrzDh",
+        "depositedUsd": 57.410794,
+        "deltaUsd": -21597.7968,
         "note": "LIQUIDITY_REMOVED"
       },
       {
-        "at": "2026-11-26T12:54:52.000Z",
-        "slot": 474155615,
-        "signature": "3d4btRyCq9Ak8KhcGP1XDh3Z7TFxHDH2unCiz5gkt5P7Bd5eiEVj9KMKGzUaGyeuVydgAJv16FWoGDjSGksF8AwB",
-        "depositedUsd": 34.574959,
-        "deltaUsd": -0.157783000000002
+        "at": "2026-11-18T19:49:54.000Z",
+        "slot": 471057447,
+        "signature": "3sJ5s4da7XGRpeDaWxefaZWS4Y7pMSmpP6M2Dya8dQ4jQxptz4EgPW6yTfRu5rn9H4ocmWoFCRavW3CFBbdQ6Si3",
+        "depositedUsd": 70.230325,
+        "deltaUsd": -20997.858,
+        "note": "LIQUIDITY_REMOVED"
       },
       {
-        "at": "2026-11-27T19:31:28.000Z",
-        "slot": 474668409,
-        "signature": "26mJxG5pWXLdyqtrGhyeCLjoqKh3ptRPc9bER3JjZaPtM8YStEsH2wtSffsApY6gCqwX6LU5EwW5X1yE4oXrVLEu",
-        "depositedUsd": 54.654545,
-        "deltaUsd": 0.15679999999999694
+        "at": "2026-11-21T03:08:53.000Z",
+        "slot": 471982901,
+        "signature": "3HReXAtr2rGiUP1sRvxbxn4rZEj721e8pmUBxsXWj81UJL1R2DVcZaPKApgUw5vC8sqMLWxxM6QC4L715VqovQRw",
+        "depositedUsd": 37.819478,
+        "deltaUsd": -20697.8886,
+        "note": "LIQUIDITY_REMOVED"
       },
       {
-        "at": "2026-11-29T21:55:45.000Z",
-        "slot": 475517277,
-        "signature": "3Bg34PhYJhiMdxfrww5URzAJpMmyt1fNxdsNW3f5R9nNUhuaJhVVBKFt1KhKST3aHX2GbB36qTWH7pS6wHzJvkPG",
-        "depositedUsd": 27.901193,
-        "deltaUsd": -0.15738299999999938
+        "at": "2026-11-23T13:31:02.000Z",
+        "slot": 472960091,
+        "signature": "4Yvc8i2Z4TD9fVKBRZXwXwKDUBB628T3fDsopiY6GaPmviH5NMGUGKDrntwkDh5oeVkS2YhMNyKsMotH7yhwY3M4",
+        "depositedUsd": 60.461428,
+        "deltaUsd": 0.15520000000000067
       },
       {
-        "at": "2026-12-02T12:52:11.000Z",
-        "slot": 476575204,
-        "signature": "5Wj42eowHELUFnNhAtZM4nY6JWH2KQARQquFxYJrSkQmNoKTpXUz3FxDVUi5YNTQANpygHvntjfGMZEGAAGvLtLZ",
-        "depositedUsd": 27.74436,
-        "deltaUsd": 5.240000000000002
+        "at": "2026-11-27T10:12:45.000Z",
+        "slot": 474512279,
+        "signature": "5hyLWkv88eBdHRscgZY7VpicSPkjwhA6DnZfDbeGekks7iYjmxCSxihRLwPHQDejBxTNANf6kxuzTq2eZirkmTNt",
+        "depositedUsd": 50.314337,
+        "deltaUsd": -20497.909,
+        "note": "LIQUIDITY_REMOVED"
+      },
+      {
+        "at": "2026-11-28T12:19:54.000Z",
+        "slot": 474950686,
+        "signature": "4hPvmkwEDU3xi5QX4fKihrqqYaWV68vuw1XwLSnQ1CBUCbkHduErAWoJ1WpTzSbwYjBB3JeLgg3epcej5otQEwaa",
+        "depositedUsd": 22815.664881,
+        "deltaUsd": 22800
+      },
+      {
+        "at": "2026-12-01T06:37:08.000Z",
+        "slot": 476067121,
+        "signature": "CMsWdN8mbXemxHPqH9fmk6mQPksRQMQ7oZ98AS3XZgLmg16kLMLn9DFKNd5pHCnDcxexLPvp1YrufF58Rx1Myvd",
+        "depositedUsd": 10.235389,
+        "deltaUsd": 0.1573999999999991
       },
       {
         "at": "2026-12-03T17:07:53.000Z",
@@ -3778,99 +3766,105 @@
         "deltaUsd": -0.1574830000000027
       },
       {
-        "at": "2026-12-04T05:42:29.000Z",
-        "slot": 477260248,
-        "signature": "4hV8yG2E8FTuq73tzF4pvkU1fmrP8KZVTM9yAGVp9dC1VFuuHUscWKtzgYDzNxbnt2eAdL7CkGtZqCwaUJfVADjd",
-        "depositedUsd": 23.525205,
-        "deltaUsd": -20297.929399999997,
-        "note": "LIQUIDITY_REMOVED"
-      },
-      {
-        "at": "2026-12-04T12:18:10.000Z",
-        "slot": 477371035,
-        "signature": "kKNkKmnN57p7TGQefCz12CyM1qQbHXBzwNTnqfKbx5NfKmpC7XGW8QYjXYYZAdGLLDWV9X27UuQDjUDSqyo4srM",
-        "depositedUsd": 25.596374,
-        "deltaUsd": -0.15748299999999915
-      },
-      {
-        "at": "2026-12-04T17:06:37.000Z",
-        "slot": 477451660,
-        "signature": "2qwX5Q4uxjuxHZqzfaV4PCDoR89jffmPrfTPHVFRWtrSNzy33kWMAfjWj4jMEMbnidzJ4Qp7ev6QJsriajJDAoDH",
-        "depositedUsd": 25.596926,
-        "deltaUsd": -0.15748299999999915
-      },
-      {
-        "at": "2026-12-04T17:33:50.000Z",
-        "slot": 477459285,
-        "signature": "HvkBAgcmFqAXoTT25tvHwbVB6Ls8BWUdP6cBGYe1mdqKTmjDSJ4wmeePdcHafUXNggDQBb2q3ZBXxMa5d3f8Xcd",
-        "depositedUsd": 27.637232,
-        "deltaUsd": -20000.959693999997,
-        "note": "LIQUIDITY_REMOVED"
-      },
-      {
-        "at": "2026-12-04T18:20:25.000Z",
-        "slot": 477472341,
-        "signature": "4PjuRuSKtHjCAGnPEKwacqXLwMoEa9HhDkh3svL5tk4wttWMxm5FbdXED5ra5RnffHdnsW8qaaEHhSno1nnJbth8",
-        "depositedUsd": 32.877232,
-        "deltaUsd": 5.239999999999998
-      },
-      {
         "at": "2026-12-04T18:20:44.000Z",
         "slot": 477472429,
         "signature": "5Swst3sAPdWQ3PChCkUirjsLYkH5jmCTE9Hq8hxjZoxVLsrr84P9RSDz3dCUi5i9QPB98uAQPXeqmkHFPP5gViLX",
         "depositedUsd": 27.637767,
         "deltaUsd": -5.239464999999999
+      },
+      {
+        "at": "2026-12-05T08:38:59.000Z",
+        "slot": 477712617,
+        "signature": "MvJ3AFnMpgdv9hDwZ3bEtoJnQKNJdY57CzPFzXXPF2R5asW9bJod6AEswWzzkp4edTue7Dtcho7Ln3YTWS7Wmqx",
+        "depositedUsd": 31.331925,
+        "deltaUsd": -5.239465000000003
+      },
+      {
+        "at": "2026-12-05T16:53:26.000Z",
+        "slot": 477851464,
+        "signature": "4vHMc6NYuhAZ7txE7DnWc62s8Mv125UcF9jniWEughyhWCuCuE2hiikkuNm9CSvuCNJK6A4NU7h5t2BGJTUYieRr",
+        "depositedUsd": 33.178694,
+        "deltaUsd": -0.15748299999999915
+      },
+      {
+        "at": "2026-12-05T19:45:08.000Z",
+        "slot": 477899626,
+        "signature": "c5rMYZch5GuzpzgzZKVRJfSTchpfFfhrJs9RHkeSeb4St7f6HbLxapEL6p1ADNJKxVDG43YMhxaaneJgRJ4LJni",
+        "depositedUsd": 34.92343,
+        "deltaUsd": -17098.255799000002,
+        "note": "LIQUIDITY_REMOVED"
+      },
+      {
+        "at": "2026-12-05T21:39:12.000Z",
+        "slot": 477931648,
+        "signature": "4ooBSj4Npr9KPieDRpq6UB95i5URQJNMxVrabuP5rrMhGBF6HagmUSJaKb6yWe4m7Qy9xQbrWdWY1PV5K7DRUfgY",
+        "depositedUsd": 34.923447,
+        "deltaUsd": -0.15748299999999915
+      },
+      {
+        "at": "2026-12-05T23:15:29.000Z",
+        "slot": 477958734,
+        "signature": "2kAB3dWmHbFEYWMdTUTxBhk1gMYCmT6bMR1shdqfQKu2mfRaWSw6zaiUxwiWFcTaKvtWuDdhBY2vPiC4cFit4EDo",
+        "depositedUsd": 40.163447,
+        "deltaUsd": 5.239999999999995
+      },
+      {
+        "at": "2026-12-05T23:15:50.000Z",
+        "slot": 477958830,
+        "signature": "2YA66hWhLnbUgowtx4GELpDipqY5yhtKNQzLrqzrjSWxTqpc4krqtPcWE6YKYAp7h6QLto3QLZhGLtWDRfND88ev",
+        "depositedUsd": 34.923982,
+        "deltaUsd": -5.239464999999996
       }
     ],
-    "scanned": 28,
+    "scanned": 27,
     "unavailable": 0,
     "truncated": false,
     "strategy": "bisect",
-    "totalSignatures": 2824
+    "totalSignatures": 2856
   },
   "pools": [
     {
       "pool": "9NBCuxsfd8vsfTzNzHHAgoSXoSowgAhemtE3JfpwDTyD",
       "dexId": "raydium-clmm",
-      "claimedLiquidityUsd": 136269005.5622,
-      "realQuoteUsd": 27.637767,
-      "realBaseTokens": 997769049.977664,
-      "selfDenominatedPct": 0.9999997973896682,
+      "claimedLiquidityUsd": 139478828.3987,
+      "realQuoteUsd": 34.923982,
+      "realBaseTokens": 997769101.296136,
+      "selfDenominatedPct": 0.9999997438072092,
       "selfDenominatedBySource": [
         {
           "source": "geckoterminal",
-          "claimUsd": 136269005.5622,
-          "priceUsd": 0.1367134512,
-          "selfDenominatedPct": 0.9999997973896682
+          "claimUsd": 139478828.3987,
+          "priceUsd": 0.1366239034,
+          "selfDenominatedPct": 0.9999997438072092
         },
         {
           "source": "dexscreener",
-          "claimUsd": 136104320.05,
+          "claimUsd": 136104334.39,
           "priceUsd": 0.1364,
-          "selfDenominatedPct": 0.9999997969240637
+          "selfDenominatedPct": 0.9999997433866636
         }
       ],
       "baseMint": "BTNiaZb6HaEFWeEtND4SXtZ7T6mgtDwSryHTAj6PuPyp",
       "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
       "quoteSymbol": "USDC",
       "baseSymbol": "BAT",
-      "coverage": 2.0281770521459288e-7,
-      "divergenceRatio": 4930536.014801775,
+      "coverage": 2.503891264426875e-7,
+      "divergenceRatio": 3993783.65269745,
       "vaults": [
         {
           "address": "7nGe6YMd99oMN1ZsYHTpF88zqd6M91QQyik5iGf9pMkS",
           "mint": "BTNiaZb6HaEFWeEtND4SXtZ7T6mgtDwSryHTAj6PuPyp",
           "side": "base",
-          "amount": "997769049977664",
-          "uiAmount": 997769049.977664,
+          "amount": "997769101296136",
+          "uiAmount": 997769101.296136,
           "decimals": 6
         },
         {
           "address": "4uQTB9gJxomvXezA7NAD33UoX4hgWCzs23Y3Aqc6fjnf",
           "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
           "side": "quote",
-          "amount": "27637767",
-          "uiAmount": 27.637767,
+          "amount": "34923982",
+          "uiAmount": 34.923982,
           "decimals": 6
         }
       ],
@@ -3906,8 +3900,8 @@
     },
     {
       "kind": "tx",
-      "url": "https://solscan.io/tx/2mKVBNLx1kByLR8ia7f4G3Lms2McfPebVGdQou4FQzH2fnsUMzUMcYqCDpu79FvhiCoA22UtwqBoFarspk7Yeemc",
-      "label": "drain tx 2mKVBNLx1kBy…"
+      "url": "https://solscan.io/tx/46MdJQPAPaXjUHxPbAA6SH8D1vZ82kkj5h5FZ5VroGiffFnKC88z5zNPZMX4uRqXogexjNpPa4fXheDoTr7hrzDh",
+      "label": "drain tx 46MdJQPAPaXj…"
     },
     {
       "kind": "source",
