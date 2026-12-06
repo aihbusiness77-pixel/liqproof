@@ -32,7 +32,7 @@ import { Store } from './store.js';
 
 export const PROTOCOL_VERSION = '2024-11-05';
 export const SERVER_NAME = 'liqproof';
-export const SERVER_VERSION = '0.1.0';
+export const SERVER_VERSION = '0.1.1';
 
 // ── JSON-RPC plumbing ───────────────────────────────────────────────────────
 

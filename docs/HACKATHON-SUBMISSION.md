@@ -19,7 +19,7 @@ repository. Nothing is typed by hand.
 | Repo | https://github.com/aihbusiness77-pixel/liqproof |
 | Live dashboard | https://aihbusiness77-pixel.github.io/liqproof/ |
 | npm package | **`liqproof` - published** - https://www.npmjs.com/package/liqproof (`npx -y liqproof receipt MINT_ADDRESS`) |
-| Demo video | https://github.com/aihbusiness77-pixel/liqproof/releases/download/v0.1.0/liqproof-demo.mp4 (2:56, with narration) |
+| Demo video | **https://www.youtube.com/watch?v=TzWXsyfWm1U** (2:56, with narration) - direct file: https://github.com/aihbusiness77-pixel/liqproof/releases/download/v0.1.0/liqproof-demo.mp4 |
 | Submitter | **Ahmed Ibrahim Hassan** |
 | Contact | aih.business77@gmail.com |
 | X handle | _liqproof (to be confirmed before submitting) |
@@ -276,11 +276,10 @@ ready to paste.
 
 **2. Demo video, up to 3 minutes (YouTube, Loom or X)**
 
-> The rendered video is 2:56, 1920x1080, with narration, and every frame is
-> real captured CLI output. Uploaded to YouTube (unlisted):
-> `VIDEO_URL`
+> https://www.youtube.com/watch?v=TzWXsyfWm1U
 >
-> Fallback if a public video host is not available:
+> The rendered video is 2:56, 1920x1080, with narration, and every frame is
+> real captured CLI output. The direct file is here:
 > https://github.com/aihbusiness77-pixel/liqproof/releases/download/v0.1.0/liqproof-demo.mp4
 
 **3. Project name and one-line pitch**

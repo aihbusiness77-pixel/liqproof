@@ -46,7 +46,7 @@ import { inspectWallet } from './wallet.js';
 import { c, num, usd, fetchJson, DiskCache } from './util.js';
 import type { WorkerEnv } from './worker.js';
 
-const VERSION = '0.1.0';
+const VERSION = '0.1.1';
 
 function arg(name: string, fallback?: string): string | undefined {
   const hit = process.argv.find((a) => a === `--${name}` || a.startsWith(`--${name}=`));

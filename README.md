@@ -3,6 +3,7 @@
 [![CI](https://github.com/aihbusiness77-pixel/liqproof/actions/workflows/ci.yml/badge.svg)](https://github.com/aihbusiness77-pixel/liqproof/actions/workflows/ci.yml)
 [![Pages](https://github.com/aihbusiness77-pixel/liqproof/actions/workflows/pages.yml/badge.svg)](https://aihbusiness77-pixel.github.io/liqproof/)
 [![npm](https://img.shields.io/npm/v/liqproof.svg)](https://www.npmjs.com/package/liqproof)
+[![demo](https://img.shields.io/badge/demo-YouTube-red.svg)](https://www.youtube.com/watch?v=TzWXsyfWm1U)
 [![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![costs](https://img.shields.io/badge/cost-%240%20%7C%20read--only-brightgreen.svg)](#architecture)
 
@@ -105,7 +106,8 @@ and the renderer is [`demo/render.py`](https://github.com/aihbusiness77-pixel/li
 
 | | |
 |---|---|
-| Video | **[Download the demo (2:56)](https://github.com/aihbusiness77-pixel/liqproof/releases/download/v0.1.0/liqproof-demo.mp4)** - 1920x1080, 30fps, with narration |
+| Video | **[Watch on YouTube](https://www.youtube.com/watch?v=TzWXsyfWm1U)** - 2:56, 1920x1080, 30fps, with narration |
+| Direct download | [liqproof-demo.mp4](https://github.com/aihbusiness77-pixel/liqproof/releases/download/v0.1.0/liqproof-demo.mp4) - same file, on the GitHub release |
 | Release | https://github.com/aihbusiness77-pixel/liqproof/releases/tag/v0.1.0 |
 | Storyboard | [`demo/storyboard.json`](https://github.com/aihbusiness77-pixel/liqproof/blob/main/demo/storyboard.json) |
 | Captured output | [`demo/raw/`](https://github.com/aihbusiness77-pixel/liqproof/tree/main/demo/raw) - the exact terminal output every frame is rendered from |
