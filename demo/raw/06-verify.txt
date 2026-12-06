@@ -1,9 +1,6 @@
-(node:15580) ExperimentalWarning: SQLite is an experimental feature and might change at any time
-(Use `node --trace-warnings ...` to show where the warning was created)
-(node:15580) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 
 [1m  LIQPROOF VERIFY[0m[90m  ·  read-only + zero-cost assertions[0m
 [90m  ────────────────────────────────────────────────────────[0m
-  [32mOK  [0m no transaction-signing path in 19 source files
+  [32mOK  [0m no transaction-signing path in 20 source files
   [32mOK  [0m no paid SDK dependency (package.json deps = {})
 

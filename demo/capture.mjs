@@ -57,9 +57,14 @@ const SCENES = [
 
 function run(cmd, input = null) {
   return new Promise((resolve) => {
+    // NO_COLOR is removed rather than set to an empty string: Node prints a
+    // warning when both NO_COLOR and FORCE_COLOR are present, and the raw
+    // captures should contain the tool's output and nothing else.
+    const env = { ...process.env, FORCE_COLOR: '1' };
+    delete env.NO_COLOR;
     const child = spawn(cmd[0], cmd.slice(1), {
       cwd: ROOT,
-      env: { ...process.env, FORCE_COLOR: '1', NO_COLOR: '' },
+      env,
     });
     const chunks = [];
     child.stdout.on('data', (d) => chunks.push(d));

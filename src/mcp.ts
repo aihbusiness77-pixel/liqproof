@@ -17,6 +17,7 @@
  * else. Every diagnostic goes to stderr.
  */
 
+import './warnings.js';
 import { createInterface } from 'node:readline';
 import { RpcPool } from './rpc.js';
 import { buildReceipt, type Receipt } from './receipt.js';

@@ -3,9 +3,30 @@
  * Zero native dependencies, zero hosted database, zero cost.
  */
 
-import { DatabaseSync } from 'node:sqlite';
+import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
+import type { DatabaseSync as DatabaseSyncType } from 'node:sqlite';
+
+/**
+ * `node:sqlite` is loaded LAZILY, on the first Store, through createRequire.
+ *
+ * A static `import` would link the builtin during the module-linking phase,
+ * which happens before any module body runs - so Node's "SQLite is an
+ * experimental feature" notice could not be caught by warnings.ts, and it
+ * would be printed on every single command, including `liqproof verify`.
+ * Loading it on demand means the notice only ever happens when a store is
+ * actually opened, and by then the filter is already in place.
+ */
+let sqliteCtor: typeof import('node:sqlite').DatabaseSync | null = null;
+
+function databaseSync(): typeof import('node:sqlite').DatabaseSync {
+  if (!sqliteCtor) {
+    const require = createRequire(import.meta.url);
+    sqliteCtor = require('node:sqlite').DatabaseSync as typeof DatabaseSyncType;
+  }
+  return sqliteCtor;
+}
 
 /**
  * The verdicts that name the TOKEN.
@@ -63,10 +84,11 @@ export interface EventRow {
 }
 
 export class Store {
-  private db: DatabaseSync;
+  private db: DatabaseSyncType;
 
   constructor(path = '.liqproof/liqproof.db') {
     if (path !== ':memory:') mkdirSync(dirname(path), { recursive: true });
+    const DatabaseSync = databaseSync();
     this.db = new DatabaseSync(path);
     this.db.exec('PRAGMA journal_mode = WAL;');
     this.migrate();

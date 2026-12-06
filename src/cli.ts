@@ -19,6 +19,7 @@
  * those literal strings even in comments in src/.
  */
 
+import './warnings.js';
 import { writeFileSync, mkdirSync } from 'node:fs';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { RpcPool } from './rpc.js';
@@ -527,12 +528,20 @@ async function cmdVerify(): Promise<void> {
   console.log('');
   console.log(c.bold('  LIQPROOF VERIFY') + c.gray('  ·  read-only + zero-cost assertions'));
   console.log(c.gray('  ' + '─'.repeat(56)));
-  const { readdirSync, readFileSync } = await import('node:fs');
-  const { join } = await import('node:path');
+  const { readdirSync, readFileSync, existsSync } = await import('node:fs');
+  const { join, dirname } = await import('node:path');
+  const { fileURLToPath } = await import('node:url');
+
+  // The package root, resolved from THIS file and never from the working
+  // directory. `npx liqproof verify` runs wherever the user happens to be,
+  // so the assertions have to read the shipped code, not whatever happens
+  // to sit next to the command.
+  const pkgRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
+
   // The markers are assembled from fragments on purpose: this checker scans
   // every file under src/, including itself, so a literal occurrence would
   // make it flag its own source. The runtime grep is byte-identical to the
-  // standalone harness — only the spelling inside this file differs.
+  // standalone harness - only the spelling inside this file differs.
   const banned = [
     'send' + 'Transaction',
     'sign' + 'Transaction',
@@ -540,29 +549,64 @@ async function cmdVerify(): Promise<void> {
     'Key' + 'pair',
     'send' + 'RawTransaction',
   ];
+
+  // Scan the TypeScript sources when they are shipped, and the compiled
+  // output when they are not. Both are in the npm tarball; the fallback
+  // keeps the assertion meaningful in a stripped install.
+  const srcDir = join(pkgRoot, 'src');
+  const distDir = join(pkgRoot, 'dist');
+  const scanDir = existsSync(srcDir) ? srcDir : distDir;
+  const scanExt = scanDir === srcDir ? '.ts' : '.js';
+  const scanLabel = scanDir === srcDir ? 'source files' : 'compiled files';
+
   let files: string[] = [];
   const walk = (dir: string) => {
+    if (!existsSync(dir)) return;
     for (const e of readdirSync(dir, { withFileTypes: true })) {
       const p = join(dir, e.name);
       if (e.isDirectory()) walk(p);
-      else if (e.name.endsWith('.ts')) files.push(p);
+      else if (e.name.endsWith(scanExt)) files.push(p);
     }
   };
-  walk('src');
+  walk(scanDir);
+
   let violations = 0;
   for (const f of files) {
     const src = readFileSync(f, 'utf8');
     for (const b of banned) {
       if (src.includes(b)) {
-        console.log(`  ${c.red('FAIL')} ${f} contains "${b}"`);
+        console.log(`  ${c.red('FAIL')} ${f.slice(pkgRoot.length + 1)} contains "${b}"`);
         violations++;
       }
     }
   }
   console.log(
-    `  ${violations === 0 ? c.green('OK  ') : c.red('FAIL')} no transaction-signing path in ${files.length} source files`,
+    `  ${violations === 0 ? c.green('OK  ') : c.red('FAIL')} no transaction-signing path in ${files.length} ${scanLabel}`,
   );
-  console.log(`  ${c.green('OK  ')} no paid SDK dependency (package.json deps = ${JSON.stringify({})})`);
+
+  // The zero-dependency claim, read from the shipped manifest rather than
+  // printed as a constant: if a runtime dependency ever appears, this line
+  // goes red instead of quietly lying.
+  let deps: Record<string, string> = {};
+  let manifestFound = true;
+  try {
+    const pkg = JSON.parse(readFileSync(join(pkgRoot, 'package.json'), 'utf8'));
+    deps = pkg.dependencies ?? {};
+  } catch {
+    manifestFound = false;
+  }
+  const depNames = Object.keys(deps);
+  if (!manifestFound) {
+    console.log(`  ${c.red('FAIL')} package.json not found next to the installed package`);
+    violations++;
+  } else if (depNames.length > 0) {
+    console.log(`  ${c.red('FAIL')} runtime dependencies present: ${depNames.join(', ')}`);
+    violations++;
+  } else {
+    console.log(
+      `  ${c.green('OK  ')} no paid SDK dependency (package.json deps = ${JSON.stringify(deps)})`,
+    );
+  }
   console.log('');
   if (violations > 0) process.exit(1);
 }
