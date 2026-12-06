@@ -121,6 +121,10 @@ jobs:
       - name: Daily refresh
         env:
           NO_COLOR: '1'
+          # Optional. When the repository secret is set, the CoinGecko calls
+          # move to the Pro host, which raises the rate limit and lets the
+          # sweep cover more pools. The refresh still works without it.
+          COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
         run: |
           node scripts/daily-refresh.mjs \
             --top=${{ github.event.inputs.top || '60' }} \
