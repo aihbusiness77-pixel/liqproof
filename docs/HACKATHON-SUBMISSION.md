@@ -18,7 +18,7 @@ repository. Nothing is typed by hand.
 | Tagline | "The chain doesn't lie. We keep receipts." |
 | Repo | https://github.com/aihbusiness77-pixel/liqproof |
 | Live dashboard | https://aihbusiness77-pixel.github.io/liqproof/ |
-| npm package | `liqproof` (publishing) |
+| npm package | **`liqproof` - published** - https://www.npmjs.com/package/liqproof (`npx -y liqproof receipt <mint>`) |
 | Demo video | https://github.com/aihbusiness77-pixel/liqproof/releases/download/v0.1.0/liqproof-demo.mp4 (2:56, with narration) |
 | Submitter | **Ahmed Ibrahim Hassan** |
 | Contact | aih.business77@gmail.com |
