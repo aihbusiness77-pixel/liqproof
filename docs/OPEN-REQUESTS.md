@@ -23,6 +23,39 @@ rather than left to be noticed.
 | **2027-03-07** | The npm publish token `liqproof-publish-scoped`, scoped to the `liqproof` package with read and write access. | Generate a replacement at [npmjs.com/settings/access-tokens/new](https://www.npmjs.com/settings/access-tokens/new) and put it in `C:\Users\artin\.npmrc` (never in the repository, never in a command line). |
 | **2026-12-15** | The Long Tail hackathon submission deadline. | Already submitted and confirmed received. Nothing to do. |
 
+### npm access tokens: what is live, and what "revoke" means
+
+**Live: exactly one token.** `liqproof-publish-scoped` - scoped to the
+`liqproof` package, `package: write`, bypass 2FA, expires 2027-03-07. It
+lives in `C:\Users\artin\.npmrc` and nowhere else.
+
+**Removed 2026-12-07:** `liqproof-publish` - the first token, which had
+`packages_all` (write access to every package on the account) and no scope.
+It was revoked through the npm website, which is the only route that works:
+npm's own documentation states that starting August 2026 a token with
+bypass 2FA cannot perform account-governance actions, including managing
+other tokens, so `npm token revoke` answers `403` for it. The website
+session is authenticated with 2FA, so it is allowed.
+
+**"Revoke" and "Delete" are the same operation here, and that is measured,
+not assumed.** Three independent sources agree:
+
+1. `npm/cli/lib/commands/token.js` routes `rm`, `delete`, `revoke` and
+   `remove` to one function, which issues `DELETE
+   /-/npm/v1/tokens/token/<key>`. The CLI's own test file calls the mock
+   `revokeToken`.
+2. npm's documentation page is titled "Revoking access tokens" and says
+   "we strongly recommend revoking (deleting) tokens".
+3. The `/-/npm/v1/tokens` response carries a `revoked` timestamp field, so
+   the record is marked rather than silently forgotten.
+
+**Revoking a token does not affect any published package.** A package is
+owned by the account, not by the token that published it: `npm view
+liqproof maintainers` returns `aih.business77`, and the scoped token still
+holds `read-write` on `liqproof` after the other one was removed. Verified
+after the removal with `npm whoami`, `npm access list collaborators
+liqproof` and `npm publish --dry-run`.
+
 ---
 
 ## 1. `src/mcp.ts` — a streamable-HTTP transport
