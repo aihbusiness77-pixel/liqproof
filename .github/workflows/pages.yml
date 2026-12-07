@@ -98,18 +98,25 @@ jobs:
           NO_COLOR: '1'
         run: node scripts/assert-published-consistency.mjs
 
-      # The artifact is the committed `out/`, plus the run summary and the
-      # survival timeline so a reader of the deployed site can see the
-      # evidence that the dataset is maintained on a schedule.
+      # The artifact is the committed `out/`, plus the run summary so a
+      # reader of the deployed site can see the evidence that the dataset
+      # is maintained on a schedule.
       #
       # `_site/` is a staging directory. Nothing in it is committed, so the
       # repository and the deployed site cannot drift apart by accident.
+      #
+      # The copies are best-effort: `data/survival-timeline.json` is
+      # gitignored (it is machine state, not published state), so it may or
+      # may not be present. A missing optional file must not fail the
+      # deploy - the dashboard itself is the artifact that must ship.
       - name: Stage the published site
         run: |
           mkdir -p _site
           cp -R out/. _site/
           cp data/dataset-summary.md _site/dataset-summary.md
-          cp data/survival-timeline.json _site/survival-timeline.json
+          if [ -f data/survival-timeline.json ]; then
+            cp data/survival-timeline.json _site/survival-timeline.json
+          fi
           ls -la _site
 
       - name: Publish
