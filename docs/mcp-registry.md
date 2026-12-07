@@ -22,7 +22,7 @@ explains it.
   "name": "io.github.aihbusiness77-pixel/liqproof",
   "title": "LIQPROOF",
   "description": "On-chain liquidity receipts: prove claimed liquidity against real pool vault balances.",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "repository": {
     "url": "https://github.com/aihbusiness77-pixel/liqproof",
     "source": "github"
@@ -33,7 +33,7 @@ explains it.
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "liqproof",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "transport": {
         "type": "stdio"
       }
@@ -215,10 +215,10 @@ The entry is live.
 | | |
 |---|---|
 | name | `io.github.aihbusiness77-pixel/liqproof` |
-| version | `0.1.2` |
+| version | `0.1.3` |
 | status | `active` |
 | transport | `stdio` (npm) + `streamable-http` (hosted Worker) |
-| package | `liqproof@0.1.2` on npm |
+| package | `liqproof@0.1.3` on npm |
 | remote | `https://liqproof.liqproof.workers.dev/mcp` |
 | payment | `x402` v2, Solana, USDC, free tier 100/day |
 

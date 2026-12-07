@@ -524,7 +524,7 @@ it by name instead of by a path someone has to copy:
 | | |
 |---|---|
 | name | `io.github.aihbusiness77-pixel/liqproof` |
-| version | `0.1.2` |
+| version | `0.1.3` |
 | status | `active` |
 | transport | `stdio` (npm) + `streamable-http` (hosted Worker) |
 | remote | `https://liqproof.liqproof.workers.dev/mcp` |
