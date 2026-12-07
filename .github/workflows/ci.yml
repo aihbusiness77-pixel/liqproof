@@ -99,6 +99,16 @@ jobs:
           NO_COLOR: '1'
         run: node scripts/test-freetier.mjs
 
+      # The MCP tool catalogue is the contract with every agent that calls
+      # this server. Every tool must declare all four behaviour hints, and
+      # every tool name must be referenced by name, so a rename that breaks a
+      # client fails here instead of in someone else's agent. The OpenAI MCP
+      # directory rejects a listing whose tools are missing any hint.
+      - name: MCP tool catalogue test
+        env:
+          NO_COLOR: '1'
+        run: node scripts/test-mcp-tools.mjs
+
       # Mojibake is invisible in a diff, survives a copy-paste, and makes a
       # project look machine-generated. The scanner writes its own patterns
       # as escape sequences so it never flags itself, and it has been

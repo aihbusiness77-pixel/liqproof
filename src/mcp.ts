@@ -33,7 +33,7 @@ import { Store } from './store.js';
 
 export const PROTOCOL_VERSION = '2024-11-05';
 export const SERVER_NAME = 'liqproof';
-export const SERVER_VERSION = '0.1.3';
+export const SERVER_VERSION = '0.1.4';
 
 /**
  * The protocol versions this server speaks.
@@ -104,18 +104,62 @@ export interface JsonSchema {
   required: string[];
 }
 
+/**
+ * The behaviour hints a host needs before it calls a tool.
+ *
+ * These are not decoration. A host that does not know whether a tool only
+ * READS state cannot warn its user before invoking it, and a host that
+ * assumes a tool MUTATES state will cache the wrong answer. The MCP
+ * specification defines four hints, and every one of them is set explicitly
+ * here rather than left to the default:
+ *
+ *   readOnlyHint    the tool does not modify its environment.
+ *   destructiveHint the tool may perform destructive updates. Meaningful
+ *                   only when readOnlyHint is false, but set anyway so the
+ *                   value is never ambiguous.
+ *   idempotentHint  calling the tool again with the same arguments has no
+ *                   additional effect.
+ *   openWorldHint   the tool interacts with entities outside the local
+ *                   system (here: public chain state and public HTTP APIs).
+ *
+ * All four LIQPROOF tools are read-only by construction - the code cannot
+ * sign a transaction and cannot spend money - so every tool declares
+ * readOnlyHint and destructiveHint the same way. The values are not copied
+ * from each other: `scripts/test-mcp-tools.mjs` pins each tool's hints
+ * against what its handler actually does.
+ */
+export interface McpToolAnnotations {
+  readOnlyHint: boolean;
+  destructiveHint: boolean;
+  idempotentHint: boolean;
+  openWorldHint: boolean;
+}
+
 export interface McpToolDefinition {
   name: string;
   description: string;
   inputSchema: JsonSchema;
+  annotations: McpToolAnnotations;
 }
 
-/** Exactly four tools. The catalogue is the contract — do not drift from it. */
+/**
+ * Exactly four tools. The catalogue is the contract - do not drift from it.
+ *
+ * The `annotations` on every tool are the same truth, written four times:
+ * these tools READ public state and nothing else. There is no path in this
+ * file that signs, sends, pays or writes to a chain.
+ */
 export const TOOLS: McpToolDefinition[] = [
   {
     name: 'verify_token',
     description:
       "Verify a Solana token's liquidity against on-chain vault balances. Returns claimed vs deposited USD, deposit coverage, self-denominated liquidity %, price impact, the token's on-chain identity (name/symbol from its own Metaplex metadata account) and whether that mint is the canonical token or an impostor, plus a verdict (FAKE_LIQUIDITY | UNBACKED_LIQUIDITY | NO_DEPTH | DRAINED | THIN | CONSISTENT | NO_ROUTE | UNKNOWN). A canonical token is never reported as fake.",
+    annotations: {
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: true,
+    },
     inputSchema: {
       type: 'object',
       properties: {
@@ -136,6 +180,12 @@ export const TOOLS: McpToolDefinition[] = [
     name: 'liquidity_timeline',
     description:
       "Reconstruct the historical liquidity curve of a token's pool from on-chain transaction metadata. Returns timestamped deposit/withdrawal events and the peak deposit ever held.",
+    annotations: {
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: true,
+    },
     inputSchema: {
       type: 'object',
       properties: {
@@ -158,6 +208,15 @@ export const TOOLS: McpToolDefinition[] = [
     name: 'find_fake_liquidity',
     description:
       'Sweep Solana pools that advertise liquidity and return the ones whose claim is not actually deposited on-chain, ranked by how badly the claim overstates the deposit.',
+    annotations: {
+      readOnlyHint: true,
+      destructiveHint: false,
+      // The sweep reads whatever the aggregators say right now, so a second
+      // call minutes later can legitimately return a different pool. The tool
+      // still changes nothing: it writes no state and signs nothing.
+      idempotentHint: false,
+      openWorldHint: true,
+    },
     inputSchema: {
       type: 'object',
       properties: {
@@ -186,6 +245,12 @@ export const TOOLS: McpToolDefinition[] = [
     name: 'survival_stats',
     description:
       'Aggregate statistics from the local LIQPROOF store: how many audited tokens were fake vs consistent, average deposit coverage, and the verdict breakdown.',
+    annotations: {
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: true,
+    },
     inputSchema: {
       type: 'object',
       properties: {

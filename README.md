@@ -3,6 +3,7 @@
 [![CI](https://github.com/aihbusiness77-pixel/liqproof/actions/workflows/ci.yml/badge.svg)](https://github.com/aihbusiness77-pixel/liqproof/actions/workflows/ci.yml)
 [![Pages](https://github.com/aihbusiness77-pixel/liqproof/actions/workflows/pages.yml/badge.svg)](https://aihbusiness77-pixel.github.io/liqproof/)
 [![npm](https://img.shields.io/npm/v/liqproof.svg)](https://www.npmjs.com/package/liqproof)
+[![M8ven Score](https://m8ven.ai/badge/mcp/aihbusiness77-pixel/liqproof)](https://m8ven.ai/mcp/aihbusiness77-pixel/liqproof?s=readme)
 [![demo](https://img.shields.io/badge/demo-YouTube-red.svg)](https://www.youtube.com/watch?v=TzWXsyfWm1U)
 [![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![costs](https://img.shields.io/badge/cost-%240%20%7C%20read--only-brightgreen.svg)](#architecture)
@@ -471,6 +472,21 @@ The bottlenecks are `getTransaction` and `getSignaturesForAddress` — 10 calls 
 
 Every tool is read-only. A tool that cannot read the vaults returns `UNKNOWN` and an explicit *insufficient evidence* message — **it never accuses a token it could not measure.** And a tool that cannot prove a mint is *not* the canonical one will not issue `FAKE_LIQUIDITY` against it either.
 
+Every tool also declares all four of the MCP specification's behaviour
+hints, so a host can warn its user before invoking one:
+
+| tool | `readOnlyHint` | `destructiveHint` | `idempotentHint` | `openWorldHint` |
+|---|---|---|---|---|
+| `verify_token` | `true` | `false` | `true` | `true` |
+| `liquidity_timeline` | `true` | `false` | `true` | `true` |
+| `find_fake_liquidity` | `true` | `false` | `false` | `true` |
+| `survival_stats` | `true` | `false` | `true` | `true` |
+
+`find_fake_liquidity` is the one tool whose answer can change between calls,
+because it reads what the aggregators are saying right now. It still writes
+nothing. The hints are pinned by `scripts/test-mcp-tools.mjs` in CI, and
+`liqproof verify` checks them in the installed package too.
+
 Register it with any MCP client:
 
 ```json
@@ -524,7 +540,7 @@ it by name instead of by a path someone has to copy:
 | | |
 |---|---|
 | name | `io.github.aihbusiness77-pixel/liqproof` |
-| version | `0.1.3` |
+| version | `0.1.4` |
 | status | `active` |
 | transport | `stdio` (npm) + `streamable-http` (hosted Worker) |
 | remote | `https://liqproof.liqproof.workers.dev/mcp` |

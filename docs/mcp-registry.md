@@ -22,7 +22,7 @@ explains it.
   "name": "io.github.aihbusiness77-pixel/liqproof",
   "title": "LIQPROOF",
   "description": "On-chain liquidity receipts: prove claimed liquidity against real pool vault balances.",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "repository": {
     "url": "https://github.com/aihbusiness77-pixel/liqproof",
     "source": "github"
@@ -33,7 +33,7 @@ explains it.
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "liqproof",
-      "version": "0.1.3",
+      "version": "0.1.4",
       "transport": {
         "type": "stdio"
       }
@@ -159,6 +159,23 @@ The server answers four questions about any Solana mint:
 - `survival_stats` — survival statistics from the local store.
 
 Everything is read-only. No gas, no paid APIs, no chain mutation.
+
+### Behaviour hints
+
+Every tool declares all four hints the MCP specification defines, so a host
+can warn its user before invoking one:
+
+| Tool | `readOnlyHint` | `destructiveHint` | `idempotentHint` | `openWorldHint` |
+|---|---|---|---|---|
+| `verify_token` | `true` | `false` | `true` | `true` |
+| `liquidity_timeline` | `true` | `false` | `true` | `true` |
+| `find_fake_liquidity` | `true` | `false` | `false` | `true` |
+| `survival_stats` | `true` | `false` | `true` | `true` |
+
+`find_fake_liquidity` is the one tool whose answer can change between calls,
+because it reads what the aggregators are saying right now. It still writes
+nothing. The hints are pinned by `scripts/test-mcp-tools.mjs`, which is in
+CI, and `liqproof verify` checks them in the installed package too.
 ```
 
 > The hosted server runs on Cloudflare's free tier, where the reachable free
@@ -215,10 +232,10 @@ The entry is live.
 | | |
 |---|---|
 | name | `io.github.aihbusiness77-pixel/liqproof` |
-| version | `0.1.3` |
+| version | `0.1.4` |
 | status | `active` |
 | transport | `stdio` (npm) + `streamable-http` (hosted Worker) |
-| package | `liqproof@0.1.3` on npm |
+| package | `liqproof@0.1.4` on npm |
 | remote | `https://liqproof.liqproof.workers.dev/mcp` |
 | payment | `x402` v2, Solana, USDC, free tier 100/day |
 

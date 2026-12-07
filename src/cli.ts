@@ -46,7 +46,7 @@ import { inspectWallet } from './wallet.js';
 import { c, num, usd, fetchJson, DiskCache } from './util.js';
 import type { WorkerEnv } from './worker.js';
 
-const VERSION = '0.1.3';
+const VERSION = '0.1.4';
 
 function arg(name: string, fallback?: string): string | undefined {
   const hit = process.argv.find((a) => a === `--${name}` || a.startsWith(`--${name}=`));
@@ -55,6 +55,34 @@ function arg(name: string, fallback?: string): string | undefined {
   return eq === -1 ? 'true' : hit.slice(eq + 1);
 }
 const has = (name: string) => process.argv.includes(`--${name}`);
+
+/**
+ * The x402 payment recipient, read from the environment.
+ *
+ * There used to be two spellings in this file: `LIQPROOF_PAYTO` in one
+ * command and `LIQPROOF_PAY_TO` in another. A user who exported one of them
+ * got a warning in one command and a silent "no recipient" in the other, and
+ * the docs could not say which one to use because the code did not know
+ * either.
+ *
+ * `LIQPROOF_PAYTO` is the canonical name - it is what the README, the docs
+ * and the warning message use. `LIQPROOF_PAY_TO` is still read, because a
+ * user who exported it already should not have to change their shell. When
+ * both are set, `LIQPROOF_PAYTO` wins, and the fact that the other one is
+ * also set is reported so the ambiguity does not stay hidden.
+ */
+function paymentRecipient(): string {
+  const canonical = (process.env.LIQPROOF_PAYTO ?? '').trim();
+  const legacy = (process.env.LIQPROOF_PAY_TO ?? '').trim();
+  if (canonical && legacy && canonical !== legacy) {
+    console.error(
+      c.yellow(
+        `  warn  both LIQPROOF_PAYTO and LIQPROOF_PAY_TO are set and differ; using LIQPROOF_PAYTO. Remove LIQPROOF_PAY_TO.`,
+      ),
+    );
+  }
+  return canonical || legacy;
+}
 
 function makeRpc(verbose = false): RpcPool {
   return new RpcPool({
@@ -666,6 +694,39 @@ async function cmdVerify(): Promise<void> {
       : `  ${c.green('OK  ')} Node ${process.versions.node} (no local cache - node:sqlite needs 22.5+, every command still works)`,
   );
 
+  // The MCP tool catalogue, checked from the shipped build.
+  //
+  // A host reads the behaviour hints before it calls a tool, and the OpenAI
+  // MCP directory rejects a listing whose tools are missing any of them. So
+  // this is part of "the package works", not a nicety: it is checked here so
+  // that an installed copy of LIQPROOF says so itself.
+  const { TOOLS } = await import('./mcp.js');
+  const HINTS = ['readOnlyHint', 'destructiveHint', 'idempotentHint', 'openWorldHint'] as const;
+  const hintProblems: string[] = [];
+  for (const tool of TOOLS) {
+    for (const hint of HINTS) {
+      if (typeof tool.annotations?.[hint] !== 'boolean') {
+        hintProblems.push(`${tool.name}.${hint}`);
+      }
+    }
+    if (tool.annotations?.readOnlyHint !== true) {
+      hintProblems.push(`${tool.name}.readOnlyHint is not true`);
+    }
+    if (tool.annotations?.destructiveHint !== false) {
+      hintProblems.push(`${tool.name}.destructiveHint is not false`);
+    }
+  }
+  if (hintProblems.length > 0) {
+    console.log(
+      `  ${c.red('FAIL')} MCP tools: ${hintProblems.length} behaviour hint problem(s): ${hintProblems.join(', ')}`,
+    );
+    violations += hintProblems.length;
+  } else {
+    console.log(
+      `  ${c.green('OK  ')} MCP tools: ${TOOLS.length} tools, all read-only with all 4 behaviour hints declared`,
+    );
+  }
+
   console.log('');
   if (violations > 0) process.exit(1);
 }
@@ -751,7 +812,7 @@ async function cmdServe(): Promise<void> {
 
   const port = Number(arg('port', process.env.LIQPROOF_PORT ?? '8787'));
   const host = arg('host', process.env.LIQPROOF_HOST ?? '127.0.0.1');
-  const payTo = (arg('payto', process.env.LIQPROOF_PAYTO) ?? '').trim();
+  const payTo = (arg('payto', paymentRecipient()) ?? '').trim();
 
   const env: WorkerEnv = {
     PAY_TO: payTo,
@@ -847,7 +908,7 @@ async function cmdX402(): Promise<void> {
   }
 
   const mint = extractMint(target);
-  const payTo = (arg('payto', process.env.LIQPROOF_PAY_TO) ?? '').trim();
+  const payTo = (arg('payto', paymentRecipient()) ?? '').trim();
   const priceUsd = Number(arg('price', process.env.LIQPROOF_PRICE_USD ?? '0.25'));
   const network = normalizeNetwork(arg('network', process.env.LIQPROOF_NETWORK));
   const resourceUrl = arg('url', `http://localhost:8787/receipt/${mint}`)!;

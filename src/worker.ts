@@ -80,6 +80,7 @@ import {
   normalizeNetwork,
   parsePaymentHeader,
   verifyPayment,
+  X402_VERSION,
   type FacilitatorVerifyResult,
   type FreeTierState,
   type KvLike,
@@ -91,7 +92,7 @@ import {
 // ── constants ────────────────────────────────────────────────────────────────
 
 /** Version reported by `/health` and embedded in the OpenAPI document. */
-export const VERSION = '0.1.3';
+export const VERSION = '0.1.4';
 
 /** When this isolate started. `/health` reports uptime against it. */
 const STARTED_AT = Date.now();
@@ -876,12 +877,29 @@ async function serveReceipt(
   return json(receipt, 200, headers);
 }
 
-/** `/health` — cheap, uncached, never touches the chain. */
-function healthResponse(): Response {
+/**
+ * `/health` - cheap, uncached, never touches the chain.
+ *
+ * It also states the free allowance, because a reader who wants to know
+ * "how much can I ask for before this asks me for money?" should get the
+ * number from the server itself rather than from a document that might
+ * disagree with it. The number here is read from the SAME configuration the
+ * server enforces, so the two cannot drift.
+ */
+function healthResponse(env: WorkerEnv): Response {
+  const config = resolveConfig(env);
   return json({
     ok: true,
     version: VERSION,
     uptime: Math.floor((Date.now() - STARTED_AT) / 1000),
+    freeTierPerDay: config.freeTier,
+    payment: {
+      protocol: 'x402',
+      version: X402_VERSION,
+      network: config.network,
+      priceUsd: config.priceUsd,
+      payTo: config.payTo,
+    },
   });
 }
 
@@ -1289,7 +1307,7 @@ export function openApiDocument(origin: string): Record<string, unknown> {
           operationId: 'getReceipt',
           summary: 'Get the liquidity receipt for a Solana mint.',
           description:
-            'Returns the receipt for the given mint. The first requests of each day are free; afterwards the endpoint answers 402 with an x402 challenge. Pay with USDC on Solana and retry with the PAYMENT-SIGNATURE header.',
+            'Returns the receipt for the given mint. The first requests of each day are free; afterwards the endpoint answers 402 with an x402 challenge. Pay with USDC on Solana and retry with the PAYMENT-SIGNATURE header. The free allowance is 100 receipts per client per UTC day, and the unit is a RECEIPT rather than a request: asking for the same mint again returns the same receipt from the cache and does not consume another unit.',
           parameters: [
             {
               name: 'mint',
@@ -1404,19 +1422,36 @@ export function openApiDocument(origin: string): Record<string, unknown> {
       '/health': {
         get: {
           operationId: 'getHealth',
-          summary: 'Liveness probe.',
+          summary: 'Liveness probe, and the free allowance this deployment enforces.',
           responses: {
             '200': {
-              description: 'The worker is alive.',
+              description:
+                'The worker is alive. `freeTierPerDay` is read from the same configuration the server enforces, so it cannot disagree with the policy.',
               content: {
                 'application/json': {
                   schema: {
                     type: 'object',
-                    required: ['ok', 'version', 'uptime'],
+                    required: ['ok', 'version', 'uptime', 'freeTierPerDay'],
                     properties: {
                       ok: { type: 'boolean' },
                       version: { type: 'string' },
                       uptime: { type: 'integer', description: 'Seconds since start.' },
+                      freeTierPerDay: {
+                        type: 'integer',
+                        description:
+                          'Free receipts per client per UTC day. The unit is a receipt, not a request.',
+                      },
+                      payment: {
+                        type: 'object',
+                        description: 'The x402 payment configuration of this deployment.',
+                        properties: {
+                          protocol: { type: 'string', const: 'x402' },
+                          version: { type: 'integer' },
+                          network: { type: 'string' },
+                          priceUsd: { type: 'number' },
+                          payTo: { type: 'string', nullable: true },
+                        },
+                      },
                     },
                   },
                 },
@@ -1583,7 +1618,7 @@ async function route(request: Request, env: WorkerEnv): Promise<Response> {
     );
   }
 
-  if (path === '/health') return healthResponse();
+  if (path === '/health') return healthResponse(env);
   if (path === '/openapi.json') return json(openApiDocument(url.origin));
   if (path === '/') return landingResponse(url, env);
   if (path === '/receipt' || path.startsWith('/receipt/')) {

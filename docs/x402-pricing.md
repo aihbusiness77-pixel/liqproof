@@ -137,6 +137,11 @@ CLI environment variables: `LIQPROOF_PAYTO`, `LIQPROOF_FACILITATOR`,
 `LIQPROOF_PRICE_USD`, `LIQPROOF_FREE_TIER`, `LIQPROOF_NETWORK`,
 `LIQPROOF_MAX_TX`, `LIQPROOF_PORT`, `LIQPROOF_HOST`.
 
+`LIQPROOF_PAYTO` is the canonical name for the payment recipient.
+`LIQPROOF_PAY_TO` is still read as a fallback, so a shell that already
+exports it keeps working; when both are set and they differ, LIQPROOF uses
+`LIQPROOF_PAYTO` and says so on stderr.
+
 ---
 
 ## Paying, by hand
