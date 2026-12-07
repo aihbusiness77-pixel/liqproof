@@ -3,7 +3,7 @@
 [![CI](https://github.com/aihbusiness77-pixel/liqproof/actions/workflows/ci.yml/badge.svg)](https://github.com/aihbusiness77-pixel/liqproof/actions/workflows/ci.yml)
 [![Pages](https://github.com/aihbusiness77-pixel/liqproof/actions/workflows/pages.yml/badge.svg)](https://aihbusiness77-pixel.github.io/liqproof/)
 [![npm](https://img.shields.io/npm/v/liqproof.svg)](https://www.npmjs.com/package/liqproof)
-[![M8ven Score](https://m8ven.ai/badge/mcp/aihbusiness77-pixel/liqproof)](https://m8ven.ai/mcp/aihbusiness77-pixel/liqproof?s=readme)
+[![M8ven Score](https://m8ven.ai/badge/mcp/aihbusiness77-pixel-liqproof-vu98q8?v=f49c9809bcb505306c4ddaa835c32674)](https://m8ven.ai/mcp/aihbusiness77-pixel-liqproof-vu98q8?s=readme)
 [![demo](https://img.shields.io/badge/demo-YouTube-red.svg)](https://www.youtube.com/watch?v=TzWXsyfWm1U)
 [![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![costs](https://img.shields.io/badge/cost-%240%20%7C%20read--only-brightgreen.svg)](#architecture)
@@ -584,6 +584,30 @@ There are **zero runtime dependencies**. The local cache uses `node:sqlite`,
 which is built into Node 22.5+. On an older Node the receipt commands still
 work in full and simply skip the local cache - the receipt itself never needs
 the store.
+
+---
+
+## Independent audits
+
+LIQPROOF's code has been inspected by parties that did not build it.
+
+| Auditor | What it checked | Result |
+|---|---|---|
+| [M8ven Trust Index](https://m8ven.ai/mcp/aihbusiness77-pixel-liqproof-vu98q8?s=readme) | 47 source files read from the repository; static analysis for credential exfiltration, sensitive file access and obfuscation; tool declarations; dependency advisories | **No concerning findings.** The listing is claimed and verified as the publisher's. |
+| GitHub Actions, on every push | The read-only and zero-cost constraints, the free-tier accounting, the MCP tool catalogue, the encoding of every text file, and the labelled falsifiability harness against Solana mainnet | Green on every commit. |
+| The falsifiability harness (`scripts/falsifiability.mjs`) | 4 traps that must be caught, 12 clean cases that must not be accused | 4/4 caught, 0/12 false positives, 12/12 clean passed. |
+
+The M8ven audit is the one worth reading: it lists concrete findings with
+guidance, and the two that mattered are fixed here. Every MCP tool now
+declares all four of the specification's behaviour hints
+(`readOnlyHint`, `destructiveHint`, `idempotentHint`, `openWorldHint`), and
+`scripts/test-mcp-tools.mjs` pins them in CI so they cannot silently
+disappear again. The other finding - a missing LICENSE file - was a stale
+read: the MIT licence has been in the repository since the first week.
+
+> The badge above is a live image and a claimed-publisher link. Its
+> verification token is valid until **25 December 2026**; if it stops
+> rendering, re-claim the listing to get a fresh line.
 
 ---
 
