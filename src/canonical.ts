@@ -189,6 +189,20 @@ export interface CanonicalIndex {
   loadedAt: string;
   /** how many entries each source contributed */
   counts: Record<string, number>;
+  /**
+   * Is this the WHOLE market's canonical map?
+   *
+   * This is the difference between "we know which mint is the real one" and
+   * "we know about one mint for sure and nothing else". Only a complete
+   * index can support an accusation: with a partial one, a token whose
+   * canonical mint is missing from the index looks like an impostor, and a
+   * receipt that calls a real project a counterfeit is the one failure this
+   * product must never produce.
+   *
+   * It is false when the live list could not be read and only the
+   * first-party tier was available.
+   */
+  complete: boolean;
 }
 
 function push<K>(map: Map<K, CanonicalEntry[]>, key: K, entry: CanonicalEntry): void {
@@ -200,7 +214,7 @@ function push<K>(map: Map<K, CanonicalEntry[]>, key: K, entry: CanonicalEntry): 
   }
 }
 
-function indexOf(entries: CanonicalEntry[]): CanonicalIndex {
+function indexOf(entries: CanonicalEntry[], complete = true): CanonicalIndex {
   const byMint = new Map<string, CanonicalEntry>();
   const bySymbol = new Map<string, CanonicalEntry[]>();
   const byCoreName = new Map<string, CanonicalEntry[]>();
@@ -212,10 +226,36 @@ function indexOf(entries: CanonicalEntry[]): CanonicalIndex {
     push(byCoreName, coreName(e.name), e);
     counts[e.source] = (counts[e.source] ?? 0) + 1;
   }
-  return { entries, byMint, bySymbol, byCoreName, loadedAt: new Date().toISOString(), counts };
+  return {
+    entries,
+    byMint,
+    bySymbol,
+    byCoreName,
+    loadedAt: new Date().toISOString(),
+    counts,
+    complete,
+  };
 }
 
-const indexCache = new DiskCache<CanonicalEntry[]>(6 * 60 * 60_000, '.liqproof/cache');
+/** The cached shape of the canonical index: the entries plus how complete they are. */
+interface CachedCanonicalIndex {
+  entries: CanonicalEntry[];
+  complete: boolean;
+}
+
+const indexCache = new DiskCache<CachedCanonicalIndex | CanonicalEntry[]>(6 * 60 * 60_000, '.liqproof/cache');
+
+/**
+ * Read a cached index, whatever shape it was written in.
+ *
+ * Older cache files hold a bare array of entries - those were only ever
+ * written after a COMPLETE read, so they count as complete. Newer files
+ * carry the completeness flag.
+ */
+function readCachedIndex(value: CachedCanonicalIndex | CanonicalEntry[]): CanonicalIndex {
+  if (Array.isArray(value)) return indexOf(value, true);
+  return indexOf(value.entries, value.complete !== false);
+}
 
 /**
  * Build the canonical index.
@@ -228,10 +268,11 @@ const indexCache = new DiskCache<CanonicalEntry[]>(6 * 60 * 60_000, '.liqproof/c
 export async function loadCanonicalIndex(): Promise<CanonicalIndex> {
   const key = 'canonical:index:v1';
   const cached = indexCache.get(key);
-  if (cached) return indexOf(cached);
+  if (cached) return readCachedIndex(cached);
 
   const entries: CanonicalEntry[] = [...FIRST_PARTY_CANONICAL];
   const seen = new Set(entries.map((e) => e.mint));
+  let complete = false;
 
   try {
     const cg = coingeckoTarget();
@@ -255,6 +296,8 @@ export async function loadCanonicalIndex(): Promise<CanonicalIndex> {
         coinId: String(c.id ?? ''),
       });
     }
+    // The whole list was read: this index covers the market.
+    complete = true;
   } catch {
     // CoinGecko is down or rate-limited. We still have the first-party tier,
     // and the receipt will say so rather than pretending the index is whole.
@@ -263,16 +306,18 @@ export async function loadCanonicalIndex(): Promise<CanonicalIndex> {
     // every canonical token look like an impostor, and a receipt that cannot
     // tell a real project from a fake one must not issue accusations at all.
     const stale = indexCache.getStale(key);
-    if (stale) return indexOf(stale.value);
+    if (stale) return readCachedIndex(stale.value);
   }
 
   if (!entries.length) {
     const stale = indexCache.getStale(key);
-    if (stale) return indexOf(stale.value);
+    if (stale) return readCachedIndex(stale.value);
   }
 
-  indexCache.set(key, entries);
-  return indexOf(entries);
+  // A partial index is cached, but it is cached AS PARTIAL: the next reader
+  // must be able to see that it cannot support an accusation.
+  indexCache.set(key, { entries, complete });
+  return indexOf(entries, complete);
 }
 
 // ── resolution ───────────────────────────────────────────────────────────────

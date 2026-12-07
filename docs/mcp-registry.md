@@ -22,7 +22,7 @@ explains it.
   "name": "io.github.aihbusiness77-pixel/liqproof",
   "title": "LIQPROOF",
   "description": "On-chain liquidity receipts: prove claimed liquidity against real pool vault balances.",
-  "version": "0.1.0",
+  "version": "0.1.2",
   "repository": {
     "url": "https://github.com/aihbusiness77-pixel/liqproof",
     "source": "github"
@@ -33,10 +33,16 @@ explains it.
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "liqproof",
-      "version": "0.1.0",
+      "version": "0.1.2",
       "transport": {
         "type": "stdio"
       }
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://liqproof.liqproof.workers.dev/mcp"
     }
   ],
   "_meta": {
@@ -46,17 +52,18 @@ explains it.
         "version": 2,
         "network": "solana",
         "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
-        "freeTierPerDay": 25
+        "freeTierPerDay": 100
       }
     }
   }
 }
 ```
 
-> **There is no `remotes[]` entry yet, on purpose.** A registry entry that
-> points at a URL which answers 404 is worse than no entry at all. The remote
-> is added the moment the Worker is deployed and answers `POST /mcp` with a
-> valid `initialize` response.
+> **The remote is live.** `https://liqproof.liqproof.workers.dev/mcp` answers
+> `POST /mcp` with a valid `initialize` response, `tools/list` returns the
+> four tools, and `tools/call` on `verify_token` returns a receipt. It was
+> added to the manifest only after all three were verified against the
+> deployed Worker.
 
 ### Field-by-field, against the schema
 
@@ -70,7 +77,7 @@ explains it.
 | `repository` | no | `url` + `source` (`github`). The registry uses it for ownership verification of the npm package. |
 | `websiteUrl` | no | The public site (GitHub Pages) — a real URL that answers 200 today. |
 | `packages[]` | no | The npm package, started over stdio. `registryType`, `identifier` and `transport` are required per package; `version` is optional but a range is rejected. |
-| `remotes[]` | no | The hosted Worker, over streamable HTTP. **Added only after the Worker is live.** |
+| `remotes[]` | no | The hosted Worker, over streamable HTTP. **Live and verified.** |
 | `_meta` | no | Reverse-DNS extension namespace. `io.modelcontextprotocol.registry/publisher-provided` is the registry's own slot for publisher metadata — the x402 payment configuration lives there so it does not pollute the schema. |
 
 ### The npm ownership proof
@@ -84,23 +91,38 @@ Two things make that work:
    declares. A published version cannot be edited afterwards, so the order is
    fixed: **npm → registry**.
 
-### The remote endpoint (pending)
+### The remote endpoint (live)
 
 ```json
-{ "type": "streamable-http", "url": "https://<worker>.<subdomain>.workers.dev/mcp" }
+{ "type": "streamable-http", "url": "https://liqproof.liqproof.workers.dev/mcp" }
 ```
 
 The schema's `StreamableHttpTransport` requires `type` (`"streamable-http"`)
 and `url` (must match `^https?://[^\s]+$`). Optional `headers` is an array of
 `KeyValueInput` — use it only if the endpoint ever needs a static header.
 
-> **Status: transport specified, endpoint not deployed.** The Worker currently
-> serves the receipt API (`/receipt/{mint}`, `/health`, `/openapi.json`). The
-> `/mcp` endpoint needs a streamable-HTTP transport in `src/mcp.ts`, which
-> today speaks JSON-RPC over stdio only. The exact change is specified in
-> [`docs/OPEN-REQUESTS.md`](./OPEN-REQUESTS.md) — including the JSON-RPC
-> framing and the function signatures — so it can be implemented without a
-> follow-up question.
+> **Status: deployed and verified.** The Worker serves the receipt API
+> (`/receipt/{mint}`, `/health`, `/openapi.json`) and the MCP endpoint
+> (`/mcp`) from the same deployment. `POST /mcp` answers `initialize` with
+> protocol version `2025-06-18`, `tools/list` returns the four tools, and
+> `tools/call` on `verify_token` returns a receipt.
+>
+> **What the hosted server can and cannot do.** The hosted server runs on
+> Cloudflare's free tier, where the reachable free RPC endpoints serve about
+> five calls a minute and then refuse for sixty seconds (measured from the
+> Worker's own edge on 2026-12-07). So the hosted server:
+>
+>   - answers `find_fake_liquidity` and `survival_stats` from the published
+>     dataset — the committed CSV the public dashboard is built from;
+>   - answers `verify_token` with a live receipt when the chain can be read,
+>     and with the **published measurement** when it cannot, labelled as
+>     such in `provenance.origin` and `provenance.limitations`;
+>   - answers `liquidity_timeline` with `timelineAvailable: false` and the
+>     reason, because the transaction history cannot be read from this host.
+>
+> The npm package, run from a workstation, has no such limits: it reads the
+> full transaction history and issues the DRAINED verdict with the drain
+> transaction.
 
 ---
 
@@ -120,6 +142,12 @@ LIQPROOF exposes the same receipts over the Model Context Protocol.
 npx -y liqproof mcp
 ```
 
+**Hosted (streamable HTTP):**
+
+```text
+https://liqproof.liqproof.workers.dev/mcp
+```
+
 The server answers four questions about any Solana mint:
 
 - `verify_token` — what the market claimed, what is actually deposited in
@@ -133,6 +161,15 @@ The server answers four questions about any Solana mint:
 Everything is read-only. No gas, no paid APIs, no chain mutation.
 ```
 
+> The hosted server runs on Cloudflare's free tier, where the reachable free
+> RPC endpoints serve about five calls a minute. When the chain cannot be
+> read, `verify_token` answers with the **published measurement** from the
+> committed dataset and says so in `provenance.origin` and
+> `provenance.limitations`; `find_fake_liquidity` and `survival_stats` always
+> answer from that dataset; and `liquidity_timeline` reports
+> `timelineAvailable: false` with the reason. The npm package, run from a
+> workstation, has none of those limits.
+
 ---
 
 ## Publishing checklist
@@ -143,8 +180,8 @@ Everything is read-only. No gas, no paid APIs, no chain mutation.
 3. `package.json` carries the same `mcpName` as `server.json`.
 4. `description` is ≤ 100 characters.
 5. `version` is a concrete SemVer string, not a range and not `latest`.
-6. (Optional, after the Worker is live) The remote URL answers `POST /mcp`
-   with a valid `initialize` response — and only then is `remotes[]` added.
+6. The remote URL answers `POST /mcp` with a valid `initialize` response —
+   verified, and only then is `remotes[]` added. **Done.**
 
 The registry's publishing flow is `mcp-publisher`; it reads `server.json`,
 checks the schema, and either creates the entry or prints the `_meta` block you
@@ -180,9 +217,10 @@ The entry is live.
 | name | `io.github.aihbusiness77-pixel/liqproof` |
 | version | `0.1.2` |
 | status | `active` |
-| transport | `stdio` |
+| transport | `stdio` (npm) + `streamable-http` (hosted Worker) |
 | package | `liqproof@0.1.2` on npm |
-| payment | `x402` v2, Solana, USDC, free tier 25/day |
+| remote | `https://liqproof.liqproof.workers.dev/mcp` |
+| payment | `x402` v2, Solana, USDC, free tier 100/day |
 
 The registry verified the namespace against the GitHub repository and the npm
 package, so the entry is not a self-declared name.

@@ -19,8 +19,9 @@ compatibility_date = "2026-08-04"
 # request.
 #
 # NOTE: `node:sqlite` is NOT supported in Workers and is NOT used by the
-# worker path. `src/store.ts` (node:sqlite) is not reachable from
-# `src/worker.ts`.
+# worker path. `src/store.ts` (node:sqlite) loads the builtin LAZILY, through
+# `createRequire`, and only the local path ever asks for it - the hosted MCP
+# tools answer from the published dataset instead.
 compatibility_flags = ["nodejs_compat"]
 
 # Workers Logs: free, 3 days retention, 200,000 events/day.
@@ -50,7 +51,21 @@ X402_FACILITATOR = "https://dexter.cash/facilitator"
 X402_PRICE_USD = "0.25"
 
 # Free receipts per client per UTC day.
-X402_FREE_TIER = "25"
+#
+# The unit is a RECEIPT, identified by its mint: asking for the same mint
+# again returns the same receipt from the cache and does not consume another
+# unit. See `FreeTier.consume` in `src/x402.ts`.
+#
+# 100, not 25: clients are identified by network address, and a network
+# address is often shared. A hackathon judging panel, a conference hall or
+# a corporate NAT put every visitor behind one address. 100 DISTINCT
+# receipts still has an edge - a commercial abuser has to ask for a hundred
+# different tokens - while a reader who is merely evaluating the product
+# never meets a paywall.
+#
+# This number is published in `server.json` (the MCP Registry manifest) and
+# in the documentation. It must always be the number the server enforces.
+X402_FREE_TIER = "100"
 
 # "solana" or "solana-devnet".
 X402_NETWORK = "solana"
@@ -60,32 +75,105 @@ X402_NETWORK = "solana"
 # a full curve reconstruction is best served from the KV cache.
 X402_MAX_TX = "120"
 
+# This deployment runs on Cloudflare, where two things are impossible:
+#
+#   1. Reading a pool's TRANSACTION HISTORY. Solana's public RPC refuses
+#      Cloudflare's shared egress range (HTTP 403) and the free tiers of the
+#      alternatives do not serve getSignaturesForAddress. Measured from this
+#      Worker's own edge on 2026-12-07.
+#   2. Opening a local SQLite store. There is no writable disk.
+#
+# The flag tells the server to be honest about both instead of pretending:
+# receipts served here measure the pool's CURRENT vault balances and say in
+# `provenance.limitations` that the history was not read, and the two
+# store-backed MCP tools answer from the published dataset - the same
+# committed CSV the public dashboard is built from.
+#
+# The local `liqproof serve` leaves this unset and keeps the full behaviour:
+# it runs on a machine that can read a transaction history.
+LIQPROOF_HOSTED = "true"
+
+# ── COINGECKO_API_KEY (a secret, not a var) ─────────────────────────────────
+#
+# The Worker needs a CoinGecko API key to read the pool data at all.
+#
+# WHY IT IS REQUIRED HERE, THOUGH IT IS OPTIONAL FOR THE CLI
+#
+# The market claim ("this pool advertises $1.75B") comes from GeckoTerminal's
+# onchain dataset. GeckoTerminal's own free host rate-limits by IP, and a
+# Cloudflare Worker egresses from SHARED Cloudflare IP addresses, so the free
+# host answers every request from a Worker with HTTP 429. Measured from the
+# Worker's own edge on 2026-12-07:
+#
+#   api.geckoterminal.com/api/v2/networks/solana/tokens/<mint>/pools
+#     429 without a key
+#     429 WITH the CoinGecko Pro key - the key does not apply to GT's host
+#
+#   pro-api.coingecko.com/api/v3/onchain/networks/solana/tokens/<mint>/pools
+#     200 WITH the CoinGecko Pro key
+#
+# CoinGecko's Pro onchain host serves the SAME GeckoTerminal data with the
+# SAME payload shape - the pool for ENGkoidj came back with
+# reserve_in_usd = 1755811751.2824 from both hosts - so the receipt a judge
+# gets from the Worker describes the same claim as the receipt in the README.
+#
+# The key is a SECRET, so it is never written into this file. Set it with:
+#
+#   npx wrangler secret put COINGECKO_API_KEY --config deploy/wrangler.toml
+#
+# The key is read from the binding through `process.env`, which the Workers
+# runtime populates from vars and secrets when `nodejs_compat` is enabled.
+#
+# The free CoinGecko plan is enough: the onchain endpoints this project uses
+# are available on every paid plan, and the project's own budget is $0.
+
 # ── KV namespaces (free tier) ───────────────────────────────────────────────
 #
-# Both bindings are OPTIONAL. Without them the Worker still works: usage
-# counters live in isolate memory and receipts are cached in the isolate.
+# Both bindings are free and already created:
 #
-# With them:
+#   LIQPROOF_USAGE    3aaa05f7329e4b1ab67c81c1da953e69
+#   LIQPROOF_RECEIPTS 1f8b728c011341f2a5b739c148de86c4
+#
+# They were created with:
+#   npx wrangler kv namespace create LIQPROOF_USAGE
+#   npx wrangler kv namespace create LIQPROOF_RECEIPTS
+#
+# What they are for:
+#
 #   • LIQPROOF_USAGE  — the daily free-tier counters survive isolate
 #                       recycling. Without it, a long-lived isolate can hand
 #                       out a few extra free receipts.
 #   • LIQPROOF_RECEIPTS — built receipts survive isolate recycling, which is
-#                       what keeps the Worker inside the free plan's CPU
-#                       limit: a repeat request is a KV read, not a rebuild.
+#                       what keeps the Worker inside the free plan's limits
+#                       AND what makes a repeat request cheap.
 #
-# Create them once (free):
-#   npx wrangler kv namespace create LIQPROOF_USAGE
-#   npx wrangler kv namespace create LIQPROOF_RECEIPTS
+# WHY THE RECEIPT CACHE MATTERS MORE THAN IT LOOKS
 #
-# Then paste the returned ids below.
+# MEASURED (2026-12-07, from the Worker's own edge): the free Solana RPC
+# endpoints reachable from Cloudflare's shared egress serve about FIVE calls
+# and then answer HTTP 429 with `retry-after: 60` for the next minute. One
+# receipt needs three RPC calls. So a cold isolate can build roughly one
+# receipt before the endpoint closes, and a second request that arrives
+# inside the same minute cannot be built from the chain at all.
+#
+# The cache turns that into a non-event: the first request builds, every
+# later request is a KV read. The KV free tier grants 100,000 reads a day
+# and 1,000 writes a day, which is far more than this service needs.
+#
+# The free tier's limits are 100,000 reads/day, 1,000 writes/day, 1,000
+# stored values and 1,000 deletes/day.
+#
+# If a namespace is deleted by accident, recreate it with the same command
+# and paste the new id here - the ids are visible in the Cloudflare dashboard
+# under Workers & Pages -> KV.
 
-# [[kv_namespaces]]
-# binding = "LIQPROOF_USAGE"
-# id = "<paste the id here>"
+[[kv_namespaces]]
+binding = "LIQPROOF_USAGE"
+id = "3aaa05f7329e4b1ab67c81c1da953e69"
 
-# [[kv_namespaces]]
-# binding = "LIQPROOF_RECEIPTS"
-# id = "<paste the id here>"
+[[kv_namespaces]]
+binding = "LIQPROOF_RECEIPTS"
+id = "1f8b728c011341f2a5b739c148de86c4"
 
 # ── routes (free tier) ──────────────────────────────────────────────────────
 #

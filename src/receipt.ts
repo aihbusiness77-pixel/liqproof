@@ -40,7 +40,7 @@ import { MINT } from './sources.js';
 import { tokenMetadata, type TokenMetadata } from './tokenmeta.js';
 import { loadCanonicalIndex, resolveCanonical, type CanonicalResolution } from './canonical.js';
 import { loadOperatorRegistry, findOperatorLink, type OperatorLink } from './operator.js';
-import { ratio } from './util.js';
+import { ratio, hostedEnvironment } from './util.js';
 
 export type Verdict =
   | 'FAKE_LIQUIDITY'
@@ -105,6 +105,19 @@ export interface OracleSnapshot {
   tokensPerDollar?: number;
   solToTokenRoutable?: boolean;
   tokenToSolRoutable?: boolean;
+}
+
+/** The provenance block: which sources a receipt read, and what it skipped. */
+export interface ReceiptProvenance {
+  /** the external sources this receipt read */
+  consulted: Array<{
+    source: string;
+    role: 'claim' | 'chain' | 'oracle' | 'history';
+    status: 'ok' | 'empty' | 'unavailable';
+    detail?: string;
+  }>;
+  /** what a reader must know before comparing this receipt to another */
+  limitations: string[];
 }
 
 export interface Receipt {
@@ -228,6 +241,21 @@ export interface Receipt {
   };
 
   evidence: Array<{ kind: string; url: string; label: string }>;
+
+  /**
+   * What this receipt consulted, and what it could NOT check.
+   *
+   * A receipt is only as good as its provenance. Two receipts for the same
+   * mint can differ - one built from a workstation with a full transaction
+   * history, one built by the hosted server without one - and a reader has no
+   * way to tell that from the numbers alone. So every receipt states which
+   * external sources were read, whether each one answered, and which checks
+   * were not performed at all.
+   *
+   * It is optional in the type only because the receipts published in `out/`
+   * predate this block; they are historical artifacts and are not rewritten.
+   */
+  provenance?: ReceiptProvenance;
 
   methodology: string[];
   disclaimer: string;
@@ -357,6 +385,41 @@ export interface BuildReceiptOptions {
    */
   focusPoolData?: PoolReport;
   verbose?: boolean;
+  /**
+   * Why the historical liquidity curve is NOT part of this receipt.
+   *
+   * The curve is a different ask from "read the vault balances now": it
+   * needs the pool's whole transaction history. Some hosts cannot serve
+   * that. The hosted Worker is one of them - measured from the Worker's own
+   * edge on 2026-12-07:
+   *
+   *   api.mainnet-beta.solana.com       403  Solana refuses Cloudflare's
+   *                                           shared egress range
+   *   solana-mainnet.gateway.tatum.io   -16401 getSignaturesForAddress is
+   *                                           not available anonymously
+   *   solana-rpc.publicnode.com         200 with an EMPTY array - it does
+   *                                           not serve the method at all
+   *
+   * When the curve is omitted for a reason the caller knows, the receipt
+   * says so in `provenance.limitations` and in `methodology`. A reader must
+   * never have to guess whether an empty timeline means "this pool has no
+   * history" or "the history was not read here".
+   */
+  curveOmissionReason?: string;
+  /**
+   * This build runs where the transaction history cannot be read.
+   *
+   * The hosted Worker is one such place (see `HOSTED_CURVE_REASON`). Two
+   * things change there, both measured from the Worker's own edge on
+   * 2026-12-07:
+   *
+   *   1. The transaction probe is skipped. `getSignaturesForAddress` is
+   *      paid-only on one free endpoint and returns an empty array on the
+   *      other, so the probe spends two RPC calls to learn nothing.
+   *   2. The receipt is built from the pool's CURRENT vault balances only,
+   *      and says so.
+   */
+  hosted?: boolean;
 }
 
 /** Build a receipt for a mint. */
@@ -367,6 +430,10 @@ export async function buildReceipt(
 ): Promise<Receipt> {
   const includeCurve = opts.includeCurve ?? true;
   const maxTransactions = opts.maxTransactions ?? 600;
+  // The hosted environment is detected from the environment, not only from
+  // the caller, so that a receipt built there always behaves the hosted way
+  // even if a caller forgets to pass the flag.
+  const hosted = opts.hosted ?? hostedEnvironment();
 
   // ── 1. what the market claims ────────────────────────────────────────────
   const report = await tokenReport(mint);
@@ -410,13 +477,20 @@ export async function buildReceipt(
       byCoreName: new Map(),
       loadedAt: '',
       counts: {},
+      complete: false,
     });
   }
 
-  // If the canonical index could not be loaded at all we do not know what
-  // the genuine article is — and a tool that cannot tell a real project
-  // from a fake one must not issue accusations.
-  const canonicalIndexAvailable = (canonicalIndex?.entries.length ?? 0) > 0;
+  // If the canonical index could not be loaded at all, or was loaded only
+  // PARTIALLY, we do not know what the genuine article is - and a tool that
+  // cannot tell a real project from a fake one must not issue accusations.
+  //
+  // A PARTIAL index is just as dangerous as no index: with only the
+  // first-party tier loaded, the canonical mint of a real token is simply
+  // missing, so that token looks like an impostor. The gate therefore needs
+  // the WHOLE market's canonical map, not merely a non-empty one.
+  const canonicalIndexAvailable =
+    (canonicalIndex?.entries.length ?? 0) > 0 && canonicalIndex?.complete === true;
   const tokenIsCanonical = canonical.isCanonical;
 
   // Link this mint to the wallet that deployed it and its siblings.
@@ -516,7 +590,13 @@ export async function buildReceipt(
   for (const pool of auditList) {
     const baseMint = pool.baseTokenAddress || mint;
     const quoteMint = pool.quoteTokenAddress || MINT.USDC;
-    const vaults = await readPoolVaults(rpc, pool.address, baseMint, quoteMint);
+    const vaults = await readPoolVaults(rpc, pool.address, baseMint, quoteMint, {
+      // The transaction probe reads the pool's history, which the hosted
+      // Worker cannot do (see `HOSTED_CURVE_REASON`). Paying for two RPC
+      // calls to learn that is pure waste; the raw scan reads the same
+      // vaults from the pool's own account and works everywhere.
+      allowTransactionProbe: !hosted,
+    });
 
     const baseVault = vaults.base;
     const quoteVault = vaults.quote;
@@ -578,8 +658,16 @@ export async function buildReceipt(
     }
 
     if (baseMint === mint) {
-      const mm = await mintMeta(rpc, mint);
-      if (mm) baseDecimals = mm.decimals;
+      // The vault read already fetched this mint's account to get the
+      // token's decimals (they live on the mint, not on the balance). Read
+      // them from there instead of spending another RPC call.
+      const fromVaults = vaults.base?.decimals;
+      if (fromVaults !== undefined && fromVaults > 0) {
+        baseDecimals = fromVaults;
+      } else {
+        const mm = await mintMeta(rpc, mint);
+        if (mm) baseDecimals = mm.decimals;
+      }
     }
 
     snapshots.push({
@@ -1041,6 +1129,90 @@ export async function buildReceipt(
     });
   }
 
+  // ── provenance: what was read, and what was not ───────────────────────────
+  //
+  // A receipt that does not say where its numbers came from asks the reader
+  // to trust it. This block is the opposite: it names every source that was
+  // consulted, says whether it answered, and lists the checks that were not
+  // performed. The one check that can be skipped is the historical curve,
+  // because it needs a transaction history that some hosts cannot read.
+  const limitations: string[] = [];
+
+  if (opts.curveOmissionReason) {
+    limitations.push(opts.curveOmissionReason);
+  } else if (includeCurve && !curve) {
+    limitations.push(
+      'No transaction history was readable for this pool from the RPC endpoints this server could reach, ' +
+        'so this receipt reports the pool\'s CURRENT on-chain vault balances only. An empty timeline here ' +
+        'means "history not read", not "the pool has no history".',
+    );
+  }
+
+  const consulted: ReceiptProvenance['consulted'] = [];
+
+  const claimSourceNames = new Set<string>();
+  for (const v of views) {
+    for (const s of v.sources) claimSourceNames.add(s);
+  }
+  for (const name of claimSourceNames) {
+    consulted.push({
+      source: name,
+      role: 'claim',
+      status: 'ok',
+      detail: 'the advertised liquidity figure this receipt tests',
+    });
+  }
+  if (snapshots.length > 0) {
+    consulted.push({
+      source: 'solana-rpc',
+      role: 'chain',
+      status: 'ok',
+      detail: `${snapshots.length} pool vault set(s) read directly from Solana mainnet`,
+    });
+  }
+  const oracleAnswered =
+    (buyQuote && !buyQuote.error) || (sellQuote && !sellQuote.error) || (solToToken && !solToToken.error);
+  consulted.push({
+    source: 'jupiter',
+    role: 'oracle',
+    status: oracleAnswered ? 'ok' : 'empty',
+    detail: oracleAnswered
+      ? 'live swap quote - the price a real trade would pay'
+      : 'no routable quote for this mint; the execution oracle is unavailable',
+  });
+  if (curve) {
+    consulted.push({
+      source: 'solana-rpc',
+      role: 'history',
+      status: curve.points.length > 0 ? 'ok' : 'empty',
+      detail: `${curve.scanned} transaction(s) scanned (${curve.strategy} strategy)`,
+    });
+  } else {
+    consulted.push({
+      source: 'solana-rpc',
+      role: 'history',
+      status: 'unavailable',
+      detail:
+        opts.curveOmissionReason ??
+        'no transaction history was readable for this pool from the endpoints this server could reach',
+    });
+  }
+
+  // ── methodology: describe what THIS receipt did ──────────────────────────
+  //
+  // The published methodology must match the receipt it ships with. A receipt
+  // without a curve must not claim that a curve was reconstructed.
+  const methodology = [
+    METHODOLOGY[0]!,
+    METHODOLOGY[1]!,
+    curve
+      ? METHODOLOGY[2]!
+      : 'No historical liquidity curve is included in this receipt: the pool\'s transaction history was not read. ' +
+        'The verdict below is decided by the pool\'s CURRENT on-chain vault balances.',
+    METHODOLOGY[3]!,
+    METHODOLOGY[4]!,
+  ];
+
   return {
     version: '1.0',
     generatedAt: new Date().toISOString(),
@@ -1128,7 +1300,8 @@ export async function buildReceipt(
       baseSidePools: baseSidePools.length,
     },
     evidence,
-    methodology: METHODOLOGY,
+    provenance: { consulted, limitations },
+    methodology,
     disclaimer: DISCLAIMER,
   };
 }

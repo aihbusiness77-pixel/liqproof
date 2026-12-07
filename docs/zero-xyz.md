@@ -20,7 +20,7 @@ pricing:
   model: x402
   currency: USDC
   network: solana
-  free_tier: 25 receipts/day
+  free_tier: 100 receipts/day
   tiers:
     - name: receipt
       price: 0.25
@@ -96,7 +96,7 @@ real token behind a name, it refuses to issue an accusation and says
 
 | Tier | Price | What you get |
 |---|---|---|
-| **Free** | **$0.00** | Up to 25 receipts per client per UTC day. No payment, no wallet, no account. |
+| **Free** | **$0.00** | Up to 100 receipts per client per UTC day. No payment, no wallet, no account. |
 | **`receipt`** | **$0.25** | One liquidity receipt for one mint — JSON. |
 | **`receipt+timeline`** | **$2.00** | One receipt plus the full reconstructed liquidity timeline and drain event. |
 | **`batch`** | **$5.00** | Up to 30 mints, receipt each, in one request. |

@@ -4,13 +4,34 @@ Changes that would be valuable but that are **outside the scope of the
 current work**. Each one is written so it can be implemented without a
 follow-up question.
 
+> **Sections 1 and 2 are DONE.** The streamable-HTTP transport and the
+> payment gate on the MCP endpoint were implemented on 2026-12-07 and are
+> live at `https://liqproof.liqproof.workers.dev/mcp`. The specification
+> below is kept as the record of what was specified and why — it is what
+> the implementation was checked against. Sections 3 and 4 are still open.
+
 ---
 
 ## 1. `src/mcp.ts` — a streamable-HTTP transport
 
-**Status:** open. **Blocks:** the MCP Registry entry in
-[`docs/mcp-registry.md`](./mcp-registry.md) (the remote URL currently 404s),
-and the `remotes[].transport = "streamable-http"` claim in `server.json`.
+**Status: DONE (2026-12-07).** Deployed and verified against the live
+Worker: `POST /mcp` answers `initialize` with protocol version `2025-06-18`
+and an `Mcp-Session-Id` header, `tools/list` returns the four tools, and
+`tools/call` on `verify_token` returns a receipt. The registry entry
+`io.github.aihbusiness77-pixel/liqproof` now carries the matching
+`remotes[]` entry.
+
+**What the implementation does differently from this specification:**
+
+- The protocol negotiation echoes the client's `protocolVersion` when the
+  server supports it, and falls back to the server's own otherwise. The
+  supported set is `2025-06-18`, `2025-03-26` and `2024-11-05`, so an old
+  stdio client is not broken.
+- `node:sqlite` never enters the Worker bundle. `src/store.ts` is loaded
+  lazily through `createRequire` and the hosted path never asks for it.
+- The Worker answers `GET /mcp` with `405` and `DELETE /mcp` with `204`,
+  as the specification allows for a server with no server-initiated
+  messages.
 
 ### 1.1 The problem
 
@@ -373,18 +394,18 @@ curl -s -X POST https://liqproof.example.workers.dev/mcp \
 
 ### 1.6 Acceptance criteria
 
-- [ ] `npm run build` passes with zero TypeScript errors.
-- [ ] `node dist/cli.js verify` still passes (no signing paths, no deps).
-- [ ] `node dist/cli.js mcp` still works over stdio, unchanged.
-- [ ] `POST /mcp` with `initialize` returns `200`, `application/json`, and an
+- [x] `npm run build` passes with zero TypeScript errors.
+- [x] `node dist/cli.js verify` still passes (no signing paths, no deps).
+- [x] `node dist/cli.js mcp` still works over stdio, unchanged.
+- [x] `POST /mcp` with `initialize` returns `200`, `application/json`, and an
       `Mcp-Session-Id` header.
-- [ ] `POST /mcp` with a notification returns `202` and an empty body.
-- [ ] `POST /mcp` with `tools/call` returns the tool's text content.
-- [ ] `POST /mcp` with an unknown `Mcp-Session-Id` returns `404`.
-- [ ] `POST /mcp` with a disallowed `Origin` returns `403`.
-- [ ] `GET /mcp` returns `405`.
-- [ ] `DELETE /mcp` returns `204` and the session stops working.
-- [ ] Importing `src/mcp.ts` in a Worker does not pull `node:sqlite` into
+- [x] `POST /mcp` with a notification returns `202` and an empty body.
+- [x] `POST /mcp` with `tools/call` returns the tool's text content.
+- [x] `POST /mcp` with an unknown `Mcp-Session-Id` returns `404`.
+- [x] `POST /mcp` with a disallowed `Origin` returns `403`.
+- [x] `GET /mcp` returns `405`.
+- [x] `DELETE /mcp` returns `204` and the session stops working.
+- [x] Importing `src/mcp.ts` in a Worker does not pull `node:sqlite` into
       the bundle. (Check the bundle with `wrangler deploy --dry-run
       --outdir=dist-worker` and confirm `node:sqlite` is absent.)
 
@@ -423,15 +444,12 @@ only if §1.3 is not applied.
 
 ## 2. `src/worker.ts` — payment on the MCP endpoint
 
-**Status:** open (blocked by §1).
+**Status: DONE (2026-12-07).** The MCP endpoint is metered: the handshake
+(`initialize`, `ping`, `tools/list`) is free, and a `tools/call` gets the
+same treatment as a receipt — the free allowance first, then an x402
+challenge for `$0.25` on Solana.
 
-The MCP endpoint should also be metered: the first N calls per client per
-day are free, the rest require an x402 payment. The machinery already exists
-in `src/x402.ts` (`buildChallenge`, `verifyPayment`, `FreeTier`); it needs
-an `mcp` variant of the route in `src/worker.ts`, plus a price for "one MCP
-tool call" (probably the same $0.25 as a receipt).
-
-No change is needed in `src/x402.ts` for this.
+No change was needed in `src/x402.ts` for this.
 
 ---
 

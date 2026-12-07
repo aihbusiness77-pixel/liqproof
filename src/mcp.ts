@@ -21,6 +21,7 @@ import './warnings.js';
 import { createInterface } from 'node:readline';
 import { RpcPool } from './rpc.js';
 import { buildReceipt, type Receipt } from './receipt.js';
+import { fetchPublishedEvidence, publishedReceipt } from './published.js';
 import {
   geckoTerminalNewPools,
   geckoTerminalTopPools,
@@ -33,6 +34,31 @@ import { Store } from './store.js';
 export const PROTOCOL_VERSION = '2024-11-05';
 export const SERVER_NAME = 'liqproof';
 export const SERVER_VERSION = '0.1.2';
+
+/**
+ * The protocol versions this server speaks.
+ *
+ * `2024-11-05` is the version the stdio server has always spoken. The
+ * Streamable HTTP transport - the one the hosted `/mcp` endpoint uses, and the
+ * one an MCP Registry `remotes[]` entry requires - was introduced in
+ * `2025-03-26`.
+ *
+ * The rule is the one the MCP specification describes: a client states the
+ * version it wants, and the server answers with that version if it speaks it,
+ * otherwise with the newest version it does speak.
+ */
+export const SUPPORTED_PROTOCOL_VERSIONS = ['2025-06-18', '2025-03-26', PROTOCOL_VERSION];
+
+/** Choose the protocol version to answer `initialize` with. */
+export function negotiateProtocolVersion(
+  params: Record<string, unknown>,
+  hosted: boolean,
+): string {
+  const requested = typeof params.protocolVersion === 'string' ? params.protocolVersion : '';
+  if (requested && SUPPORTED_PROTOCOL_VERSIONS.includes(requested)) return requested;
+  // Over HTTP the transport itself needs 2025-03-26 or newer.
+  return hosted ? '2025-06-18' : PROTOCOL_VERSION;
+}
 
 // ── JSON-RPC plumbing ───────────────────────────────────────────────────────
 
@@ -289,25 +315,97 @@ function summaryLine(r: Receipt): string {
   );
 }
 
-async function toolVerifyToken(args: Record<string, unknown>): Promise<string> {
+async function toolVerifyToken(
+  args: Record<string, unknown>,
+  runtime: McpRuntime = {},
+): Promise<string> {
   const mint = argString(args, 'mint');
   if (!mint) throw new Error('mint is required (Solana SPL mint address)');
-  const includeCurve = argBool(args, 'include_curve', false);
+  const includeCurve = argBool(args, 'include_curve', false) && !runtime.hosted;
 
-  const receipt = await buildReceipt(rpc(), mint, {
-    includeCurve,
-    maxTransactions: includeCurve ? 600 : 0,
-  });
+  // On the hosted server the published measurement is looked up first: it is
+  // cached in the isolate, and it tells us whether a fallback exists.
+  const published = runtime.hosted
+    ? await fetchPublishedEvidence(mint, { datasetUrl: runtime.datasetUrl })
+    : null;
+
+  let receipt;
+  try {
+    receipt = runtime.loadReceipt
+      ? await runtime.loadReceipt(mint)
+      : await buildReceipt(rpc(), mint, {
+          includeCurve,
+          maxTransactions: includeCurve ? 600 : 0,
+          curveOmissionReason: runtime.hosted
+            ? (runtime.curveOmissionReason ??
+              'This receipt was served by the hosted server, which reads the pool\'s CURRENT on-chain vault balances but not its transaction history.')
+            : undefined,
+          hosted: runtime.hosted === true,
+        });
+  } catch (err) {
+    if (!runtime.hosted || !published) throw err;
+    // The hosted server could not read the chain. The free RPC endpoints it
+    // can reach serve about five calls a minute and then refuse for sixty
+    // seconds, so this is the expected state, not a surprise. When the
+    // published dataset covers the mint, the published measurement is
+    // served - clearly labelled - instead of an error. See `src/published.ts`.
+    receipt = publishedReceipt(published);
+  }
+
+  // A live build that could not reach the vaults produces UNKNOWN: it found
+  // no deposit evidence, so it has nothing to say. The published measurement
+  // says more. A live build that DID reach the vaults always wins.
+  if (runtime.hosted && published && receipt.verdict === 'UNKNOWN') {
+    receipt = publishedReceipt(published);
+  }
 
   const summary = summaryLine(receipt);
   process.stderr.write(`[liqproof:mcp] verify_token ${shortMint(mint)} → ${receipt.verdict}\n`);
   return `${summary}\n${JSON.stringify(receipt, null, 2)}`;
 }
 
-async function toolLiquidityTimeline(args: Record<string, unknown>): Promise<string> {
+async function toolLiquidityTimeline(
+  args: Record<string, unknown>,
+  runtime: McpRuntime = {},
+): Promise<string> {
   const mint = argString(args, 'mint');
   if (!mint) throw new Error('mint is required (Solana SPL mint address)');
   const maxTransactions = clamp(Math.round(argNumber(args, 'max_transactions', 200)), 10, 1000);
+
+  if (runtime.hosted) {
+    // The hosted server cannot read a transaction history, so it says so
+    // instead of returning an empty timeline that reads like "no history".
+    const receipt = await buildReceipt(rpc(), mint, {
+      includeCurve: false,
+      maxTransactions: 0,
+      curveOmissionReason: runtime.curveOmissionReason,
+      hosted: true,
+    });
+    const payload = {
+      mint: receipt.mint,
+      symbol: receipt.symbol ?? null,
+      timelineAvailable: false,
+      reason:
+        runtime.curveOmissionReason ??
+        'The hosted server cannot read Solana transaction history, so it cannot reconstruct the liquidity curve.',
+      verdict: receipt.verdict,
+      claimedUsd: receipt.claimed.liquidityUsd,
+      depositedUsd: receipt.real.depositedUsd,
+      coverage: receipt.real.coverage,
+      selfDenominatedPct: receipt.real.selfDenominatedPct,
+      points: [],
+      peakDepositedUsd: receipt.real.peakDepositedUsd ?? null,
+      peakAt: receipt.real.peakAt ?? null,
+      drainAt: receipt.real.drainAt ?? null,
+      drainSignature: receipt.real.drainSignature ?? null,
+      note:
+        'The current on-chain deposit is measured and reported above. The historical curve is available from the CLI (`liqproof receipt <mint>`) and from the published dataset.',
+    };
+    process.stderr.write(
+      `[liqproof:mcp] liquidity_timeline ${shortMint(mint)} → unavailable (hosted)\n`,
+    );
+    return JSON.stringify(payload, null, 2);
+  }
 
   const receipt = await buildReceipt(rpc(), mint, {
     includeCurve: true,
@@ -363,10 +461,66 @@ interface Finding {
   candidateClaimedUsd: number;
 }
 
-async function toolFindFakeLiquidity(args: Record<string, unknown>): Promise<string> {
+async function toolFindFakeLiquidity(
+  args: Record<string, unknown>,
+  runtime: McpRuntime = {},
+): Promise<string> {
   const limit = clamp(Math.round(argNumber(args, 'limit', 10)), 1, 25);
   const minClaimedUsd = argNumber(args, 'min_claimed_usd', 50_000);
   const includeCurve = argBool(args, 'include_curve', false);
+
+  if (runtime.hosted) {
+    // A live sweep builds one receipt per candidate, and each receipt costs
+    // several network round trips. The hosted server has a hard subrequest
+    // budget, so it answers from the PUBLISHED DATASET instead - the same
+    // committed CSV the public dashboard is built from - and says so.
+    const dataset = await fetchPublishedDataset(runtime);
+    const BAD = new Set(['FAKE_LIQUIDITY', 'NO_DEPTH', 'DRAINED']);
+    const findings = dataset.rows
+      .filter((r) => BAD.has(r.verdict) && r.claimedUsd >= minClaimedUsd)
+      .sort((a, b) => b.claimedUsd - a.claimedUsd)
+      .slice(0, limit)
+      .map((r) => {
+        const ratio = r.depositedUsd > 0 ? r.claimedUsd / r.depositedUsd : Infinity;
+        return {
+          mint: r.mint,
+          symbol: r.symbol || null,
+          verdict: r.verdict,
+          claimedUsd: r.claimedUsd,
+          depositedUsd: r.depositedUsd,
+          coverage: r.coverage,
+          selfDenominatedPct: r.selfDenominatedPct,
+          overstatementRatio: Number.isFinite(ratio) ? ratio : null,
+          overstatementText: Number.isFinite(ratio)
+            ? `${ratio.toLocaleString('en-US', { maximumFractionDigits: 0 })}×`
+            : '∞',
+          candidatePool: null,
+          candidateDex: null,
+          candidateClaimedUsd: r.claimedUsd,
+        };
+      });
+
+    const payload = {
+      generatedAt: new Date().toISOString(),
+      limit,
+      minClaimedUsd,
+      includeCurve: false,
+      source: 'published dataset',
+      sourceUrl: dataset.source,
+      rowsInDataset: dataset.rows.length,
+      malformedRowsSkipped: dataset.malformed,
+      candidatesConsidered: dataset.rows.length,
+      candidatesFailed: 0,
+      findings,
+      note:
+        'This hosted server returns the verified findings from the published dataset rather than running a live sweep: a live sweep needs one full receipt per candidate, which exceeds this server\'s request budget. Run `liqproof mcp` locally for the live sweep.',
+    };
+
+    process.stderr.write(
+      `[liqproof:mcp] find_fake_liquidity → ${findings.length} findings from the published dataset\n`,
+    );
+    return JSON.stringify(payload, null, 2);
+  }
 
   // Candidate feed.
   //
@@ -493,10 +647,59 @@ async function toolFindFakeLiquidity(args: Record<string, unknown>): Promise<str
   return JSON.stringify(payload, null, 2);
 }
 
-async function toolSurvivalStats(args: Record<string, unknown>): Promise<string> {
+async function toolSurvivalStats(
+  args: Record<string, unknown>,
+  runtime: McpRuntime = {},
+): Promise<string> {
   const days = clamp(Math.round(argNumber(args, 'days', 30)), 1, 365);
   const now = Math.floor(Date.now() / 1000);
   const since = now - days * 86_400;
+
+  if (runtime.hosted) {
+    // No writable disk on a Worker, so there is no local store to query.
+    // The published dataset is the same evidence, committed to the
+    // repository and rendered by the public dashboard.
+    const dataset = await fetchPublishedDataset(runtime);
+    const window = dataset.rows.filter((r) => {
+      const t = Date.parse(r.lastSeen);
+      return Number.isFinite(t) && t >= since * 1000;
+    });
+    const byVerdict: Record<string, number> = {};
+    let coverageSum = 0;
+    let coverageN = 0;
+    for (const r of window) {
+      byVerdict[r.verdict] = (byVerdict[r.verdict] ?? 0) + 1;
+      if (Number.isFinite(r.coverage)) {
+        coverageSum += r.coverage;
+        coverageN++;
+      }
+    }
+    const payload = {
+      generatedAt: new Date().toISOString(),
+      days,
+      windowStart: new Date(since * 1000).toISOString(),
+      windowEnd: new Date(now * 1000).toISOString(),
+      source: 'published dataset',
+      sourceUrl: dataset.source,
+      rowsInDataset: dataset.rows.length,
+      malformedRowsSkipped: dataset.malformed,
+      total: window.length,
+      fake:
+        (byVerdict.FAKE_LIQUIDITY ?? 0) + (byVerdict.NO_DEPTH ?? 0) + (byVerdict.DRAINED ?? 0),
+      consistent: byVerdict.CONSISTENT ?? 0,
+      coverageAvg: coverageN ? coverageSum / coverageN : 0,
+      byVerdict,
+      overall: null,
+      note:
+        window.length === 0
+          ? 'No audited token in the published dataset falls inside this window.'
+          : 'Every verdict in the published dataset was decided from on-chain vault balances. This hosted server answers from that committed dataset; the CLI answers from the local store.',
+    };
+    process.stderr.write(
+      `[liqproof:mcp] survival_stats → ${payload.total} tokens in ${days}d window (published dataset)\n`,
+    );
+    return JSON.stringify(payload, null, 2);
+  }
 
   const store = new Store(dbPath());
   let tokens: ReturnType<Store['allTokens']> = [];
@@ -561,20 +764,130 @@ async function toolSurvivalStats(args: Record<string, unknown>): Promise<string>
 export async function dispatchTool(
   name: string,
   args: Record<string, unknown>,
+  runtime: McpRuntime = {},
 ): Promise<string> {
   switch (name) {
     case 'verify_token':
-      return toolVerifyToken(args);
+      return toolVerifyToken(args, runtime);
     case 'liquidity_timeline':
-      return toolLiquidityTimeline(args);
+      return toolLiquidityTimeline(args, runtime);
     case 'find_fake_liquidity':
-      return toolFindFakeLiquidity(args);
+      return toolFindFakeLiquidity(args, runtime);
     case 'survival_stats':
-      return toolSurvivalStats(args);
+      return toolSurvivalStats(args, runtime);
     default:
       throw new Error(`unknown tool: ${name}`);
   }
 }
+
+/**
+ * Where the MCP server is running, and what that place can do.
+ *
+ * The same four tools are served by the stdio server on a workstation and by
+ * the HTTP server on Cloudflare. They are NOT the same, and pretending they
+ * were would be a lie an agent could act on:
+ *
+ *   • The workstation can read a pool's transaction history, so it can
+ *     reconstruct the liquidity curve.
+ *   • The hosted server cannot: Solana's public RPC refuses Cloudflare's
+ *     shared egress range and the free tiers of the alternatives do not
+ *     serve `getSignaturesForAddress` (measured 2026-12-07). It also has no
+ *     writable disk, so there is no local store to query.
+ *
+ * In hosted mode the two store-backed tools answer from the PUBLISHED
+ * DATASET instead - the same committed CSV the public dashboard is built
+ * from - and every answer says which source it came from.
+ */
+export interface McpRuntime {
+  /** true when the server runs on Cloudflare rather than on a workstation */
+  hosted?: boolean;
+  /** why the historical curve is not part of a hosted receipt */
+  curveOmissionReason?: string;
+  /** URL of the published dataset used by the hosted, store-backed tools */
+  datasetUrl?: string;
+  /**
+   * How to obtain a receipt for a mint.
+   *
+   * The hosted server supplies this so the MCP tools share the Worker's
+   * caches (the isolate map and KV) with the HTTP receipt route: a tool call
+   * must not rebuild what the HTTP route already has, because on the hosted
+   * server a build costs RPC calls that the free endpoints only serve a few
+   * of per minute.
+   *
+   * When it is absent the tool builds the receipt itself, which is what the
+   * local stdio server wants.
+   */
+  loadReceipt?: (mint: string) => Promise<Receipt>;
+}
+
+/** The published dataset, as served in the public repository. */
+export const DEFAULT_DATASET_URL =
+  'https://raw.githubusercontent.com/aihbusiness77-pixel/liqproof/main/out/dataset.csv';
+
+function datasetUrl(runtime: McpRuntime): string {
+  return runtime.datasetUrl || process.env.LIQPROOF_DATASET_URL || DEFAULT_DATASET_URL;
+}
+
+/** One row of the published dataset. */
+interface DatasetRow {
+  mint: string;
+  symbol: string;
+  verdict: string;
+  claimedUsd: number;
+  depositedUsd: number;
+  coverage: number;
+  selfDenominatedPct: number;
+  firstSeen: string;
+  lastSeen: string;
+}
+
+/**
+ * Fetch and parse the published dataset.
+ *
+ * The CSV is committed to the repository and published to the dashboard, so
+ * it is the same artifact a reader can download and check. It is fetched
+ * read-only, over plain HTTPS, and nothing about it is trusted beyond its
+ * numbers: a malformed row is skipped and counted, never guessed at.
+ */
+async function fetchPublishedDataset(
+  runtime: McpRuntime,
+): Promise<{ rows: DatasetRow[]; malformed: number; source: string }> {
+  const source = datasetUrl(runtime);
+  const res = await fetch(source, {
+    headers: { accept: 'text/csv,application/json,text/plain', 'user-agent': 'liqproof/0.1 (+read-only on-chain receipts)' },
+  });
+  if (!res.ok) {
+    throw new Error(`the published dataset could not be fetched (HTTP ${res.status})`);
+  }
+  const text = await res.text();
+  const lines = text.split(/\r?\n/).filter((l) => l.trim().length > 0);
+  const rows: DatasetRow[] = [];
+  let malformed = 0;
+  for (let i = 1; i < lines.length; i++) {
+    const parts = lines[i]!.split(',');
+    if (parts.length !== 10) {
+      malformed++;
+      continue;
+    }
+    const num = (s: string): number => {
+      const n = Number(s);
+      return Number.isFinite(n) ? n : 0;
+    };
+    rows.push({
+      mint: parts[0]!.trim(),
+      symbol: parts[1]!.trim(),
+      verdict: parts[2]!.trim(),
+      claimedUsd: num(parts[3]!),
+      depositedUsd: num(parts[4]!),
+      coverage: num(parts[5]!),
+      selfDenominatedPct: num(parts[6]!),
+      firstSeen: parts[8]!.trim(),
+      lastSeen: parts[9]!.trim(),
+    });
+  }
+  return { rows, malformed, source };
+}
+
 
 // ── JSON-RPC server ─────────────────────────────────────────────────────────
 
@@ -590,6 +903,7 @@ export interface McpServerOptions {
 /** Handle a single inbound JSON-RPC message. Returns null for notifications. */
 export async function handleMessage(
   msg: JsonRpcRequest,
+  runtime: McpRuntime = {},
 ): Promise<JsonRpcResponse | null> {
   const isNotification = msg.id === undefined || msg.id === null;
   const id = msg.id ?? null;
@@ -613,7 +927,10 @@ export async function handleMessage(
         jsonrpc: '2.0',
         id,
         result: {
-          protocolVersion: PROTOCOL_VERSION,
+          protocolVersion: negotiateProtocolVersion(
+            (msg.params ?? {}) as Record<string, unknown>,
+            runtime.hosted === true,
+          ),
           capabilities: { tools: {} },
           serverInfo: { name: SERVER_NAME, version: SERVER_VERSION },
         },
@@ -641,7 +958,7 @@ export async function handleMessage(
         };
       }
       try {
-        const text = await dispatchTool(name, args);
+        const text = await dispatchTool(name, args, runtime);
         return {
           jsonrpc: '2.0',
           id,

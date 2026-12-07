@@ -764,7 +764,10 @@ async function cmdServe(): Promise<void> {
     // belongs to, and then expiry takes care of it on its own.
     // NOTE: `DiskCache` takes its TTL in MILLISECONDS (same convention as
     // `src/sources.ts` and `src/canonical.ts`).
-    USAGE_STORE: new DiskUsageStore(new DiskCache<number>(2 * 24 * 60 * 60_000)),
+    // The value is a STRING: one counter carries the count AND the list of
+    // receipts it covers, so the allowance is counted per receipt rather
+    // than per request. See `FreeTier.consume` in `src/x402.ts`.
+    USAGE_STORE: new DiskUsageStore(new DiskCache<string>(2 * 24 * 60 * 60_000)),
   };
 
   if (!Number.isFinite(port) || port < 1 || port > 65535) {

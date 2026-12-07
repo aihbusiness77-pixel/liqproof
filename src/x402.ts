@@ -125,8 +125,26 @@ export const CDP_FACILITATOR = 'https://api.cdp.coinbase.com/platform/v2/x402';
 /** Default price of one receipt, in US dollars. */
 export const DEFAULT_PRICE_USD = 0.25;
 
-/** Default number of free receipts per day, per client. */
-export const DEFAULT_FREE_TIER = 25;
+/**
+ * Default number of free receipts per day, per client.
+ *
+ * A RECEIPT, not a request: asking for the same mint again returns the same
+ * receipt and does not consume another unit of the allowance. See
+ * `FreeTier.consume`.
+ *
+ * Why 100 and not 25: clients are identified by their network address, and
+ * a network address is often shared. A hackathon judging panel, a
+ * conference hall or a corporate NAT put every visitor behind one address,
+ * and 25 requests is nothing for a panel that clicks through several
+ * submissions. At 100 DISTINCT receipts the allowance still has an edge -
+ * a commercial abuser has to ask for a hundred different tokens - while a
+ * reader who is merely evaluating the product never meets a paywall.
+ *
+ * The number is published in `server.json` (the MCP Registry manifest) and
+ * in the documentation. It must always be the number the server enforces:
+ * a manifest that promises more than the server delivers is a lie.
+ */
+export const DEFAULT_FREE_TIER = 100;
 
 // ── types ────────────────────────────────────────────────────────────────────
 
@@ -226,12 +244,18 @@ export interface VerifyOptions {
 export interface FreeTierState {
   /** May the request proceed without payment? */
   allowed: boolean;
-  /** Receipts already served to this client today (including this one). */
+  /** Distinct receipts already served to this client today (including this one). */
   used: number;
   /** Daily allowance. */
   limit: number;
   /** UTC day the counter belongs to, `YYYY-MM-DD`. */
   day: string;
+  /** What the request was about: a mint address, or a tool call. */
+  resource: string | null;
+  /** Did this request consume a unit of the allowance? */
+  charged: boolean;
+  /** Was this exact resource already covered today? */
+  repeat: boolean;
 }
 
 /**
@@ -240,16 +264,20 @@ export interface FreeTierState {
  * `DiskCache` (see `src/util.ts`) satisfies the synchronous half of this
  * interface; Cloudflare KV satisfies the asynchronous half. We keep the
  * interface deliberately small so both fit.
+ *
+ * The value is a STRING rather than a number, because one counter now has to
+ * carry two facts: how many receipts were served, and WHICH receipts they
+ * were. See `encodeAllowance`.
  */
 export interface UsageStore {
-  get(key: string): Promise<number | undefined>;
-  set(key: string, value: number): Promise<void>;
+  get(key: string): Promise<string | undefined>;
+  set(key: string, value: string): Promise<void>;
 }
 
-/** The synchronous shape of the project's `DiskCache<number>`. */
+/** The synchronous shape of the project's `DiskCache<string>`. */
 export interface DiskCacheLike {
-  get(key: string): number | undefined;
-  set(key: string, value: number): void;
+  get(key: string): string | undefined;
+  set(key: string, value: string): void;
 }
 
 /** The asynchronous shape of a Cloudflare KV namespace binding. */
@@ -317,6 +345,73 @@ export function utcDay(now: number = Date.now()): string {
 /** Key used for a client's daily free-tier counter. */
 export function freeTierKey(clientKey: string, day: string): string {
   return `x402:free:${day}:${clientKey}`;
+}
+
+/**
+ * The stored shape of a daily allowance counter.
+ *
+ * ONE value per client per day, holding the count AND the list of receipts
+ * already covered. Two facts, one key, one write.
+ *
+ * WHY THE LIST MATTERS
+ *
+ * The allowance is counted per RECEIPT, not per request. Asking for the
+ * same mint again returns the same receipt from the cache - the reader gets
+ * the same evidence either way - so charging them for it a second time
+ * would be dishonest. It would also let one client exhaust the allowance of
+ * everyone behind the same network address, because a shared address is
+ * counted as one client.
+ */
+export interface AllowanceRecord {
+  /** How many distinct receipts were served today. */
+  used: number;
+  /** The resources already covered today. */
+  resources: string[];
+}
+
+/** Version of the counter format. Bump it when the shape changes. */
+const ALLOWANCE_VERSION = 1;
+
+/** Encode a counter for storage. */
+export function encodeAllowance(used: number, resources: string[]): string {
+  return JSON.stringify({ v: ALLOWANCE_VERSION, n: used, r: resources });
+}
+
+/**
+ * Read a stored counter.
+ *
+ * A value written by an older version of this server was a bare number. It
+ * is read as a count with no resources attached: the count is still true,
+ * and the receipts it covered are simply not remembered, so those receipts
+ * are charged once more. A value that cannot be parsed at all is treated as
+ * "nothing served today" rather than as an error - a corrupt counter must
+ * never take the server down, and an empty counter is the safe direction to
+ * fail in.
+ */
+export function decodeAllowance(raw: string | undefined | null): AllowanceRecord {
+  if (raw === undefined || raw === null) return { used: 0, resources: [] };
+  const trimmed = raw.trim();
+  if (trimmed === '') return { used: 0, resources: [] };
+
+  // The legacy format: a bare number.
+  const legacy = Number(trimmed);
+  if (Number.isFinite(legacy)) {
+    return { used: Math.max(0, Math.floor(legacy)), resources: [] };
+  }
+
+  try {
+    const parsed = JSON.parse(trimmed) as { v?: unknown; n?: unknown; r?: unknown };
+    const used =
+      typeof parsed.n === 'number' && Number.isFinite(parsed.n)
+        ? Math.max(0, Math.floor(parsed.n))
+        : 0;
+    const resources = Array.isArray(parsed.r)
+      ? parsed.r.filter((r): r is string => typeof r === 'string')
+      : [];
+    return { used, resources };
+  } catch {
+    return { used: 0, resources: [] };
+  }
 }
 
 /** Normalise a network string, defaulting to mainnet Solana. */
@@ -548,13 +643,13 @@ function firstString(obj: Record<string, unknown>, keys: string[]): string | nul
  * to survive isolate recycling.
  */
 export class MemoryUsageStore implements UsageStore {
-  private readonly map = new Map<string, number>();
+  private readonly map = new Map<string, string>();
 
-  async get(key: string): Promise<number | undefined> {
+  async get(key: string): Promise<string | undefined> {
     return this.map.get(key);
   }
 
-  async set(key: string, value: number): Promise<void> {
+  async set(key: string, value: string): Promise<void> {
     this.map.set(key, value);
   }
 }
@@ -572,11 +667,11 @@ export class MemoryUsageStore implements UsageStore {
 export class DiskUsageStore implements UsageStore {
   constructor(private readonly cache: DiskCacheLike) {}
 
-  async get(key: string): Promise<number | undefined> {
+  async get(key: string): Promise<string | undefined> {
     return this.cache.get(key);
   }
 
-  async set(key: string, value: number): Promise<void> {
+  async set(key: string, value: string): Promise<void> {
     this.cache.set(key, value);
   }
 }
@@ -584,21 +679,40 @@ export class DiskUsageStore implements UsageStore {
 /**
  * Cloudflare KV-backed daily counters.
  *
- * KV is free at our scale (we write a handful of integers per day) and it
+ * KV is free at our scale (we write a handful of counters per day) and it
  * survives isolate recycling, which is what a public Worker needs.
+ *
+ * BOTH OPERATIONS ARE FAIL-OPEN, and that is deliberate:
+ *
+ *   • A failed READ is treated as "no counter". The reader is served.
+ *   • A failed WRITE is swallowed. The counter drifts by one, which makes
+ *     the allowance slightly MORE generous, never less.
+ *
+ * The reason is the free tier's own limits: Cloudflare allows 1,000 writes
+ * a day and one write per second to the same key, and when either limit is
+ * reached the operation fails with an error. Refusing a reader's request
+ * because our own bookkeeping hit a quota would be the wrong trade - an
+ * inexact counter is a much smaller problem than a server that answers
+ * "500" to someone who just wants a receipt.
  */
 export class KvUsageStore implements UsageStore {
   constructor(private readonly kv: KvLike) {}
 
-  async get(key: string): Promise<number | undefined> {
-    const raw = await this.kv.get(key);
-    if (raw === null || raw === undefined) return undefined;
-    const n = Number(raw);
-    return Number.isFinite(n) ? n : undefined;
+  async get(key: string): Promise<string | undefined> {
+    try {
+      const raw = await this.kv.get(key);
+      return raw === null || raw === undefined ? undefined : raw;
+    } catch {
+      return undefined;
+    }
   }
 
-  async set(key: string, value: number): Promise<void> {
-    await this.kv.put(key, String(value), { expirationTtl: KV_USAGE_TTL_SECONDS });
+  async set(key: string, value: string): Promise<void> {
+    try {
+      await this.kv.put(key, value, { expirationTtl: KV_USAGE_TTL_SECONDS });
+    } catch {
+      // See the class comment: an inexact counter beats a failed request.
+    }
   }
 }
 
@@ -609,6 +723,23 @@ export class KvUsageStore implements UsageStore {
  * client is still under the limit, write `used + 1`. Two concurrent requests
  * from the same client could both read `used = 24` and both write `25`; the
  * cost of that race is one free receipt, which is not worth a lock.
+ *
+ * THE UNIT IS A RECEIPT, NOT A REQUEST
+ *
+ * `resource` identifies what the request is about - a mint address for the
+ * receipt route, a tool call for the MCP route. A request for a resource
+ * that was already covered today is served WITHOUT consuming another unit:
+ *
+ *   • it returns the same evidence the client already has, so charging for
+ *     it again would be dishonest;
+ *   • clients are identified by network address, and a network address is
+ *     often shared. Counting requests instead of receipts lets one reader
+ *     exhaust the allowance of everyone behind the same address.
+ *
+ * A failure to STORE the counter is not a failure of the request: the
+ * receipt is served and the allowance is allowed to drift by one. The
+ * alternative - refusing a reader because our own bookkeeping failed -
+ * would be worse than an inexact counter.
  */
 export class FreeTier {
   constructor(
@@ -617,24 +748,70 @@ export class FreeTier {
     private readonly now: () => number = () => Date.now(),
   ) {}
 
-  /** How many free receipts this client may still take today. */
-  async consume(clientKey: string): Promise<FreeTierState> {
+  /**
+   * Take one receipt out of the client's daily allowance.
+   *
+   * Returns the state of the allowance, including whether this request was
+   * charged and whether it was a repeat of a receipt already covered today.
+   */
+  async consume(clientKey: string, resource?: string | null): Promise<FreeTierState> {
     const day = utcDay(this.now());
     const key = freeTierKey(clientKey, day);
-    const used = (await this.store.get(key)) ?? 0;
-    if (used >= this.limit) {
-      return { allowed: false, used, limit: this.limit, day };
+    const record = decodeAllowance(await this.read(key));
+
+    // Already covered today: the same receipt, the same evidence, no charge.
+    if (resource && record.resources.includes(resource)) {
+      return {
+        allowed: true,
+        used: record.used,
+        limit: this.limit,
+        day,
+        resource,
+        charged: false,
+        repeat: true,
+      };
     }
-    const next = used + 1;
-    await this.store.set(key, next);
-    return { allowed: true, used: next, limit: this.limit, day };
+
+    if (record.used >= this.limit) {
+      return {
+        allowed: false,
+        used: record.used,
+        limit: this.limit,
+        day,
+        resource: resource ?? null,
+        charged: false,
+        repeat: false,
+      };
+    }
+
+    const resources = resource ? [...record.resources, resource] : record.resources;
+    const used = record.used + 1;
+    await this.write(key, encodeAllowance(used, resources));
+
+    return {
+      allowed: true,
+      used,
+      limit: this.limit,
+      day,
+      resource: resource ?? null,
+      charged: true,
+      repeat: false,
+    };
   }
 
   /** Read the counter without consuming it. */
   async peek(clientKey: string): Promise<FreeTierState> {
     const day = utcDay(this.now());
-    const used = (await this.store.get(freeTierKey(clientKey, day))) ?? 0;
-    return { allowed: used < this.limit, used, limit: this.limit, day };
+    const record = decodeAllowance(await this.read(freeTierKey(clientKey, day)));
+    return {
+      allowed: record.used < this.limit,
+      used: record.used,
+      limit: this.limit,
+      day,
+      resource: null,
+      charged: false,
+      repeat: false,
+    };
   }
 
   /**
@@ -643,12 +820,38 @@ export class FreeTier {
    * Used when the receipt could not actually be produced — a rate-limited RPC,
    * an aggregator outage. A client must not lose one of their free receipts
    * because OUR infrastructure was briefly unavailable.
+   *
+   * Only a receipt that was actually CHARGED is handed back. A repeat
+   * request was never charged, so refunding it would remove a receipt the
+   * client had already been given.
    */
-  async refund(clientKey: string): Promise<void> {
+  async refund(clientKey: string, state: FreeTierState): Promise<void> {
+    if (!state.charged || !state.resource) return;
     const day = utcDay(this.now());
     const key = freeTierKey(clientKey, day);
-    const used = (await this.store.get(key)) ?? 0;
-    if (used > 0) await this.store.set(key, used - 1);
+    const record = decodeAllowance(await this.read(key));
+    if (!record.resources.includes(state.resource)) return;
+    const resources = record.resources.filter((r) => r !== state.resource);
+    const used = Math.max(0, record.used - 1);
+    await this.write(key, encodeAllowance(used, resources));
+  }
+
+  /** Read a counter, treating any failure as "no counter". */
+  private async read(key: string): Promise<string | undefined> {
+    try {
+      return await this.store.get(key);
+    } catch {
+      return undefined;
+    }
+  }
+
+  /** Write a counter, treating any failure as "the counter drifted". */
+  private async write(key: string, value: string): Promise<void> {
+    try {
+      await this.store.set(key, value);
+    } catch {
+      // See the class comment: an inexact counter beats a failed request.
+    }
   }
 }
 

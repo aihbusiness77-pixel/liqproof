@@ -20,6 +20,12 @@
       }
     }
   ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://liqproof.liqproof.workers.dev/mcp"
+    }
+  ],
   "_meta": {
     "io.modelcontextprotocol.registry/publisher-provided": {
       "payment": {
@@ -27,7 +33,7 @@
         "version": 2,
         "network": "solana",
         "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
-        "freeTierPerDay": 25
+        "freeTierPerDay": 100
       }
     }
   }

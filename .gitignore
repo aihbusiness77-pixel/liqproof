@@ -58,6 +58,12 @@ Thumbs.db
 .vscode/
 .idea/
 
+# -- wrangler's local state ----------------------------------------------------
+# `wrangler kv key put` without `--remote` writes to a local KV store under
+# deploy/.wrangler/. It is a development artefact and is never committed.
+# (The REMOTE namespaces are the ones the Worker actually uses.)
+.wrangler/
+
 # -- kept, explicitly -----------------------------------------------------------
 # src/            the engine
 # out/            the receipts, the dataset and the dashboard (GitHub Pages)

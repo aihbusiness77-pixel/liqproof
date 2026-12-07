@@ -30,11 +30,54 @@
  * self-corrects from response headers, with automatic rotation.
  */
 
-import { fetchJson, HttpError } from './util.js';
+import { fetchJson, HttpError, hostedEnvironment } from './util.js';
 
+/**
+ * The free public Solana endpoints, in the order they are tried.
+ *
+ * `api.mainnet-beta.solana.com` is the canonical one, and it works from a
+ * normal machine. It does NOT work from a Cloudflare Worker: the endpoint
+ * answers HTTP 403 with "Your IP or provider is blocked from this endpoint",
+ * because a Worker egresses from shared Cloudflare IP addresses and Solana
+ * blocks that range. Measured from the Worker's own edge on 2026-12-07:
+ *
+ *   api.mainnet-beta.solana.com             403  blocked for Cloudflare IPs
+ *   solana-mainnet.gateway.tatum.io         200  works
+ *   solana-rpc.publicnode.com               200  works
+ *   rpc.ankr.com/solana                     403  needs a key
+ *   solana.api.onfinality.io/public         429  needs a key
+ *   endpoints.omniatech.io/...              521  origin down
+ *   solana.drpc.org                         400  paid plan
+ *
+ * So the Worker needs at least two working endpoints, and the pool has to
+ * treat a 403 as "this endpoint refuses us" rather than as a permanent
+ * failure - otherwise every call that lands on the first endpoint is simply
+ * lost.
+ *
+ * Tatum is kept first among the fallbacks because it was measured working
+ * from the Worker, and publicnode second because it was measured working
+ * too. Two independent providers means one of them going down does not take
+ * the receipt with it.
+ */
 export const DEFAULT_ENDPOINTS = [
   'https://api.mainnet-beta.solana.com',
   'https://solana-mainnet.gateway.tatum.io',
+  'https://solana-rpc.publicnode.com',
+];
+
+/**
+ * The endpoints that actually answer from a Cloudflare Worker's egress.
+ *
+ * `api.mainnet-beta.solana.com` is left out on purpose: it refuses every
+ * request from Cloudflare's shared IP range with HTTP 403, so including it
+ * costs one wasted round trip per method AND starts a 60-second block on the
+ * pool. Two working endpoints are enough: Tatum first (it was measured
+ * serving every method a receipt needs except the two paid ones), publicnode
+ * second.
+ */
+export const HOSTED_ENDPOINTS = [
+  'https://solana-mainnet.gateway.tatum.io',
+  'https://solana-rpc.publicnode.com',
 ];
 
 /** Fallback limits (calls per 10s window) used until the server tells us. */
@@ -62,6 +105,28 @@ export interface RpcPoolOptions {
   windowMs?: number;
   maxRetries?: number;
   timeoutMs?: number;
+  /**
+   * how long an endpoint is benched after it answers 429
+   */
+  blockMs?: number;
+  /**
+   * How long a call may wait for a rate-limited endpoint.
+   *
+   * Defaults to 1.5 s in the hosted environment and 60 s on a workstation.
+   */
+  maxWaitMs?: number;
+  /**
+   * How long the circuit stays open after every endpoint closed at once.
+   *
+   * Defaults to 5 s in the hosted environment and 0 on a workstation.
+   */
+  circuitMs?: number;
+  /**
+   * Stick to the first endpoint that answers instead of round-robining.
+   *
+   * Defaults to true in the hosted environment. See `pickEndpoint`.
+   */
+  sticky?: boolean;
   verbose?: boolean;
   onEvent?: (event: RpcEvent) => void;
 }
@@ -97,6 +162,9 @@ export class RpcPool {
   private readonly windowMs: number;
   private readonly maxRetries: number;
   private readonly timeoutMs: number;
+  private readonly blockMs: number;
+  private readonly maxWaitMs: number;
+  private readonly sticky: boolean;
   private readonly verbose: boolean;
   private readonly onEvent?: (event: RpcEvent) => void;
   private readonly buckets = new Map<string, Bucket>();
@@ -107,11 +175,42 @@ export class RpcPool {
   readonly stats = { requests: 0, calls: 0, rpc429: 0, httpErrors: 0, retries: 0 };
 
   constructor(opts: RpcPoolOptions = {}) {
-    this.endpoints = opts.endpoints?.length ? opts.endpoints : DEFAULT_ENDPOINTS;
+    // In the hosted environment the free endpoints behave differently enough
+    // that the default settings are wrong: one of them refuses Cloudflare
+    // outright, and the others answer slowly enough that a patient retry
+    // ladder would blow the request deadline. So the hosted pool uses the
+    // endpoints that work there, fewer retries, a shorter HTTP timeout and a
+    // shorter bench after a 429.
+    const hosted = hostedEnvironment();
+    this.endpoints = opts.endpoints?.length
+      ? opts.endpoints
+      : hosted
+        ? HOSTED_ENDPOINTS
+        : DEFAULT_ENDPOINTS;
     this.batchSize = opts.batchSize ?? 20;
     this.windowMs = opts.windowMs ?? 10_000;
-    this.maxRetries = opts.maxRetries ?? 5;
-    this.timeoutMs = opts.timeoutMs ?? 25_000;
+    this.maxRetries = opts.maxRetries ?? (hosted ? 3 : 5);
+    this.timeoutMs = opts.timeoutMs ?? (hosted ? 8_000 : 25_000);
+    this.blockMs = opts.blockMs ?? (hosted ? 2_000 : this.windowMs);
+    // How long a call may wait for a rate-limited endpoint before the pool
+    // gives up and reports the refusal instead.
+    //
+    // MEASURED (2026-12-07, from the Worker's own edge): the free endpoint
+    // answers HTTP 429 with `retry-after: 60` and keeps refusing for the
+    // whole minute. A hosted receipt has a 25-second deadline, so waiting a
+    // minute for the window to open guarantees the request times out. The
+    // hosted pool therefore gives up quickly and says WHY, and the caller
+    // can serve a cached or published answer instead.
+    this.maxWaitMs = opts.maxWaitMs ?? (hosted ? 1_500 : 60_000);
+    // How long the pool keeps the circuit open after every endpoint closed
+    // at once. Long enough to cover the rest of one receipt build, short
+    // enough that the next request still finds the endpoints fresh.
+    this.circuitMs = opts.circuitMs ?? (hosted ? 5_000 : 0);
+    // Sticking to one working endpoint is right where the free tiers are
+    // unevenly fast (measured: one endpoint answers in 50 ms, the other
+    // takes 3 s when it is rate limited) and wrong where three independent
+    // providers should share the load.
+    this.sticky = opts.sticky ?? hosted;
     this.verbose = opts.verbose ?? false;
     this.onEvent = opts.onEvent;
   }
@@ -145,8 +244,15 @@ export class RpcPool {
     while (b.stamps.length && now - b.stamps[0]! >= this.windowMs) b.stamps.shift();
   }
 
-  /** Wait until `n` calls of `method` fit in the endpoint's budget. */
-  private async acquire(endpoint: string, method: string, n: number): Promise<void> {
+  /**
+   * Wait until `n` calls of `method` fit in the endpoint's budget.
+   *
+   * Returns false when the wait would be too long to be worth it, which is
+   * the normal answer in the hosted environment: the free endpoints answer
+   * HTTP 429 with `retry-after: 60`, and a request that waits a minute for
+   * the window to open has already missed the deadline it was serving.
+   */
+  private async acquire(endpoint: string, method: string, n: number): Promise<boolean> {
     const b = this.bucket(endpoint, method);
     for (;;) {
       const now = Date.now();
@@ -154,6 +260,7 @@ export class RpcPool {
       const blocked = Math.max(b.blockedUntil, this.endpointBlocked.get(endpoint) ?? 0);
       if (blocked > now) {
         const waitMs = blocked - now + 25;
+        if (waitMs > this.maxWaitMs) return false;
         this.onEvent?.({ kind: 'throttle', method, endpoint, waitMs });
         await sleep(waitMs);
         continue;
@@ -162,13 +269,38 @@ export class RpcPool {
       this.prune(b);
       if (b.stamps.length + n <= b.limit) {
         for (let i = 0; i < n; i++) b.stamps.push(now);
-        return;
+        return true;
       }
 
       const waitMs = this.windowMs - (now - b.stamps[0]!) + 30;
+      if (waitMs > this.maxWaitMs) return false;
       this.onEvent?.({ kind: 'throttle', method, endpoint, waitMs });
       await sleep(Math.max(40, waitMs));
     }
+  }
+
+  /**
+   * The circuit breaker.
+   *
+   * When every endpoint is closed at once, the pool opens the circuit for a
+   * moment and every later call fails immediately instead of waiting out
+   * the same window again.
+   *
+   * MEASURED (2026-12-07, from the Worker's own edge): a hosted receipt
+   * needs three RPC calls. With the endpoints closed, each call used to
+   * wait out the maximum wait before giving up, so the build spent four
+   * seconds discovering what the first call had already proved. With the
+   * circuit open, the first call pays the wait and the other two are
+   * answered immediately.
+   */
+  private circuitOpenUntil = 0;
+
+  /** How long the circuit stays open after every endpoint closed at once. */
+  private readonly circuitMs: number;
+
+  private circuitOpen(reason: string): void {
+    this.circuitOpenUntil = Date.now() + this.circuitMs;
+    this.onEvent?.({ kind: 'error', method: 'pool', error: reason });
   }
 
   private block(endpoint: string, method: string, ms: number): void {
@@ -187,6 +319,26 @@ export class RpcPool {
    *
    * We also remember which endpoints have REFUSED a method (e.g. Tatum
    * requires a paid plan for getSignaturesForAddress) and skip them.
+   *
+   * MEASURED (2026-12-07, from the Worker's own edge): round-robin across
+   * the two reachable endpoints is actively harmful. The two are not
+   * equally fast:
+   *
+   *   solana-mainnet.gateway.tatum.io   ~50 ms per call, then HTTP 429
+   *                                      after about eight sequential calls
+   *   solana-rpc.publicnode.com         ~30 ms when it works, but a
+   *                                      rate-limited answer (-32005)
+   *                                      arrives after about THREE
+   *                                      SECONDS
+   *
+   * Alternating between them therefore turned a four-call receipt into a
+   * 43-second one: every other call waited three seconds on publicnode and
+   * then rotated back to Tatum, which had by then exhausted its burst.
+   *
+   * So the hosted pool STICKS to the first endpoint that answers and only
+   * moves on when that endpoint actually refuses (401/403/429). The
+   * workstation pool keeps the round-robin, where spreading the load across
+   * three independent providers is the right thing to do.
    */
   private pickEndpoint(method: string): string {
     const now = Date.now();
@@ -205,13 +357,28 @@ export class RpcPool {
       return supporting[0] ?? this.endpoints[0]!;
     }
 
+    if (this.stickyEndpoint) {
+      // Stay on the endpoint that is already working.
+      const current = candidates.find((ep) => ep === this.stickyEndpoint);
+      if (current) return current;
+      this.stickyEndpoint = undefined;
+    }
+
     // Round-robin among the usable candidates so load is spread, but always
     // return a deterministic answer for the duration of one call chain.
     const idx = this.cursor % candidates.length;
     this.cursor++;
-    return candidates[idx]!;
+    const chosen = candidates[idx]!;
+    if (this.sticky) this.stickyEndpoint = chosen;
+    return chosen;
   }
   private cursor = 0;
+  /**
+   * The endpoint this pool has settled on.
+   *
+   * Set on the first successful call and kept until that endpoint refuses.
+   */
+  private stickyEndpoint?: string;
   private unsupported = new Map<string, boolean>();
 
   /** Remember that an endpoint refuses a method (paid plan, etc.). */
@@ -234,7 +401,17 @@ export class RpcPool {
     const text = await res.text();
     if (!res.ok) {
       this.stats.httpErrors++;
-      throw new HttpError(res.status, text.slice(0, 400), endpoint);
+      // The server tells us when to come back. MEASURED (2026-12-07, from
+      // the Worker's own edge): the free Tatum endpoint answers HTTP 429
+      // with `retry-after: 60` once its burst of about five calls is used
+      // up, and keeps answering 429 for the whole minute after that.
+      const retryAfter = Number(res.headers.get('retry-after') ?? 0);
+      throw new HttpError(
+        res.status,
+        text.slice(0, 400),
+        endpoint,
+        Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter * 1000 : 0,
+      );
     }
     let parsed: any;
     try {
@@ -263,6 +440,18 @@ export class RpcPool {
       const chunk = chunks[ci]!;
       const base = ci * this.batchSize;
 
+      // The circuit is open: every endpoint was closed a moment ago, and
+      // nothing has changed since. Say so immediately.
+      if (Date.now() < this.circuitOpenUntil) {
+        const msg =
+          `every RPC endpoint is rate-limited right now (the free tiers answer HTTP 429 ` +
+          `with retry-after: 60); ${chunk[0]!.method} was not attempted`;
+        for (let i = 0; i < chunk.length; i++) {
+          results[base + i] = { error: msg, retriable: true };
+        }
+        continue;
+      }
+
       // Group the chunk by method so we can reserve budget per method and
       // report headers correctly. A chunk may contain mixed methods.
       const byMethod = new Map<string, number[]>();
@@ -278,8 +467,29 @@ export class RpcPool {
       let endpoint = this.pickEndpoint(primaryMethod);
 
       // Reserve budget for every call in the chunk before sending.
+      //
+      // If no endpoint has budget right now, the chunk is failed HERE rather
+      // than queued behind a rate limit: in the hosted environment the wait
+      // would be longer than the request's own deadline.
+      let reserved = true;
       for (const [method, idxs] of byMethod) {
-        await this.acquire(endpoint, method, idxs.length);
+        if (!(await this.acquire(endpoint, method, idxs.length))) {
+          reserved = false;
+          break;
+        }
+      }
+      if (!reserved) {
+        const msg =
+          `every RPC endpoint is rate-limited right now (the free tiers answer HTTP 429 ` +
+          `with retry-after: 60); ${chunk[0]!.method} was not attempted`;
+        this.onEvent?.({ kind: 'error', method: primaryMethod, error: msg });
+        for (let i = 0; i < chunk.length; i++) {
+          results[base + i] = { error: msg, retriable: true };
+        }
+        // Every endpoint is closed: open the circuit so the rest of this
+        // build fails immediately instead of waiting the same window again.
+        this.circuitOpen(msg);
+        continue;
       }
 
       const payload = chunk.map((call) => ({
@@ -335,9 +545,14 @@ export class RpcPool {
             for (const [method] of byMethod) this.markUnsupported(endpoint, method);
             attempt++;
             endpoint = this.pickEndpoint(primaryMethod);
+            let ok = true;
             for (const [method, idxs] of byMethod) {
-              await this.acquire(endpoint, method, idxs.length);
+              if (!(await this.acquire(endpoint, method, idxs.length))) {
+                ok = false;
+                break;
+              }
             }
+            if (!ok) break;
             await sleep(200);
             continue;
           }
@@ -346,14 +561,32 @@ export class RpcPool {
             this.stats.rpc429++;
             this.onEvent?.({ kind: 'rpc429', method: primary, endpoint });
             // The server is stricter than our model: back off the whole method.
-            this.block(endpoint, primary, this.windowMs);
+            this.block(endpoint, primary, this.blockMs);
             attempt++;
-            await sleep(300 * attempt);
-            // Re-reserve budget on the SAME endpoint (the previous reservation
-            // was consumed by the rejected attempt).
+            // Rotate to a DIFFERENT endpoint instead of sleeping here.
+            //
+            // MEASURED (2026-12-07, from the Worker's own edge): the old
+            // behaviour - sleep 300 * attempt ms, then re-reserve on the
+            // SAME endpoint - spent 43 seconds on a receipt that needs four
+            // calls. Every retry re-hit an endpoint that had already said
+            // "no", and the exponential sleep grew with each attempt.
+            //
+            // A 429 is not "try again in a moment", it is "this endpoint is
+            // done for now": the other provider is the answer. So the
+            // endpoint is benched and the call is re-sent elsewhere, with
+            // only a token pause to let the rotation settle.
+            await sleep(this.sticky ? 50 : 300 * attempt);
+            endpoint = this.pickEndpoint(primaryMethod);
+            // Re-reserve budget (the previous reservation was consumed by the
+            // rejected attempt).
+            let ok = true;
             for (const [method, idxs] of byMethod) {
-              await this.acquire(endpoint, method, idxs.length);
+              if (!(await this.acquire(endpoint, method, idxs.length))) {
+                ok = false;
+                break;
+              }
             }
+            if (!ok) break;
             continue;
           }
 
@@ -369,7 +602,18 @@ export class RpcPool {
           const isHttp = err instanceof HttpError;
           const status = isHttp ? (err as HttpError).status : 0;
           const retryable = status === 429 || status >= 500 || status === 0;
-          if (!retryable) {
+          // 401 and 403 are not transient. They mean "this endpoint refuses
+          // us" - a blocked Cloudflare egress range, a missing key, a paid
+          // plan. Retrying the same endpoint cannot help, and treating it as
+          // a terminal failure loses the call entirely.
+          //
+          // Measured from the Worker edge: api.mainnet-beta.solana.com
+          // answers 403 for every request from Cloudflare's shared IPs.
+          // Before this was handled, every RPC call that landed on that
+          // endpoint was dropped on the floor instead of being retried
+          // against an endpoint that would answer.
+          const refused = status === 401 || status === 403;
+          if (!retryable && !refused) {
             const msg = (err as Error).message;
             this.onEvent?.({ kind: 'error', method: primaryMethod, error: msg });
             for (let i = 0; i < chunk.length; i++) {
@@ -378,14 +622,50 @@ export class RpcPool {
             settled = true;
           } else {
             this.stats.retries++;
-            this.endpointBlocked.set(endpoint, Date.now() + 1500 * attempt);
-            this.onEvent?.({ kind: 'rotate', endpoint, reason: `HTTP ${status}` });
-            await sleep(400 * 2 ** attempt + Math.floor(Math.random() * 300));
+            // A refusal is about the endpoint, not about this method, so it
+            // blocks the endpoint for every method - and for long enough
+            // that the next calls do not land on it either.
+            //
+            // The server's own `retry-after` wins. MEASURED (2026-12-07, from
+            // the Worker's own edge): the free endpoint answers HTTP 429 with
+            // `retry-after: 60` and keeps refusing for the whole minute, so
+            // a 1.5-second bench just means the next call walks straight
+            // back into the same wall.
+            const serverWindow = isHttp ? (err as HttpError).retryAfterMs : 0;
+            const blockMs = refused
+              ? 60_000
+              : serverWindow > 0
+                ? serverWindow
+                : 1500 * attempt;
+            this.endpointBlocked.set(endpoint, Date.now() + blockMs);
+            this.onEvent?.({
+              kind: 'rotate',
+              endpoint,
+              reason: `HTTP ${status}`,
+            });
+            // Rotate quickly. The endpoint is already benched above, so the
+            // sleep only exists to avoid an instant re-hit; it must not grow
+            // with the attempt count.
+            //
+            // MEASURED (2026-12-07, from the Worker's own edge): the old
+            // backoff - 400 * 2**attempt ms plus jitter - was the single
+            // biggest cost in a hosted receipt build. A receipt that needs
+            // four RPC calls spent 43 seconds and 22 requests (13 of them
+            // 429s) because of it. The receipt is built from the chain, not
+            // from the backoff schedule.
+            await sleep(this.sticky ? 50 : 400 + Math.floor(Math.random() * 300));
             attempt++;
+            // The endpoint that just failed is no longer the sticky one.
+            if (this.stickyEndpoint === endpoint) this.stickyEndpoint = undefined;
             endpoint = this.pickEndpoint(primaryMethod);
+            let ok = true;
             for (const [method, idxs] of byMethod) {
-              await this.acquire(endpoint, method, idxs.length);
+              if (!(await this.acquire(endpoint, method, idxs.length))) {
+                ok = false;
+                break;
+              }
             }
+            if (!ok) break;
           }
         }
       }
@@ -395,7 +675,7 @@ export class RpcPool {
       if (!settled) {
         const msg = `exhausted ${this.maxRetries} retries for ${chunk[0]!.method}`;
         for (let i = 0; i < chunk.length; i++) {
-          if (results[base + i] === undefined) results[base + i] = { error: msg };
+          if (results[base + i] === undefined) results[base + i] = { error: msg, retriable: true };
         }
       }
     }

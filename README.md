@@ -484,6 +484,38 @@ Register it with any MCP client:
 }
 ```
 
+### Hosted over HTTP
+
+The same four tools are also served over streamable HTTP, from the free
+Cloudflare Worker:
+
+```
+https://liqproof.liqproof.workers.dev/mcp
+```
+
+The hosted server has limits the workstation does not, and it states them
+rather than hiding them. The free RPC endpoints reachable from Cloudflare
+serve about **five calls a minute** and then refuse for sixty seconds
+(measured from the Worker's own edge on 2026-12-07). So:
+
+| | hosted server | npm CLI |
+|---|---|---|
+| `verify_token` | a live receipt when the chain can be read; otherwise the **published measurement**, labelled in `provenance.origin` and `provenance.limitations` | always a live receipt |
+| `liquidity_timeline` | `timelineAvailable: false` with the reason — the transaction history cannot be read from this host | the full curve and the drain transaction |
+| `find_fake_liquidity` | answers from the committed dataset | mines the live discovery feeds |
+| `survival_stats` | answers from the committed dataset | the local store |
+
+The handshake (`initialize`, `ping`, `tools/list`) is free; a `tools/call` is
+metered like a receipt — free allowance first, then an x402 challenge.
+
+The allowance is **100 receipts per client per UTC day**, and the unit is a
+*receipt*, not a request: asking for the same mint again returns the same
+receipt from the cache and does not consume another unit. Clients are
+identified by network address, and a network address is often shared, so
+counting receipts rather than requests is what stops one reader from
+exhausting the allowance of everyone behind the same address. The full
+policy is in [`docs/x402-pricing.md`](docs/x402-pricing.md).
+
 ### In the MCP Registry
 
 The server is published in the official MCP Registry, so a client can discover
@@ -494,8 +526,9 @@ it by name instead of by a path someone has to copy:
 | name | `io.github.aihbusiness77-pixel/liqproof` |
 | version | `0.1.2` |
 | status | `active` |
-| transport | `stdio` |
-| payment | `x402` v2 on Solana, USDC, free tier 25 calls/day |
+| transport | `stdio` (npm) + `streamable-http` (hosted Worker) |
+| remote | `https://liqproof.liqproof.workers.dev/mcp` |
+| payment | `x402` v2 on Solana, USDC, free tier 100 receipts/day |
 
 ```
 https://registry.modelcontextprotocol.io/v0.1/servers?search=liqproof

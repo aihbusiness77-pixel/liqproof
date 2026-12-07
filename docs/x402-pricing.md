@@ -9,20 +9,47 @@ No accounts, no subscriptions, no card, no API keys.
 
 | Tier | Price | What you get |
 |---|---|---|
-| **Free** | **$0.00** | Up to **25 receipts per client per UTC day**. No payment header, no wallet, no friction. |
+| **Free** | **$0.00** | Up to **100 receipts per client per UTC day**. No payment header, no wallet, no friction. |
 | **`receipt`** | **$0.25** | One liquidity receipt for one mint — JSON. |
 | **`receipt+timeline`** | **$2.00** | One receipt **plus** the full reconstructed liquidity timeline (the on-chain curve, the drain event, the drain transaction). |
 | **`batch`** | **$5.00** | Up to **30 mints**, receipt each, in one request. |
 | **`dataset-snapshot`** | **$25.00** | A CSV snapshot of the whole audited dataset (one row per token: claim, deposit, coverage, self-denominated share, price impact, first/last seen). |
 
-### Why the free tier is 25
+### Why the free tier is 100, and what a "receipt" means there
 
-A paid tool nobody can evaluate is a dead tool. Twenty-five receipts a day is
+A paid tool nobody can evaluate is a dead tool. A hundred receipts a day is
 enough for a prospective buyer to test the product on the tokens they care
-about, and small enough that a scraper cannot extract the whole market for
-free. The counter is per client, per UTC day, and it survives restarts: the
-local server keeps it in the project's own on-disk cache, the Worker keeps it
-in a Cloudflare KV binding.
+about, and still small enough that a scraper cannot extract the whole market
+for free.
+
+The unit is a **RECEIPT**, not a request, and that distinction is the whole
+design of the counter:
+
+- A receipt is identified by its **mint**. Asking for the same mint again
+  returns the same receipt from the cache — the reader gets the same
+  evidence either way — so it does not consume another unit of the
+  allowance. The response says so in the `x-liqproof-free-tier-repeat`
+  header.
+- Clients are identified by their **network address**, and a network address
+  is often shared. A hackathon judging panel, a conference hall or a
+  corporate NAT put every visitor behind one address. Counting *requests*
+  would let one reader exhaust the allowance of everyone behind the same
+  address; counting *receipts* does not.
+
+The counter is per client, per UTC day, and it survives restarts: the local
+server keeps it in the project's own on-disk cache, the Worker keeps it in a
+Cloudflare KV binding.
+
+**The counter fails open.** If the counter cannot be read, or cannot be
+written — Cloudflare's free tier allows 1,000 KV writes a day and one write
+per second to the same key, and either limit fails the operation — the
+allowance degrades to being slightly more generous. It never fails the
+reader's request. An inexact counter is a much smaller problem than a server
+that answers "500" to someone who just wants a receipt.
+
+The number is published in `server.json` (the MCP Registry manifest) and in
+this document, and it is always the number the server enforces. A manifest
+that promises more than the server delivers is a lie.
 
 ### Why `receipt+timeline` costs eight times more than `receipt`
 
@@ -77,9 +104,10 @@ If you think a receipt is worth less than a quarter, take the free tier.
 ```
 client ──GET /receipt/<mint>──▶ server
                                  │
-                                 ├─ under the free allowance?  → 200, receipt, no payment
-                                 ├─ PAYMENT-SIGNATURE present? → facilitator /verify ─▶ 200 or 402
-                                 └─ otherwise                  → 402 + x402 challenge
+                                 ├─ this mint already served today? → 200, same receipt, no charge
+                                 ├─ under the free allowance?      → 200, receipt, no payment
+                                 ├─ PAYMENT-SIGNATURE present?     → facilitator /verify ─▶ 200 or 402
+                                 └─ otherwise                      → 402 + x402 challenge
 ```
 
 **The server never calls `/settle`.** It only calls the facilitator's
@@ -100,7 +128,7 @@ paths and fails the build if it finds one.
 | `PAY_TO` | `--payto` | *(none)* | Solana address that receives USDC. Without it, paid access answers `503` and the free tier still works. |
 | `X402_FACILITATOR` | `--facilitator` | `https://dexter.cash/facilitator`, then `https://x402.dexter.cash`, then `https://x402.org/facilitator` | Facilitator base URL(s), tried in order. All free, all keyless. |
 | `X402_PRICE_USD` | `--price` | `0.25` | Price of one receipt, in US dollars. |
-| `X402_FREE_TIER` | `--free-tier` | `25` | Free receipts per client per UTC day. |
+| `X402_FREE_TIER` | `--free-tier` | `100` | Free receipts per client per UTC day. The unit is a **receipt**, not a request: asking for the same mint again returns the same receipt from the cache and does not consume another unit. |
 | `X402_NETWORK` | `--network` | `solana` | `solana` or `solana-devnet`. |
 | `X402_API_KEY` | — | *(none)* | Optional facilitator API key (Coinbase CDP). Free tier, but not free of an account. |
 | `X402_MAX_TX` | `--max-tx` | `120` | How many transactions the liquidity curve may scan. |

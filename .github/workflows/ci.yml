@@ -90,6 +90,24 @@ jobs:
           NO_COLOR: '1'
         run: node scripts/test-keccak.mjs
 
+      # The daily allowance is policy, not plumbing: it is counted per
+      # RECEIPT (asking for the same mint again must not consume another
+      # unit) and it must fail OPEN (a broken counter must never fail the
+      # reader's request). Both properties are pinned here, offline.
+      - name: Free-tier accounting test
+        env:
+          NO_COLOR: '1'
+        run: node scripts/test-freetier.mjs
+
+      # Mojibake is invisible in a diff, survives a copy-paste, and makes a
+      # project look machine-generated. The scanner writes its own patterns
+      # as escape sequences so it never flags itself, and it has been
+      # mutation-proven: a file with real mojibake in it fails this step.
+      - name: Encoding scan (no mojibake)
+        env:
+          NO_COLOR: '1'
+        run: node scripts/mojibake-scan.mjs
+
       # The receiving addresses must stay verifiable. This is a read-only
       # check of a public address — it reads chain state and signs nothing.
       - name: Wallet checker (Solana + Base)

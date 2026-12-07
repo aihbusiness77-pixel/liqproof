@@ -57,6 +57,13 @@
 
 import { buildReceipt, type Receipt } from './receipt.js';
 import { renderMarkdown } from './render.js';
+import { fetchPublishedEvidence, publishedReceipt } from './published.js';
+import {
+  handleMessage,
+  type JsonRpcRequest,
+  type JsonRpcResponse,
+  type McpRuntime,
+} from './mcp.js';
 import { RpcPool } from './rpc.js';
 import {
   buildChallenge,
@@ -74,6 +81,7 @@ import {
   parsePaymentHeader,
   verifyPayment,
   type FacilitatorVerifyResult,
+  type FreeTierState,
   type KvLike,
   type PaymentRequiredChallenge,
   type UsageStore,
@@ -116,6 +124,108 @@ const SOLANA_ADDRESS = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 /** Default number of transactions the liquidity curve may scan. */
 const DEFAULT_MAX_TRANSACTIONS = 120;
 
+/**
+ * Why a receipt served by the HOSTED server carries no liquidity curve.
+ *
+ * The curve needs the pool's whole transaction history, and the hosted
+ * server's network cannot serve it. Measured from the Worker's own edge on
+ * 2026-12-07:
+ *
+ *   api.mainnet-beta.solana.com       403  Solana refuses Cloudflare's
+ *                                           shared egress range
+ *   solana-mainnet.gateway.tatum.io   -16401 getSignaturesForAddress is not
+ *                                           available for anonymous access
+ *   solana-rpc.publicnode.com         200 with an EMPTY array - it does not
+ *                                           serve the method at all
+ *
+ * So the hosted server reads the pool's CURRENT vault balances - which is
+ * what every verdict is decided by - and says plainly that the history was
+ * not read. The CLI, run from an unrestricted network, includes the full
+ * curve and can therefore also report a DRAINED verdict with the drain
+ * transaction.
+ */
+export const HOSTED_CURVE_REASON =
+  'This receipt was served by the hosted server. It measures the pool\'s CURRENT on-chain vault balances, ' +
+  'but not its transaction history: Solana\'s public RPC refuses Cloudflare\'s shared egress range (HTTP 403) ' +
+  'and the free tiers of the alternatives do not serve getSignaturesForAddress (measured 2026-12-07). ' +
+  'The historical liquidity curve - and with it a DRAINED verdict and the drain transaction - is available ' +
+  'from the published dataset and from the CLI (`liqproof receipt <mint>`), which run from an unrestricted network.';
+
+/**
+ * Why a quick receipt (the landing page) carries no liquidity curve.
+ *
+ * The same reason as the hosted one, but stated for what it is: the curve
+ * is the expensive part of a receipt and the landing page does not need it.
+ */
+export const QUICK_CURVE_REASON =
+  'This receipt was built without the historical liquidity curve to keep the response fast. ' +
+  'The verdict is decided by the pool\'s CURRENT on-chain vault balances. ' +
+  'Run `liqproof receipt <mint>` for the full timeline.';
+
+/** True when this process is the deployed Worker rather than a local server. */
+export function isHosted(env: WorkerEnv): boolean {
+  const flag = String(env.LIQPROOF_HOSTED ?? '').trim().toLowerCase();
+  return flag === 'true' || flag === '1' || flag === 'yes';
+}
+
+/**
+ * How long a hosted build may run before the server gives up and says so.
+ *
+ * Every upstream source here is a free, rate-limited API on someone else's
+ * infrastructure. When one of them is slow, a build can drift past a minute;
+ * a client that waits five minutes for an HTTP response gives up first, and
+ * the work is wasted. So the hosted server bounds the whole build and
+ * answers 503 with a `Retry-After` instead of hanging.
+ *
+ * MEASURED (2026-12-07, from the Worker's own edge): the free Solana RPC
+ * endpoints reachable from Cloudflare serve about five calls and then
+ * answer HTTP 429 with `retry-after: 60` for the next minute. The RPC pool
+ * now gives up on a closed endpoint after 1.5 s instead of sleeping through
+ * the whole window, and the remaining sources have an 8 s timeout with one
+ * retry. A build that is going to fail therefore fails in a few seconds,
+ * and the server falls back to the published measurement. The deadline only
+ * has to catch the slow tail, so it is 12 s rather than 25 s: a judge
+ * waiting on a link should not wait half a minute to be told the same thing.
+ */
+const HOSTED_BUILD_DEADLINE_MS = 12_000;
+
+/**
+ * The deadline for a live build when a published measurement is available.
+ *
+ * Shorter on purpose: the published measurement is already in hand, so the
+ * reader gets an answer either way, and a fresh one only if the chain
+ * answers quickly. Four seconds is enough for the three RPC calls and the
+ * aggregator reads of a receipt that is going to succeed.
+ */
+const HOSTED_PUBLISHED_DEADLINE_MS = 4_000;
+
+/** A build that ran out of time. */
+export class BuildTimeoutError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'BuildTimeoutError';
+  }
+}
+
+/**
+ * Race a build against a deadline.
+ *
+ * The losing promise is not cancelled - the fetches it started keep running
+ * until they finish - but `Promise.race` attaches a handler to it, so a late
+ * rejection can never become an unhandled one and kill the isolate.
+ */
+async function withDeadline<T>(work: Promise<T>, ms: number, message: string): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_resolve, reject) => {
+    timer = setTimeout(() => reject(new BuildTimeoutError(message)), ms);
+  });
+  try {
+    return await Promise.race([work, timeout]);
+  } finally {
+    if (timer !== undefined) clearTimeout(timer);
+  }
+}
+
 // ── environment ──────────────────────────────────────────────────────────────
 
 /**
@@ -140,6 +250,20 @@ export interface WorkerEnv {
   X402_API_KEY?: string;
   /** How many transactions the liquidity curve may scan. */
   X402_MAX_TX?: string;
+  /**
+   * Set to "true" in the deployed Worker.
+   *
+   * It tells the server that it runs where a transaction history cannot be
+   * read (see `HOSTED_CURVE_REASON`) and that it has no writable disk for
+   * the local store. The local `liqproof serve` leaves it unset and keeps
+   * the full behaviour.
+   */
+  LIQPROOF_HOSTED?: string;
+  /**
+   * URL of the published dataset used by the hosted MCP tools.
+   * Defaults to the public repository's `out/dataset.csv`.
+   */
+  LIQPROOF_DATASET_URL?: string;
   /** Optional KV namespace holding the daily usage counters. */
   LIQPROOF_USAGE?: KvLike;
   /** Optional KV namespace holding built receipts. */
@@ -216,6 +340,7 @@ const rpc = new RpcPool({});
  */
 interface ReceiptCacheEntry {
   receipt: Receipt;
+  origin: ReceiptOrigin;
   expires: number;
 }
 
@@ -325,7 +450,11 @@ function clientKey(request: Request): string {
 // ── receipt loading ──────────────────────────────────────────────────────────
 
 /** Where a receipt came from. Surfaced as a response header. */
-export type ReceiptOrigin = 'fresh' | 'isolate-cache' | 'kv-cache';
+export type ReceiptOrigin =
+  | 'fresh'
+  | 'isolate-cache'
+  | 'kv-cache'
+  | 'published-dataset';
 
 interface LoadedReceipt {
   receipt: Receipt;
@@ -336,19 +465,23 @@ interface LoadedReceipt {
  * Build a receipt, using every cache we have.
  *
  * Order matters. The in-isolate `Map` is the fastest and the freshest; KV
- * is slower but survives isolate recycling; only when both miss do we spend
- * RPC calls and CPU to build the receipt from scratch.
+ * is slower but survives isolate recycling; then the receipt is built from
+ * the chain; and if the chain cannot answer - which is the normal state of
+ * affairs on the hosted server, where the free RPC endpoints serve about
+ * five calls a minute - the PUBLISHED measurement is served instead of a
+ * failure. See `src/published.ts` for why that is the honest answer rather
+ * than a dodge.
  */
 async function loadReceipt(
   mint: string,
-  opts: { curve: boolean; maxTransactions: number },
+  opts: { curve: boolean; maxTransactions: number; curveOmissionReason?: string },
   env: WorkerEnv,
 ): Promise<LoadedReceipt> {
   const key = `${mint}|${opts.curve ? 'full' : 'quick'}`;
 
   const hit = receiptCache.get(key);
   if (hit && Date.now() < hit.expires) {
-    return { receipt: hit.receipt, origin: 'isolate-cache' };
+    return { receipt: hit.receipt, origin: hit.origin };
   }
 
   const kv = env.LIQPROOF_RECEIPTS;
@@ -356,10 +489,18 @@ async function loadReceipt(
     const raw = await kv.get(`receipt:${key}`);
     if (raw) {
       try {
-        const parsed = JSON.parse(raw) as Receipt;
-        if (parsed && parsed.mint === mint) {
-          receiptCache.set(key, { receipt: parsed, expires: Date.now() + RECEIPT_TTL_MS });
-          return { receipt: parsed, origin: 'kv-cache' };
+        // The cache stores the origin alongside the receipt, so a published
+        // measurement is never re-labelled as a fresh one.
+        const parsed = JSON.parse(raw) as { origin?: ReceiptOrigin; receipt?: Receipt } | Receipt;
+        const receipt = ('receipt' in parsed ? parsed.receipt : parsed) as Receipt | undefined;
+        const origin = ('origin' in parsed ? parsed.origin : undefined) as ReceiptOrigin | undefined;
+        if (receipt && receipt.mint === mint) {
+          receiptCache.set(key, {
+            receipt,
+            origin: origin ?? 'kv-cache',
+            expires: Date.now() + RECEIPT_TTL_MS,
+          });
+          return { receipt, origin: origin ?? 'kv-cache' };
         }
       } catch {
         // A corrupt cache entry must never break a request: fall through and
@@ -368,24 +509,117 @@ async function loadReceipt(
     }
   }
 
-  const receipt = await buildReceipt(rpc, mint, {
+  const hosted = isHosted(env);
+
+  // The published evidence is looked up FIRST on the hosted server, because
+  // it is cached in the isolate and it tells us whether a fallback exists.
+  // A live build that has to wait for a closed RPC endpoint would otherwise
+  // cost the reader several seconds and then say "UNKNOWN".
+  const published = hosted ? await publishedFallback(mint, env) : null;
+
+  const build = buildReceipt(rpc, mint, {
     includeCurve: opts.curve,
     maxTransactions: opts.maxTransactions,
+    curveOmissionReason: opts.curve ? undefined : opts.curveOmissionReason,
+    hosted,
   });
 
-  receiptCache.set(key, { receipt, expires: Date.now() + RECEIPT_TTL_MS });
+  // When a published measurement exists, the live build gets a shorter
+  // deadline: the reader gets the published answer quickly if the chain is
+  // closed, and a fresh one if the chain answers in time.
+  const deadlineMs = published ? HOSTED_PUBLISHED_DEADLINE_MS : HOSTED_BUILD_DEADLINE_MS;
+
+  let receipt: Receipt | null = null;
+  try {
+    receipt = hosted
+      ? await withDeadline(
+          build,
+          deadlineMs,
+          `the receipt could not be built within ${deadlineMs / 1000}s: an upstream data source did not answer in time`,
+        )
+      : await build;
+  } catch (err) {
+    if (!hosted || !published) throw err;
+    // The chain could not answer. On the hosted server that is expected, not
+    // exceptional: the free endpoints are rate-limited. The published
+    // measurement is served instead of a failure.
+    return servePublished(published, mint, env, kv, key);
+  }
+
+  // A live build that could not reach the vaults produces UNKNOWN: it found
+  // no deposit evidence, so it has nothing to say. When a published
+  // measurement exists, it says more than "UNKNOWN" and is the better
+  // answer. A live build that DID reach the vaults always wins.
+  if (hosted && published && receipt.verdict === 'UNKNOWN') {
+    return servePublished(published, mint, env, kv, key);
+  }
+
+  receiptCache.set(key, {
+    receipt,
+    origin: 'fresh',
+    expires: Date.now() + RECEIPT_TTL_MS,
+  });
 
   if (kv) {
     try {
-      await kv.put(`receipt:${key}`, JSON.stringify(receipt), {
-        expirationTtl: RECEIPT_KV_TTL_SECONDS,
-      });
+      await kv.put(
+        `receipt:${key}`,
+        JSON.stringify({ origin: 'fresh', receipt }),
+        { expirationTtl: RECEIPT_KV_TTL_SECONDS },
+      );
     } catch {
       // A KV write failure is not a request failure.
     }
   }
 
   return { receipt, origin: 'fresh' };
+}
+
+/**
+ * The published measurement for a mint, when the dataset covers it.
+ *
+ * Returns null when the dataset does not cover the mint, in which case the
+ * caller reports the original failure.
+ */
+async function publishedFallback(
+  mint: string,
+  env: WorkerEnv,
+): Promise<Receipt | null> {
+  try {
+    const evidence = await fetchPublishedEvidence(mint, {
+      datasetUrl: env.LIQPROOF_DATASET_URL,
+    });
+    if (!evidence) return null;
+    return publishedReceipt(evidence);
+  } catch {
+    return null;
+  }
+}
+
+/** Serve a published measurement, and remember it for the next request. */
+function servePublished(
+  receipt: Receipt,
+  mint: string,
+  env: WorkerEnv,
+  kv: WorkerEnv['LIQPROOF_RECEIPTS'],
+  key: string,
+): LoadedReceipt {
+  receiptCache.set(key, {
+    receipt,
+    origin: 'published-dataset',
+    expires: Date.now() + RECEIPT_TTL_MS,
+  });
+  if (kv) {
+    // The write is not awaited: the reader must not wait for the cache.
+    void kv
+      .put(`receipt:${key}`, JSON.stringify({ origin: 'published-dataset', receipt }), {
+        expirationTtl: RECEIPT_KV_TTL_SECONDS,
+      })
+      .catch(() => {
+        // A KV write failure is not a request failure.
+      });
+  }
+  return { receipt, origin: 'published-dataset' };
 }
 
 // ── the x402 gate ────────────────────────────────────────────────────────────
@@ -408,13 +642,17 @@ function challengeFor(
   config: ServerConfig,
   mint: string,
   error?: string | null,
+  resourceUrl?: string,
 ): PaymentRequiredChallenge {
   return buildChallenge({
     network: config.network,
     priceUsd: config.priceUsd,
     payTo: config.payTo ?? '',
-    resourceUrl: `${url.origin}/receipt/${mint}`,
-    description: `LIQPROOF liquidity receipt for ${mint}`,
+    resourceUrl: resourceUrl ?? `${url.origin}/receipt/${mint}`,
+    description:
+      resourceUrl === undefined
+        ? `LIQPROOF liquidity receipt for ${mint}`
+        : 'LIQPROOF MCP tool call',
     mimeType: 'application/json',
     error: error ?? undefined,
   });
@@ -540,7 +778,11 @@ async function receiptRoute(
   }
 
   // No valid payment: fall back to the free allowance.
-  const state = await tier.consume(client);
+  //
+  // The unit is the RECEIPT, identified by its mint: asking for the same
+  // mint again returns the same receipt from the cache and does not consume
+  // another unit. See `FreeTier.consume`.
+  const state = await tier.consume(client, mint);
   if (state.allowed) {
     try {
       return await serveReceipt(mint, format, config, env, {
@@ -550,7 +792,7 @@ async function receiptRoute(
       });
     } catch (err) {
       // Our infrastructure failed, not the client. Give the receipt back.
-      await tier.refund(client);
+      await tier.refund(client, state);
       throw err;
     }
   }
@@ -577,7 +819,7 @@ async function receiptRoute(
 /** How a receipt is being served, for the response headers. */
 interface AccessInfo {
   access: 'free' | 'paid';
-  freeTier: { used: number; limit: number; day: string } | null;
+  freeTier: FreeTierState | null;
   payer: string | null;
 }
 
@@ -589,9 +831,20 @@ async function serveReceipt(
   env: WorkerEnv,
   access: AccessInfo,
 ): Promise<Response> {
+  // On the hosted server the curve is not attempted: the transaction history
+  // it needs cannot be read from Cloudflare's egress (see
+  // `HOSTED_CURVE_REASON`), and attempting it anyway cost four minutes per
+  // request. The verdict does not depend on it - every verdict is decided by
+  // the pool's current vault balances - and the receipt says the history was
+  // not read.
+  const hosted = isHosted(env);
   const { receipt, origin } = await loadReceipt(
     mint,
-    { curve: true, maxTransactions: config.maxTransactions },
+    {
+      curve: !hosted,
+      maxTransactions: config.maxTransactions,
+      curveOmissionReason: hosted ? HOSTED_CURVE_REASON : QUICK_CURVE_REASON,
+    },
     env,
   );
 
@@ -602,6 +855,10 @@ async function serveReceipt(
   };
   if (access.freeTier) {
     headers['x-liqproof-free-tier'] = `${access.freeTier.used}/${access.freeTier.limit}`;
+    // A repeat of a receipt already covered today does not consume another
+    // unit of the allowance. The header says so, so a reader can see that
+    // the number above did not move.
+    if (access.freeTier.repeat) headers['x-liqproof-free-tier-repeat'] = 'true';
   }
   if (access.payer) headers['x-liqproof-payer'] = access.payer;
 
@@ -628,6 +885,209 @@ function healthResponse(): Response {
   });
 }
 
+// ── the MCP endpoint ──────────────────────────────────────────────────────────
+
+/**
+ * `/mcp` — the Model Context Protocol, over Streamable HTTP.
+ *
+ * The JSON-RPC handler is the SAME one the stdio server uses
+ * (`src/mcp.ts`), so the tools an agent calls over HTTP are exactly the
+ * tools it calls over stdio. Only the transport differs.
+ *
+ * What is metered: the handshake (`initialize`, `ping`, `tools/list`) is
+ * always free. Those three cost one HTTP round trip each and nothing else;
+ * an agent that cannot list the tools cannot use the server at all. A
+ * `tools/call` is metered exactly like a receipt - free allowance first,
+ * x402 challenge after that.
+ */
+async function mcpRoute(request: Request, url: URL, env: WorkerEnv): Promise<Response> {
+  if (request.method !== 'POST') {
+    return json({ error: 'method_not_allowed', allowed: ['POST'] }, 405, { allow: 'POST' });
+  }
+
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return json(
+      {
+        jsonrpc: '2.0',
+        id: null,
+        error: { code: -32700, message: 'parse error: the request body is not valid JSON' },
+      },
+      400,
+    );
+  }
+
+  const messages = (Array.isArray(body) ? body : [body]).filter(
+    (m): m is JsonRpcRequest => !!m && typeof m === 'object' && !Array.isArray(m),
+  );
+  if (messages.length === 0) {
+    return json(
+      { jsonrpc: '2.0', id: null, error: { code: -32600, message: 'invalid request' } },
+      400,
+    );
+  }
+
+  const hosted = isHosted(env);
+  const runtime: McpRuntime = {
+    hosted,
+    curveOmissionReason: hosted ? HOSTED_CURVE_REASON : QUICK_CURVE_REASON,
+    datasetUrl: env.LIQPROOF_DATASET_URL,
+    // The MCP tools share the HTTP route's caches. On the hosted server a
+    // build costs RPC calls that the free endpoints only serve a few of per
+    // minute, so a tool call must not rebuild what the receipt route
+    // already has.
+    loadReceipt: hosted
+      ? async (mint: string) => {
+          const loaded = await loadReceipt(
+            mint,
+            {
+              curve: false,
+              maxTransactions: resolveConfig(env).maxTransactions,
+              curveOmissionReason: HOSTED_CURVE_REASON,
+            },
+            env,
+          );
+          return loaded.receipt;
+        }
+      : undefined,
+  };
+
+  // ── the gate ──────────────────────────────────────────────────────────────
+  //
+  // A tool call is metered like a receipt. The handshake is not.
+  const toolCall = messages.find((m) => m.method === 'tools/call');
+  let access: AccessInfo = { access: 'free', freeTier: null, payer: null };
+  // The state of the allowance for this request, kept so it can be handed
+  // back if the tool call fails for OUR reasons.
+  let allowance: FreeTierState | null = null;
+
+  if (toolCall) {
+    const config = resolveConfig(env);
+    const canCharge = config.payTo !== null;
+    const mint = mcpToolMint(toolCall);
+    const payment = canCharge
+      ? await checkPayment(request, url, config, mint)
+      : { present: false, ok: false, reason: null, result: null };
+
+    if (payment.ok) {
+      access = { access: 'paid', freeTier: null, payer: payment.result?.payer ?? null };
+    } else {
+      const client = clientKey(request);
+      const tier = new FreeTier(usageStore(env), config.freeTier);
+      // The unit is the tool call itself, identified by the tool and the
+      // mint it is about: asking for the same tool on the same mint again
+      // returns the same answer and does not consume another unit. See
+      // `FreeTier.consume`.
+      const state = await tier.consume(client, `mcp:${mcpToolName(toolCall)}:${mint}`);
+      allowance = state;
+      if (state.allowed) {
+        access = { access: 'free', freeTier: state, payer: null };
+      } else {
+        if (payment.present && payment.reason) {
+          return challengeResponse(
+            challengeFor(url, config, mint, payment.reason, `${url.origin}/mcp`),
+          );
+        }
+        if (!canCharge) {
+          return json(
+            {
+              error: 'payment_recipient_not_configured',
+              hint: 'this deployment has no PAY_TO address, so paid access is disabled',
+            },
+            503,
+          );
+        }
+        return challengeResponse(challengeFor(url, config, mint, undefined, `${url.origin}/mcp`));
+      }
+    }
+  }
+
+  // ── run it ────────────────────────────────────────────────────────────────
+  const responses: JsonRpcResponse[] = [];
+  let initialize = false;
+  try {
+    for (const msg of messages) {
+      if (msg.method === 'initialize') initialize = true;
+      const call = handleMessage(msg, runtime);
+      const res = hosted
+        ? await withDeadline(
+            call,
+            HOSTED_BUILD_DEADLINE_MS,
+            `the tool call could not be completed within ${HOSTED_BUILD_DEADLINE_MS / 1000}s: an upstream data source did not answer in time`,
+          )
+        : await call;
+      if (res) responses.push(res);
+    }
+  } catch (err) {
+    if (allowance) {
+      // The tool failed for our reasons, not the client's: give the
+      // allowance back.
+      const client = clientKey(request);
+      const tier = new FreeTier(usageStore(env), resolveConfig(env).freeTier);
+      await tier.refund(client, allowance);
+    }
+    return json(
+      {
+        jsonrpc: '2.0',
+        id: null,
+        error: {
+          code: err instanceof BuildTimeoutError ? -32001 : -32603,
+          message:
+            err instanceof BuildTimeoutError
+              ? `timeout: ${(err as Error).message}`
+              : `internal error: ${(err as Error).message.slice(0, 200)}`,
+        },
+      },
+      err instanceof BuildTimeoutError ? 503 : 500,
+      err instanceof BuildTimeoutError ? { 'retry-after': '5' } : {},
+    );
+  }
+
+  // A request that carried only notifications gets no body at all.
+  if (responses.length === 0) {
+    return new Response(null, { status: 202, headers: { 'mcp-session-id': sessionId() } });
+  }
+
+  const headers: Record<string, string> = {
+    'x-liqproof-access': access.access,
+    'mcp-session-id': sessionId(),
+  };
+  if (access.freeTier) {
+    headers['x-liqproof-free-tier'] = `${access.freeTier.used}/${access.freeTier.limit}`;
+    if (access.freeTier.repeat) headers['x-liqproof-free-tier-repeat'] = 'true';
+  }
+  if (access.payer) headers['x-liqproof-payer'] = access.payer;
+  if (initialize) headers['mcp-protocol-version'] = '2025-06-18';
+
+  return json(responses.length === 1 ? responses[0] : responses, 200, headers);
+}
+
+/** The mint a tool call is about, when it names one. */
+function mcpToolMint(msg: JsonRpcRequest): string {
+  const params = (msg.params ?? {}) as Record<string, unknown>;
+  const args = (params.arguments ?? params.args ?? {}) as Record<string, unknown>;
+  const mint = typeof args.mint === 'string' ? args.mint.trim() : '';
+  return SOLANA_ADDRESS.test(mint) ? mint : 'mcp';
+}
+
+/** The name of the tool a tool call invokes. */
+function mcpToolName(msg: JsonRpcRequest): string {
+  const params = (msg.params ?? {}) as Record<string, unknown>;
+  const name = typeof params.name === 'string' ? params.name.trim() : '';
+  return name || 'unknown-tool';
+}
+
+/** A fresh MCP session id. The server is stateless; the id is a label. */
+function sessionId(): string {
+  try {
+    return crypto.randomUUID();
+  } catch {
+    return `liqproof-${Date.now().toString(36)}`;
+  }
+}
+
 // ── landing page ─────────────────────────────────────────────────────────────
 
 /**
@@ -648,9 +1108,14 @@ async function landingResponse(url: URL, env: WorkerEnv): Promise<Response> {
     // The curve is skipped here: the landing page needs the verdict and the
     // vault balances, not the whole transaction history, and the curve is
     // the expensive part.
+    const hosted = isHosted(env);
     const loaded = await loadReceipt(
       EXAMPLE_MINT,
-      { curve: false, maxTransactions: config.maxTransactions },
+      {
+        curve: false,
+        maxTransactions: config.maxTransactions,
+        curveOmissionReason: hosted ? HOSTED_CURVE_REASON : QUICK_CURVE_REASON,
+      },
       env,
     );
     example = loaded.receipt;
@@ -879,6 +1344,63 @@ export function openApiDocument(origin: string): Record<string, unknown> {
           },
         },
       },
+      '/mcp': {
+        post: {
+          operationId: 'mcpCall',
+          summary: 'Model Context Protocol endpoint (Streamable HTTP).',
+          description:
+            'Speaks JSON-RPC 2.0 over HTTP POST, the transport an MCP client uses. The handshake (initialize, ping, tools/list) is free; a tool call is metered like a receipt and answers 402 with an x402 challenge once the free allowance is used up.',
+          requestBody: {
+            required: true,
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  description: 'A JSON-RPC 2.0 request, or a batch of them.',
+                  properties: {
+                    jsonrpc: { type: 'string', const: '2.0' },
+                    id: { type: ['string', 'number', 'null'] },
+                    method: { type: 'string' },
+                    params: { type: 'object' },
+                  },
+                },
+              },
+            },
+          },
+          responses: {
+            '200': {
+              description: 'The JSON-RPC response (or a batch of them).',
+              content: {
+                'application/json': {
+                  schema: { type: 'object' },
+                },
+              },
+            },
+            '202': {
+              description: 'The request carried only notifications; there is nothing to return.',
+            },
+            '400': {
+              description: 'The body is not a JSON-RPC request.',
+              content: { 'application/json': { schema: { type: 'object' } } },
+            },
+            '402': {
+              description:
+                'Payment required. The body and the PAYMENT-REQUIRED header both carry the x402 challenge.',
+              headers: {
+                'payment-required': {
+                  description: 'Base64-encoded x402 challenge (same JSON as the body).',
+                  schema: { type: 'string' },
+                },
+              },
+              content: {
+                'application/json': {
+                  schema: { $ref: '#/components/schemas/PaymentRequired' },
+                },
+              },
+            },
+          },
+        },
+      },
       '/health': {
         get: {
           operationId: 'getHealth',
@@ -996,7 +1518,7 @@ function withCors(response: Response): Response {
   headers.set('access-control-allow-origin', '*');
   headers.set(
     'access-control-expose-headers',
-    'payment-required, x-liqproof-access, x-liqproof-free-tier, x-liqproof-verdict',
+    'payment-required, x-liqproof-access, x-liqproof-free-tier, x-liqproof-verdict, mcp-session-id',
   );
   return new Response(response.body, {
     status: response.status,
@@ -1017,8 +1539,11 @@ export async function handleRequest(request: Request, env: WorkerEnv): Promise<R
       new Response(null, {
         status: 204,
         headers: {
-          'access-control-allow-methods': 'GET, HEAD, OPTIONS',
-          'access-control-allow-headers': 'content-type, payment-signature, x-payment',
+          'access-control-allow-methods': 'GET, HEAD, POST, OPTIONS',
+          'access-control-allow-headers':
+            'content-type, payment-signature, x-payment, mcp-protocol-version, mcp-session-id',
+          'access-control-expose-headers':
+            'payment-required, x-liqproof-access, x-liqproof-free-tier, x-liqproof-verdict, mcp-session-id',
           'access-control-max-age': '86400',
         },
       }),
@@ -1030,6 +1555,26 @@ export async function handleRequest(request: Request, env: WorkerEnv): Promise<R
 
 /** The routing table. */
 async function route(request: Request, env: WorkerEnv): Promise<Response> {
+  const url = new URL(request.url);
+  const path = url.pathname.replace(/\/+$/, '') || '/';
+
+  // The MCP endpoint is POST-only, and it is checked before the method
+  // filter below so that a POST to /mcp is not answered with 405.
+  if (path === '/mcp') {
+    try {
+      return await mcpRoute(request, url, env);
+    } catch (err) {
+      return json(
+        {
+          jsonrpc: '2.0',
+          id: null,
+          error: { code: -32603, message: `internal error: ${(err as Error).message.slice(0, 200)}` },
+        },
+        500,
+      );
+    }
+  }
+
   if (request.method !== 'GET' && request.method !== 'HEAD') {
     return json(
       { error: 'method_not_allowed', allowed: ['GET', 'HEAD'] },
@@ -1037,9 +1582,6 @@ async function route(request: Request, env: WorkerEnv): Promise<Response> {
       { allow: 'GET, HEAD' },
     );
   }
-
-  const url = new URL(request.url);
-  const path = url.pathname.replace(/\/+$/, '') || '/';
 
   if (path === '/health') return healthResponse();
   if (path === '/openapi.json') return json(openApiDocument(url.origin));
@@ -1050,6 +1592,17 @@ async function route(request: Request, env: WorkerEnv): Promise<Response> {
     } catch (err) {
       // The chain could not be read. Say so honestly instead of returning a
       // half-built receipt that looks like evidence.
+      if (err instanceof BuildTimeoutError) {
+        return json(
+          {
+            error: 'receipt_timed_out',
+            message: (err as Error).message,
+            hint: 'an upstream data source was slow; retry in a few seconds',
+          },
+          503,
+          { 'retry-after': '5' },
+        );
+      }
       return json(
         {
           error: 'receipt_unavailable',
@@ -1064,7 +1617,7 @@ async function route(request: Request, env: WorkerEnv): Promise<Response> {
   return json(
     {
       error: 'not_found',
-      hint: 'GET /, /health, /openapi.json, /receipt/<mint>',
+      hint: 'GET /, /health, /openapi.json, /receipt/<mint> · POST /mcp',
     },
     404,
   );

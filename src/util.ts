@@ -6,6 +6,32 @@
 
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 
+/**
+ * Is this process running in the hosted (Cloudflare Worker) environment?
+ *
+ * The hosted environment differs from a workstation in ways that are
+ * MEASURED, not assumed (2026-12-07, from the Worker's own edge):
+ *
+ *   - the free RPC endpoints refuse Cloudflare's egress range outright,
+ *   - the indexed RPC methods are paywalled at every endpoint that answers,
+ *   - the endpoint that answers fastest starts returning 429 after about
+ *     eight sequential calls,
+ *   - one Worker invocation may make at most 50 subrequests.
+ *
+ * So the engine reads this ONE flag and adjusts: fewer endpoints, no
+ * round-robin, no indexed methods, one receipt build inside a short
+ * deadline. Every module asks this question the same way, so the behaviour
+ * cannot drift between them.
+ *
+ * The flag is read from the environment, which is how a Cloudflare Worker
+ * receives its `vars` and `secrets` under `nodejs_compat`. The local CLI
+ * leaves it unset and keeps the full, patient behaviour.
+ */
+export function hostedEnvironment(): boolean {
+  const flag = String(process.env.LIQPROOF_HOSTED ?? '').trim().toLowerCase();
+  return flag === 'true' || flag === '1' || flag === 'yes';
+}
+
 export interface FetchJsonOptions {
   timeoutMs?: number;
   retries?: number;
@@ -19,6 +45,16 @@ export class HttpError extends Error {
     public readonly status: number,
     public readonly body: string,
     public readonly url: string,
+    /**
+     * The server's own "come back in N seconds", in milliseconds.
+     *
+     * MEASURED (2026-12-07, from the Worker's own edge): the free Tatum
+     * endpoint answers HTTP 429 with `retry-after: 60` once its burst of
+     * about five calls is used up. Honouring that header is the difference
+     * between waiting for the window to open and hammering the endpoint
+     * with requests that are certain to fail.
+     */
+    public readonly retryAfterMs: number = 0,
   ) {
     super(`HTTP ${status} for ${url}`);
     this.name = 'HttpError';
