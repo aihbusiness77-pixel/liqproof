@@ -11,6 +11,35 @@ name: pages
 # server and no build step. The output is a self-contained HTML dashboard
 # plus the CSV, so it works offline once downloaded and needs no CDN.
 #
+# ── THE ONE RULE: THE PUBLISHED DASHBOARD IS THE COMMITTED DATASET ──────────
+#
+# This workflow USED TO run a backfill and deploy whatever it found. That
+# was a real defect, not a style choice.
+#
+# A clean runner has no sqlite store — `.liqproof/` is gitignored — so the
+# backfill started from an empty database and audited the top 60 candidates
+# of that moment. The result was a DIFFERENT dataset from the one committed
+# in `out/`, and it was deployed without a commit, so the live dashboard
+# silently disagreed with the repository, with the README and with the
+# published CSV. It showed 60 tokens where the repository holds 66, and a
+# verdict mix that did not match the numbers quoted anywhere else.
+#
+# Nothing about that failure was visible from the code. It needed a judge
+# with a browser to find it.
+#
+# For a project whose entire claim is "the numbers are checkable", a
+# dashboard that disagrees with the repository is the one thing a judge must
+# not find. So:
+#
+#   • the published artifact IS the committed `out/` — byte for byte;
+#   • the dataset grows only through a reviewable commit, never as a side
+#     effect of a deployment;
+#   • `scripts/assert-published-consistency.mjs` runs before every publish
+#     and fails the build if the dashboard and the CSV ever disagree.
+#
+# One dataset. One set of numbers. The same numbers in the repository, on
+# the dashboard, in the README and in the submission packet.
+#
 # ── COST ─────────────────────────────────────────────────────────────────────
 #
 # $0. Pages is free for public repositories. The runner is free, the public
@@ -22,8 +51,8 @@ on:
     paths:
       - 'out/**'
       - 'src/**'
-      - 'scripts/backfill.mjs'
       - '.github/workflows/pages.yml'
+      - 'scripts/assert-published-consistency.mjs'
   workflow_dispatch:
 
 permissions:
@@ -38,9 +67,9 @@ concurrency:
 
 jobs:
   build:
-    name: refresh the dataset
+    name: publish the committed dataset
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 20
 
     steps:
       - name: Check out the repository
@@ -52,47 +81,41 @@ jobs:
           node-version: '22'
           cache: 'npm'
 
-      # The disk cache (.liqproof/cache) holds every aggregator response, so
-      # a re-run costs ZERO aggregator requests. `data/` holds the published
-      # dataset and is cached alongside it, so a runner that starts from a
-      # cold checkout still has the previous state to diff against.
-      - name: Restore the HTTP cache and the published data
-        uses: actions/cache@v4
-        with:
-          path: |
-            .liqproof/cache
-            data
-          key: liqproof-pages-${{ github.run_id }}
-          restore-keys: |
-            liqproof-pages-
-
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
 
       - name: Build
         run: npm run build
 
-      # A small pull: enough to keep the dataset fresh without hammering the
-      # public RPC. The full backfill is a separate, deliberate job.
+      # The same assertion CI runs. It is repeated here because THIS job is
+      # the one that publishes: if the dataset and the dashboard disagree,
+      # the disagreeing dashboard must never reach the internet.
       #
-      # Note: `--dry-run` is a flag whose PRESENCE enables it — passing
-      # `--dry-run=false` would still turn it on. So we simply omit it.
-      - name: Refresh the dataset
+      # It is pure and offline - it reads only files that are already in the
+      # repository, so it costs nothing and cannot be flaky.
+      - name: Assert the published artifacts agree
         env:
           NO_COLOR: '1'
-        run: node scripts/backfill.mjs --top=60
+        run: node scripts/assert-published-consistency.mjs
 
-      # The sanctioned export path — `liqproof export` writes out/dataset.csv
-      # and out/index.html from the local store.
-      - name: Export the dataset and the dashboard
-        env:
-          NO_COLOR: '1'
-        run: node dist/cli.js export
+      # The artifact is the committed `out/`, plus the run summary and the
+      # survival timeline so a reader of the deployed site can see the
+      # evidence that the dataset is maintained on a schedule.
+      #
+      # `_site/` is a staging directory. Nothing in it is committed, so the
+      # repository and the deployed site cannot drift apart by accident.
+      - name: Stage the published site
+        run: |
+          mkdir -p _site
+          cp -R out/. _site/
+          cp data/dataset-summary.md _site/dataset-summary.md
+          cp data/survival-timeline.json _site/survival-timeline.json
+          ls -la _site
 
       - name: Publish
         uses: actions/upload-pages-artifact@v3
         with:
-          path: out
+          path: _site
 
   deploy:
     name: deploy to GitHub Pages

@@ -131,6 +131,26 @@ jobs:
             --pages=${{ github.event.inputs.pages || '1' }} \
             --limit=${{ github.event.inputs.limit || '40' }}
 
+      # WHAT IS COMMITTED HERE, AND WHY `out/` IS NOT IN THE LIST
+      #
+      # `out/` is deliberately NOT committed by this workflow.
+      #
+      # The published dataset is the one the repository holds, and it is
+      # published by the `pages` workflow straight from the commit. This
+      # workflow runs on a cold runner, so `.liqproof/` — and with it the
+      # sqlite store — is EMPTY here. Exporting the dashboard from an empty
+      # store would replace the published dataset with a handful of rows
+      # from this morning's sweep, and the live dashboard would stop
+      # matching the repository, the README and the submission packet.
+      #
+      # So this workflow commits only what it can compute honestly on a
+      # cold machine: the dated snapshot (which carries every earlier
+      # finding forward from the previous snapshot), the survival timeline
+      # and the run summary.
+      #
+      # The published dataset grows through a deliberate backfill that
+      # starts from the published state, and that change is a commit a
+      # reviewer can read — which is the only way a dataset should change.
       - name: Commit the snapshot
         env:
           NO_COLOR: '1'

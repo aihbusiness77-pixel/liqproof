@@ -113,6 +113,25 @@ jobs:
           NO_COLOR: '1'
         run: node scripts/assert-no-canonical-accusations.mjs
 
+      # The published artifacts must describe ONE dataset.
+      #
+      # On 2026-12-06 the deployed dashboard showed 60 tokens audited, 20 fake
+      # and 31 consistent, while the repository's dataset.csv held 66 tokens
+      # with a different verdict mix: the pages workflow had regenerated the
+      # dataset on a cold runner and deployed it without committing it. The
+      # live dashboard and the repository were two different datasets, and no
+      # test could see it.
+      #
+      # This assertion compares the dashboard's stats, its verdict bars and
+      # its rendered table against the CSV, and checks the dollar figures
+      # quoted in the README and the submission packet against the dataset
+      # they come from. It is pure and offline - it reads only files that are
+      # already in the repository - so it costs nothing and cannot be flaky.
+      - name: Assert the published dashboard and the dataset agree
+        env:
+          NO_COLOR: '1'
+        run: node scripts/assert-published-consistency.mjs
+
   harness:
     name: falsifiability harness
     runs-on: ubuntu-latest

@@ -101,9 +101,24 @@ X402_MAX_TX = "120"
 # The free plan grants 100,000 requests/day and 10 ms of CPU per invocation.
 # The Worker keeps its CPU low by serving receipts from the KV cache; a cold
 # receipt (one that has to be built from the chain) is the expensive case.
-
-[limits]
-cpu_ms = 10
+#
+# `cpu_ms` IS NOT SET HERE, AND THAT IS DELIBERATE.
+#
+# The first deploy failed with:
+#
+#   CPU limits are not supported for the Free plan. ... [code: 100328]
+#
+# A `cpu_ms` value is a paid-plan feature. Setting it on the free plan does
+# not make the Worker faster - it makes the deploy impossible. The free plan
+# already caps CPU at 10 ms per invocation on its own, so the limit this
+# project actually needs is enforced by the platform. Declaring it here would
+# only have moved the same number from the platform to the manifest, and
+# taken the deployment with it.
+#
+# If the account is ever moved to a paid plan, add:
+#
+#   [limits]
+#   cpu_ms = 10
 
 # ── observability ───────────────────────────────────────────────────────────
 

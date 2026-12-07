@@ -146,16 +146,23 @@ Everything is read-only. No gas, no paid APIs, no chain mutation.
 6. (Optional, after the Worker is live) The remote URL answers `POST /mcp`
    with a valid `initialize` response — and only then is `remotes[]` added.
 
-The registry's publishing flow is `mcp-publisher` (or
-`npx @modelcontextprotocol/publisher`); it reads `server.json`, checks the
-schema, and either creates the entry or prints the `_meta` block you need to
-paste into the GitHub release notes.
+The registry's publishing flow is `mcp-publisher`; it reads `server.json`,
+checks the schema, and either creates the entry or prints the `_meta` block you
+need to paste into the GitHub release notes.
 
 ```
 mcp-publisher init                 # scaffold server.json
-mcp-publisher login github         # GitHub OAuth — this proves the namespace
+mcp-publisher login github         # GitHub OAuth - this proves the namespace
 mcp-publisher publish              # validate + publish
-mcp-publisher publish --dry-run    # validate without publishing
+mcp-publisher validate             # validate without publishing
+```
+
+`mcp-publisher` is a released binary, not an npm package. On Windows:
+
+```
+$arch = "amd64"
+Invoke-WebRequest -Uri "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_windows_$arch.tar.gz" -OutFile mcp-publisher.tar.gz
+tar xf mcp-publisher.tar.gz mcp-publisher.exe; rm mcp-publisher.tar.gz
 ```
 
 To check that the entry is live:
@@ -163,3 +170,28 @@ To check that the entry is live:
 ```
 curl "https://registry.modelcontextprotocol.io/v0.1/servers?search=liqproof"
 ```
+
+## Published
+
+The entry is live.
+
+| | |
+|---|---|
+| name | `io.github.aihbusiness77-pixel/liqproof` |
+| version | `0.1.2` |
+| status | `active` |
+| transport | `stdio` |
+| package | `liqproof@0.1.2` on npm |
+| payment | `x402` v2, Solana, USDC, free tier 25/day |
+
+The registry verified the namespace against the GitHub repository and the npm
+package, so the entry is not a self-declared name.
+
+```
+https://registry.modelcontextprotocol.io/v0.1/servers?search=liqproof
+```
+
+One ordering note that cost a retry: the registry resolves
+`packages[].version` on npm, so a version that was published seconds earlier
+is not visible to it yet. The npm publish has to propagate before the
+registry publish is attempted, not merely finish.

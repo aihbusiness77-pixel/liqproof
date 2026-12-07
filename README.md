@@ -484,6 +484,26 @@ Register it with any MCP client:
 }
 ```
 
+### In the MCP Registry
+
+The server is published in the official MCP Registry, so a client can discover
+it by name instead of by a path someone has to copy:
+
+| | |
+|---|---|
+| name | `io.github.aihbusiness77-pixel/liqproof` |
+| version | `0.1.2` |
+| status | `active` |
+| transport | `stdio` |
+| payment | `x402` v2 on Solana, USDC, free tier 25 calls/day |
+
+```
+https://registry.modelcontextprotocol.io/v0.1/servers?search=liqproof
+```
+
+The registry verified the namespace against both the GitHub repository and the
+published npm package, so the entry is not a self-declared name.
+
 ---
 
 ## Commands
