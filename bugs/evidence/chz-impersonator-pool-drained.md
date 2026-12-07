@@ -48,4 +48,6 @@ Regenerate with: `node scripts/bundle-evidence.mjs`
 | buy 1 USDC | 20324953 | 1 | Raydium CLMM |
 | sell 1 token | 49190 | 1 | Raydium CLMM |
 
-`priceImpactPct` is a ratio where `1` = 100%.
+`priceImpactPct` is the ratio Jupiter returns for the quote. `1` is the value
+it returns for this route. The depth figures in this sheet are read directly
+from the chain, not from that field.

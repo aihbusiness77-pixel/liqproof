@@ -803,17 +803,16 @@ export async function buildReceipt(
 
   // ── the tradeability oracle, and why it needs corroboration ──────────────
   //
-  // A quote API's price-impact field is a RATIO where 1 means 100%. We
-  // verified this against four known pools: a dead BAT pool returns 1.0, a
-  // healthy bluechip returns 0.0007, a healthy but one-sided pool returns
-  // 0.00005.
+  // A quote API's price-impact field is a ratio, and it is not
+  // self-describing. We verified this against four known pools: a dead BAT
+  // pool returns 1.0, a healthy bluechip returns 0.0007, a healthy but
+  // one-sided pool returns 0.00005.
   //
-  // But the field is not self-describing. A price-impact number tells you
-  // how the ROUTER priced the route; it does not tell you whether the
-  // pool behind it holds anything. A consumer that thresholds on that one
-  // field will block healthy routes and wave through empty ones — we have
-  // seen both failure modes in our own tool, which is why the rule below
-  // exists.
+  // A price-impact number tells you how the ROUTER priced the route; it does
+  // not tell you whether the pool behind it holds anything. A consumer that
+  // thresholds on that one field will block healthy routes and wave through
+  // empty ones - we have seen both failure modes in our own tool, which is
+  // why the rule below exists.
   //
   // THE RULE: the oracle is a WITNESS, not a JUDGE. `impact === 1` is never
   // a verdict on its own. It is only evidence when the on-chain depth

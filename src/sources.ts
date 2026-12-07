@@ -720,7 +720,10 @@ export interface JupiterQuote {
   outputMint: string;
   inAmount: string;
   outAmount: string;
-  /** 0..1 — 1.0 means the trade destroys 100% of the value (honeypot) */
+  /**
+   * 0..1 - the ratio Jupiter reports for the quote. 1 is the largest value
+   * the field can carry; this tool never reads it as a verdict on its own,
+   * because the field does not say what it means. See src/receipt.ts. */
   priceImpactPct: number;
   contextSlot: number;
   timeTaken: number;
@@ -731,8 +734,10 @@ export interface JupiterQuote {
 
 /**
  * Ask Jupiter for a real quote. This is the *execution* oracle:
- * a genuine pool routes with a low priceImpactPct; a fake-liquidity
- * pool returns impact 1.0 (or HTTP 400) because the quote side is empty.
+ * a genuine pool routes with a low priceImpactPct; a pool the price feed
+ * cannot price can still return impact 1.0 (or HTTP 400) whatever it
+ * actually holds. So this field is a WITNESS, never a judge - the verdict
+ * comes from the on-chain vault balance. See src/receipt.ts.
  */
 export async function jupiterQuote(
   inputMint: string,

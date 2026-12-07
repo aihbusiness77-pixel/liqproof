@@ -224,7 +224,9 @@ ${vaults.map((v) => `| ${v.side} | \`${v.address}\` | ${v.uiAmount} ${v.mint ===
 | buy 1 USDC | ${rec.oracle.buyQuote?.outAmount ?? '—'} | ${rec.oracle.buyQuote?.priceImpactPct ?? '—'} | ${rec.oracle.buyQuote?.routePlan?.map((r) => r.swapInfo?.label).join(' → ') ?? '—'} |
 | sell 1 token | ${rec.oracle.sellQuote?.outAmount ?? '—'} | ${rec.oracle.sellQuote?.priceImpactPct ?? '—'} | ${rec.oracle.sellQuote?.routePlan?.map((r) => r.swapInfo?.label).join(' → ') ?? '—'} |
 
-\`priceImpactPct\` is a ratio where \`1\` = 100%.
+\`priceImpactPct\` is the ratio Jupiter returns for the quote. \`1\` is the value
+it returns for this route. The depth figures in this sheet are read directly
+from the chain, not from that field.
 `;
   writeFileSync(`${OUT}${c.slug}.md`, md);
 
