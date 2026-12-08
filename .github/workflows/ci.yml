@@ -140,6 +140,30 @@ jobs:
           NO_COLOR: '1'
         run: node scripts/test-vault-scaling.mjs
 
+      # The accusation gate is the difference between a tool and a weapon. It
+      # is a pure function, so every branch is pinned here, offline.
+      #
+      # It exists because of a measured hole: CoinGecko's Solana platform map
+      # carries 6,967 mints and lists Bittensor with NO Solana platform, so
+      # the real Bittensor mint is absent from it - and "not in the index"
+      # was being read as "not canonical". Jupiter's registry knows that mint,
+      # verified, so an accusation now needs BOTH sources to agree, and it
+      # fails CLOSED when the second one cannot be reached.
+      - name: Accusation gate test
+        env:
+          NO_COLOR: '1'
+        run: node scripts/test-canonical-gate.mjs
+
+      # The README publishes the harness's numbers. A table typed by hand
+      # drifts from the run that produced it, and a README that quotes a
+      # measurement no run ever made is the worst kind of wrong. So the run
+      # writes itself out and the table is rendered from it - and this test
+      # fails if the two ever disagree.
+      - name: README harness table test
+        env:
+          NO_COLOR: '1'
+        run: node scripts/test-readme-harness-table.mjs
+
       # Mojibake is invisible in a diff, survives a copy-paste, and makes a
       # project look machine-generated. The scanner writes its own patterns
       # as escape sequences so it never flags itself, and it has been

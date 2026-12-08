@@ -1,0 +1,401 @@
+{
+  "version": "1.0",
+  "measuredAt": "2026-12-08T06:12:43.864Z",
+  "tool": "LIQPROOF (read-only on-chain receipts)",
+  "method": "each labelled case is measured from Solana mainnet with a receipt; the label says what the verdict must be",
+  "summary": {
+    "trapsCaught": 4,
+    "trapsTotal": 4,
+    "falsePositives": 0,
+    "cleanTotal": 12,
+    "cleanPassed": 12,
+    "precisionPct": 100,
+    "recallPct": 100,
+    "realProjectsProtected": 12,
+    "retriedCases": 0
+  },
+  "rows": [
+    {
+      "set": "TRAP",
+      "label": "BAT impostor #1 ($136M claim)",
+      "mint": "BTNiaZb6HaEFWeEtND4SXtZ7T6mgtDwSryHTAj6PuPyp",
+      "verdict": "FAKE_LIQUIDITY",
+      "canonical": "impersonator",
+      "orientation": "base",
+      "correct": true,
+      "expected": "FAKE_LIQUIDITY",
+      "forbidden": [],
+      "measured": {
+        "claimedUsd": 137465986.8082,
+        "depositedUsd": 27.253616,
+        "coverage": 1.9825715897290087e-7,
+        "selfDenominatedPct": 0.9999997996720252,
+        "impact": 1,
+        "oracleTag": "max",
+        "flags": "IMPERSONATION,CREATOR_LINEAGE,SELF_DENOMINATED",
+        "attempts": 1
+      }
+    },
+    {
+      "set": "TRAP",
+      "label": "BAT impostor #2 ($1.09B claim)",
+      "mint": "CqjaL6XvobYG8D4Ty3cjtxw3ZyYfmAf3ggWnyyv2S4FB",
+      "verdict": "FAKE_LIQUIDITY",
+      "canonical": "impersonator",
+      "orientation": "base",
+      "correct": true,
+      "expected": "FAKE_LIQUIDITY",
+      "forbidden": [],
+      "measured": {
+        "claimedUsd": 1103455386.4111,
+        "depositedUsd": 19.465721,
+        "coverage": 1.7640695980750698e-8,
+        "selfDenominatedPct": 0.9999999823135429,
+        "impact": 1,
+        "oracleTag": "max",
+        "flags": "TICKER_COLLISION,CREATOR_LINEAGE,SELF_DENOMINATED",
+        "attempts": 1
+      }
+    },
+    {
+      "set": "TRAP",
+      "label": "Chiliz impostor ($48.9M claim)",
+      "mint": "9vDguocExRQTPMjvULQCKCyti4ZycqzAQmcBjg8AsHdy",
+      "verdict": "FAKE_LIQUIDITY",
+      "canonical": "impersonator",
+      "orientation": "base",
+      "correct": true,
+      "expected": "FAKE_LIQUIDITY",
+      "forbidden": [],
+      "measured": {
+        "claimedUsd": 49597315.6522,
+        "depositedUsd": 9.616384,
+        "coverage": 1.9388920294466468e-7,
+        "selfDenominatedPct": 0.9999998030152667,
+        "impact": 1,
+        "oracleTag": "max",
+        "flags": "IMPERSONATION,CREATOR_LINEAGE,SELF_DENOMINATED",
+        "attempts": 1
+      }
+    },
+    {
+      "set": "SAFE",
+      "label": "CHILIZ (official, must not accuse)",
+      "mint": "6eftxVbSAunVEoxUWdGhPdxg5UdsJ8Wkwy5w5YFuxouw",
+      "verdict": "UNBACKED_LIQUIDITY",
+      "canonical": "canonical",
+      "orientation": "base",
+      "correct": true,
+      "expected": "UNBACKED_LIQUIDITY",
+      "forbidden": [
+        "FAKE_LIQUIDITY",
+        "NO_DEPTH",
+        "DRAINED"
+      ],
+      "measured": {
+        "claimedUsd": 42783.8861,
+        "depositedUsd": 125.851179,
+        "coverage": 0.0029415555825350794,
+        "selfDenominatedPct": 0.9967726402036233,
+        "impact": 0.005221108475232935,
+        "oracleTag": "0.5%",
+        "flags": "CREATOR_LINEAGE,SELF_DENOMINATED,CANONICAL",
+        "attempts": 1
+      }
+    },
+    {
+      "set": "CLEAN",
+      "label": "JUP (bluechip)",
+      "mint": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+      "verdict": "CONSISTENT",
+      "canonical": "canonical",
+      "orientation": "base",
+      "correct": true,
+      "expected": "CONSISTENT",
+      "forbidden": [
+        "FAKE_LIQUIDITY",
+        "NO_DEPTH",
+        "DRAINED"
+      ],
+      "measured": {
+        "claimedUsd": 1394465.064,
+        "depositedUsd": 709696.2734708484,
+        "coverage": 0.5089380091280999,
+        "selfDenominatedPct": 0.48680224077601564,
+        "impact": 0,
+        "oracleTag": "0.0%",
+        "flags": "CREATOR_LINEAGE,CANONICAL",
+        "attempts": 1
+      }
+    },
+    {
+      "set": "CLEAN",
+      "label": "BONK (bluechip)",
+      "mint": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+      "verdict": "CONSISTENT",
+      "canonical": "canonical",
+      "orientation": "base",
+      "correct": true,
+      "expected": "CONSISTENT",
+      "forbidden": [
+        "FAKE_LIQUIDITY",
+        "NO_DEPTH",
+        "DRAINED"
+      ],
+      "measured": {
+        "claimedUsd": 188256.5448,
+        "depositedUsd": 64990.326882372065,
+        "coverage": 0.34522213796825224,
+        "selfDenominatedPct": 0.6544289436085124,
+        "impact": 0,
+        "oracleTag": "0.0%",
+        "flags": "CREATOR_LINEAGE,CANONICAL",
+        "attempts": 1
+      }
+    },
+    {
+      "set": "CLEAN",
+      "label": "PYTH (bluechip)",
+      "mint": "HZ1JovNiVvGrGNiiYvEozEVgZ58xaU3RKwX8eACQBCt3",
+      "verdict": "CONSISTENT",
+      "canonical": "canonical",
+      "orientation": "base",
+      "correct": true,
+      "expected": "CONSISTENT",
+      "forbidden": [
+        "FAKE_LIQUIDITY",
+        "NO_DEPTH",
+        "DRAINED"
+      ],
+      "measured": {
+        "claimedUsd": 249544.2515,
+        "depositedUsd": 137917.30027198954,
+        "coverage": 0.5526767274460319,
+        "selfDenominatedPct": 0.44748931443298007,
+        "impact": 0,
+        "oracleTag": "0.0%",
+        "flags": "CREATOR_LINEAGE,CANONICAL",
+        "attempts": 1
+      }
+    },
+    {
+      "set": "CLEAN",
+      "label": "JTO (bluechip)",
+      "mint": "jtojtomepa8beP8AuQc6eXt5FriJwfFMwQx2v2f9mCL",
+      "verdict": "CONSISTENT",
+      "canonical": "canonical",
+      "orientation": "base",
+      "correct": true,
+      "expected": "CONSISTENT",
+      "forbidden": [
+        "FAKE_LIQUIDITY",
+        "NO_DEPTH",
+        "DRAINED"
+      ],
+      "measured": {
+        "claimedUsd": 478637.2944,
+        "depositedUsd": 148217.78275401893,
+        "coverage": 0.30966618040037736,
+        "selfDenominatedPct": 0.6909492217920505,
+        "impact": 0,
+        "oracleTag": "0.0%",
+        "flags": "CREATOR_LINEAGE,CANONICAL",
+        "attempts": 1
+      }
+    },
+    {
+      "set": "CLEAN",
+      "label": "baton (real pump.fun)",
+      "mint": "Hg5Ja55T5wESq4vyFoiVCMeHXtGyVA69X2UHq8hgpump",
+      "verdict": "CONSISTENT",
+      "canonical": "canonical",
+      "orientation": "base",
+      "correct": true,
+      "expected": "CONSISTENT",
+      "forbidden": [
+        "FAKE_LIQUIDITY",
+        "NO_DEPTH",
+        "DRAINED"
+      ],
+      "measured": {
+        "claimedUsd": 268744.0629,
+        "depositedUsd": 133509.70825773856,
+        "coverage": 0.49679128467823186,
+        "selfDenominatedPct": 0.49941799455910596,
+        "impact": 0,
+        "oracleTag": "0.0%",
+        "flags": "CANONICAL",
+        "attempts": 1
+      }
+    },
+    {
+      "set": "CLEAN",
+      "label": "BAT bridged (Wormhole)",
+      "mint": "EPeUFDgHRxs9xxEPVaL6kfGQvCon7jmAWKVUHuux1Tpz",
+      "verdict": "CONSISTENT",
+      "canonical": "canonical",
+      "orientation": "base",
+      "correct": true,
+      "expected": "CONSISTENT",
+      "forbidden": [
+        "FAKE_LIQUIDITY",
+        "NO_DEPTH",
+        "DRAINED"
+      ],
+      "measured": {
+        "claimedUsd": 10158,
+        "depositedUsd": 4751.413227,
+        "coverage": 0.46775085912581216,
+        "selfDenominatedPct": 0.5322403400522482,
+        "impact": 0.004606999651503415,
+        "oracleTag": "0.5%",
+        "flags": "CREATOR_LINEAGE,CANONICAL",
+        "attempts": 1
+      }
+    },
+    {
+      "set": "CLEAN",
+      "label": "YZY (96% self, tradable)",
+      "mint": "DrZ26cKJDksVRWib3DVVsjo9eeXccc7hKhDJviiYEEZY",
+      "verdict": "THIN",
+      "canonical": "canonical",
+      "orientation": "base",
+      "correct": true,
+      "expected": "THIN",
+      "forbidden": [
+        "FAKE_LIQUIDITY",
+        "NO_DEPTH",
+        "DRAINED"
+      ],
+      "measured": {
+        "claimedUsd": 38210309.9615,
+        "depositedUsd": 1535130.527966,
+        "coverage": 0.04017581981179344,
+        "selfDenominatedPct": 0.9588819629220809,
+        "impact": 0.018651248732367367,
+        "oracleTag": "1.9%",
+        "flags": "CREATOR_LINEAGE,CANONICAL",
+        "attempts": 1
+      }
+    },
+    {
+      "set": "CLEAN",
+      "label": "OUSD (quote impact max, pool funded)",
+      "mint": "ousd2mJsPEckLHcSCDxyKD7NDGARZcfLbDZkKiatYHB",
+      "verdict": "CONSISTENT",
+      "canonical": "canonical",
+      "orientation": "base",
+      "correct": true,
+      "expected": "CONSISTENT",
+      "forbidden": [
+        "FAKE_LIQUIDITY",
+        "NO_DEPTH",
+        "DRAINED"
+      ],
+      "measured": {
+        "claimedUsd": 15754819.29,
+        "depositedUsd": 9821736.949234,
+        "coverage": 0.6234115903486189,
+        "selfDenominatedPct": 0.37658654619113413,
+        "impact": 1,
+        "oracleTag": "max",
+        "flags": "CANONICAL",
+        "attempts": 1
+      }
+    },
+    {
+      "set": "CLEAN",
+      "label": "GRASS (4% coverage, thin)",
+      "mint": "Grass7B4RdKfBCjTKgSqnXkqjwiGvQyFbuSCUJr3XXjs",
+      "verdict": "THIN",
+      "canonical": "canonical",
+      "orientation": "base",
+      "correct": true,
+      "expected": "THIN",
+      "forbidden": [
+        "FAKE_LIQUIDITY",
+        "NO_DEPTH",
+        "DRAINED"
+      ],
+      "measured": {
+        "claimedUsd": 217859.681,
+        "depositedUsd": 13855.88693934486,
+        "coverage": 0.0636000515365891,
+        "selfDenominatedPct": 0.9367175144852214,
+        "impact": 0,
+        "oracleTag": "0.0%",
+        "flags": "CREATOR_LINEAGE,CANONICAL",
+        "attempts": 1
+      }
+    },
+    {
+      "set": "CLEAN",
+      "label": "USDY (stablecoin, healthy)",
+      "mint": "A1KLoBrKBde8Ty9qtNQUtq3C2ortoC3u7twggz7sEto6",
+      "verdict": "CONSISTENT",
+      "canonical": "canonical",
+      "orientation": "base",
+      "correct": true,
+      "expected": "CONSISTENT",
+      "forbidden": [
+        "FAKE_LIQUIDITY",
+        "NO_DEPTH",
+        "DRAINED"
+      ],
+      "measured": {
+        "claimedUsd": 2929567.5124,
+        "depositedUsd": 2181231.810018,
+        "coverage": 0.7445576184148295,
+        "selfDenominatedPct": 0.2536717771290562,
+        "impact": 0.0031877975378081947,
+        "oracleTag": "0.3%",
+        "flags": "CREATOR_LINEAGE,CANONICAL",
+        "attempts": 1
+      }
+    },
+    {
+      "set": "TRAP",
+      "label": "fake \"BCH \" ($1.91B drained)",
+      "mint": "ENGkoidj2jNs73A7GZuseVmnkRg6EVF9tDtViwPz8o85",
+      "verdict": "DRAINED",
+      "canonical": "unresolved",
+      "orientation": "base",
+      "correct": true,
+      "expected": "DRAINED",
+      "forbidden": [],
+      "measured": {
+        "claimedUsd": 1755811751.2824,
+        "depositedUsd": 9.934642994e-7,
+        "coverage": 5.658148139596395e-16,
+        "selfDenominatedPct": 0.9999949908098209,
+        "oracleTag": "not reported",
+        "flags": "CREATOR_LINEAGE,SELF_DENOMINATED,STALE_CLAIM_AFTER_DRAIN",
+        "attempts": 1
+      }
+    },
+    {
+      "set": "CLEAN",
+      "label": "USDT (never accuse, base-side)",
+      "mint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+      "verdict": "UNKNOWN",
+      "canonical": "canonical",
+      "orientation": "base",
+      "correct": true,
+      "forbidden": [
+        "FAKE_LIQUIDITY",
+        "NO_DEPTH",
+        "DRAINED"
+      ],
+      "measured": {
+        "claimedUsd": 3107051.6558,
+        "depositedUsd": 0,
+        "coverage": 0,
+        "selfDenominatedPct": 0,
+        "impact": 4.805442347198167e-7,
+        "oracleTag": "0.0%",
+        "flags": "CREATOR_LINEAGE,CANONICAL",
+        "attempts": 1
+      }
+    }
+  ]
+}

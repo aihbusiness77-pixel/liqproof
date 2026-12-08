@@ -20,9 +20,14 @@
 //   expect    — the exact verdict we require
 //   forbidden — verdicts that would be a failure even if `expect` matched
 //   canonical — what the canonical resolver must conclude
+import { writeFileSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { RpcPool } from '../dist/rpc.js';
 import { buildReceipt } from '../dist/receipt.js';
 import { impactTag } from '../dist/util.js';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 const rpc = new RpcPool({ verbose: false });
 
@@ -56,7 +61,7 @@ const CASES = [
   // ── the safety case: a REAL project we must not accuse ───────────────────
   {
     mint: '6eftxVbSAunVEoxUWdGhPdxg5UdsJ8Wkwy5w5YFuxouw',
-    label: 'CHILIZ (official — must not accuse)',
+    label: 'CHILIZ (official, must not accuse)',
     expect: 'UNBACKED_LIQUIDITY',
     forbidden: ['FAKE_LIQUIDITY', 'NO_DEPTH', 'DRAINED'],
     canonical: 'canonical',
@@ -315,8 +320,79 @@ for (const item of CASES) {
     if (!orientationOk) why.push(`orientation expected ${item.expectOrientation}, got ${orientation}`);
     console.log(`          ↳ ${why.join('; ')}`);
   }
-  rows.push({ ...item, verdict, canonical, orientation, correct });
+  rows.push({
+    ...item,
+    verdict,
+    canonical,
+    orientation,
+    correct,
+    measured: {
+      claimedUsd: claimed,
+      depositedUsd: deposited,
+      coverage,
+      selfDenominatedPct: self,
+      impact,
+      oracleTag: impactTag(impact),
+      flags,
+      attempts,
+    },
+  });
 }
+
+/**
+ * The run, as a machine-readable file.
+ *
+ * The README publishes this run's numbers in a table. A table typed by hand
+ * drifts from the run that produced it — that is how a number ends up in a
+ * README that no run ever produced. So the run is written out, and the
+ * README table is RENDERED from it by `scripts/render-readme-table.mjs`,
+ * and CI checks the two still agree.
+ *
+ * The file is dated inside, so a reader can always tell which run it is.
+ */
+function writeRun() {
+  const runPath = join(ROOT, 'data', 'falsifiability-run.json');
+  writeFileSync(
+    runPath,
+    JSON.stringify(
+      {
+        version: '1.0',
+        measuredAt: new Date().toISOString(),
+        tool: 'LIQPROOF (read-only on-chain receipts)',
+        method:
+          'each labelled case is measured from Solana mainnet with a receipt; the label says what the verdict must be',
+        summary: {
+          trapsCaught: tp,
+          trapsTotal: traps.length,
+          falsePositives: fp,
+          cleanTotal: cleans.length,
+          cleanPassed: tn,
+          precisionPct: tp + fp > 0 ? Number((tp / (tp + fp)) * 100 * 10) / 10 : null,
+          recallPct: traps.length > 0 ? Number((tp / traps.length) * 100 * 10) / 10 : null,
+          realProjectsProtected: rows.filter((r) => r.canonical === 'canonical').length,
+          retriedCases,
+        },
+        rows: rows.map((r) => ({
+          set: r.set,
+          label: r.label,
+          mint: r.mint,
+          verdict: r.verdict,
+          canonical: r.canonical,
+          orientation: r.orientation,
+          correct: r.correct,
+          expected: r.expect,
+          forbidden: r.forbidden ?? [],
+          measured: r.measured,
+        })),
+      },
+      null,
+      2,
+    ) + '\n',
+    'utf8',
+  );
+  console.log(`  run written:      ${runPath}`);
+}
+
 
 const traps = CASES.filter((c) => c.set === 'TRAP');
 const cleans = CASES.filter((c) => c.set !== 'TRAP');
@@ -340,5 +416,7 @@ console.log('  oracle = the quote API\'s impact field, recorded exactly as repor
 console.log('  "max" = the field came back at its maximum. "not reported" = the quote');
 console.log('  reported no impact at all. Neither is ever a verdict on its own.');
 console.log('');
+
+writeRun();
 
 process.exit(fp > 0 ? 1 : 0);

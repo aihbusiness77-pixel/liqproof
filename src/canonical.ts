@@ -38,12 +38,18 @@
  *
  * ── WHERE THE TRUTH COMES FROM ───────────────────────────────────────────────
  *
- * Two tiers, both keyless and free:
+ * Three tiers, all keyless and free:
  *
  *   1. first-party        — the project's OWN documentation. Highest trust.
  *   2. coingecko-platform — CoinGecko's coin→Solana-mint mapping, which is
  *                           the industry reference and the thing every
  *                           other aggregator in the room already agrees on.
+ *   3. jupiter-registry   — Jupiter's token registry, consulted per ticker,
+ *                           for the tokens it has VERIFIED. This tier exists
+ *                           because tier 2 has a measured hole: it carries
+ *                           no Solana platform for Bittensor, so the real
+ *                           Bittensor mint is absent from it (see
+ *                           `resolveJupiterTicker`).
  *
  * When the tiers disagree we do NOT guess: we report the disagreement. We
  * also never infer canonicality from our own heuristics — that would be the
@@ -73,7 +79,7 @@ export const FIRST_PARTY_CANONICAL: CanonicalEntry[] = [
   },
 ];
 
-export type CanonicalSource = 'first-party' | 'coingecko-platform';
+export type CanonicalSource = 'first-party' | 'coingecko-platform' | 'jupiter-registry';
 
 export interface CanonicalEntry {
   mint: string;
@@ -85,6 +91,10 @@ export interface CanonicalEntry {
   proofLabel: string;
   /** CoinGecko coin id, when the entry came from CoinGecko */
   coinId?: string;
+  /** how many holders the registry counted, when it said */
+  holderCount?: number;
+  /** the registry's own score, when it said */
+  organicScore?: number;
 }
 
 // ── normalisation ────────────────────────────────────────────────────────────
@@ -176,6 +186,304 @@ const REPRESENTATION_WORDS = new Set([
 export function isRepresentationName(name: string): boolean {
   const words = normalizeName(name).split(' ').filter(Boolean);
   return words.some((w) => REPRESENTATION_WORDS.has(w));
+}
+
+// ── the SECOND source: Jupiter's token registry ──────────────────────────────
+
+/**
+ * A token as Jupiter's registry knows it.
+ *
+ * Jupiter is the router every Solana user already has open. Its registry
+ * marks the tokens it has VERIFIED - the ones a real project's community
+ * has agreed is the genuine mint - and it scores the rest.
+ */
+export interface JupiterRegistryEntry {
+  mint: string;
+  name: string;
+  symbol: string;
+  verified: boolean;
+  organicScore: number | null;
+  holderCount: number | null;
+  liquidityUsd: number | null;
+}
+
+/**
+ * What Jupiter's registry says about one ticker.
+ */
+export interface JupiterTickerResolution {
+  /** the ticker we asked about */
+  ticker: string;
+  /**
+   * false when the registry could NOT be consulted.
+   *
+   * This is the load-bearing flag. An accusation needs both sources to
+   * agree, so a registry that cannot be reached means NO accusation is
+   * issued - the safe direction, and the same direction the canonical index
+   * already takes when it cannot be read whole.
+   */
+  available: boolean;
+  /** every registry entry carrying this ticker */
+  matches: JupiterRegistryEntry[];
+  /** the VERIFIED owners of this ticker */
+  owners: JupiterRegistryEntry[];
+  /** the single verified owner, when there is exactly one */
+  owner: JupiterRegistryEntry | null;
+  /** true when more than one verified token claims the ticker */
+  ambiguous: boolean;
+  /** how the answer was obtained, for the receipt */
+  method: string;
+}
+
+const jupiterCache = new DiskCache<JupiterTickerResolution>(6 * 60 * 60_000, '.liqproof/cache');
+
+const JUPITER_SEARCH = 'https://lite-api.jup.ag/tokens/v2/search';
+
+/**
+ * Ask Jupiter's registry who owns a ticker.
+ *
+ * ── WHY A SECOND SOURCE IS NEEDED ───────────────────────────────────────────
+ *
+ * On 2026-12-08 we measured a hole in our own guard.
+ *
+ * CoinGecko's platform map is the reference everyone uses, and it carries
+ * 6,967 Solana mints. But it lists Bittensor with NO Solana platform at
+ * all, so Bittensor's real Solana mint
+ *
+ *     taoC6xyv2v8tDLcev4uaGUgV4vdQsWJrGft2kcBRrBY
+ *
+ * is absent from our index. Jupiter's registry has it: verified, 11,115
+ * holders, $243,945 of liquidity.
+ *
+ * Until this second source existed, "this mint is not in the index" was
+ * being read as "this mint is not canonical". That is not the same thing,
+ * and on this evidence it was wrong. A tool that accuses a real project
+ * because a third-party map has not caught up yet is worse than a tool that
+ * says nothing.
+ *
+ * ── WHY IT IS ASKED BY TICKER, NOT BY MINT ───────────────────────────────────
+ *
+ * A lookup by mint address proved unreliable: the registry's search is
+ * fuzzy, and the real Bittensor did NOT come back from a search for its own
+ * full address. A lookup by ticker did come back. So the question we ask is
+ * the one the registry can answer reliably:
+ *
+ *     "who owns this ticker?"
+ *
+ * and we compare the answer with the mint under inspection.
+ *
+ * ── LIMITS, STATED PLAINLY ──────────────────────────────────────────────────
+ *
+ * The registry's search returns at most 20 rows for one query, and it is
+ * rate-limited (HTTP 429). Both are handled: a ticker whose verified owner
+ * falls outside the 20 rows is reported as having no known owner, and a
+ * registry that cannot be reached is reported as UNAVAILABLE, which blocks
+ * the accusation.
+ */
+export async function resolveJupiterTicker(
+  ticker: string,
+): Promise<JupiterTickerResolution> {
+  const sym = normalizeSymbol(ticker);
+  if (!sym) {
+    return {
+      ticker: sym,
+      available: false,
+      matches: [],
+      owners: [],
+      owner: null,
+      ambiguous: false,
+      method:
+        'this mint carries no ticker, so the second canonical source could not be asked who owns it; no accusation is issued',
+    };
+  }
+
+  const key = `jupiter:ticker:v1:${sym}`;
+  const cached = jupiterCache.get(key);
+  if (cached) return cached;
+
+  let resolution: JupiterTickerResolution;
+  try {
+    const raw = await fetchJson<any>(`${JUPITER_SEARCH}?query=${encodeURIComponent(sym)}`, {
+      retries: 2,
+      timeoutMs: 15_000,
+    });
+    const rows: any[] = Array.isArray(raw) ? raw : (raw?.results ?? []);
+
+    const matches: JupiterRegistryEntry[] = [];
+    for (const r of rows) {
+      const mint = String(r?.id ?? r?.address ?? '');
+      const rowSymbol = normalizeSymbol(String(r?.symbol ?? ''));
+      if (!mint || rowSymbol !== sym) continue;
+      const tags: string[] = Array.isArray(r?.tags) ? r.tags.map((t: unknown) => String(t)) : [];
+      matches.push({
+        mint,
+        name: String(r?.name ?? ''),
+        symbol: rowSymbol,
+        verified: r?.isVerified === true || tags.includes('verified'),
+        organicScore: typeof r?.organicScore === 'number' ? r.organicScore : null,
+        holderCount: typeof r?.holderCount === 'number' ? r.holderCount : null,
+        liquidityUsd: typeof r?.liquidity === 'number' ? r.liquidity : null,
+      });
+    }
+
+    const owners = matches.filter((m) => m.verified);
+    const owner = owners.length === 1 ? owners[0]! : null;
+    const ambiguous = owners.length > 1;
+
+    resolution = {
+      ticker: sym,
+      available: true,
+      matches,
+      owners,
+      owner,
+      ambiguous,
+      method: ambiguous
+        ? `Jupiter's registry gives the ticker ${sym} to ${owners.length} verified tokens (${owners
+            .map((o) => o.name)
+            .join(', ')}), so the genuine one cannot be told apart`
+        : owner
+          ? `Jupiter's registry gives the ticker ${sym} to ${owner.name} (${owner.mint}), verified`
+          : `Jupiter's registry lists ${matches.length} token(s) with the ticker ${sym} and verifies none of them`,
+    };
+  } catch {
+    // The registry could not be consulted. Fail CLOSED: an accusation needs
+    // both sources, so no source means no accusation.
+    return {
+      ticker: sym,
+      available: false,
+      matches: [],
+      owners: [],
+      owner: null,
+      ambiguous: false,
+      method: `Jupiter's token registry could not be consulted for the ticker ${sym}, so no accusation is issued`,
+    };
+  }
+
+  jupiterCache.set(key, resolution);
+  return resolution;
+}
+
+/**
+ * Turn a Jupiter registry entry into a canonical entry, so the receipt can
+ * name it the same way it names a CoinGecko entry.
+ *
+ * The proof is the exact request we made: a reader can open it and see the
+ * same registry entry we did. That is the whole point of a proof - it is
+ * not a claim that the reader has to trust.
+ */
+export function jupiterEntryToCanonical(entry: JupiterRegistryEntry): CanonicalEntry {
+  return {
+    mint: entry.mint,
+    name: entry.name,
+    symbol: entry.symbol,
+    source: 'jupiter-registry',
+    proof: `${JUPITER_SEARCH}?query=${encodeURIComponent(entry.symbol)}`,
+    proofLabel: `Jupiter — token registry, verified entry for ${entry.name} (${entry.symbol})`,
+    holderCount: entry.holderCount ?? undefined,
+    organicScore: entry.organicScore ?? undefined,
+  };
+}
+
+/**
+ * The gate every accusation passes through.
+ *
+ * ── WHY IT IS A PURE FUNCTION ───────────────────────────────────────────────
+ *
+ * A guard that can only be tested by running it against mainnet is a guard
+ * that is rarely tested. This one takes what the two canonical sources said
+ * and returns whether an accusation may be issued, with no network and no
+ * chain, so every branch can be pinned by a test.
+ *
+ * ── WHAT IT GUARDS ──────────────────────────────────────────────────────────
+ *
+ * Five independent conditions, all of which must hold:
+ *
+ *   1. the canonical index loaded at all;
+ *   2. this mint is NOT the canonical token according to that index;
+ *   3. Jupiter's token registry could be consulted;
+ *   4. Jupiter's registry does not give this ticker to a verified token that
+ *      IS this mint;
+ *   5. the audited pool is one where the mint is the BASE token.
+ *
+ * Plus, for the findings that name the TOKEN's own market, a sixth: there
+ * must be a NAMED counterpart - a canonical token whose name or ticker this
+ * mint spells. "This mint's liquidity is fake" is a claim about a token, and
+ * to make it we have to say WHICH token it is pretending to be. Without one
+ * there is no identity claim to make, and the finding stays about the pool.
+ *
+ * The findings that do NOT name the token's market (DRAINED: a pool and a
+ * transaction, with the signature that emptied it) do not need a
+ * counterpart. A pool can be emptied whichever token trades in it.
+ */
+export interface AccusationGateInput {
+  /** the canonical index loaded at all */
+  canonicalIndexAvailable: boolean;
+  /** this mint IS the canonical token according to the index */
+  tokenIsCanonical: boolean;
+  /** Jupiter's token registry could be consulted */
+  jupiterAvailable: boolean;
+  /** Jupiter's registry gives this ticker to a verified token that IS this mint */
+  jupiterSaysThisMintIsCanonical: boolean;
+  /** the audited pool: 'base', 'quote' or 'unknown' */
+  orientation: string;
+  /** a named canonical counterpart exists for this mint */
+  hasCounterpart: boolean;
+  /**
+   * What the finding is about.
+   *
+   *   'token' - the finding names the token's own market (FAKE_LIQUIDITY,
+   *             NO_DEPTH). It needs a named counterpart.
+   *   'pool'  - the finding is about the pool alone (DRAINED). It does not.
+   */
+  kind: 'token' | 'pool';
+}
+
+export interface AccusationGateResult {
+  /** may ANY accusation be issued against this mint? */
+  canAccuse: boolean;
+  /** may a finding that names the token's own market be issued? */
+  canAccuseToken: boolean;
+  /** why, in plain words - printed on the receipt when the gate is shut */
+  reason: string;
+}
+
+export function accusationGate(input: AccusationGateInput): AccusationGateResult {
+  const blocked: string[] = [];
+
+  if (!input.canonicalIndexAvailable) {
+    blocked.push('the canonical index could not be loaded, so nothing is known about the genuine token');
+  }
+  if (input.tokenIsCanonical) {
+    blocked.push('this mint is the canonical token, so a real project is never accused');
+  }
+  if (!input.jupiterAvailable) {
+    blocked.push(
+      "Jupiter's token registry could not be consulted, so a source we could not ask is not a source that said yes",
+    );
+  }
+  if (input.jupiterSaysThisMintIsCanonical) {
+    blocked.push("Jupiter's token registry gives this ticker to this mint, verified");
+  }
+  if (input.orientation === 'quote') {
+    blocked.push(
+      'the audited pool holds this mint as the counterparty, not as the base token, so it says nothing about this mint',
+    );
+  }
+
+  const canAccuse = blocked.length === 0;
+
+  let canAccuseToken = canAccuse;
+  if (canAccuse && input.kind === 'token' && !input.hasCounterpart) {
+    canAccuseToken = false;
+    blocked.push(
+      'no canonical token is named for this ticker, so there is no identity claim to make and the finding stays about the pool',
+    );
+  }
+
+  const reason = blocked.length
+    ? blocked.join('; ')
+    : 'both canonical sources agree this mint is not the genuine token, and the pool was audited base-side';
+
+  return { canAccuse, canAccuseToken, reason };
 }
 
 // ── the index ────────────────────────────────────────────────────────────────

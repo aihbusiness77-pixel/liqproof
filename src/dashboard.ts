@@ -37,6 +37,16 @@ interface DashboardRow {
   priceImpact: number | null;
   firstSeenIso: string;
   lastSeenIso: string;
+  /**
+   * The canonical token this mint is wearing the name of.
+   *
+   * Empty for every row that accuses nobody. This is the column that stops
+   * a reader from mistaking a copy for the real thing: two rows can both be
+   * called "USDT", and only one of them names Tether.
+   */
+  impersonates: string;
+  /** the canonical mint, for a link */
+  impersonatesMint: string;
 }
 
 const TAGLINE = 'The chain doesn\'t lie. We keep receipts.';
@@ -107,14 +117,41 @@ function receiptSelfDenominatedPct(payload: string | undefined): number | null {
   return null;
 }
 
+/**
+ * The canonical token a receipt says this mint is impersonating.
+ *
+ * Read from the receipt itself, the same way the self-denominated share is:
+ * the receipt is the thing that resolved the identity, so the receipt is
+ * where the answer belongs.
+ */
+function receiptCounterpart(
+  payload: string | undefined,
+): { label: string; mint: string } {
+  if (!payload) return { label: '', mint: '' };
+  try {
+    const parsed = JSON.parse(payload) as any;
+    const imp = parsed?.identity?.canonical?.impersonates;
+    if (!imp || typeof imp.mint !== 'string' || !imp.mint) return { label: '', mint: '' };
+    const name = String(imp.name ?? '').trim();
+    const symbol = String(imp.symbol ?? '').trim();
+    const label = name && symbol && name !== symbol ? `${name} (${symbol})` : name || symbol;
+    return { label, mint: imp.mint };
+  } catch {
+    /* a malformed receipt must never break the export */
+  }
+  return { label: '', mint: '' };
+}
+
 /** Read the store and shape it into dashboard rows. */
 export function collectRows(store: Store): DashboardRow[] {
   const tokens = store.allTokens();
   const receipts = store.latestReceipts();
   const byMint = new Map<string, number | null>();
+  const counterparts = new Map<string, { label: string; mint: string }>();
   for (const r of receipts) {
     if (byMint.has(r.mint)) continue;
     byMint.set(r.mint, receiptSelfDenominatedPct(r.payload));
+    counterparts.set(r.mint, receiptCounterpart(r.payload));
   }
 
   return tokens.map((t: TokenRow) => ({
@@ -128,6 +165,8 @@ export function collectRows(store: Store): DashboardRow[] {
     priceImpact: typeof t.price_impact === 'number' ? t.price_impact : null,
     firstSeenIso: isoFromEpoch(t.first_seen),
     lastSeenIso: isoFromEpoch(t.last_seen),
+    impersonates: counterparts.get(t.mint)?.label ?? '',
+    impersonatesMint: counterparts.get(t.mint)?.mint ?? '',
   }));
 }
 
@@ -142,6 +181,10 @@ const CSV_HEADER = [
   'price_impact',
   'first_seen_iso',
   'last_seen_iso',
+  // The LAST column, on purpose: every reader of this file already parses
+  // the ten columns before it by position, and a new column at the end
+  // cannot move a field out from under them.
+  'impersonates',
 ];
 
 /** Build the LIQPROOF dataset as CSV text. */
@@ -162,6 +205,7 @@ export function buildCsv(rows: DashboardRow[]): string {
         csvField(plainNumber(r.priceImpact)),
         csvField(r.firstSeenIso),
         csvField(r.lastSeenIso),
+        csvField(r.impersonates),
       ].join(','),
     );
   }
@@ -235,12 +279,18 @@ export function buildHtml(rows: DashboardRow[], store: Store): string {
   const tableRows = rows
     .map((r) => {
       const cls = verdictClass(r.verdict);
+      const counterpart = r.impersonates
+        ? `<td class="dim">${r.impersonatesMint
+            ? `<a href="https://solscan.io/token/${escapeHtml(r.impersonatesMint)}" target="_blank" rel="noopener">${escapeHtml(r.impersonates)}</a>`
+            : escapeHtml(r.impersonates)}</td>`
+        : '<td class="dim">—</td>';
       return `
       <tr>
         <td class="mono"><a href="https://solscan.io/token/${escapeHtml(r.mint)}" target="_blank" rel="noopener">${escapeHtml(r.mint)}</a>
           <button class="copy" type="button" data-mint="${escapeHtml(r.mint)}" title="copy mint">copy</button></td>
         <td>${escapeHtml(r.symbol || '—')}</td>
         <td class="mono"><span class="tag ${cls}">${escapeHtml(r.verdict)}</span></td>
+        ${counterpart}
         <td class="num" data-sort="${escapeHtml(plainNumber(r.claimedUsd))}">${escapeHtml(fmtUsd(r.claimedUsd))}</td>
         <td class="num" data-sort="${escapeHtml(plainNumber(r.depositedUsd))}">${escapeHtml(fmtUsd(r.depositedUsd))}</td>
         <td class="num" data-sort="${escapeHtml(plainNumber(r.coverage))}">${escapeHtml(fmtCoverage(r.coverage))}</td>
@@ -378,6 +428,7 @@ export function buildHtml(rows: DashboardRow[], store: Store): string {
             <th data-type="text">mint</th>
             <th data-type="text">symbol</th>
             <th data-type="text">verdict</th>
+            <th data-type="text">impersonates</th>
             <th data-type="num">claimed usd</th>
             <th data-type="num">deposited usd</th>
             <th data-type="num">coverage</th>
@@ -388,11 +439,13 @@ export function buildHtml(rows: DashboardRow[], store: Store): string {
           </tr>
         </thead>
         <tbody>
-          ${tableRows || '<tr><td colspan="10" class="empty">no tokens audited yet — run <code>liqproof scan</code></td></tr>'}
+          ${tableRows || '<tr><td colspan="11" class="empty">no tokens audited yet — run <code>liqproof scan</code></td></tr>'}
         </tbody>
       </table>
     </div>
     <p class="table-note">
+      <strong>impersonates</strong> names the canonical token a mint is wearing the name of, and is blank for
+      every row that accuses nobody. Two tokens can share a ticker; only one of them names the real project.
       <strong>price impact</strong> is the ratio the quote API reported for the route, recorded exactly as
       reported. <code>1.000 (the field's maximum)</code> is the largest value the field can carry; LIQPROOF
       never reads it as a verdict - every depth figure in this table is read from the chain.

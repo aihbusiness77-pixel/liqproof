@@ -47,7 +47,7 @@ asserted in CI.
 
 ---
 
-## The headline finding — $1.91 BILLION
+## The proof — $1.91 billion claimed, $0.000001 on chain
 
 **Pool** `CEvMnd2b79GFzsxSvJntvBZyjwJvrEaXbEfUURkyHg4f` (Raydium CLMM) · **created** 2026-12-04 08:58:05 UTC
 
@@ -197,28 +197,32 @@ A tool that flags everything is worthless. This one has **zero false positives**
 
 > The dollar figures below are from the **2026-12-08** run of `scripts/falsifiability.mjs`. The token prices move, so the claim columns move with them — re-run the harness and you will get the same **verdicts**, the same **coverage magnitudes** and the same **PASS/FAIL**, with slightly different digits in the money columns. That is the point of measuring against a live chain: the verdict is stable, the badge is not.
 
+<!-- falsifiability-table:start -->
+
 | case | verdict | claimed | deposited | coverage | self | oracle | result |
 |---|---|---|---|---|---|---|---|
-| TRAP BAT impostor #1 (claim $136M) | FAKE_LIQUIDITY | $136,104,315 | $25.57 | 0.000019% | 100.00% | max | **PASS** |
-| TRAP BAT impostor #2 (claim $1.09B) | FAKE_LIQUIDITY | $1,105,762,541 | $19.47 | 0.0000018% | 100.00% | max | **PASS** |
-| TRAP Chiliz impostor (claim $48.9M) | FAKE_LIQUIDITY | $49,597,316 | $9.62 | 0.000019% | 100.00% | max | **PASS** |
-| TRAP fake "BCH " (claim $1.91B, drained) | DRAINED | $1,755,811,751 | $0.000001 | 5.7e-14% | 100.00% | not reported | **PASS** |
-| **SAFE** CHILIZ — *official*, must never be accused | UNBACKED_LIQUIDITY | $42,199 | $125.85 | 0.3% | 99.68% | 0.5% | **PASS** |
-| CLEAN USDT — must never be accused, must be measured base-side | UNKNOWN | $3,067,211 | $0.00 | — | — | 0.0% | **PASS** |
-| CLEAN JUP | CONSISTENT | $1,377,274 | $695,490.93 | 50.5% | 49.50% | 0.0% | **PASS** |
-| CLEAN BONK | CONSISTENT | $186,361 | $64,379.15 | 34.5% | 65.48% | 0.0% | **PASS** |
-| CLEAN PYTH | CONSISTENT | $247,559 | $136,018.17 | 54.9% | 45.00% | 0.1% | **PASS** |
-| CLEAN JTO | CONSISTENT | $476,592 | $147,380.42 | 30.9% | 69.10% | 0.4% | **PASS** |
-| CLEAN baton (real pump.fun) | CONSISTENT | $271,388 | $133,553.46 | 49.2% | 50.67% | 1.1% | **PASS** |
-| CLEAN BAT bridged (Wormhole) | CONSISTENT | $10,193 | $4,751.88 | 46.6% | 53.19% | 0.8% | **PASS** |
-| CLEAN YZY (96% self, tradable) | THIN | $37,750,169 | $1,535,130.53 | 4.1% | 95.89% | 1.8% | **PASS** |
-| CLEAN OUSD (quote impact max, pool funded) | CONSISTENT | $15,773,794 | $9,821,815.19 | 62.3% | 37.69% | max\* | **PASS** |
-| CLEAN GRASS (4% coverage, thin) | THIN | $215,880 | $13,698.07 | 6.3% | 93.65% | 0.5% | **PASS** |
-| CLEAN USDY (stablecoin, healthy) | CONSISTENT | $2,927,502 | $2,183,813.94 | 74.6% | 25.31% | 0.3% | **PASS** |
+| TRAP BAT impostor #1 ($136M claim) | FAKE_LIQUIDITY | $137,465,987 | $27.25 | 0.000020% | 100.00% | max | **PASS** |
+| TRAP BAT impostor #2 ($1.09B claim) | FAKE_LIQUIDITY | $1,103,455,386 | $19.47 | 0.0000018% | 100.00% | max | **PASS** |
+| TRAP Chiliz impostor ($48.9M claim) | FAKE_LIQUIDITY | $49,597,316 | $9.62 | 0.000019% | 100.00% | max | **PASS** |
+| SAFE CHILIZ (official, must not accuse) | UNBACKED_LIQUIDITY | $42,784 | $125.85 | 0.3% | 99.68% | 0.5% | **PASS** |
+| CLEAN JUP (bluechip) | CONSISTENT | $1,394,465 | $709,696.27 | 50.9% | 48.68% | 0.0% | **PASS** |
+| CLEAN BONK (bluechip) | CONSISTENT | $188,257 | $64,990.33 | 34.5% | 65.44% | 0.0% | **PASS** |
+| CLEAN PYTH (bluechip) | CONSISTENT | $249,544 | $137,917.30 | 55.3% | 44.75% | 0.0% | **PASS** |
+| CLEAN JTO (bluechip) | CONSISTENT | $478,637 | $148,217.78 | 31.0% | 69.09% | 0.0% | **PASS** |
+| CLEAN baton (real pump.fun) | CONSISTENT | $268,744 | $133,509.71 | 49.7% | 49.94% | 0.0% | **PASS** |
+| CLEAN BAT bridged (Wormhole) | CONSISTENT | $10,158 | $4,751.41 | 46.8% | 53.22% | 0.5% | **PASS** |
+| CLEAN YZY (96% self, tradable) | THIN | $38,210,310 | $1,535,130.53 | 4.0% | 95.89% | 1.9% | **PASS** |
+| CLEAN OUSD (quote impact max, pool funded) | CONSISTENT | $15,754,819 | $9,821,736.95 | 62.3% | 37.66% | max | **PASS** |
+| CLEAN GRASS (4% coverage, thin) | THIN | $217,860 | $13,855.89 | 6.4% | 93.67% | 0.0% | **PASS** |
+| CLEAN USDY (stablecoin, healthy) | CONSISTENT | $2,929,568 | $2,181,231.81 | 74.5% | 25.37% | 0.3% | **PASS** |
+| TRAP fake "BCH " ($1.91B drained) | DRAINED | $1,755,811,751 | $0.000001 | 5.7e-14% | 100.00% | not reported | **PASS** |
+| CLEAN USDT (never accuse, base-side) | UNKNOWN | $3,107,052 | $0.00 | 0.0% | 0.00% | 0.0% | **PASS** |
 
-> **The `oracle` column** is the quote API's impact field, recorded exactly as reported. `max` means the field came back at the field's maximum; `not reported` means the quote reported no impact at all (the BCH case's $1 buy fails). Neither is ever a verdict on its own — every depth figure in this table is read from the chain, and the OUSD row is the proof: the field comes back at its maximum and the verdict is still **CONSISTENT**. \* The same row, and the same rule, six lines below.
+> **The `oracle` column** is the quote API's impact field, recorded exactly as reported. `max` means the field came back at the field's maximum; `not reported` means the quote reported no impact at all (the BCH case's $1 buy fails). Neither is ever a verdict on its own - every depth figure in this table is read from the chain, and the OUSD row is the proof: the field comes back at its maximum and the verdict is still **CONSISTENT**.
 
 **Result: traps caught 4/4, false positives 0/12, clean passed 12/12, precision 100.0%, recall 100.0%, real projects protected 12.**
+
+<!-- falsifiability-table:end -->
 
 > **We publish the harness.** A tool that flags everything is worthless; this one has zero false positives on a labelled set.
 >
@@ -249,7 +253,9 @@ The harness is `scripts/falsifiability.mjs` — run it yourself against mainnet 
 
 **1. No evidence, no verdict.** If the pool's quote-side vault cannot be located, or its quote token cannot be priced, the verdict is `UNKNOWN` — never an accusation. We would rather publish nothing than ruin the credibility of every other receipt. This is why USDT above reads `UNKNOWN`: its biggest base-side pool runs on an AMM whose vault layout we have not verified, so we refuse to measure it.
 
-**2. A canonical token is never accused.** Before LIQPROOF can call anything fake, it must know who the genuine article is. `src/canonical.ts` resolves the real mint behind a name or ticker from two keyless tiers: the **project's own documentation** and **CoinGecko's coin→Solana-mint map** (7,019 Solana mints, one request, cached 6 h). If the mint *is* the canonical one, the money test still fires but the verdict degrades to `UNBACKED_LIQUIDITY` — a finding about the **pool**, not about the project. If the index cannot be loaded at all, we refuse to accuse at all.
+**2. A canonical token is never accused.** Before LIQPROOF can call anything fake, it must know who the genuine article is. `src/canonical.ts` resolves the real mint behind a name or ticker from **three** keyless tiers: the **project's own documentation**, **CoinGecko's coin→Solana-mint map** (7,019 Solana mints, one request, cached 6 h) and **Jupiter's token registry**, asked by ticker for the tokens it has *verified*. If the mint *is* the canonical one, the money test still fires but the verdict degrades to `UNBACKED_LIQUIDITY` — a finding about the **pool**, not about the project. If either source cannot be reached, we refuse to accuse at all: a source we could not ask is not a source that said yes.
+
+> **We found a hole in our own guard, and closed it.** On 2026-12-08 we measured that CoinGecko's platform map carries 6,967 Solana mints but lists **Bittensor with no Solana platform at all** — so the real Bittensor mint (`taoC6xyv2v8tDL…`) is *absent* from our index. Before the second source existed, "not in the index" was being read as "not canonical", and a scan of the real Bittensor could have accused it. Jupiter's registry has that mint, **verified**, with 11,115 holders. So an accusation now needs **both** sources to agree — and the gate is a pure function whose every branch is pinned by an offline test that CI runs on every push. The same morning, the two mints we publish as `TAO` copies turned out to be copies of **Bittensor's** supply, not of the token our index had named.
 
 **3. A counterparty pool never accuses.** A pool in which the audited mint is only the quote token says nothing about that mint's own liquidity. LIQPROOF audits a base-side pool whenever one exists, and marks the receipt when it cannot.
 
@@ -263,7 +269,7 @@ where `base_value = live base balance × market price` and `quote_value = live q
 
 **5. The ratio alone never convicts.** `FAKE_LIQUIDITY` requires **both** a coverage under 0.5% **and** less than $1,000 of real depth. A ratio on its own would accuse YZY, a $37M pool that is 96% one-sided and perfectly tradable — we hit exactly that false positive and fixed it. The absolute floor is the part that means something: *there is no money.*
 
-**6. The quote oracle is a witness, not a judge.** The quote API's impact field says how the router priced a route, not whether the pool behind it holds anything. We hit both failure modes in our own tool while building it: a well-funded pool that read as untradeable, and an empty pool that read as fine. So `NO_DEPTH` requires the oracle **and** the on-chain depth to agree; one field is never a verdict on its own. *\* The OUSD row in the harness above comes back with the impact field at its maximum and is still CONSISTENT — that row is the proof the rule works.*
+**6. The quote oracle is a witness, not a judge.** We do not claim to know what the quote API's impact field measures; we record it exactly as reported and we never let it decide anything on its own. We hit both failure modes in our own tool while building it: a well-funded pool that read as untradeable, and an empty pool that read as fine. So `NO_DEPTH` requires the oracle **and** the on-chain depth to agree; one field is never a verdict on its own. *\* The OUSD row in the harness above comes back with the impact field at its maximum and is still CONSISTENT — that row is the proof the rule works.*
 
 ### The verdicts
 
@@ -271,7 +277,7 @@ where `base_value = live base balance × market price` and `quote_value = live q
 |---|---|---|
 | `FAKE_LIQUIDITY` | the advertised liquidity is essentially not there | coverage < 0.5% **and** depth < $1,000, claim > $10K |
 | `UNBACKED_LIQUIDITY` | the money is not there, but the token is not an impostor — a finding about the **pool** | same money test, issued when the mint is canonical or the index was unavailable |
-| `NO_DEPTH` | the router's own impact reading is at its worst **and** the pool is empty | the quote's impact field at or above 95% of its own range **and** depth < $10,000, claim > $100K |
+| `NO_DEPTH` | the quote API's impact field came back at its worst **and** the pool is empty | the quote's `priceImpactPct` field at or above 0.95 **and** depth < $10,000, claim > $100K |
 | `DRAINED` | the money was there and a transaction took it | depth < $100 **and** a drain event we can link |
 | `NO_ROUTE` | the money is there, but no router can reach it | quote fails **and** depth ≥ $10,000 |
 | `THIN` | a fact, not an accusation | coverage < 10%, claim > $10K |
@@ -390,7 +396,11 @@ A pool advertising **$38,000,000** that traded **$1,761** in the last day is **2
 
 ## How CoinGecko API is used
 
-LIQPROOF's entire product is a **cross-examination of CoinGecko and GeckoTerminal data**. The market publishes a liquidity claim; LIQPROOF reads the same pool on-chain and publishes a receipt that says whether the claim is true. The CoinGecko data is therefore not decoration — it is the *accusation being tested*.
+LIQPROOF's entire product is a **receipt for a liquidity claim**. The market publishes a claim; LIQPROOF reads the same pool on-chain and publishes a receipt that says whether the claim is true. The CoinGecko data is therefore not decoration — it is the *thing being tested*, and the chain is the referee.
+
+That framing matters, because it is the difference between a tool and an accusation. LIQPROOF does not claim that CoinGecko or GeckoTerminal is wrong, and it does not claim anything about their developers or their business. It takes a **published number**, checks it against the chain, and publishes the receipt either way — including when the number turns out to be right. Three of the four bug reports in `bugs/` are addressed to a public data field, and they say in their own "what this does not claim" sections that they are about an aggregate, not about a company or a person.
+
+The same is true of the tokens. LIQPROOF refuses to accuse a canonical token, and it says *why* it refuses: a name collision is not an identity, a shared creator wallet is a lineage rather than a crime, and a ticker is not a name. The published dataset holds 45 `CONSISTENT` verdicts and 9 `UNKNOWN` ones beside the 12 it can prove.
 
 | CoinGecko product | Endpoint LIQPROOF calls | What it is used for |
 |---|---|---|

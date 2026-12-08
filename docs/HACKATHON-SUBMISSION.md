@@ -119,21 +119,35 @@ Submission page: https://superteam.fun/earn/listing/long-tail-analytics-data-and
 
 ## 4. How the CoinGecko API is used
 
-> LIQPROOF is a cross-examination of CoinGecko and GeckoTerminal data. The
-> market publishes a liquidity claim; LIQPROOF reads the same pool on-chain
-> and publishes a receipt that says whether the claim is true. The CoinGecko
-> data is the **accusation being tested**, not decoration.
+> LIQPROOF is a receipt for a liquidity claim. The market publishes a claim;
+> LIQPROOF reads the same pool on-chain and publishes a receipt that says
+> whether the claim is true - including when the claim turns out to be right.
+> The CoinGecko data is the **thing being tested**, and the chain is the
+> referee.
 >
 > | CoinGecko product | Endpoint | Use |
 > |---|---|---|
 > | GeckoTerminal v2 | `/networks/solana/tokens/{mint}/pools` | the claim side of every receipt: `reserve_in_usd`, token price, pool address, DEX, creation time |
 > | GeckoTerminal v2 | `/networks/solana/pools`, `/trending_pools`, `/new_pools` | the discovery feeds the scanner mines |
-> | CoinGecko `/coins/list?include_platform=true` | the platform map | the canonical index: which mint is the real one for a name (7,000+ mints). This is what makes a false accusation impossible |
+> | CoinGecko `/coins/list?include_platform=true` | the platform map | the canonical index: which mint is the real one for a name (7,000+ mints). One of the **two** identity sources - see the note below |
 > | CoinGecko `/coins/markets` | the Solana market cap list | the universe `scan --feed=universe` sweeps, ranked by suspicion |
 > | CoinGecko `/simple/price` | SOL/USD and token/USD spot | the USD valuation of vault balances read on-chain, so coverage and divergence have a price |
 >
 > The keyless public endpoints are enough. `COINGECKO_API_KEY` is optional and
 > only moves the calls to the Pro host.
+>
+> **Two identity sources, and a hole we found in our own guard.** On
+> 2026-12-08 we measured that the platform map carries 6,967 Solana mints but
+> lists **Bittensor with no Solana platform at all** - so the real Bittensor
+> mint is *absent* from it. Before we noticed, "not in the index" was being
+> read as "not canonical", and a scan of the real Bittensor could have
+> accused it. So a second keyless source was added: **Jupiter's token
+> registry**, asked by ticker for the tokens it has *verified*. An accusation
+> now needs **both** sources to agree, and it fails **closed** when either one
+> cannot be reached. The gate is a pure function whose every branch is pinned
+> by an offline test that CI runs on every push. The same morning, the two
+> mints we publish as `TAO` copies turned out to be copies of **Bittensor's**
+> supply, not of the token our index had named.
 
 ---
 
@@ -399,8 +413,13 @@ in the order the form asks for them.
 > The canonical guard is enforced in three independent places: the receipt
 > engine refuses to emit an accusatory verdict against a real token, the
 > store refuses to write one, and CI re-derives the canonical answer for
-> every published row. That is what makes a false accusation impossible
-> rather than merely unlikely.
+> every published row. The guard itself needs **two** identity sources to
+> agree - CoinGecko's platform map and Jupiter's verified token registry -
+> and fails closed when either is unreachable. We found that hole in our own
+> guard on 2026-12-08, published the finding in the repository, and pinned
+> the fix with an offline test that CI runs on every push. A false
+> accusation is not merely unlikely here; it is the one thing the design is
+> built to make impossible.
 >
 > Read-only, zero cost, no signing, no paid API, no fabricated results.
 >

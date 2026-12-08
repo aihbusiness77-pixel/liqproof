@@ -38,7 +38,15 @@ import { liquidityCurve, type CurvePoint, type LiquidityCurve } from './curve.js
 import { readPoolVaults, mintMeta, type PoolVaults, type Vault } from './vaults.js';
 import { MINT } from './sources.js';
 import { tokenMetadata, type TokenMetadata } from './tokenmeta.js';
-import { loadCanonicalIndex, resolveCanonical, type CanonicalResolution } from './canonical.js';
+import {
+  loadCanonicalIndex,
+  resolveCanonical,
+  resolveJupiterTicker,
+  jupiterEntryToCanonical,
+  accusationGate,
+  type CanonicalEntry,
+  type CanonicalResolution,
+} from './canonical.js';
 import { loadOperatorRegistry, findOperatorLink, type OperatorLink } from './operator.js';
 import { ratio, hostedEnvironment, impactText } from './util.js';
 
@@ -112,7 +120,7 @@ export interface ReceiptProvenance {
   /** the external sources this receipt read */
   consulted: Array<{
     source: string;
-    role: 'claim' | 'chain' | 'oracle' | 'history';
+    role: 'claim' | 'chain' | 'oracle' | 'history' | 'identity';
     status: 'ok' | 'empty' | 'unavailable';
     detail?: string;
   }>;
@@ -162,6 +170,19 @@ export interface Receipt {
         source: string;
         proof: string;
         proofLabel: string;
+      };
+      /**
+       * The SECOND canonical source, and what it said.
+       *
+       * Recorded whether or not it agreed with the first one. An
+       * accusation needs both to agree; a reader can see here exactly what
+       * the second source was asked and what it answered.
+       */
+      secondSource?: {
+        source: string;
+        status: 'ok' | 'unavailable';
+        ticker: string;
+        detail: string;
       };
     };
     /** link to the wallet that deployed this token and its siblings */
@@ -954,20 +975,90 @@ export async function buildReceipt(
    * said "FAKE_LIQUIDITY" there would be a lie about a real project.
    */
   /**
-   * Can we issue an accusation against THIS mint?
+   * THE GATE. Every accusation a receipt can issue passes through it, and
+   * it is a pure function so that every branch can be pinned by a test.
    *
-   * Three independent gates, all of which must open:
+   * The five conditions it enforces are written out in `src/canonical.ts`.
+   * The short version: both canonical sources must be available and agree
+   * that this mint is not the genuine token, the pool must have been audited
+   * base-side, and a finding that names the token's own market must also
+   * have a NAMED counterpart to name.
    *
-   *   1. the canonical index loaded at all — if we do not know what the
-   *      genuine article is, we do not accuse;
-   *   2. this mint is NOT the canonical token — a real project is never
-   *      accused, its pool may still be reported (UNBACKED_LIQUIDITY);
-   *   3. the audited pool is one where the mint is the BASE token — a pool
-   *      in which the mint is only the counterparty says nothing about the
-   *      mint's own liquidity.
+   * ── WHY THE SECOND SOURCE EXISTS (measured on 2026-12-08) ──────────────────
+   *
+   * The canonical index is CoinGecko's platform map, which carries 6,967
+   * Solana mints. It lists Bittensor with NO Solana platform at all, so the
+   * real Bittensor mint (taoC6xyv2v8tDL..., verified by Jupiter, 11,115
+   * holders) is NOT in the index - and "not in the index" was being read as
+   * "not canonical". A scan of the real Bittensor could therefore have
+   * accused it. Jupiter's registry knows the genuine mint, so an accusation
+   * now needs BOTH sources to agree.
+   *
+   * The registry is consulted for every receipt, and the answer is cached on
+   * disk for six hours per ticker, so a scan pays for it once per ticker and
+   * a re-run pays nothing. When the registry cannot be reached the gate
+   * stays shut: a source we could not ask is not a source that said yes.
    */
-  const canAccuse =
-    canonicalIndexAvailable && !tokenIsCanonical && orientation !== 'quote';
+  const jupiter = await resolveJupiterTicker(identitySymbol);
+  const jupiterSaysThisMintIsCanonical = jupiter.owner?.mint === mint;
+  const jupiterAvailable = jupiter.available;
+
+  /**
+   * The canonical token this mint is wearing the name of.
+   *
+   * Jupiter's verified owner wins when the two sources name DIFFERENT
+   * mints: a token Jupiter itself verifies is a stronger statement than a
+   * ticker collision in a name map. Measured on 2026-12-08: our index gave
+   * the ticker TAO to "The Anthropic Order", while Jupiter gives it to
+   * Bittensor - and the two mints we publish as TAO copies are copies of
+   * Bittensor's supply.
+   *
+   * When both sources name the SAME mint, CoinGecko's entry wins, because it
+   * carries the project's own name ("Tether") where Jupiter's registry often
+   * carries the ticker ("USDT"). The Jupiter confirmation is still recorded,
+   * in `secondSource`.
+   */
+  const counterpartEntry: CanonicalEntry | null =
+    tokenIsCanonical || jupiterSaysThisMintIsCanonical
+      ? null
+      : canonical.impersonates && jupiter.owner && canonical.impersonates.mint === jupiter.owner.mint
+        ? canonical.impersonates
+        : jupiter.owner !== null
+          ? jupiterEntryToCanonical(jupiter.owner)
+          : (canonical.impersonates ?? null);
+
+  /**
+   * The FINAL identity resolution: what BOTH canonical sources together say
+   * about this mint.
+   *
+   * The two sources are kept separate in the output on purpose. A reader
+   * can see which source said what, and a disagreement between them is
+   * visible rather than smoothed over.
+   */
+  const identityIsCanonical = tokenIsCanonical || jupiterSaysThisMintIsCanonical;
+
+  const identityStatus: 'canonical' | 'impersonator' | 'unresolved' = identityIsCanonical
+    ? 'canonical'
+    : counterpartEntry !== null
+      ? 'impersonator'
+      : 'unresolved';
+
+  const identityConfidence: 'confirmed' | 'symbol-only' | 'unresolved' = identityIsCanonical
+    ? 'confirmed'
+    : counterpartEntry !== null
+      ? counterpartEntry.source === 'jupiter-registry' || canonical.confidence === 'confirmed'
+        ? 'confirmed'
+        : 'symbol-only'
+      : 'unresolved';
+
+  const identityMethod =
+    identityIsCanonical && jupiterSaysThisMintIsCanonical
+      ? `${canonical.method}; Jupiter's token registry also gives the ticker ${jupiter.ticker} to this mint, verified`
+      : counterpartEntry !== null && counterpartEntry.source === 'jupiter-registry'
+        ? `${jupiter.method}; this mint is not that mint`
+        : counterpartEntry !== null && jupiter.owner !== null
+          ? `${canonical.method}; Jupiter's token registry agrees, and verifies ${jupiter.owner.name} (${jupiter.owner.mint}) as the owner of the ticker ${jupiter.ticker}`
+          : canonical.method;
 
   /**
    * EVERY verdict that can read as an accusation goes through the SAME gate.
@@ -975,22 +1066,42 @@ export async function buildReceipt(
    * This gate used to protect FAKE_LIQUIDITY only. DRAINED and NO_DEPTH were
    * issued without it, which is how the canonical USDB mint
    * (9GV3oZL4p5uGFhtSxS4JsyP64Dqvw4ZuvzgX7FzJ7eTD) ended up in the
-   * published dataset as NO_DEPTH on a $500M claim — one real project, one
+   * published dataset as NO_DEPTH on a $500M claim - one real project, one
    * accusation we never meant to make, and exactly the class of mistake this
    * product exists to avoid.
    *
    * The rule is now the rule it always should have been: a verdict that
    * names the token as fake, drained or untradeable is only issued against a
-   * mint that is NOT the canonical token, AND only when the canonical index
-   * was available, AND only when the audited mint is the base side of the
-   * pool. Everything else is a finding about a POOL and is reported as
-   * UNBACKED_LIQUIDITY.
+   * mint that is NOT the canonical token, AND only when BOTH canonical
+   * sources were available and agreed, AND only when the audited mint is the
+   * base side of the pool. Everything else is a finding about a POOL and is
+   * reported as UNBACKED_LIQUIDITY.
+   *
+   * And the two verdicts that name the TOKEN's own market additionally need
+   * a NAMED counterpart: FAKE_LIQUIDITY and NO_DEPTH are claims about a
+   * token, and to make one we have to say which token it is wearing the name
+   * of. DRAINED is exempt because it is a fact about a pool and a
+   * transaction - here is the signature that emptied it - and a pool can be
+   * emptied whichever token trades in it.
+   *
+   * The gate itself is a pure function in `src/canonical.ts`, so every one
+   * of these branches is pinned by an offline test.
    */
+  const gate = accusationGate({
+    canonicalIndexAvailable,
+    tokenIsCanonical,
+    jupiterAvailable,
+    jupiterSaysThisMintIsCanonical,
+    orientation,
+    hasCounterpart: counterpartEntry !== null,
+    kind: 'token',
+  });
+  const canAccuse = gate.canAccuse;
+  const canAccuseToken = gate.canAccuseToken;
   const accusation = fake || soldOut || noDepth;
-  const unbacked = accusation && !canAccuse;
 
   /**
-   * THIN — a fact, not an accusation.
+   * THIN - a fact, not an accusation.
    *
    * Less than 10% of the advertised value is real money. This is NOT proof
    * of wrongdoing: a constant-product AMM naturally becomes one-sided when
@@ -1005,13 +1116,17 @@ export async function buildReceipt(
   if (!hasDepositEvidence) {
     verdict = 'UNKNOWN';
   } else if (soldOut && canAccuse) {
+    // DRAINED is a fact about a POOL and a TRANSACTION, so it does not need
+    // a named counterpart - but it does need every other gate open.
     verdict = 'DRAINED';
-  } else if (fake && canAccuse) {
+  } else if (fake && canAccuseToken) {
     verdict = 'FAKE_LIQUIDITY';
-  } else if (unbacked) {
-    verdict = 'UNBACKED_LIQUIDITY';
-  } else if (noDepth && canAccuse) {
+  } else if (noDepth && canAccuseToken) {
     verdict = 'NO_DEPTH';
+  } else if (accusation) {
+    // The money is not there, but we will not accuse this mint. This is a
+    // finding about the pool and the receipt says so in plain words.
+    verdict = 'UNBACKED_LIQUIDITY';
   } else if (noRoute) {
     verdict = 'NO_ROUTE';
   } else if (thin) {
@@ -1028,15 +1143,15 @@ export async function buildReceipt(
   // finding. The accusation lives in the verdict, and it is earned by the
   // on-chain money evidence plus a cited canonical mint.
   const flags: string[] = [];
-  if (canonical.status === 'impersonator') {
+  if (identityStatus === 'impersonator') {
     // Two levels of impersonation evidence, and the receipt says which:
     //   IMPERSONATION     — the NAME is already owned by a cited canonical mint
     //   TICKER_COLLISION  — only the TICKER matched; real, but weaker
-    flags.push(canonical.confidence === 'confirmed' ? 'IMPERSONATION' : 'TICKER_COLLISION');
+    flags.push(identityConfidence === 'confirmed' ? 'IMPERSONATION' : 'TICKER_COLLISION');
   }
   if (operator) flags.push('CREATOR_LINEAGE');
   if (selfDenominatedPct > 0.99) flags.push('SELF_DENOMINATED');
-  if (canonical.status === 'canonical') flags.push('CANONICAL');
+  if (identityStatus === 'canonical') flags.push('CANONICAL');
 
   /**
    * STALE_CLAIM_AFTER_DRAIN — the aggregator is still advertising a pool we
@@ -1070,9 +1185,9 @@ export async function buildReceipt(
     selfDenominatedPct,
     identityName,
     identitySymbol,
-    canonicalName: canonical.impersonates?.name,
-    canonicalConfirmed: canonical.confidence === 'confirmed',
-    tokenIsCanonical,
+    canonicalName: counterpartEntry?.name,
+    canonicalConfirmed: identityConfidence === 'confirmed',
+    tokenIsCanonical: identityIsCanonical,
   });
 
   const summary = buildSummary({
@@ -1086,7 +1201,7 @@ export async function buildReceipt(
     peakDepositedUsd,
     selfDenominatedPct,
     flags,
-    tokenIsCanonical,
+    tokenIsCanonical: identityIsCanonical,
   });
 
   const timelinePoints = (curve?.points ?? []).map((p) => {
@@ -1187,6 +1302,16 @@ export async function buildReceipt(
     );
   }
 
+  // When the money test fires but the gate is shut, the receipt must say
+  // WHY the finding stayed a pool finding. A reader who sees only
+  // UNBACKED_LIQUIDITY could not tell the difference between "we checked
+  // and this is the genuine token" and "we could not check".
+  if (accusation && !canAccuse) {
+    limitations.push(
+      `The liquidity gap in this pool is real, but no accusation is issued against this mint because: ${gate.reason}.`,
+    );
+  }
+
   const consulted: ReceiptProvenance['consulted'] = [];
 
   const claimSourceNames = new Set<string>();
@@ -1218,6 +1343,15 @@ export async function buildReceipt(
     detail: oracleAnswered
       ? 'live swap quote - the price a real trade would pay'
       : 'no routable quote for this mint; the execution oracle is unavailable',
+  });
+  // The SECOND canonical source. It is consulted only when an accusation is
+  // about to be made, and it is recorded either way, because an accusation
+  // needs both sources to agree and a reader has to be able to see that.
+  consulted.push({
+    source: 'jupiter-registry',
+    role: 'identity',
+    status: jupiter.available ? 'ok' : 'unavailable',
+    detail: jupiter.method,
   });
   if (curve) {
     consulted.push({
@@ -1267,20 +1401,26 @@ export async function buildReceipt(
       metadataPda: meta?.metadataPda,
       creators: meta?.creators,
       canonical: {
-        status: canonical.status,
-        isCanonical: canonical.isCanonical,
-        method: canonical.method,
-        confidence: canonical.confidence,
-        impersonates: canonical.impersonates
+        status: identityStatus,
+        isCanonical: identityIsCanonical,
+        method: identityMethod,
+        confidence: identityConfidence,
+        impersonates: counterpartEntry
           ? {
-              mint: canonical.impersonates.mint,
-              name: canonical.impersonates.name,
-              symbol: canonical.impersonates.symbol,
-              source: canonical.impersonates.source,
-              proof: canonical.impersonates.proof,
-              proofLabel: canonical.impersonates.proofLabel,
+              mint: counterpartEntry.mint,
+              name: counterpartEntry.name,
+              symbol: counterpartEntry.symbol,
+              source: counterpartEntry.source,
+              proof: counterpartEntry.proof,
+              proofLabel: counterpartEntry.proofLabel,
             }
           : undefined,
+        secondSource: {
+          source: 'jupiter-registry',
+          status: jupiter.available ? 'ok' : 'unavailable',
+          ticker: jupiter.ticker,
+          detail: jupiter.method,
+        },
       },
       operator: operator
         ? {
