@@ -22,11 +22,12 @@ And a token named **Tether** can claim **$5,713,819,515** — its pool holds **$
 
 ---
 
-## Built during the Long Tail hackathon (4-6 December 2026)
+## Built during the Long Tail hackathon (4-8 December 2026)
 
 **Everything in this repository was built inside the hackathon window** (1-15
 December 2026). The first commit is 4 December; there is no pre-existing
-version of LIQPROOF.
+version of LIQPROOF. The repository has **35 commits**, all dated 4-8
+December 2026.
 
 | Date | What was built |
 |---|---|
@@ -34,6 +35,8 @@ version of LIQPROOF.
 | **4 Dec** | The first finding: a pool advertised at **$1.91 billion** whose vault held **$0.000001**, drained in one transaction 27 minutes after creation. The falsifiability harness and the first bug-bounty reports. |
 | **5 Dec** | The canonical resolver and the impersonation sweep: 9,053 mints -> 4,950 with readable metadata -> 212 creator clusters -> **191 name collisions, 119 confirmed**, 72 ticker-only observations never called fraud. The zero-dependency receiving-wallet checker. |
 | **6 Dec** | The **canonical-protection fix**: the accusation gate now covers every accusatory verdict, the store guards every writer, and CI re-derives the canonical answer for every published row. The daily dataset refresh, the self-contained dashboard, the demo video pipeline and this README. |
+| **7 Dec** | Distribution: **published to npm** (`liqproof`), **published to the MCP Registry**, and the free Cloudflare Worker that serves the dashboard and the four MCP tools over HTTP. The hosted server's own limits measured and documented rather than hidden, and the npm token scoped down to exactly one package. |
+| **8 Dec** | The honesty pass: every published receipt was re-checked against its own evidence, and two of them were found contradicting it. The quote API's impact field is now reported as the field's maximum instead of "100%", a failed quote no longer gets an invented value, and the creator lineage now says what it is in the machine-readable receipt too. Each fix is pinned by a test that fails if the old behaviour comes back. |
 
 **What is new in this project, as a single feature:** LIQPROOF turns an
 aggregator's liquidity claim into a **falsifiable on-chain receipt** - the
@@ -192,26 +195,28 @@ node dist/cli.js mcp
 
 A tool that flags everything is worthless. This one has **zero false positives** on a labelled set.
 
-> The dollar figures below are from the **2026-12-04** run of `scripts/falsifiability.mjs`. The token prices move, so the claim columns move with them — re-run the harness and you will get the same **verdicts**, the same **coverage magnitudes** and the same **PASS/FAIL**, with slightly different digits in the money columns. That is the point of measuring against a live chain: the verdict is stable, the badge is not.
+> The dollar figures below are from the **2026-12-08** run of `scripts/falsifiability.mjs`. The token prices move, so the claim columns move with them — re-run the harness and you will get the same **verdicts**, the same **coverage magnitudes** and the same **PASS/FAIL**, with slightly different digits in the money columns. That is the point of measuring against a live chain: the verdict is stable, the badge is not.
 
-| case | verdict | claimed | deposited | coverage | self | impact | result |
+| case | verdict | claimed | deposited | coverage | self | oracle | result |
 |---|---|---|---|---|---|---|---|
-| TRAP BAT impostor #1 (claim $136M) | FAKE_LIQUIDITY | $136,104,320 | $27.64 | 0.000020% | 100.00% | 100% | **PASS** |
-| TRAP BAT impostor #2 (claim $1.09B) | FAKE_LIQUIDITY | $1,099,765,363 | $26.20 | 0.0000024% | 100.00% | 100% | **PASS** |
-| TRAP Chiliz impostor (claim $48.9M) | FAKE_LIQUIDITY | $49,597,316 | $9.62 | 0.000019% | 100.00% | 100% | **PASS** |
-| TRAP fake "BCH " (claim $1.91B, drained) | DRAINED | $1,913,975,762 | $0.000001 | 5.2e-14% | 100.00% | 100% | **PASS** |
-| **SAFE** CHILIZ — *official*, must never be accused | UNBACKED_LIQUIDITY | $38,909 | $128.65 | 0.3% | 99.67% | 0% | **PASS** |
-| CLEAN USDT — must never be accused, must be measured base-side | UNKNOWN | $3,072,888 | $0.00 | — | — | — | **PASS** |
-| CLEAN JUP | CONSISTENT | $1,511,451 | $819,235.72 | 54.2% | 45.73% | 0% | **PASS** |
-| CLEAN BONK | CONSISTENT | $193,367 | $57,303.98 | 29.6% | 70.34% | 0% | **PASS** |
-| CLEAN PYTH | CONSISTENT | $250,285 | $118,763.91 | 47.5% | 52.51% | 0% | **PASS** |
-| CLEAN JTO | CONSISTENT | $540,989 | $178,010.80 | 32.9% | 66.97% | 0% | **PASS** |
-| CLEAN baton (real pump.fun) | CONSISTENT | $290,099 | $143,015.75 | 49.3% | 50.63% | 0% | **PASS** |
-| CLEAN BAT bridged (Wormhole) | CONSISTENT | $10,640 | $4,759.68 | 44.7% | 55.26% | 0% | **PASS** |
-| CLEAN YZY (96% self, tradable) | THIN | $37,709,604 | $1,535,563.99 | 4.1% | 95.89% | 0% | **PASS** |
-| CLEAN OUSD (quote impact max, pool funded) | CONSISTENT | $18,721,730 | $12,686,818.08 | 67.8% | 32.23% | 100%\* | **PASS** |
-| CLEAN GRASS (4% coverage, thin) | THIN | $228,043 | $14,764.65 | 6.5% | 93.49% | 0% | **PASS** |
-| CLEAN USDY (stablecoin, healthy) | CONSISTENT | $2,922,914 | $2,109,650.74 | 72.2% | 27.82% | 0% | **PASS** |
+| TRAP BAT impostor #1 (claim $136M) | FAKE_LIQUIDITY | $136,104,315 | $25.57 | 0.000019% | 100.00% | max | **PASS** |
+| TRAP BAT impostor #2 (claim $1.09B) | FAKE_LIQUIDITY | $1,105,762,541 | $19.47 | 0.0000018% | 100.00% | max | **PASS** |
+| TRAP Chiliz impostor (claim $48.9M) | FAKE_LIQUIDITY | $49,597,316 | $9.62 | 0.000019% | 100.00% | max | **PASS** |
+| TRAP fake "BCH " (claim $1.91B, drained) | DRAINED | $1,755,811,751 | $0.000001 | 5.7e-14% | 100.00% | not reported | **PASS** |
+| **SAFE** CHILIZ — *official*, must never be accused | UNBACKED_LIQUIDITY | $42,199 | $125.85 | 0.3% | 99.68% | 0.5% | **PASS** |
+| CLEAN USDT — must never be accused, must be measured base-side | UNKNOWN | $3,067,211 | $0.00 | — | — | 0.0% | **PASS** |
+| CLEAN JUP | CONSISTENT | $1,377,274 | $695,490.93 | 50.5% | 49.50% | 0.0% | **PASS** |
+| CLEAN BONK | CONSISTENT | $186,361 | $64,379.15 | 34.5% | 65.48% | 0.0% | **PASS** |
+| CLEAN PYTH | CONSISTENT | $247,559 | $136,018.17 | 54.9% | 45.00% | 0.1% | **PASS** |
+| CLEAN JTO | CONSISTENT | $476,592 | $147,380.42 | 30.9% | 69.10% | 0.4% | **PASS** |
+| CLEAN baton (real pump.fun) | CONSISTENT | $271,388 | $133,553.46 | 49.2% | 50.67% | 1.1% | **PASS** |
+| CLEAN BAT bridged (Wormhole) | CONSISTENT | $10,193 | $4,751.88 | 46.6% | 53.19% | 0.8% | **PASS** |
+| CLEAN YZY (96% self, tradable) | THIN | $37,750,169 | $1,535,130.53 | 4.1% | 95.89% | 1.8% | **PASS** |
+| CLEAN OUSD (quote impact max, pool funded) | CONSISTENT | $15,773,794 | $9,821,815.19 | 62.3% | 37.69% | max\* | **PASS** |
+| CLEAN GRASS (4% coverage, thin) | THIN | $215,880 | $13,698.07 | 6.3% | 93.65% | 0.5% | **PASS** |
+| CLEAN USDY (stablecoin, healthy) | CONSISTENT | $2,927,502 | $2,183,813.94 | 74.6% | 25.31% | 0.3% | **PASS** |
+
+> **The `oracle` column** is the quote API's impact field, recorded exactly as reported. `max` means the field came back at the field's maximum; `not reported` means the quote reported no impact at all (the BCH case's $1 buy fails). Neither is ever a verdict on its own — every depth figure in this table is read from the chain, and the OUSD row is the proof: the field comes back at its maximum and the verdict is still **CONSISTENT**. \* The same row, and the same rule, six lines below.
 
 **Result: traps caught 4/4, false positives 0/12, clean passed 12/12, precision 100.0%, recall 100.0%, real projects protected 12.**
 
@@ -258,7 +263,7 @@ where `base_value = live base balance × market price` and `quote_value = live q
 
 **5. The ratio alone never convicts.** `FAKE_LIQUIDITY` requires **both** a coverage under 0.5% **and** less than $1,000 of real depth. A ratio on its own would accuse YZY, a $37M pool that is 96% one-sided and perfectly tradable — we hit exactly that false positive and fixed it. The absolute floor is the part that means something: *there is no money.*
 
-**6. The quote oracle is a witness, not a judge.** A price-impact number says how the router priced a route, not whether the pool behind it holds anything. We hit both failure modes in our own tool while building it: a healthy pool that read as untradeable, and an empty pool that read as fine. So `NO_DEPTH` requires the oracle **and** the on-chain depth to agree; one field is never a verdict on its own. *\* The OUSD row in the harness below shows 100% impact and is still CONSISTENT, and that row is the proof the rule works.*
+**6. The quote oracle is a witness, not a judge.** The quote API's impact field says how the router priced a route, not whether the pool behind it holds anything. We hit both failure modes in our own tool while building it: a well-funded pool that read as untradeable, and an empty pool that read as fine. So `NO_DEPTH` requires the oracle **and** the on-chain depth to agree; one field is never a verdict on its own. *\* The OUSD row in the harness above comes back with the impact field at its maximum and is still CONSISTENT — that row is the proof the rule works.*
 
 ### The verdicts
 
@@ -266,7 +271,7 @@ where `base_value = live base balance × market price` and `quote_value = live q
 |---|---|---|
 | `FAKE_LIQUIDITY` | the advertised liquidity is essentially not there | coverage < 0.5% **and** depth < $1,000, claim > $10K |
 | `UNBACKED_LIQUIDITY` | the money is not there, but the token is not an impostor — a finding about the **pool** | same money test, issued when the mint is canonical or the index was unavailable |
-| `NO_DEPTH` | a $1 trade costs ~the whole position | quote impact >= 95% **and** depth < $10,000, claim > $100K |
+| `NO_DEPTH` | the router's own impact reading is at its worst **and** the pool is empty | the quote's impact field at or above 95% of its own range **and** depth < $10,000, claim > $100K |
 | `DRAINED` | the money was there and a transaction took it | depth < $100 **and** a drain event we can link |
 | `NO_ROUTE` | the money is there, but no router can reach it | quote fails **and** depth ≥ $10,000 |
 | `THIN` | a fact, not an accusation | coverage < 10%, claim > $10K |
@@ -434,6 +439,23 @@ Solana is not a payment rail in LIQPROOF. It is the **source of truth**.
 | later | **Rust** | reserved for a latency-critical arbitrage engine |
 
 **The zero-cost guarantee.** Every dependency is keyless. There is no account to open, no API key to request, no card to attach. The code contains **no transaction-signing path at all** — enforced mechanically by `liqproof verify`, which greps every file in `src/` for the forbidden markers and fails the build if any appear. LIQPROOF cannot move money, because there is nowhere in the code for a signature to go.
+
+### Who pays for this
+
+**Nobody has to, to check the claim.** The dashboard, the whole published dataset and the first **100 receipts per client per UTC day** are free: no account, no wallet, no key, no card. The hosted Worker, the MCP server and the CLI all answer without payment. A judge can read every receipt in this repository without paying anything.
+
+**When it is worth paying for** — the paid tier is per receipt, in USDC on Solana over x402, and it buys *freshness and depth*, not access to the truth:
+
+| what | price |
+|---|---:|
+| one receipt | **$0.25** |
+| one receipt **plus** the reconstructed liquidity timeline (the on-chain curve, the drain event, the drain transaction) | **$2.00** |
+| up to 30 mints, receipt each | **$5.00** |
+| a CSV snapshot of the whole audited dataset | **$25.00** |
+
+**Who that is for.** Whoever has to answer "can I trust this pool?" and cannot afford a false liquidity badge: a wallet's swap screen, a portfolio tracker, a treasury desk, an agent that is about to move a user's money. The customer is buying a **decision**, not a data feed — and the decision is the whole product, because LIQPROOF also says *no*. Of the 66 tokens in the published dataset, **45 come back CONSISTENT** and **9 come back UNKNOWN** because the chain could not be read. The customer pays for the 12 it can prove, and for the refusals that stop it from crying wolf on the other 54.
+
+**What is not sold, to anyone.** No telemetry, no analytics script, no ad network, no resale of the dataset, and no contact list. The receipts are public; the paid tier is paid for compute and freshness. The full ladder is in [`docs/x402-pricing.md`](docs/x402-pricing.md).
 
 ### Measured free-RPC limits
 
@@ -625,7 +647,7 @@ in error? **We want to hear from you before you publish anything.**
 | **Email** | `aih.business77@gmail.com` |
 | **Payouts — Solana (USDC SPL)** | `8oApra2ycYtmuC9DDhwX3YFti5GY21H8GndF2FnRgHhe` |
 | **Payouts — Base (USDC ERC-20)** | `0xe17907369DA8733DBc84b3Cfc13651977e700b7D` |
-| **Bug reports** | `bugs/` — four ready-to-send reports with regenerable evidence |
+| **Bug reports** | `bugs/` — three ready-to-send reports with regenerable evidence |
 | **Responsible disclosure** | We will not tweet or publish about a report before the target has accepted it. If we got something wrong about your pool, tell us and we will fix the rule in the engine, not just the row. |
 | **What we never do** | accuse a canonical token, accuse on operator lineage alone, or publish a ticker-only collision as fraud |
 

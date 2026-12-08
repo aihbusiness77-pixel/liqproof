@@ -851,9 +851,14 @@ export async function buildReceipt(
    * NO_DEPTH — the pool advertises depth it does not have.
    *
    * Requires BOTH:
-   *   • a real route exists (the quote succeeded) and a $1 trade costs
-   *     ~the whole position (impact ≥ 95%), AND
+   *   • a real route exists (the quote succeeded) and the quote's impact
+   *     field is at its worst (impact ≥ 95% of the field's own range), AND
    *   • the on-chain quote-side reserve is genuinely tiny.
+   *
+   * The field's value is recorded exactly as the quote API reported it. We
+   * never assert what it MEANS - only that it came back at that number, and
+   * that the on-chain reserve agrees. Two channels must corroborate each
+   * other, or there is no verdict.
    *
    * The second condition is what kills the OpenUSD false positive.
    */

@@ -5,7 +5,7 @@ Three submission-ready reports, each with machine-readable evidence that anyone 
 | report | target | field | severity |
 |---|---|---|---|
 | [`geckoterminal-stale-reserve-after-drain.md`](./geckoterminal-stale-reserve-after-drain.md) | GeckoTerminal public API | `reserve_in_usd` (stale after a drain) | High |
-| [`dexscreener-fake-liquidity-report.md`](./dexscreener-fake-liquidity-report.md) | DexScreener public API | `liquidity.usd` | High |
+| [`dexscreener-liquidity-usd-report.md`](./dexscreener-liquidity-usd-report.md) | DexScreener public API | `liquidity.usd` | High |
 | [`coin-gecko-liquidity-report.md`](./coin-gecko-liquidity-report.md) | GeckoTerminal public API | `attributes.reserve_in_usd` | High |
 
 **The one number that matters.** Across the 16 mints LIQPROOF has verified on chain, the aggregators publish **$35,798,963,104** of liquidity and the pool vaults hold **$165.77**. That is a **215,950,297×** overstatement, and **16 of 16** verdicts are `FAKE_LIQUIDITY`.
