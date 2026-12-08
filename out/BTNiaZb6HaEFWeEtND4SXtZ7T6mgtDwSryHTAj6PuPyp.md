@@ -2,7 +2,7 @@
 
 > **Pool drained to $34.92 while still advertising $139.48M.**
 
-`claimed $139.48M vs deposited $34.92 · coverage 0.0000250% · 100.00% of the claim is the token itself · 3.99M× overstated · peak ever deposited $27.99K · buy price impact 100% · IMPERSONATION + CREATOR_LINEAGE + SELF_DENOMINATED + STALE_CLAIM_AFTER_DRAIN`
+`claimed $139.48M vs deposited $34.92 · coverage 0.0000250% · 100.00% of the claim is the token itself · 3.99M× overstated · peak ever deposited $27.99K · buy price impact 1.000 (the field's maximum) · IMPERSONATION + CREATOR_LINEAGE + SELF_DENOMINATED + STALE_CLAIM_AFTER_DRAIN`
 
 | | |
 |---|---|

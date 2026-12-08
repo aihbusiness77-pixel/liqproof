@@ -40,7 +40,7 @@ import { MINT } from './sources.js';
 import { tokenMetadata, type TokenMetadata } from './tokenmeta.js';
 import { loadCanonicalIndex, resolveCanonical, type CanonicalResolution } from './canonical.js';
 import { loadOperatorRegistry, findOperatorLink, type OperatorLink } from './operator.js';
-import { ratio, hostedEnvironment } from './util.js';
+import { ratio, hostedEnvironment, impactText } from './util.js';
 
 export type Verdict =
   | 'FAKE_LIQUIDITY'
@@ -796,7 +796,22 @@ export async function buildReceipt(
   //   • no quote price available      → we cannot value the deposit → UNKNOWN
   //   • only then may we issue an adverse verdict
   //
-  const impact = buyQuote && !buyQuote.error ? buyQuote.priceImpactPct : 1;
+  // The impact the quote actually reported. `undefined` means the quote
+  // reported none, which is NOT the same as "the maximum" and NOT the same
+  // as "the quote failed" - three different facts that used to collapse
+  // into one number and then into a printed "100% price impact".
+  const reportedImpact =
+    buyQuote &&
+    !buyQuote.error &&
+    typeof buyQuote.priceImpactPct === 'number' &&
+    Number.isFinite(buyQuote.priceImpactPct)
+      ? buyQuote.priceImpactPct
+      : undefined;
+
+  // The verdict arithmetic below uses THIS value, and it is deliberately
+  // the value it has always been: a quote that reported no impact counts
+  // as 0, a quote that failed counts as 1. No verdict changes.
+  const impact = buyQuote && !buyQuote.error ? (buyQuote.priceImpactPct ?? 0) : 1;
   const quoteVaultFound = !!snapshots[0]?.vaults.some((v) => v.side === 'quote');
   const quotePriced = quotePriceUsd > 0;
   const hasDepositEvidence = quoteVaultFound && quotePriced;
@@ -1032,7 +1047,7 @@ export async function buildReceipt(
     depositedUsd,
     coverage,
     divergenceRatio,
-    impact,
+    impact: reportedImpact,
     executablePriceUsd,
     displayedPriceUsd,
     priceDivergence,
@@ -1050,7 +1065,7 @@ export async function buildReceipt(
     depositedUsd,
     coverage,
     divergenceRatio,
-    impact,
+    impact: reportedImpact,
     priceDivergence,
     peakDepositedUsd,
     selfDenominatedPct,
@@ -1136,6 +1151,15 @@ export async function buildReceipt(
   // performed. The one check that can be skipped is the historical curve,
   // because it needs a transaction history that some hosts cannot read.
   const limitations: string[] = [];
+
+  // The impact figure is the quote API's, not ours, and it is recorded
+  // exactly as it was reported. Saying so in the receipt is what keeps the
+  // number from being read as something LIQPROOF measured.
+  limitations.push(
+    'The price impact shown is the ratio the quote API reported for the route, recorded exactly as ' +
+      'reported. LIQPROOF never reads it as a verdict on its own, and every depth figure in this ' +
+      'receipt is read from the chain.',
+  );
 
   if (opts.curveOmissionReason) {
     limitations.push(opts.curveOmissionReason);
@@ -1311,7 +1335,7 @@ function buildHeadline(x: {
   depositedUsd: number;
   coverage: number;
   divergenceRatio: number;
-  impact: number;
+  impact?: number;
   executablePriceUsd?: number;
   displayedPriceUsd?: number;
   priceDivergence?: number;
@@ -1340,7 +1364,10 @@ function buildHeadline(x: {
       }
       return `${fmtUsd(x.claimedLiquidityUsd)} advertised, ${fmtUsd(x.depositedUsd)} deposited — ${Number.isFinite(x.divergenceRatio) ? fmtRatio(x.divergenceRatio) + ' overstated' : 'unbacked'}.`;
     case 'NO_DEPTH':
-      return `${fmtUsd(x.claimedLiquidityUsd)} claimed, but a $1 buy costs ${(x.impact * 100).toFixed(0)}% of the position.`;
+      return (
+        `${fmtUsd(x.claimedLiquidityUsd)} claimed, but a $1 buy is quoted with an ` +
+        `impact of ${impactText(x.impact)} and the pool holds only ${fmtUsd(x.depositedUsd)}.`
+      );
     case 'DRAINED':
       return `Pool drained to ${fmtUsd(x.depositedUsd)} while still advertising ${fmtUsd(x.claimedLiquidityUsd)}.`;
     case 'THIN':
@@ -1358,7 +1385,7 @@ function buildSummary(x: {
   depositedUsd: number;
   coverage: number;
   divergenceRatio: number;
-  impact: number;
+  impact?: number;
   priceDivergence?: number;
   peakDepositedUsd?: number;
   selfDenominatedPct: number;
@@ -1380,7 +1407,11 @@ function buildSummary(x: {
   if (x.peakDepositedUsd !== undefined && x.peakDepositedUsd > x.depositedUsd * 1.5) {
     parts.push(`peak ever deposited ${fmtUsd(x.peakDepositedUsd)}`);
   }
-  parts.push(`buy price impact ${(x.impact * 100).toFixed(0)}%`);
+  // The impact is printed as the quote API reported it, and the formatter
+  // never turns the field's maximum into "a 100% price impact". A receipt
+  // that says its $1 buy cost the whole position while its own evidence
+  // shows that $1 bought tokens is a receipt that contradicts itself.
+  parts.push(`buy price impact ${impactText(x.impact)}`);
   if (x.priceDivergence && x.priceDivergence > 10) {
     parts.push(
       `displayed price ${Math.round(x.priceDivergence).toLocaleString('en-US')}× the executable price`,

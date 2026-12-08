@@ -109,6 +109,17 @@ jobs:
           NO_COLOR: '1'
         run: node scripts/test-mcp-tools.mjs
 
+      # A receipt must never contradict its own evidence. The quote API's
+      # impact field used to be printed as a plain percentage, and a failed
+      # quote used to be given an invented value of 1, so a published receipt
+      # could claim "100% price impact" while its own oracle said the trade
+      # FAILED. This pins the formatter, the sources and every published
+      # artifact at once.
+      - name: Price impact display test
+        env:
+          NO_COLOR: '1'
+        run: node scripts/test-impact-display.mjs
+
       # Mojibake is invisible in a diff, survives a copy-paste, and makes a
       # project look machine-generated. The scanner writes its own patterns
       # as escape sequences so it never flags itself, and it has been

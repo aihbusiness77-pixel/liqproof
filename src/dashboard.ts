@@ -19,6 +19,7 @@
  */
 
 import { Store, type TokenRow } from './store.js';
+import { impactText } from './util.js';
 
 export interface DashboardResult {
   html: string;
@@ -244,7 +245,7 @@ export function buildHtml(rows: DashboardRow[], store: Store): string {
         <td class="num" data-sort="${escapeHtml(plainNumber(r.depositedUsd))}">${escapeHtml(fmtUsd(r.depositedUsd))}</td>
         <td class="num" data-sort="${escapeHtml(plainNumber(r.coverage))}">${escapeHtml(fmtCoverage(r.coverage))}</td>
         <td class="num" data-sort="${escapeHtml(plainNumber(r.selfDenominatedPct === null ? null : r.selfDenominatedPct * 100))}">${escapeHtml(r.selfDenominatedPct === null ? '—' : fmtPctRaw(r.selfDenominatedPct * 100))}</td>
-        <td class="num" data-sort="${escapeHtml(plainNumber(r.priceImpact))}">${escapeHtml(r.priceImpact === null ? '—' : fmtPct(r.priceImpact, 2))}</td>
+        <td class="num" data-sort="${escapeHtml(plainNumber(r.priceImpact))}">${escapeHtml(r.priceImpact === null ? '—' : impactText(r.priceImpact, 2))}</td>
         <td class="mono dim">${escapeHtml(shortTime(r.firstSeenIso))}</td>
         <td class="mono dim">${escapeHtml(shortTime(r.lastSeenIso))}</td>
       </tr>`;
@@ -340,6 +341,8 @@ export function buildHtml(rows: DashboardRow[], store: Store): string {
   .copy.ok { color: var(--green); border-color: var(--green); }
   footer { max-width: 1180px; margin: 0 auto; padding: 0 20px; color: var(--dim); font-size: 12px; border-top: 1px solid var(--line); padding-top: 16px; }
   .empty { color: var(--dim); font-family: var(--mono); padding: 18px; }
+  .table-note { color: var(--dim); font-size: 12px; margin: 10px 0 0; max-width: 900px; }
+  .table-note code { font-family: var(--mono); }
   @media (max-width: 640px) {
     h1 { font-size: 20px; letter-spacing: 4px; }
     .bar-row { grid-template-columns: 110px 1fr 40px; }
@@ -389,6 +392,11 @@ export function buildHtml(rows: DashboardRow[], store: Store): string {
         </tbody>
       </table>
     </div>
+    <p class="table-note">
+      <strong>price impact</strong> is the ratio the quote API reported for the route, recorded exactly as
+      reported. <code>1.000 (the field's maximum)</code> is the largest value the field can carry; LIQPROOF
+      never reads it as a verdict - every depth figure in this table is read from the chain.
+    </p>
   </section>
 </main>
 <footer>

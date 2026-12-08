@@ -6,7 +6,7 @@
  */
 
 import type { Receipt } from './receipt.js';
-import { c, num, usd, ratio } from './util.js';
+import { c, num, usd, ratio, impactText } from './util.js';
 
 const VERDICT_COLOR: Record<string, (s: string) => string> = {
   FAKE_LIQUIDITY: c.red,
@@ -126,7 +126,7 @@ export function renderTerminal(r: Receipt): string {
       L.push(`    $1 buy           ${c.red('FAILS — ' + o.buyQuote.error.slice(0, 60))}`);
     } else {
       L.push(
-        `    $1 buy           ${num(Number(o.buyQuote.outAmount) / 1e6, 4)} tokens  ${c.gray('impact')} ${c.bold(pct(o.buyQuote.priceImpactPct))}`,
+        `    $1 buy           ${num(Number(o.buyQuote.outAmount) / 1e6, 4)} tokens  ${c.gray('impact')} ${c.bold(impactText(o.buyQuote.priceImpactPct, 2))}`,
       );
     }
   }

@@ -87,6 +87,8 @@
   .copy.ok { color: var(--green); border-color: var(--green); }
   footer { max-width: 1180px; margin: 0 auto; padding: 0 20px; color: var(--dim); font-size: 12px; border-top: 1px solid var(--line); padding-top: 16px; }
   .empty { color: var(--dim); font-family: var(--mono); padding: 18px; }
+  .table-note code { font-family: var(--mono); }
+  .table-note { color: var(--dim); font-size: 12px; margin: 10px 0 0; max-width: 900px; }
   @media (max-width: 640px) {
     h1 { font-size: 20px; letter-spacing: 4px; }
     .bar-row { grid-template-columns: 110px 1fr 40px; }
@@ -177,7 +179,7 @@
         <td class="num" data-sort="131.325396">$131.33</td>
         <td class="num" data-sort="0.0033584060143992266">0.3358%</td>
         <td class="num" data-sort="99.66405647058116">99.66%</td>
-        <td class="num" data-sort="0.0000893586327962483">0.01%</td>
+        <td class="num" data-sort="0.0000893586327962483">0.00894%</td>
         <td class="mono dim">2026-12-04 07:39:14Z</td>
         <td class="mono dim">2026-12-05 23:11:20Z</td>
       </tr>
@@ -205,7 +207,7 @@
         <td class="num" data-sort="39173.432113069444">$39.17K</td>
         <td class="num" data-sort="0.4920771727608518">49.21%</td>
         <td class="num" data-sort="50.57276049354707">50.57%</td>
-        <td class="num" data-sort="1">100.00%</td>
+        <td class="num" data-sort="1">1.000 (the field's maximum)</td>
         <td class="mono dim">2026-12-04 07:38:46Z</td>
         <td class="mono dim">2026-12-05 23:11:05Z</td>
       </tr>
@@ -233,7 +235,7 @@
         <td class="num" data-sort="44337.876481">$44.34K</td>
         <td class="num" data-sort="0.3426380411432634">34.26%</td>
         <td class="num" data-sort="65.73615089530882">65.74%</td>
-        <td class="num" data-sort="0.0004272833723208814">0.04%</td>
+        <td class="num" data-sort="0.0004272833723208814">0.0427%</td>
         <td class="mono dim">2026-12-04 07:38:33Z</td>
         <td class="mono dim">2026-12-05 23:10:55Z</td>
       </tr>
@@ -275,7 +277,7 @@
         <td class="num" data-sort="2128785.700024">$2.13M</td>
         <td class="num" data-sort="0.7276442811895703">72.76%</td>
         <td class="num" data-sort="27.137173974195466">27.14%</td>
-        <td class="num" data-sort="0.0000024511803914468243">0.00%</td>
+        <td class="num" data-sort="0.0000024511803914468243">0.000245%</td>
         <td class="mono dim">2026-12-04 07:38:24Z</td>
         <td class="mono dim">2026-12-05 23:10:40Z</td>
       </tr>
@@ -303,7 +305,7 @@
         <td class="num" data-sort="3642697.288427814">$3.64M</td>
         <td class="num" data-sort="0.5829635127108048">58.30%</td>
         <td class="num" data-sort="41.410361410733046">41.41%</td>
-        <td class="num" data-sort="0.0009908481740348604">0.10%</td>
+        <td class="num" data-sort="0.0009908481740348604">0.0991%</td>
         <td class="mono dim">2026-12-04 07:38:15Z</td>
         <td class="mono dim">2026-12-05 23:10:30Z</td>
       </tr>
@@ -317,7 +319,7 @@
         <td class="num" data-sort="12819494.12293">$12.82M</td>
         <td class="num" data-sort="0.683083791842703">68.31%</td>
         <td class="num" data-sort="31.554137756583657">31.55%</td>
-        <td class="num" data-sort="1">100.00%</td>
+        <td class="num" data-sort="1">1.000 (the field's maximum)</td>
         <td class="mono dim">2026-12-04 07:38:04Z</td>
         <td class="mono dim">2026-12-05 23:10:17Z</td>
       </tr>
@@ -359,7 +361,7 @@
         <td class="num" data-sort="0.0000009934642994386467">$0.0000</td>
         <td class="num" data-sort="0.0000000000000005919160964849813">5.919e-14%</td>
         <td class="num" data-sort="99.99949908098208">100.00%</td>
-        <td class="num" data-sort="1">100.00%</td>
+        <td class="num" data-sort="1">1.000 (the field's maximum)</td>
         <td class="mono dim">2026-12-04 16:09:17Z</td>
         <td class="mono dim">2026-12-05 23:09:16Z</td>
       </tr>
@@ -373,7 +375,7 @@
         <td class="num" data-sort="5430.837446">$5.43K</td>
         <td class="num" data-sort="0.000013049743810632283">0.001305%</td>
         <td class="num" data-sort="99.99891241770456">100.00%</td>
-        <td class="num" data-sort="1">100.00%</td>
+        <td class="num" data-sort="1">1.000 (the field's maximum)</td>
         <td class="mono dim">2026-12-04 13:27:50Z</td>
         <td class="mono dim">2026-12-05 20:03:52Z</td>
       </tr>
@@ -387,7 +389,7 @@
         <td class="num" data-sort="27.637767">$27.64</td>
         <td class="num" data-sort="0.0000002030631135723454">2.031e-5%</td>
         <td class="num" data-sort="99.99997969240637">100.00%</td>
-        <td class="num" data-sort="1">100.00%</td>
+        <td class="num" data-sort="1">1.000 (the field's maximum)</td>
         <td class="mono dim">2026-12-04 02:47:37Z</td>
         <td class="mono dim">2026-12-04 21:16:53Z</td>
       </tr>
@@ -415,7 +417,7 @@
         <td class="num" data-sort="4.573943">$4.57</td>
         <td class="num" data-sort="0.0000000007530312014629069">7.530e-8%</td>
         <td class="num" data-sort="99.99999992469498">100.00%</td>
-        <td class="num" data-sort="1">100.00%</td>
+        <td class="num" data-sort="1">1.000 (the field's maximum)</td>
         <td class="mono dim">2026-12-04 13:56:21Z</td>
         <td class="mono dim">2026-12-04 19:26:25Z</td>
       </tr>
@@ -443,7 +445,7 @@
         <td class="num" data-sort="14.62437216443117">$14.62</td>
         <td class="num" data-sort="0.0000000025594739431561645">2.559e-7%</td>
         <td class="num" data-sort="99.99999974498263">100.00%</td>
-        <td class="num" data-sort="1">100.00%</td>
+        <td class="num" data-sort="1">1.000 (the field's maximum)</td>
         <td class="mono dim">2026-12-04 13:56:26Z</td>
         <td class="mono dim">2026-12-04 19:26:15Z</td>
       </tr>
@@ -485,7 +487,7 @@
         <td class="num" data-sort="10.166674">$10.17</td>
         <td class="num" data-sort="0.0000000018396124946572644">1.840e-7%</td>
         <td class="num" data-sort="99.99999981603487">100.00%</td>
-        <td class="num" data-sort="1">100.00%</td>
+        <td class="num" data-sort="1">1.000 (the field's maximum)</td>
         <td class="mono dim">2026-12-04 13:56:35Z</td>
         <td class="mono dim">2026-12-04 19:25:14Z</td>
       </tr>
@@ -597,7 +599,7 @@
         <td class="num" data-sort="0.00000006292000000000001">$0.0000</td>
         <td class="num" data-sort="0.000000002261722892215892">2.262e-7%</td>
         <td class="num" data-sort="99.99999972950273">100.00%</td>
-        <td class="num" data-sort="1">100.00%</td>
+        <td class="num" data-sort="1">1.000 (the field's maximum)</td>
         <td class="mono dim">2026-12-04 06:14:22Z</td>
         <td class="mono dim">2026-12-04 19:20:12Z</td>
       </tr>
@@ -653,7 +655,7 @@
         <td class="num" data-sort="0.0012584629200000001">$0.0013</td>
         <td class="num" data-sort="0.00000000009504866353863434">9.505e-9%</td>
         <td class="num" data-sort="28.881512795508353">28.88%</td>
-        <td class="num" data-sort="1">100.00%</td>
+        <td class="num" data-sort="1">1.000 (the field's maximum)</td>
         <td class="mono dim">2026-12-04 06:16:15Z</td>
         <td class="mono dim">2026-12-04 19:18:39Z</td>
       </tr>
@@ -667,7 +669,7 @@
         <td class="num" data-sort="1500819.718692">$1.50M</td>
         <td class="num" data-sort="0.09411613980506246">9.41%</td>
         <td class="num" data-sort="90.59135281043494">90.59%</td>
-        <td class="num" data-sort="0.000016719778671924934">0.00%</td>
+        <td class="num" data-sort="0.000016719778671924934">0.00167%</td>
         <td class="mono dim">2026-12-04 06:33:13Z</td>
         <td class="mono dim">2026-12-04 19:18:21Z</td>
       </tr>
@@ -681,7 +683,7 @@
         <td class="num" data-sort="0">$0.0000</td>
         <td class="num" data-sort="0">0%</td>
         <td class="num" data-sort="0">0.00%</td>
-        <td class="num" data-sort="0.000014638544034398263">0.00%</td>
+        <td class="num" data-sort="0.000014638544034398263">0.00146%</td>
         <td class="mono dim">2026-12-04 06:35:25Z</td>
         <td class="mono dim">2026-12-04 19:18:15Z</td>
       </tr>
@@ -723,7 +725,7 @@
         <td class="num" data-sort="2532308.598934621">$2.53M</td>
         <td class="num" data-sort="0.7170388882665144">71.70%</td>
         <td class="num" data-sort="28.140376707789454">28.14%</td>
-        <td class="num" data-sort="0.0002708749166900186">0.03%</td>
+        <td class="num" data-sort="0.0002708749166900186">0.0271%</td>
         <td class="mono dim">2026-12-04 06:33:43Z</td>
         <td class="mono dim">2026-12-04 19:17:45Z</td>
       </tr>
@@ -779,7 +781,7 @@
         <td class="num" data-sort="1087297.906493">$1.09M</td>
         <td class="num" data-sort="0.7474244656888522">74.74%</td>
         <td class="num" data-sort="25.115129856364494">25.12%</td>
-        <td class="num" data-sort="0.00019492654178556568">0.02%</td>
+        <td class="num" data-sort="0.00019492654178556568">0.0195%</td>
         <td class="mono dim">2026-12-04 06:34:55Z</td>
         <td class="mono dim">2026-12-04 19:17:07Z</td>
       </tr>
@@ -863,7 +865,7 @@
         <td class="num" data-sort="2548615.011069">$2.55M</td>
         <td class="num" data-sort="0.8146205141493337">81.46%</td>
         <td class="num" data-sort="18.251830803986024">18.25%</td>
-        <td class="num" data-sort="0.00045716957968882933">0.05%</td>
+        <td class="num" data-sort="0.00045716957968882933">0.0457%</td>
         <td class="mono dim">2026-12-04 06:42:29Z</td>
         <td class="mono dim">2026-12-04 19:15:47Z</td>
       </tr>
@@ -877,7 +879,7 @@
         <td class="num" data-sort="471756.16677310003">$471.76K</td>
         <td class="num" data-sort="0.5507632923647995">55.08%</td>
         <td class="num" data-sort="44.93563877636485">44.94%</td>
-        <td class="num" data-sort="0.00003856148658455725">0.00%</td>
+        <td class="num" data-sort="0.00003856148658455725">0.00386%</td>
         <td class="mono dim">2026-12-04 06:42:41Z</td>
         <td class="mono dim">2026-12-04 19:15:38Z</td>
       </tr>
@@ -919,7 +921,7 @@
         <td class="num" data-sort="94182.464072">$94.18K</td>
         <td class="num" data-sort="0.4780749346458511">47.81%</td>
         <td class="num" data-sort="52.220053889464104">52.22%</td>
-        <td class="num" data-sort="0.0002727299816265611">0.03%</td>
+        <td class="num" data-sort="0.0002727299816265611">0.0273%</td>
         <td class="mono dim">2026-12-04 06:55:22Z</td>
         <td class="mono dim">2026-12-04 19:14:57Z</td>
       </tr>
@@ -1017,7 +1019,7 @@
         <td class="num" data-sort="8459.628999960909">$8.46K</td>
         <td class="num" data-sort="0.4741827555800703">47.42%</td>
         <td class="num" data-sort="52.6678543718104">52.67%</td>
-        <td class="num" data-sort="0.000940184343648923">0.09%</td>
+        <td class="num" data-sort="0.000940184343648923">0.0940%</td>
         <td class="mono dim">2026-12-04 06:55:46Z</td>
         <td class="mono dim">2026-12-04 19:13:47Z</td>
       </tr>
@@ -1031,7 +1033,7 @@
         <td class="num" data-sort="2938831.906247">$2.94M</td>
         <td class="num" data-sort="0.48803058603066984">48.80%</td>
         <td class="num" data-sort="51.084465465997056">51.08%</td>
-        <td class="num" data-sort="0.000029551614509869397">0.00%</td>
+        <td class="num" data-sort="0.000029551614509869397">0.00296%</td>
         <td class="mono dim">2026-12-04 07:38:21Z</td>
         <td class="mono dim">2026-12-04 19:13:19Z</td>
       </tr>
@@ -1087,13 +1089,18 @@
         <td class="num" data-sort="13443.125682">$13.44K</td>
         <td class="num" data-sort="0.49989423158016866">49.99%</td>
         <td class="num" data-sort="50.00723228797887">50.01%</td>
-        <td class="num" data-sort="1">100.00%</td>
+        <td class="num" data-sort="1">1.000 (the field's maximum)</td>
         <td class="mono dim">2026-12-04 08:01:24Z</td>
         <td class="mono dim">2026-12-04 19:11:57Z</td>
       </tr>
         </tbody>
       </table>
     </div>
+    <p class="table-note">
+      <strong>price impact</strong> is the ratio the quote API reported for the route, recorded exactly as
+      reported. <code>1.000 (the field's maximum)</code> is the largest value the field can carry; LIQPROOF
+      never reads it as a verdict - every depth figure in this table is read from the chain.
+    </p>
   </section>
 </main>
 <footer>

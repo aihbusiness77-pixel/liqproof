@@ -30,6 +30,7 @@ import {
   type PoolReport,
 } from './sources.js';
 import { Store } from './store.js';
+import { impactText } from './util.js';
 
 export const PROTOCOL_VERSION = '2024-11-05';
 export const SERVER_NAME = 'liqproof';
@@ -346,9 +347,10 @@ function clamp(n: number, lo: number, hi: number): number {
 /** Human-readable one-liner in front of the machine-readable JSON. */
 function summaryLine(r: Receipt): string {
   const impact = r.oracle.buyQuote?.priceImpactPct;
-  const impactText = typeof impact === 'number' && Number.isFinite(impact)
-    ? pct(impact, 1)
-    : 'n/a';
+  const impactLabel =
+    typeof impact === 'number' && Number.isFinite(impact)
+      ? impactText(impact, 1)
+      : 'not reported';
   const label = r.symbol ? `${r.symbol} ` : '';
   if (r.verdict === 'UNKNOWN') {
     return (
@@ -356,7 +358,7 @@ function summaryLine(r: Receipt): string {
       `the pool vaults or the quote-side price could not be read, so no verdict is issued. ` +
       `claimed ${fmtUsd(r.claimed.liquidityUsd)}, deposited ${fmtUsd(r.real.depositedUsd)}, ` +
       `coverage ${pct(r.real.coverage, 4)}, self-denominated ${pct(r.real.selfDenominatedPct)}, ` +
-      `buy price impact ${impactText}.`
+      `buy price impact ${impactLabel}.`
     );
   }
   // The identity clause is part of the sentence, not an afterthought: a
@@ -375,7 +377,7 @@ function summaryLine(r: Receipt): string {
     `LIQPROOF ${label}(${shortMint(r.mint)}) — ${r.verdict}: ` +
     `claimed ${fmtUsd(r.claimed.liquidityUsd)} vs deposited ${fmtUsd(r.real.depositedUsd)}, ` +
     `coverage ${pct(r.real.coverage, 4)}, self-denominated ${pct(r.real.selfDenominatedPct)}, ` +
-    `buy price impact ${impactText}.` +
+    `buy price impact ${impactLabel}.` +
     identity
   );
 }

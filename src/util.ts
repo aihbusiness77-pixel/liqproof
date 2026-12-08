@@ -261,6 +261,36 @@ export function num(n: number | null | undefined, digits = 6): string {
   return n.toFixed(digits).replace(/\.?0+$/, '');
 }
 
+/**
+ * Format the impact field the way it can honestly be stated.
+ *
+ * `priceImpactPct` is the ratio a quote API reports for a route. LIQPROOF
+ * never reads it as a verdict on its own, and it never asserts what the
+ * field means - see the evidence gating in src/receipt.ts.
+ *
+ * Two display rules follow, and both exist because an artifact that
+ * contradicts its own evidence is worth nothing:
+ *
+ *   1. When the quote reported no impact, we print that it reported none.
+ *      "100%" for a quote that never arrived would be an invention.
+ *   2. When the value is exactly the field's maximum (1), we print the
+ *      value and the fact that it is the maximum - never "a 100% price
+ *      impact". The depth figures in every LIQPROOF artifact are read
+ *      from the chain; the router's field does not get to overrule them
+ *      on paper.
+ *
+ * `digits` is the precision the calling surface has always used for this
+ * number, so nothing else about the rendering moves.
+ */
+export function impactText(v: number | null | undefined, digits = 0): string {
+  if (v === null || v === undefined || !Number.isFinite(v)) return 'not reported';
+  if (v >= 1) return `${v.toFixed(3)} (the field's maximum)`;
+  const p = v * 100;
+  if (digits <= 0) return `${p.toFixed(0)}%`;
+  if (p > 0 && p < 0.1) return `${p.toPrecision(3)}%`;
+  return `${p.toFixed(digits)}%`;
+}
+
 export function isoTime(ts: number | undefined | null): string {
   if (!ts) return 'unknown';
   return new Date(ts * 1000).toISOString().replace('.000Z', 'Z');

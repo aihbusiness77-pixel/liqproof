@@ -6,7 +6,7 @@
   find_fake_liquidity  Sweep Solana pools that advertise liquidity and return the ones whose claim is not actually deposited on-chain, ranked by how badly the claim overstates the deposit..
   survival_stats       Aggregate statistics from the local LIQPROOF store: how many audited tokens were fake vs consistent, average deposit coverage, and the verdict breakdown..
 > tools/call verify_token { mint: BTNiaZb6... }
-  LIQPROOF BAT (BTNiaZb6…uPyp) — FAKE_LIQUIDITY: claimed $136.10M vs deposited $34.92, coverage 0.0000%, self-denominated 100.00%, buy price impact 100.0%. This mint is NOT the canonical Basic Attention (EPeUFDgHRxs9xxEPVaL6kfGQvCon7jmAWKVUHuux1Tpz).
+  LIQPROOF BAT (BTNiaZb6…uPyp) — FAKE_LIQUIDITY: claimed $136.10M vs deposited $34.92, coverage 0.0000%, self-denominated 100.00%, buy price impact 1.000 (the field's maximum). This mint is NOT the canonical Basic Attention (EPeUFDgHRxs9xxEPVaL6kfGQvCon7jmAWKVUHuux1Tpz).
   verdict            FAKE_LIQUIDITY
   headline           Market claims $136.10M for "Basic Attention Token". The pool holds $34.92. This mint is not Basic Attention.
   claimed            $136,104,334.39

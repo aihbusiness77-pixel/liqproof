@@ -12,7 +12,7 @@
   [1mVERDICT[0m  [31m[1mDRAINED[0m[0m
 
   [1mPool drained to $0.0000 while still advertising $1.68B.[0m
-  [90mclaimed $1.68B vs deposited $0.0000 · coverage 5.92e-14% · 100.00% of the claim is the token itself · 1689.43T× overstated · peak ever deposited $12.38K · buy price impact 100% · CREATOR_LINEAGE + SELF_DENOMINATED + STALE_CLAIM_AFTER_DRAIN[0m
+  [90mclaimed $1.68B vs deposited $0.0000 · coverage 5.92e-14% · 100.00% of the claim is the token itself · 1689.43T× overstated · peak ever deposited $12.38K · buy price impact not reported · CREATOR_LINEAGE + SELF_DENOMINATED + STALE_CLAIM_AFTER_DRAIN[0m
 
 [90m  ────────────────────────────────────────────────────────────────[0m
 

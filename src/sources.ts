@@ -723,8 +723,13 @@ export interface JupiterQuote {
   /**
    * 0..1 - the ratio Jupiter reports for the quote. 1 is the largest value
    * the field can carry; this tool never reads it as a verdict on its own,
-   * because the field does not say what it means. See src/receipt.ts. */
-  priceImpactPct: number;
+   * because the field does not say what it means. See src/receipt.ts.
+   *
+   * OPTIONAL on purpose. When the quote endpoint answers with an error, or
+   * answers without the field, there is no impact to report. Inventing one
+   * (this code used to put 1 there) is how a receipt ends up claiming
+   * "100% price impact" for a quote that never arrived. */
+  priceImpactPct?: number;
   contextSlot: number;
   timeTaken: number;
   routePlan: Array<{ swapInfo?: { ammKey?: string; label?: string; dexId?: string } }>;
@@ -754,23 +759,33 @@ export async function jupiterQuote(
       retries: budget.retries,
     });
     if (!j || typeof j.outAmount === 'undefined') return null;
+    // The impact is recorded exactly as the API reported it, or not at all.
+    // A field the API did not send is not a zero impact.
+    const reportedImpact =
+      j.priceImpactPct === undefined || j.priceImpactPct === null
+        ? undefined
+        : Number(j.priceImpactPct);
     return {
       inputMint,
       outputMint,
       inAmount: String(j.inAmount ?? amount),
       outAmount: String(j.outAmount),
-      priceImpactPct: Number(j.priceImpactPct ?? 0),
+      priceImpactPct:
+        reportedImpact !== undefined && Number.isFinite(reportedImpact)
+          ? reportedImpact
+          : undefined,
       contextSlot: Number(j.contextSlot ?? 0),
       timeTaken: Number(j.timeTaken ?? 0),
       routePlan: j.routePlan ?? [],
     };
   } catch (err: any) {
+    // No impact is reported here, because none was measured. The error and
+    // the status code say what happened.
     return {
       inputMint,
       outputMint,
       inAmount: amount,
       outAmount: '0',
-      priceImpactPct: 1,
       contextSlot: 0,
       timeTaken: 0,
       routePlan: [],
