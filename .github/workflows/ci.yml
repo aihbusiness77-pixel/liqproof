@@ -130,6 +130,16 @@ jobs:
           NO_COLOR: '1'
         run: node scripts/test-lineage-note.mjs
 
+      # A pool can own SEVERAL token accounts for the same mint. Measured on
+      # an Orca Whirlpool pool: two accounts for the same token, one holding
+      # the real reserve and one empty. The reader used to scale only one of
+      # them, which made it throw the whole pool's evidence away and answer
+      # UNKNOWN for a bluechip. This pins the scale to every account.
+      - name: Vault scaling test
+        env:
+          NO_COLOR: '1'
+        run: node scripts/test-vault-scaling.mjs
+
       # Mojibake is invisible in a diff, survives a copy-paste, and makes a
       # project look machine-generated. The scanner writes its own patterns
       # as escape sequences so it never flags itself, and it has been

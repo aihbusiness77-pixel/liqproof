@@ -295,7 +295,24 @@ async function vaultsFromRawScan(
   const buf = Buffer.from(b64, 'base64');
   const out: Vault[] = [];
   const seenAddr = new Set<string>();
-  const needMeta = new Map<string, Vault>();
+  // Every account holding the SAME mint needs the SAME scale, so the scale
+  // has to reach all of them - not just the last one we happened to see.
+  //
+  // MEASURED (2026-12-08, Orca Whirlpool pool
+  // G2FiE1yn9N9ZJx5e1E2LxxMnHvb1H3hCuHLPfKJ98smA, JTO/JitoSOL): the pool
+  // owns TWO token accounts for the same mint - `7fku98xv…` holding
+  // 2,060,759.17 JTO (the real reserve) and `Atxdnj1U…` holding 0 (an empty
+  // leftover). This map used to hold ONE entry per mint, so the second
+  // account overwrote the first and only the empty one got its decimals read.
+  // The real reserve was left with `decimalsKnown: false`, which made
+  // `scaleUnknown` true, which discarded ALL of the vault evidence - so the
+  // receipt for a bluechip came back UNKNOWN with "no vault could be
+  // located", while both vaults were sitting right there in the response.
+  //
+  // The fix is small and the rule is the same one that already governs
+  // `pickLargest`: a pool can own several accounts for the same mint, and
+  // every one of them is evidence with the same scale.
+  const needMeta = new Map<string, Vault[]>();
 
   const absorb = (values: any[], candidates: string[]): boolean => {
     for (let i = 0; i < candidates.length; i++) {
@@ -322,7 +339,9 @@ async function vaultsFromRawScan(
         side: mint === baseMint ? 'base' : 'quote',
         method: 'rawScan',
       };
-      needMeta.set(mint, entry);
+      const bucket = needMeta.get(mint);
+      if (bucket) bucket.push(entry);
+      else needMeta.set(mint, [entry]);
       out.push(entry);
     }
     return out.some((v) => v.side === 'base') && out.some((v) => v.side === 'quote');
@@ -443,35 +462,42 @@ async function readVaultsAndMints(
  *
  * A mint account that could not be read leaves its vault marked
  * `decimalsKnown: false`. It is never given a default scale.
+ *
+ * EVERY account holding a mint gets the scale - not only one of them. A pool
+ * can own several token accounts for the same mint (the real reserve and an
+ * empty leftover), and leaving one of them unscaled used to discard the whole
+ * pool's evidence. See the note in `vaultsFromRawScan`.
  */
 function applyDecimals(
   mintValues: any[],
   baseMint: string,
   quoteMint: string,
-  needMeta: Map<string, Vault>,
+  needMeta: Map<string, Vault[]>,
 ): void {
   const mints = [baseMint, quoteMint].filter((m) => !!m);
-  for (const [mint, entry] of needMeta) {
+  for (const [mint, entries] of needMeta) {
     const idx = mints.indexOf(mint);
     const value = idx >= 0 ? mintValues[idx] : undefined;
     const data = value?.data?.[0];
-    if (!data) {
-      entry.decimals = 0;
-      entry.decimalsKnown = false;
-      entry.uiAmount = 0;
-      continue;
+    for (const entry of entries) {
+      if (!data) {
+        entry.decimals = 0;
+        entry.decimalsKnown = false;
+        entry.uiAmount = 0;
+        continue;
+      }
+      const buf = Buffer.from(data, 'base64');
+      if (buf.length < 45) {
+        entry.decimals = 0;
+        entry.decimalsKnown = false;
+        entry.uiAmount = 0;
+        continue;
+      }
+      const decimals = buf.readUInt8(44);
+      entry.decimals = decimals;
+      entry.decimalsKnown = true;
+      entry.uiAmount = Number(entry.amount) / 10 ** decimals;
     }
-    const buf = Buffer.from(data, 'base64');
-    if (buf.length < 45) {
-      entry.decimals = 0;
-      entry.decimalsKnown = false;
-      entry.uiAmount = 0;
-      continue;
-    }
-    const decimals = buf.readUInt8(44);
-    entry.decimals = decimals;
-    entry.decimalsKnown = true;
-    entry.uiAmount = Number(entry.amount) / 10 ** decimals;
   }
 }
 

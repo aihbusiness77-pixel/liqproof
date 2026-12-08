@@ -69,7 +69,7 @@
     "assert:safety": "node scripts/assert-no-canonical-accusations.mjs",
     "assert:consistency": "node scripts/assert-published-consistency.mjs",
     "assert:encoding": "node scripts/mojibake-scan.mjs",
-    "test": "npm run build && node dist/cli.js verify && node scripts/test-keccak.mjs && node scripts/test-freetier.mjs && node scripts/test-mcp-tools.mjs && node scripts/test-impact-display.mjs && node scripts/test-lineage-note.mjs && node scripts/mojibake-scan.mjs && node scripts/assert-no-canonical-accusations.mjs && node scripts/assert-published-consistency.mjs",
+    "test": "npm run build && node dist/cli.js verify && node scripts/test-keccak.mjs && node scripts/test-freetier.mjs && node scripts/test-mcp-tools.mjs && node scripts/test-impact-display.mjs && node scripts/test-lineage-note.mjs && node scripts/test-vault-scaling.mjs && node scripts/mojibake-scan.mjs && node scripts/assert-no-canonical-accusations.mjs && node scripts/assert-published-consistency.mjs",
     "miner": "node scripts/survival-miner.mjs",
     "backfill": "node scripts/backfill.mjs",
     "refresh": "node scripts/daily-refresh.mjs",
