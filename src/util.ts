@@ -262,6 +262,29 @@ export function num(n: number | null | undefined, digits = 6): string {
 }
 
 /**
+ * The three states the impact field can be in, decided ONCE.
+ *
+ * Every surface that shows the field asks this function, so the receipt, the
+ * terminal, the dashboard and the harness can never disagree about it.
+ */
+export type ImpactKind = 'absent' | 'maximum' | 'value';
+
+/**
+ * Classify the impact field a quote API reported.
+ *
+ *   'absent'  - the quote reported no impact at all (or failed). Nothing was
+ *                measured, so nothing is printed.
+ *   'maximum' - the value is at (or above) the field's maximum. The number is
+ *                printed together with the fact that it is the maximum.
+ *   'value'   - an ordinary value, printed as a percentage.
+ */
+export function impactKind(v: number | null | undefined): ImpactKind {
+  if (v === null || v === undefined || !Number.isFinite(v)) return 'absent';
+  if (v >= 1) return 'maximum';
+  return 'value';
+}
+
+/**
  * Format the impact field the way it can honestly be stated.
  *
  * `priceImpactPct` is the ratio a quote API reports for a route. LIQPROOF
@@ -283,12 +306,27 @@ export function num(n: number | null | undefined, digits = 6): string {
  * number, so nothing else about the rendering moves.
  */
 export function impactText(v: number | null | undefined, digits = 0): string {
-  if (v === null || v === undefined || !Number.isFinite(v)) return 'not reported';
-  if (v >= 1) return `${v.toFixed(3)} (the field's maximum)`;
-  const p = v * 100;
+  const kind = impactKind(v);
+  if (kind === 'absent') return 'not reported';
+  if (kind === 'maximum') return `${v!.toFixed(3)} (the field's maximum)`;
+  const p = v! * 100;
   if (digits <= 0) return `${p.toFixed(0)}%`;
   if (p > 0 && p < 0.1) return `${p.toPrecision(3)}%`;
   return `${p.toFixed(digits)}%`;
+}
+
+/**
+ * The same three states, in a form that fits a column.
+ *
+ * Used by the falsifiability harness, whose table is already wide. It is the
+ * SAME decision as `impactText` - it asks `impactKind` - so the two can never
+ * drift apart.
+ */
+export function impactTag(v: number | null | undefined): string {
+  const kind = impactKind(v);
+  if (kind === 'absent') return 'not reported';
+  if (kind === 'maximum') return 'max';
+  return `${(v! * 100).toFixed(1)}%`;
 }
 
 export function isoTime(ts: number | undefined | null): string {

@@ -29,7 +29,7 @@
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { impactText } from '../dist/util.js';
+import { impactText, impactTag, impactKind } from '../dist/util.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -63,6 +63,24 @@ check('a normal value is a percentage', impactText(0.012, 2) === '1.20%', impact
 check('a tiny value keeps its precision', impactText(0.000129, 2) === '0.0129%');
 check('the summary precision is unchanged', impactText(0.012) === '1%');
 check('a value above the field maximum still says so', impactText(1.5).includes('maximum'));
+
+// The three states, decided once.
+check('a missing value is absent', impactKind(undefined) === 'absent');
+check('a null value is absent', impactKind(null) === 'absent');
+check('the field maximum is the maximum', impactKind(1) === 'maximum');
+check('a value above the maximum is still the maximum', impactKind(1.5) === 'maximum');
+check('an ordinary value is a value', impactKind(0.5) === 'value');
+
+// The compact form used by the harness table.
+check('the compact form says "max"', impactTag(1) === 'max');
+check('the compact form says "not reported"', impactTag(undefined) === 'not reported');
+check('the compact form prints a percentage', impactTag(0.5) === '50.0%');
+check('the compact form never prints 100%', !impactTag(1).includes('100%'));
+check(
+  'the compact form and the long form agree',
+  impactTag(0.5) === '50.0%' && impactText(0.5, 1) === '50.0%',
+  `${impactTag(0.5)} vs ${impactText(0.5, 1)}`,
+);
 
 // -- 2. the sources ---------------------------------------------------------
 
@@ -102,6 +120,22 @@ check(
 check(
   'the dashboard explains the column',
   dashboard.includes('class="table-note"') && dashboard.includes("the field's maximum"),
+);
+
+// The harness prints the same field, so it must use the same decision.
+const harness = readFileSync(join(ROOT, 'scripts', 'falsifiability.mjs'), 'utf8');
+check(
+  'the harness prints the impact field it measured',
+  harness.includes('impactTag(impact)') && harness.includes('priceImpactPct'),
+);
+check(
+  'the harness never invents an impact',
+  !/priceImpactPct\s*\?\?\s*1/.test(harness),
+  (harness.match(/priceImpactPct\s*\?\?\s*1/) ?? [])[0],
+);
+check(
+  'the harness and the formatter share one decision',
+  harness.includes("from '../dist/util.js'") && harness.includes('impactTag'),
 );
 
 // -- 3. the published artifacts ---------------------------------------------
