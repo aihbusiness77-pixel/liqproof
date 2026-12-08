@@ -122,8 +122,19 @@ function main() {
   if (start === -1 || end === -1 || end < start) {
     throw new Error(`README.md has no ${START} ... ${END} block`);
   }
+  // Keep the file's own line ending. Git restores README.md with CRLF on
+  // Windows and LF on Linux, and a rewrite that flips the whole file would
+  // show up as a thousand-line diff for no reason at all.
+  const eol = readme.includes('\r\n') ? '\r\n' : '\n';
+  const body = block.split('\n').join(eol);
   const next =
-    readme.slice(0, start + START.length) + '\n\n' + block + '\n\n' + readme.slice(end);
+    readme.slice(0, start + START.length) +
+    eol +
+    eol +
+    body +
+    eol +
+    eol +
+    readme.slice(end);
   writeFileSync(readmePath, next, 'utf8');
   console.log(`README.md rewritten from ${runPath} (run ${runDate(run)})`);
 }

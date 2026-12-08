@@ -1,6 +1,6 @@
 {
   "name": "liqproof",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "private": false,
   "description": "On-chain liquidity receipts — prove fake liquidity with signed on-chain evidence. $0 budget, read-only.",
   "type": "module",
@@ -35,6 +35,7 @@
     "bugs/",
     "data/impersonators.json",
     "data/verified-impersonators.json",
+    "data/falsifiability-run.json",
     "data/dataset-summary.md",
     "data/wallets.json",
     "docs/x402-pricing.md",

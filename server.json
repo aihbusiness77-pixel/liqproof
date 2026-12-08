@@ -3,7 +3,7 @@
   "name": "io.github.aihbusiness77-pixel/liqproof",
   "title": "LIQPROOF",
   "description": "On-chain liquidity receipts: prove claimed liquidity against real pool vault balances.",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "repository": {
     "url": "https://github.com/aihbusiness77-pixel/liqproof",
     "source": "github"
@@ -14,7 +14,7 @@
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "liqproof",
-      "version": "0.1.4",
+      "version": "0.1.5",
       "transport": {
         "type": "stdio"
       }

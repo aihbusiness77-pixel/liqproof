@@ -32,6 +32,18 @@ function check(name, ok, detail) {
   }
 }
 
+/**
+ * Normalise line endings.
+ *
+ * Git restores a file with CRLF on Windows and with LF on Linux, and the
+ * same repository has to pass this test on both. The line ending is a
+ * platform artefact, not content, so it is normalised away before the two
+ * are compared.
+ */
+function normalize(text) {
+  return text.replace(/\r\n/g, '\n');
+}
+
 const runPath = join(ROOT, 'data', 'falsifiability-run.json');
 check('the harness run file exists', existsSync(runPath));
 if (!existsSync(runPath)) {
@@ -47,8 +59,8 @@ const end = readme.indexOf(END);
 check('the README has the generated-table markers', start !== -1 && end !== -1 && end > start);
 if (start === -1 || end === -1 || end <= start) process.exit(1);
 
-const block = readme.slice(start + START.length, end).trim();
-const expected = render(run).trim();
+const block = normalize(readme.slice(start + START.length, end)).trim();
+const expected = normalize(render(run)).trim();
 
 if (block !== expected) {
   const a = block.split('\n');
