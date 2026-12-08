@@ -120,6 +120,16 @@ jobs:
           NO_COLOR: '1'
         run: node scripts/test-impact-display.mjs
 
+      # A shared creator wallet is a LINEAGE, not an accusation: launchpads,
+      # bridges and football clubs all deploy many tokens from one wallet.
+      # Calling it a fraud ring would be crying wolf on every launchpad in
+      # the market, so every published receipt has to say what the lineage
+      # is, in the machine-readable artifact too.
+      - name: Creator lineage test
+        env:
+          NO_COLOR: '1'
+        run: node scripts/test-lineage-note.mjs
+
       # Mojibake is invisible in a diff, survives a copy-paste, and makes a
       # project look machine-generated. The scanner writes its own patterns
       # as escape sequences so it never flags itself, and it has been

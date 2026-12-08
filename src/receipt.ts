@@ -171,6 +171,17 @@ export interface Receipt {
       cluster: string;
       /** how many tokens in the cluster share this creator */
       clusterSize: number;
+      /**
+       * What the lineage IS, in the machine-readable artifact too.
+       *
+       * A launchpad, a bridge and a football club all deploy many tokens
+       * from one wallet, so a shared creator is NOT evidence of wrongdoing
+       * - we measured that and it is why this block only ever says "these
+       * tokens share a deployer". The markdown receipt says it next to the
+       * address; the JSON says it here, so a consumer that reads only the
+       * JSON cannot mistake the lineage for an accusation.
+       */
+      note?: string;
       peers: Array<{ mint: string; name?: string; symbol?: string }>;
     };
   };
@@ -1272,6 +1283,7 @@ export async function buildReceipt(
             link: operator.link,
             cluster: operator.cluster.id,
             clusterSize: operator.cluster.members.length,
+            note: lineageNote(operator.cluster.members.length),
             peers: operator.peers,
           }
         : undefined,
@@ -1377,6 +1389,25 @@ function buildHeadline(x: {
     default:
       return 'Insufficient on-chain data to form a verdict.';
   }
+}
+
+/**
+ * The sentence that says what a creator lineage IS.
+ *
+ * A launchpad, a bridge and a football club all deploy many tokens from one
+ * wallet, so a shared creator is NOT evidence of wrongdoing - we measured
+ * that, and it is why the lineage block only ever says "these tokens share
+ * a deployer".
+ *
+ * It lives in one place so the JSON receipt, the markdown receipt and the
+ * CI check can never drift apart.
+ */
+export function lineageNote(clusterSize: number): string {
+  return (
+    `This wallet deployed ${clusterSize} tokens. A shared creator is a lineage, not evidence of ` +
+    `wrongdoing: launchpads, bridges and football clubs all deploy many tokens from one wallet. ` +
+    `The finding in this receipt is about the pool's vault balances, not about this wallet.`
+  );
 }
 
 function buildSummary(x: {

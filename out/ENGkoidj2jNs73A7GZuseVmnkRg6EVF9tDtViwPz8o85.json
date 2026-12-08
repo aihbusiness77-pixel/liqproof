@@ -1188,7 +1188,8 @@
           "liquidity": 129085.88,
           "origin": "dexscreener"
         }
-      ]
+      ],
+      "note": "This wallet deployed 183 tokens. A shared creator is a lineage, not evidence of wrongdoing: launchpads, bridges and football clubs all deploy many tokens from one wallet. The finding in this receipt is about the pool's vault balances, not about this wallet."
     }
   },
   "flags": [
