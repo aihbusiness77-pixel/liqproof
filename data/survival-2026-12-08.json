@@ -1,0 +1,2096 @@
+{
+  "version": "1.1",
+  "title": "LIQPROOF liquidity survival - the published cohort, measured again",
+  "generatedAt": "2026-12-08T22:10:41.673Z",
+  "tool": "LIQPROOF (read-only on-chain receipts)",
+  "method": {
+    "cohort": "every mint in the published dataset (out/dataset.csv)",
+    "t0": "the receipt recorded in data/snapshots/2026-12-04.json, each with its own timestamp",
+    "t1": "the same mint measured again from the chain, read-only, with the receipt",
+    "threshold": "a pool is alive when its quote vault holds at least $100",
+    "states": {
+      "alive": "the pool vault was read and holds at least $100",
+      "emptied": "the pool vault was read and holds less than $100",
+      "unreadable": "the evidence could not be read, or there is no T0 - not a measurement"
+    },
+    "caveat": "the aggregator no longer lists some of these pools; a token whose pool was delisted reads as unreadable, not as emptied"
+  },
+  "summary": {
+    "measuredAt": "2026-12-08T22:10:41.673Z",
+    "cohortSize": 66,
+    "cohortSource": "out/dataset.csv (the published snapshot)",
+    "t0Date": "2026-12-04",
+    "t1Date": "2026-12-08",
+    "windowDays": 4,
+    "minAliveUsd": 100,
+    "studySize": 54,
+    "state": {
+      "alive": 44,
+      "emptied": 10,
+      "unreadable": 12
+    },
+    "unreadableBreakdown": {
+      "noT0": 2,
+      "unreadableNow": 10,
+      "mintsNoT0": [
+        {
+          "mint": "BNpRagRShfkNd9hg3QRDWuJADH7j187jViNTnHMvhWL5",
+          "symbol": "OZA"
+        },
+        {
+          "mint": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+          "symbol": "JUP"
+        }
+      ]
+    },
+    "money": {
+      "claimedUsd": 19314539271.079506,
+      "depositedUsd": 53164432.792543836,
+      "coverage": 0.0027525602369479884,
+      "emptiedButStillClaimingUsd": 19151604448.672398
+    },
+    "emptiedButStillClaiming": {
+      "count": 8,
+      "claimedUsd": 19151604448.672398,
+      "mints": [
+        {
+          "mint": "ENGkoidj2jNs73A7GZuseVmnkRg6EVF9tDtViwPz8o85",
+          "symbol": "BCH ",
+          "claimedUsd": 1755811751.2824,
+          "depositedUsd": 9.934642994e-7,
+          "t0Verdict": "DRAINED",
+          "t1Verdict": "UNBACKED_LIQUIDITY"
+        },
+        {
+          "mint": "9GV3oZL4p5uGFhtSxS4JsyP64Dqvw4ZuvzgX7FzJ7eTD",
+          "symbol": "USDB",
+          "claimedUsd": 505724454.7668,
+          "depositedUsd": 35.636918,
+          "t0Verdict": "UNBACKED_LIQUIDITY",
+          "t1Verdict": "UNBACKED_LIQUIDITY"
+        },
+        {
+          "mint": "BTNiaZb6HaEFWeEtND4SXtZ7T6mgtDwSryHTAj6PuPyp",
+          "symbol": "BAT",
+          "claimedUsd": 136534436.1493,
+          "depositedUsd": 30.48919,
+          "t0Verdict": "DRAINED",
+          "t1Verdict": "FAKE_LIQUIDITY"
+        },
+        {
+          "mint": "TaoJ9yZUozEjBYfhGNwQGspVeXP4JqoPhu4K4gLGj1C",
+          "symbol": "TAO",
+          "claimedUsd": 6162081465.8214,
+          "depositedUsd": 4.576949,
+          "t0Verdict": "FAKE_LIQUIDITY",
+          "t1Verdict": "FAKE_LIQUIDITY"
+        },
+        {
+          "mint": "7ZBzZ6f1i65RzzQ3iJtQWuDXxh3WNgsmT4rVWxkrtA8w",
+          "symbol": "USDT  ",
+          "claimedUsd": 5036142472.6724,
+          "depositedUsd": 14.624372163967307,
+          "t0Verdict": "FAKE_LIQUIDITY",
+          "t1Verdict": "FAKE_LIQUIDITY"
+        },
+        {
+          "mint": "TaoFYsbq8b45Qxig2pkMHFCKq62hvxQrU8aXZwHb1XY",
+          "symbol": "TAO",
+          "claimedUsd": 5542634923.072,
+          "depositedUsd": 10.169239,
+          "t0Verdict": "FAKE_LIQUIDITY",
+          "t1Verdict": "FAKE_LIQUIDITY"
+        },
+        {
+          "mint": "EJFaWZHaySFmDiA5uR8eribX65aTXYUoidW6FucsMmp1",
+          "symbol": "ELON",
+          "claimedUsd": 12362589.8481,
+          "depositedUsd": 0.00119565978,
+          "t0Verdict": "FAKE_LIQUIDITY",
+          "t1Verdict": "UNBACKED_LIQUIDITY"
+        },
+        {
+          "mint": "2Wu1g2ft7qZHfTpfzP3wLdfPeV1is4EwQ3CXBfRYAciD",
+          "symbol": "GOHOME",
+          "claimedUsd": 312355.06,
+          "depositedUsd": 97.41111431618,
+          "t0Verdict": "UNBACKED_LIQUIDITY",
+          "t1Verdict": "UNBACKED_LIQUIDITY"
+        }
+      ]
+    },
+    "byOrigin": {
+      "other / native": {
+        "n": 44,
+        "alive": 32,
+        "emptied": 9,
+        "unreadable": 3,
+        "claimed": 19315698678.5069
+      },
+      "pump.fun / PumpSwap": {
+        "n": 21,
+        "alive": 11,
+        "emptied": 1,
+        "unreadable": 9,
+        "claimed": 1064076.2835000001
+      },
+      "LetsBonk": {
+        "n": 1,
+        "alive": 1,
+        "emptied": 0,
+        "unreadable": 0,
+        "claimed": 2266243.65
+      }
+    },
+    "byClaimedBand": [
+      {
+        "band": "under $1M",
+        "minUsd": 0,
+        "maxUsd": 1000000,
+        "measured": 26,
+        "alive": 23,
+        "emptied": 3,
+        "emptiedPct": 0.11538461538461539,
+        "claimedUsd": 4233809.6833,
+        "depositedUsd": 1606784.7242466307
+      },
+      {
+        "band": "$1M - $10M",
+        "minUsd": 1000000,
+        "maxUsd": 10000000,
+        "measured": 15,
+        "alive": 15,
+        "emptied": 0,
+        "emptiedPct": 0,
+        "claimedUsd": 50309786.296500005,
+        "depositedUsd": 22912989.191110328
+      },
+      {
+        "band": "$10M - $50M",
+        "minUsd": 10000000,
+        "maxUsd": 50000000,
+        "measured": 7,
+        "alive": 6,
+        "emptied": 1,
+        "emptiedPct": 0.14285714285714285,
+        "claimedUsd": 121066171.33540003,
+        "depositedUsd": 28644563.380517725
+      },
+      {
+        "band": "$50M and over",
+        "minUsd": 50000000,
+        "maxUsd": null,
+        "measured": 6,
+        "alive": 0,
+        "emptied": 6,
+        "emptiedPct": 1,
+        "claimedUsd": 19138929503.764297,
+        "depositedUsd": 95.49666915743161
+      }
+    ]
+  },
+  "rows": [
+    {
+      "mint": "6eftxVbSAunVEoxUWdGhPdxg5UdsJ8Wkwy5w5YFuxouw",
+      "symbol": "CHZ",
+      "origin": "other / native",
+      "t0": {
+        "measuredAt": "2026-12-04T13:25:17.115Z",
+        "verdict": "UNBACKED_LIQUIDITY",
+        "claimedUsd": 38908.84,
+        "depositedUsd": 129.343863,
+        "coverage": 0.0033242795981581565
+      },
+      "t1": {
+        "measuredAt": "2026-12-08T22:10:41.673Z",
+        "verdict": "UNBACKED_LIQUIDITY",
+        "claimedUsd": 42227.231,
+        "depositedUsd": 125.851179,
+        "coverage": 0.0029803322647416783,
+        "pool": "2QMi9jiqxuQABCLXS5AzpuG3Cp46xG8shUDr5JDGSpRc",
+        "dexId": "meteora",
+        "orientation": "base"
+      },
+      "state": "alive",
+      "reason": "the pool vault holds $125.85, at or above the $100 threshold",
+      "publishedVerdict": "UNBACKED_LIQUIDITY",
+      "publishedClaimedUsd": 39103.49,
+      "publishedDepositedUsd": 131.325396,
+      "firstSeen": "2026-12-04T07:39:14.000Z",
+      "lastSeen": "2026-12-05T23:11:20.000Z"
+    },
+    {
+      "mint": "BNpRagRShfkNd9hg3QRDWuJADH7j187jViNTnHMvhWL5",
+      "symbol": "OZA",
+      "origin": "other / native",
+      "t0": null,
+      "t1": {
+        "measuredAt": "2026-12-08T22:10:41.673Z",
+        "verdict": "CONSISTENT",
+        "claimedUsd": 44806.91,
+        "depositedUsd": 22360.13116598198,
+        "coverage": 0.499033099269331,
+        "pool": "2XhMZWoWyYXF6nkHWGFUbvcRQ1uX1EWTyL43qhzp1EgM",
+        "dexId": "orca",
+        "orientation": "base"
+      },
+      "state": "unreadable",
+      "reason": "no T0 measurement for this mint in the 2026-12-04 snapshot, so it is not in the study",
+      "publishedVerdict": "CONSISTENT",
+      "publishedClaimedUsd": 42915.25,
+      "publishedDepositedUsd": 21492.44981291015,
+      "firstSeen": "2026-12-05T23:11:17.000Z",
+      "lastSeen": "2026-12-05T23:11:17.000Z"
+    },
+    {
+      "mint": "UNTyTuyNPhLufn4K4SMsW6BxbvfYEMgQ4qUT9orPapp",
+      "symbol": "UNT",
+      "origin": "other / native",
+      "t0": {
+        "measuredAt": "2026-12-04T13:25:28.109Z",
+        "verdict": "CONSISTENT",
+        "claimedUsd": 90510.39,
+        "depositedUsd": 45588.6093874448,
+        "coverage": 0.5036837139630577
+      },
+      "t1": {
+        "measuredAt": "2026-12-08T22:10:41.673Z",
+        "verdict": "CONSISTENT",
+        "claimedUsd": 84556.87,
+        "depositedUsd": 41789.7677430359,
+        "coverage": 0.4942208450127814,
+        "pool": "GgPk6zsgn6i865miY4Axf7DqDvXCgCWKbYbxxMwYnRsX",
+        "dexId": "meteora",
+        "orientation": "base"
+      },
+      "state": "alive",
+      "reason": "the pool vault holds $41789.77, at or above the $100 threshold",
+      "publishedVerdict": "CONSISTENT",
+      "publishedClaimedUsd": 79608.31,
+      "publishedDepositedUsd": 39173.432113069444,
+      "firstSeen": "2026-12-04T07:38:46.000Z",
+      "lastSeen": "2026-12-05T23:11:05.000Z"
+    },
+    {
+      "mint": "7dUKUopcNWW6CcU4eRxCHh1uiMh32zDrmGf6ufqhxann",
+      "symbol": "BabyDoge",
+      "origin": "other / native",
+      "t0": {
+        "measuredAt": "2026-12-04T13:26:01.559Z",
+        "verdict": "CONSISTENT",
+        "claimedUsd": 129022.5965,
+        "depositedUsd": 63787.36371598239,
+        "coverage": 0.49438908723234687
+      },
+      "t1": {
+        "measuredAt": "2026-12-08T22:10:41.673Z",
+        "verdict": "CONSISTENT",
+        "claimedUsd": 117202.1636,
+        "depositedUsd": 58514.97564824324,
+        "coverage": 0.49926531943513747,
+        "pool": "8ssUoNgsmob23argRdQayyMJbvy41hZxwzvXnviFnSvU",
+        "dexId": "raydium",
+        "orientation": "base"
+      },
+      "state": "alive",
+      "reason": "the pool vault holds $58514.98, at or above the $100 threshold",
+      "publishedVerdict": "CONSISTENT",
+      "publishedClaimedUsd": 113872.81,
+      "publishedDepositedUsd": 55792.013977978546,
+      "firstSeen": "2026-12-04T08:00:15.000Z",
+      "lastSeen": "2026-12-05T23:11:00.000Z"
+    },
+    {
+      "mint": "5aLhp9VnUEKcsdtkfsf2DUgpJfomx7GmYVny24dHUZoB",
+      "symbol": "XAUM",
+      "origin": "other / native",
+      "t0": {
+        "measuredAt": "2026-12-04T13:25:47.108Z",
+        "verdict": "CONSISTENT",
+        "claimedUsd": 129181.1833,
+        "depositedUsd": 44127.848574,
+        "coverage": 0.3415965657437975
+      },
+      "t1": {
+        "measuredAt": "2026-12-08T22:10:41.673Z",
+        "verdict": "CONSISTENT",
+        "claimedUsd": 128895.25,
+        "depositedUsd": 44361.732072,
+        "coverage": 0.34416886636241445,
+        "pool": "GxmnK8EyEhNebxCGiosFmG7Vjk2Njvt2cMcz2uUhWxL1",
+        "dexId": "raydium",
+        "orientation": "base"
+      },
+      "state": "alive",
+      "reason": "the pool vault holds $44361.73, at or above the $100 threshold",
+      "publishedVerdict": "CONSISTENT",
+      "publishedClaimedUsd": 129401.5,
+      "publishedDepositedUsd": 44337.876481,
+      "firstSeen": "2026-12-04T07:38:33.000Z",
+      "lastSeen": "2026-12-05T23:10:55.000Z"
+    },
+    {
+      "mint": "Grass7B4RdKfBCjTKgSqnXkqjwiGvQyFbuSCUJr3XXjs",
+      "symbol": "GRASS",
+      "origin": "other / native",
+      "t0": {
+        "measuredAt": "2026-12-04T13:26:05.454Z",
+        "verdict": "THIN",
+        "claimedUsd": 239240.4133,
+        "depositedUsd": 15177.507032628799,
+        "coverage": 0.06344039797990435
+      },
+      "t1": {
+        "measuredAt": "2026-12-08T22:10:41.673Z",
+        "verdict": "THIN",
+        "claimedUsd": 217909.86,
+        "depositedUsd": 13840.73859837004,
+        "coverage": 0.0635158895442824,
+        "pool": "GTJ2S27UL7yZ3TdTwpKjfNcxeEZRkRPHjpj5Fubwb8Mk",
+        "dexId": "raydium",
+        "orientation": "base"
+      },
+      "state": "alive",
+      "reason": "the pool vault holds $13840.74, at or above the $100 threshold",
+      "publishedVerdict": "THIN",
+      "publishedClaimedUsd": 193244.5872,
+      "publishedDepositedUsd": 12799.92516512205,
+      "firstSeen": "2026-12-04T07:38:30.000Z",
+      "lastSeen": "2026-12-05T23:10:50.000Z"
+    },
+    {
+      "mint": "9ckR7pPPvyPadACDTzLwK2ZAEeUJ3qGSnzPs8bVaHrSy",
+      "symbol": "USDu",
+      "origin": "other / native",
+      "t0": {
+        "measuredAt": "2026-12-04T13:26:48.735Z",
+        "verdict": "CONSISTENT",
+        "claimedUsd": 2584821.3474,
+        "depositedUsd": 935484.571082,
+        "coverage": 0.36191459499627626
+      },
+      "t1": {
+        "measuredAt": "2026-12-08T22:10:41.673Z",
+        "verdict": "CONSISTENT",
+        "claimedUsd": 2528912.313,
+        "depositedUsd": 822905.976029,
+        "coverage": 0.32539917331210366,
+        "pool": "94BpFoyri4uTT55NFSHKYNFyUMtoWXEisMA4LK7nTKPU",
+        "dexId": "orca",
+        "orientation": "base"
+      },
+      "state": "alive",
+      "reason": "the pool vault holds $822905.98, at or above the $100 threshold",
+      "publishedVerdict": "CONSISTENT",
+      "publishedClaimedUsd": 2542866.59,
+      "publishedDepositedUsd": 897543.24252,
+      "firstSeen": "2026-12-04T07:38:27.000Z",
+      "lastSeen": "2026-12-05T23:10:45.000Z"
+    },
+    {
+      "mint": "A1KLoBrKBde8Ty9qtNQUtq3C2ortoC3u7twggz7sEto6",
+      "symbol": "USDY",
+      "origin": "other / native",
+      "t0": {
+        "measuredAt": "2026-12-04T13:26:54.148Z",
+        "verdict": "CONSISTENT",
+        "claimedUsd": 2921306.14,
+        "depositedUsd": 2110312.316406,
+        "coverage": 0.7223865679500471
+      },
+      "t1": {
+        "measuredAt": "2026-12-08T22:10:41.673Z",
+        "verdict": "CONSISTENT",
+        "claimedUsd": 2931291.3686,
+        "depositedUsd": 2246871.994188,
+        "coverage": 0.7665126770598439,
+        "pool": "AGXrswVDRoUf62UX9voTXv6TCGw6fBUEwDpyUd9YdZfD",
+        "dexId": "orca",
+        "orientation": "base"
+      },
+      "state": "alive",
+      "reason": "the pool vault holds $2246871.99, at or above the $100 threshold",
+      "publishedVerdict": "CONSISTENT",
+      "publishedClaimedUsd": 2925585.6949,
+      "publishedDepositedUsd": 2128785.700024,
+      "firstSeen": "2026-12-04T07:38:24.000Z",
+      "lastSeen": "2026-12-05T23:10:40.000Z"
+    },
+    {
+      "mint": "FUAfBo2jgks6gB4Z4LfZkqSZgzNucisEHqnNebaRxM1P",
+      "symbol": "MELANIA",
+      "origin": "other / native",
+      "t0": {
+        "measuredAt": "2026-12-04T13:57:53.668Z",
+        "verdict": "CONSISTENT",
+        "claimedUsd": 7112936.5947,
+        "depositedUsd": 1963170.988931,
+        "coverage": 0.27600006871898736
+      },
+      "t1": {
+        "measuredAt": "2026-12-08T22:10:41.673Z",
+        "verdict": "CONSISTENT",
+        "claimedUsd": 6828553.64,
+        "depositedUsd": 1964273.079176,
+        "coverage": 0.2876558027852001,
+        "pool": "9DiruRpjnAnzhn6ts5HGLouHtJrT1JGsPbXNYCrFz2ad",
+        "dexId": "meteora",
+        "orientation": "base"
+      },
+      "state": "alive",
+      "reason": "the pool vault holds $1964273.08, at or above the $100 threshold",
+      "publishedVerdict": "CONSISTENT",
+      "publishedClaimedUsd": 6267855.3833,
+      "publishedDepositedUsd": 1963139.471459,
+      "firstSeen": "2026-12-04T07:38:18.000Z",
+      "lastSeen": "2026-12-05T23:10:35.000Z"
+    },
+    {
+      "mint": "Ex8hKasfFCfj3yGuN5TyYRUjHePgVs3uYUJRT8geT7rv",
+      "symbol": "apyUSD",
+      "origin": "other / native",
+      "t0": {
+        "measuredAt": "2026-12-04T13:27:39.054Z",
+        "verdict": "CONSISTENT",
+        "claimedUsd": 7237075.65,
+        "depositedUsd": 4343955.335127682,
+        "coverage": 0.6002362757017308
+      },
+      "t1": {
+        "measuredAt": "2026-12-08T22:10:41.673Z",
+        "verdict": "CONSISTENT",
+        "claimedUsd": 6896194.0893,
+        "depositedUsd": 3969212.7579637617,
+        "coverage": 0.5755656970447387,
+        "pool": "GfjgwQRMhBof7RC1Wtx32WkBjffYUUv93DXiCAoQaJzr",
+        "dexId": "orca",
+        "orientation": "base"
+      },
+      "state": "alive",
+      "reason": "the pool vault holds $3969212.76, at or above the $100 threshold",
+      "publishedVerdict": "CONSISTENT",
+      "publishedClaimedUsd": 6248585.39,
+      "publishedDepositedUsd": 3642697.288427814,
+      "firstSeen": "2026-12-04T07:38:15.000Z",
+      "lastSeen": "2026-12-05T23:10:30.000Z"
+    },
+    {
+      "mint": "ousd2mJsPEckLHcSCDxyKD7NDGARZcfLbDZkKiatYHB",
+      "symbol": "OUSD",
+      "origin": "other / native",
+      "t0": {
+        "measuredAt": "2026-12-04T13:27:54.275Z",
+        "verdict": "CONSISTENT",
+        "claimedUsd": 18780262.6696,
+        "depositedUsd": 12677928.52419,
+        "coverage": 0.6750666243189466
+      },
+      "t1": {
+        "measuredAt": "2026-12-08T22:10:41.673Z",
+        "verdict": "CONSISTENT",
+        "claimedUsd": 15771352.8137,
+        "depositedUsd": 10218874.071835,
+        "coverage": 0.6479389683653666,
+        "pool": "BqCfmajD8Z67KrVE8i4XN43vyPS9hppFAt5dPZFFaMfu",
+        "dexId": "orca",
+        "orientation": "base"
+      },
+      "state": "alive",
+      "reason": "the pool vault holds $10218874.07, at or above the $100 threshold",
+      "publishedVerdict": "CONSISTENT",
+      "publishedClaimedUsd": 18767088.7174,
+      "publishedDepositedUsd": 12819494.12293,
+      "firstSeen": "2026-12-04T07:38:04.000Z",
+      "lastSeen": "2026-12-05T23:10:17.000Z"
+    },
+    {
+      "mint": "DrZ26cKJDksVRWib3DVVsjo9eeXccc7hKhDJviiYEEZY",
+      "symbol": "YZY",
+      "origin": "other / native",
+      "t0": {
+        "measuredAt": "2026-12-04T16:52:15.323Z",
+        "verdict": "THIN",
+        "claimedUsd": 38057890.2422,
+        "depositedUsd": 1535560.049574,
+        "coverage": 0.04034800772722062
+      },
+      "t1": {
+        "measuredAt": "2026-12-08T22:10:41.673Z",
+        "verdict": "THIN",
+        "claimedUsd": 37988727.06,
+        "depositedUsd": 1535107.232885,
+        "coverage": 0.04040954650732116,
+        "pool": "DQ9weJhfiU4iL5LUoeshDrm5KxDHCMiSbnnKJz7buMcf",
+        "dexId": "meteora",
+        "orientation": "base"
+      },
+      "state": "alive",
+      "reason": "the pool vault holds $1535107.23, at or above the $100 threshold",
+      "publishedVerdict": "THIN",
+      "publishedClaimedUsd": 37578626.8456,
+      "publishedDepositedUsd": 1535344.080167,
+      "firstSeen": "2026-12-04T07:38:04.000Z",
+      "lastSeen": "2026-12-05T23:10:14.000Z"
+    },
+    {
+      "mint": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+      "symbol": "JUP",
+      "origin": "other / native",
+      "t0": null,
+      "t1": {
+        "measuredAt": "2026-12-08T22:10:41.673Z",
+        "verdict": "CONSISTENT",
+        "claimedUsd": 1379225.9187,
+        "depositedUsd": 681398.9737388799,
+        "coverage": 0.49404449590183,
+        "pool": "C8Gr6AUuq9hEdSYJzoEpNcdjpojPZwqG5MtQbeouNNwg",
+        "dexId": "meteora",
+        "orientation": "base"
+      },
+      "state": "unreadable",
+      "reason": "no T0 measurement for this mint in the 2026-12-04 snapshot, so it is not in the study",
+      "publishedVerdict": "CONSISTENT",
+      "publishedClaimedUsd": 1315320.3045,
+      "publishedDepositedUsd": 662830.2611016161,
+      "firstSeen": "2026-12-05T23:09:59.000Z",
+      "lastSeen": "2026-12-05T23:09:59.000Z"
+    },
+    {
+      "mint": "ENGkoidj2jNs73A7GZuseVmnkRg6EVF9tDtViwPz8o85",
+      "symbol": "BCH ",
+      "origin": "other / native",
+      "t0": {
+        "measuredAt": "2026-12-04T16:51:44.782Z",
+        "verdict": "DRAINED",
+        "claimedUsd": 1915858592.7095,
+        "depositedUsd": 9.934642994386467e-7,
+        "coverage": 5.185478214410602e-16
+      },
+      "t1": {
+        "measuredAt": "2026-12-08T22:10:41.673Z",
+        "verdict": "UNBACKED_LIQUIDITY",
+        "claimedUsd": 1755811751.2824,
+        "depositedUsd": 9.934642994e-7,
+        "coverage": 5.658148139596395e-16,
+        "pool": "CEvMnd2b79GFzsxSvJntvBZyjwJvrEaXbEfUURkyHg4f",
+        "dexId": "raydium-clmm",
+        "orientation": "base"
+      },
+      "state": "emptied",
+      "reason": "the pool vault holds $0.000001, below the $100 threshold",
+      "publishedVerdict": "DRAINED",
+      "publishedClaimedUsd": 1678387030.4224,
+      "publishedDepositedUsd": 9.934642994386467e-7,
+      "firstSeen": "2026-12-04T16:09:17.000Z",
+      "lastSeen": "2026-12-05T23:09:16.000Z"
+    },
+    {
+      "mint": "9GV3oZL4p5uGFhtSxS4JsyP64Dqvw4ZuvzgX7FzJ7eTD",
+      "symbol": "USDB",
+      "origin": "other / native",
+      "t0": {
+        "measuredAt": "2026-12-04T16:52:50.590Z",
+        "verdict": "UNBACKED_LIQUIDITY",
+        "claimedUsd": 500000294.79,
+        "depositedUsd": 5430.837446,
+        "coverage": 0.000010861668488177494
+      },
+      "t1": {
+        "measuredAt": "2026-12-08T22:10:41.673Z",
+        "verdict": "UNBACKED_LIQUIDITY",
+        "claimedUsd": 505724454.7668,
+        "depositedUsd": 35.636918,
+        "coverage": 7.04670649483085e-8,
+        "pool": "4SoRLSBDRcjRF6kXrVTe3JdhHqDmiS9nnJwxD37b3crj",
+        "dexId": "raydium-clmm",
+        "orientation": "base"
+      },
+      "state": "emptied",
+      "reason": "the pool vault holds $35.636918, below the $100 threshold",
+      "publishedVerdict": "UNBACKED_LIQUIDITY",
+      "publishedClaimedUsd": 416164296.0052,
+      "publishedDepositedUsd": 5430.837446,
+      "firstSeen": "2026-12-04T13:27:50.000Z",
+      "lastSeen": "2026-12-05T20:03:52.000Z"
+    },
+    {
+      "mint": "BTNiaZb6HaEFWeEtND4SXtZ7T6mgtDwSryHTAj6PuPyp",
+      "symbol": "BAT",
+      "origin": "other / native",
+      "t0": {
+        "measuredAt": "2026-12-04T13:41:21.636Z",
+        "verdict": "DRAINED",
+        "claimedUsd": 136304574.8123,
+        "depositedUsd": 25.596909,
+        "coverage": 1.877920021044676e-7
+      },
+      "t1": {
+        "measuredAt": "2026-12-08T22:10:41.673Z",
+        "verdict": "FAKE_LIQUIDITY",
+        "claimedUsd": 136534436.1493,
+        "depositedUsd": 30.48919,
+        "coverage": 2.2330769335481167e-7,
+        "pool": "9NBCuxsfd8vsfTzNzHHAgoSXoSowgAhemtE3JfpwDTyD",
+        "dexId": "raydium-clmm",
+        "orientation": "base"
+      },
+      "state": "emptied",
+      "reason": "the pool vault holds $30.489190, below the $100 threshold",
+      "publishedVerdict": "FAKE_LIQUIDITY",
+      "publishedClaimedUsd": 136104320.05,
+      "publishedDepositedUsd": 27.637767,
+      "firstSeen": "2026-12-04T02:47:37.000Z",
+      "lastSeen": "2026-12-04T21:16:53.000Z"
+    },
+    {
+      "mint": "Bo9jh3wsmcC2AjakLWzNmKJ3SgtZmXEcSaW7L2FAvUsU",
+      "symbol": "LIBRA",
+      "origin": "other / native",
+      "t0": {
+        "measuredAt": "2026-12-04T16:52:33.432Z",
+        "verdict": "NO_ROUTE",
+        "claimedUsd": 20900470.78,
+        "depositedUsd": 4553877.610313,
+        "coverage": 0.2178839729615411
+      },
+      "t1": {
+        "measuredAt": "2026-12-08T22:10:41.673Z",
+        "verdict": "NO_ROUTE",
+        "claimedUsd": 20063902.1012,
+        "depositedUsd": 4553877.610486,
+        "coverage": 0.2269686917089591,
+        "pool": "BzzMNvfm7T6zSGFeLXzERmRxfKaNLdo4fSzvsisxcSzz",
+        "dexId": "meteora",
+        "orientation": "base"
+      },
+      "state": "alive",
+      "reason": "the pool vault holds $4553877.61, at or above the $100 threshold",
+      "publishedVerdict": "CONSISTENT",
+      "publishedClaimedUsd": 20900470.78,
+      "publishedDepositedUsd": 4553877.610313,
+      "firstSeen": "2026-12-04T13:27:30.000Z",
+      "lastSeen": "2026-12-04T19:26:41.000Z"
+    },
+    {
+      "mint": "TaoJ9yZUozEjBYfhGNwQGspVeXP4JqoPhu4K4gLGj1C",
+      "symbol": "TAO",
+      "origin": "other / native",
+      "t0": {
+        "measuredAt": "2026-12-04T16:52:13.128Z",
+        "verdict": "FAKE_LIQUIDITY",
+        "claimedUsd": 6074041807.45,
+        "depositedUsd": 4.573943,
+        "coverage": 7.530312014629069e-10
+      },
+      "t1": {
+        "measuredAt": "2026-12-08T22:10:41.673Z",
+        "verdict": "FAKE_LIQUIDITY",
+        "claimedUsd": 6162081465.8214,
+        "depositedUsd": 4.576949,
+        "coverage": 7.427602223999317e-10,
+        "pool": "GEvdu9fn9y2MUPCKNYRegBDx2SsKo7HW6Ueos8bUqyWA",
+        "dexId": "raydium-clmm",
+        "orientation": "base"
+      },
+      "state": "emptied",
+      "reason": "the pool vault holds $4.576949, below the $100 threshold",
+      "publishedVerdict": "FAKE_LIQUIDITY",
+      "publishedClaimedUsd": 6074041807.45,
+      "publishedDepositedUsd": 4.573943,
+      "firstSeen": "2026-12-04T13:56:21.000Z",
+      "lastSeen": "2026-12-04T19:26:25.000Z"
+    },
+    {
+      "mint": "7BgBvyjrZX1YKz4oh9mjb8ZScatkkwb8DzFx7LoiVkM3",
+      "symbol": "Old Slerf",
+      "origin": "other / native",
+      "t0": {
+        "measuredAt": "2026-12-04T14:22:15.187Z",
+        "verdict": "CONSISTENT",
+        "claimedUsd": 11195225.08,
+        "depositedUsd": 5599132.030232908,
+        "coverage": 0.5001357266354227
+      },
+      "t1": {
+        "measuredAt": "2026-12-08T22:10:41.673Z",
+        "verdict": "CONSISTENT",
+        "claimedUsd": 10222240.96,
+        "depositedUsd": 5095344.948516198,
+        "coverage": 0.498456744314135,
+        "pool": "AgFnRLUScRD2E4nWQxW73hdbSN7eKEUb2jHX7tx9YTYc",
+        "dexId": "raydium",
+        "orientation": "base"
+      },
+      "state": "alive",
+      "reason": "the pool vault holds $5095344.95, at or above the $100 threshold",
+      "publishedVerdict": "CONSISTENT",
+      "publishedClaimedUsd": 10727325.13,
+      "publishedDepositedUsd": 5368037.8437121855,
+      "firstSeen": "2026-12-04T13:28:06.000Z",
+      "lastSeen": "2026-12-04T19:26:19.000Z"
+    },
+    {
+      "mint": "7ZBzZ6f1i65RzzQ3iJtQWuDXxh3WNgsmT4rVWxkrtA8w",
+      "symbol": "USDT  ",
+      "origin": "other / native",
+      "t0": {
+        "measuredAt": "2026-12-04T14:21:42.577Z",
+        "verdict": "FAKE_LIQUIDITY",
+        "claimedUsd": 5937835648.2426,
+        "depositedUsd": 14.62437216443117,
+        "coverage": 2.462912924974522e-9
+      },
+      "t1": {
+        "measuredAt": "2026-12-08T22:10:41.673Z",
+        "verdict": "FAKE_LIQUIDITY",
+        "claimedUsd": 5036142472.6724,
+        "depositedUsd": 14.624372163967307,
+        "coverage": 2.9038837251573956e-9,
+        "pool": "286pzEkNXKjipszXtdjPm62qvDw74Dz8wCjPUEHPpwSF",
+        "dexId": "raydium-clmm",
+        "orientation": "base"
+      },
+      "state": "emptied",
+      "reason": "the pool vault holds $14.624372, below the $100 threshold",
+      "publishedVerdict": "FAKE_LIQUIDITY",
+      "publishedClaimedUsd": 5713819514.9576,
+      "publishedDepositedUsd": 14.62437216443117,
+      "firstSeen": "2026-12-04T13:56:26.000Z",
+      "lastSeen": "2026-12-04T19:26:15.000Z"
+    },
+    {
+      "mint": "4G86CMxGsMdLETrYnavMFKPhQzKTvDBYGMRAdVtr72nu",
+      "symbol": "$NAP",
+      "origin": "other / native",
+      "t0": {
+        "measuredAt": "2026-12-04T13:57:46.848Z",
+        "verdict": "CONSISTENT",
+        "claimedUsd": 4028266.1965,
+        "depositedUsd": 2013196.8392372986,
+        "coverage": 0.49976757767063285
+      },
+      "t1": {
+        "measuredAt": "2026-12-08T22:10:41.673Z",
+        "verdict": "CONSISTENT",
+        "claimedUsd": 3629561.205,
+        "depositedUsd": 1811567.2865553333,
+        "coverage": 0.4991146819785708,
+        "pool": "FQed3Ay883zUcGcLaubkV56JJbweiYjxPSTC84yUxqNd",
+        "dexId": "raydium",
+        "orientation": "base"
+      },
+      "state": "alive",
+      "reason": "the pool vault holds $1811567.29, at or above the $100 threshold",
+      "publishedVerdict": "CONSISTENT",
+      "publishedClaimedUsd": 3817649.5676,
+      "publishedDepositedUsd": 1907739.576154672,
+      "firstSeen": "2026-12-04T13:28:36.000Z",
+      "lastSeen": "2026-12-04T19:25:45.000Z"
+    },
+    {
+      "mint": "9Ttyez3xiruyj6cqaR495hbBkJU6SUWdV6AmQ9MvbyyS",
+      "symbol": "smole",
+      "origin": "other / native",
+      "t0": {
+        "measuredAt": "2026-12-04T13:57:31.096Z",
+        "verdict": "CONSISTENT",
+        "claimedUsd": 11006136.9753,
+        "depositedUsd": 5500525.49711243,
+        "coverage": 0.4997689479475608
+      },
+      "t1": {
+        "measuredAt": "2026-12-08T22:10:41.673Z",
+        "verdict": "CONSISTENT",
+        "claimedUsd": 10087786.06,
+        "depositedUsd": 4950014.446968867,
+        "coverage": 0.49069383683666934,
+        "pool": "5EgCcjkuE42YyTZY4QG8qTioUwNh6agTvJuNRyEqcqV1",
+        "dexId": "raydium",
+        "orientation": "base"
+      },
+      "state": "alive",
+      "reason": "the pool vault holds $4950014.45, at or above the $100 threshold",
+      "publishedVerdict": "CONSISTENT",
+      "publishedClaimedUsd": 10414549.068,
+      "publishedDepositedUsd": 5212395.898895536,
+      "firstSeen": "2026-12-04T13:28:21.000Z",
+      "lastSeen": "2026-12-04T19:25:32.000Z"
+    },
+    {
+      "mint": "TaoFYsbq8b45Qxig2pkMHFCKq62hvxQrU8aXZwHb1XY",
+      "symbol": "TAO",
+      "origin": "other / native",
+      "t0": {
+        "measuredAt": "2026-12-04T13:56:35.882Z",
+        "verdict": "FAKE_LIQUIDITY",
+        "claimedUsd": 5526530195.64,
+        "depositedUsd": 10.166674,
+        "coverage": 1.8396124946572644e-9
+      },
+      "t1": {
+        "measuredAt": "2026-12-08T22:10:41.673Z",
+        "verdict": "FAKE_LIQUIDITY",
+        "claimedUsd": 5542634923.072,
+        "depositedUsd": 10.169239,
+        "coverage": 1.8347300771459993e-9,
+        "pool": "B8cYmeLmVYAdPoqrWURH3Eb97wFPzNouH7bVWRGzYSuc",
+        "dexId": "raydium-clmm",
+        "orientation": "base"
+      },
+      "state": "emptied",
+      "reason": "the pool vault holds $10.169239, below the $100 threshold",
+      "publishedVerdict": "FAKE_LIQUIDITY",
+      "publishedClaimedUsd": 5526530195.64,
+      "publishedDepositedUsd": 10.166674,
+      "firstSeen": "2026-12-04T13:56:35.000Z",
+      "lastSeen": "2026-12-04T19:25:14.000Z"
+    },
+    {
+      "mint": "5Jqu7q5ghkGeKbeA4TPyGQUjsrK4iosRv9Csx3xkpump",
+      "symbol": "FIGHT",
+      "origin": "pump.fun / PumpSwap",
+      "t0": {
+        "measuredAt": "2026-12-04T13:36:31.191Z",
+        "verdict": "UNKNOWN",
+        "claimedUsd": 1471.5026,
+        "depositedUsd": 0,
+        "coverage": 0
+      },
+      "t1": {
+        "measuredAt": "2026-12-08T22:10:41.673Z",
+        "verdict": "UNKNOWN",
+        "claimedUsd": 1338.5304,
+        "depositedUsd": 0,
+        "coverage": 0,
+        "pool": "Gsm3F2vdzQcoz6jVobkPjsFLzFNCZh87vCrydszxqYU6",
+        "dexId": "pump-fun",
+        "orientation": "base"
+      },
+      "state": "unreadable",
+      "reason": "the evidence could not be read this time - not a measurement",
+      "publishedVerdict": "UNKNOWN",
+      "publishedClaimedUsd": 1393.3251,
+      "publishedDepositedUsd": 0,
+      "firstSeen": "2026-12-04T06:14:01.000Z",
+      "lastSeen": "2026-12-04T19:23:19.000Z"
+    },
+    {
+      "mint": "7yMoPDUbtJL53ah1nCngNTqjtx2jxnUEQCsDFip4pump",
+      "symbol": "POM",
+      "origin": "pump.fun / PumpSwap",
+      "t0": {
+        "measuredAt": "2026-12-04T13:36:21.283Z",
+        "verdict": "UNKNOWN",
+        "claimedUsd": 1471.5623,
+        "depositedUsd": 0,
+        "coverage": 0
+      },
+      "t1": {
+        "measuredAt": "2026-12-08T22:10:41.673Z",
+        "verdict": "UNKNOWN",
+        "claimedUsd": 1309.7162,
+        "depositedUsd": 0,
+        "coverage": 0,
+        "pool": "26Bg192xdfFJTfQt2MkNaASd6x9KzkdNzveCo1QZ7vhp",
+        "dexId": "pump-fun",
+        "orientation": "base"
+      },
+      "state": "unreadable",
+      "reason": "the evidence could not be read this time - not a measurement",
+      "publishedVerdict": "UNKNOWN",
+      "publishedClaimedUsd": 1393.3816,
+      "publishedDepositedUsd": 0,
+      "firstSeen": "2026-12-04T06:14:13.000Z",
+      "lastSeen": "2026-12-04T19:22:48.000Z"
+    },
+    {
+      "mint": "5UboSH5u1oQmDPXyrJ5juFEAh7Vnuyt2beYxLKE8pump",
+      "symbol": "Jordape",
+      "origin": "pump.fun / PumpSwap",
+      "t0": {
+        "measuredAt": "2026-12-04T13:36:07.035Z",
+        "verdict": "UNKNOWN",
+        "claimedUsd": 889.8459,
+        "depositedUsd": 0,
+        "coverage": 0
+      },
+      "t1": {
+        "measuredAt": "2026-12-08T22:10:41.673Z",
+        "verdict": "UNKNOWN",
+        "claimedUsd": 789.2176,
+        "depositedUsd": 0,
+        "coverage": 0,
+        "pool": "9UJ7b6spqeS9ottLg1QDM9WzShFuopjZq3sE6rwF8cQf",
+        "dexId": "pump-fun",
+        "orientation": "base"
+      },
+      "state": "unreadable",
+      "reason": "the evidence could not be read this time - not a measurement",
+      "publishedVerdict": "UNKNOWN",
+      "publishedClaimedUsd": 842.5704,
+      "publishedDepositedUsd": 0,
+      "firstSeen": "2026-12-04T06:14:34.000Z",
+      "lastSeen": "2026-12-04T19:22:20.000Z"
+    },
+    {
+      "mint": "4c6t8XcdH8uZTmASrtweJfiHZdjgEu1rFkVCxHRipump",
+      "symbol": "xQAM",
+      "origin": "pump.fun / PumpSwap",
+      "t0": {
+        "measuredAt": "2026-12-04T13:35:43.690Z",
+        "verdict": "UNKNOWN",
+        "claimedUsd": 43.6659,
+        "depositedUsd": 0,
+        "coverage": 0
+      },
+      "t1": {
+        "measuredAt": "2026-12-08T22:10:41.673Z",
+        "verdict": "UNKNOWN",
+        "claimedUsd": 38.7279,
+        "depositedUsd": 0,
+        "coverage": 0,
+        "pool": "DMpvZdBdDNDAyvty5sidoRR3M4HtSXivUuyj6DRqUwTm",
+        "dexId": "pump-fun",
+        "orientation": "base"
+      },
+      "state": "unreadable",
+      "reason": "the evidence could not be read this time - not a measurement",
+      "publishedVerdict": "UNKNOWN",
+      "publishedClaimedUsd": 41.346,
+      "publishedDepositedUsd": 0,
+      "firstSeen": "2026-12-04T06:14:47.000Z",
+      "lastSeen": "2026-12-04T19:21:55.000Z"
+    },
+    {
+      "mint": "7phJ7UurTR5BYSCzbXG5gK51eFM1gX6UTbHJbqjcpump",
+      "symbol": "$Gigolo",
+      "origin": "pump.fun / PumpSwap",
+      "t0": {
+        "measuredAt": "2026-12-04T13:35:31.220Z",
+        "verdict": "UNKNOWN",
+        "claimedUsd": 124.2877,
+        "depositedUsd": 0,
+        "coverage": 0
+      },
+      "t1": {
+        "measuredAt": "2026-12-08T22:10:41.673Z",
+        "verdict": "UNKNOWN",
+        "claimedUsd": 110.2519,
+        "depositedUsd": 0,
+        "coverage": 0,
+        "pool": "FAwhJmZSe3Sg34hxQ9pX1XxkYAehcMD8MomdNZJcjkPf",
+        "dexId": "pump-fun",
+        "orientation": "base"
+      },
+      "state": "unreadable",
+      "reason": "the evidence could not be read this time - not a measurement",
+      "publishedVerdict": "UNKNOWN",
+      "publishedClaimedUsd": 117.7052,
+      "publishedDepositedUsd": 0,
+      "firstSeen": "2026-12-04T06:14:55.000Z",
+      "lastSeen": "2026-12-04T19:21:25.000Z"
+    },
+    {
+      "mint": "4JKqHEPVhnLtCMq2KMhy2yG11Kwf6d9uJYGXd1DYpump",
+      "symbol": "CHAOS",
+      "origin": "pump.fun / PumpSwap",
+      "t0": {
+        "measuredAt": "2026-12-04T13:35:17.258Z",
+        "verdict": "UNKNOWN",
+        "claimedUsd": 200.5738,
+        "depositedUsd": 0,
+        "coverage": 0
+      },
+      "t1": {
+        "measuredAt": "2026-12-08T22:10:41.673Z",
+        "verdict": "UNKNOWN",
+        "claimedUsd": 177.8919,
+        "depositedUsd": 0,
+        "coverage": 0,
+        "pool": "HwEpoLGwKn67iWdcDL8HDPkifTy1xtDcQme19agAJLN6",
+        "dexId": "pump-fun",
+        "orientation": "base"
+      },
+      "state": "unreadable",
+      "reason": "the evidence could not be read this time - not a measurement",
+      "publishedVerdict": "UNKNOWN",
+      "publishedClaimedUsd": 189.9178,
+      "publishedDepositedUsd": 0,
+      "firstSeen": "2026-12-04T06:15:16.000Z",
+      "lastSeen": "2026-12-04T19:21:05.000Z"
+    },
+    {
+      "mint": "69mrGzeq4QaPn8r3cgdjXTmhrEVUqHGjhFs4hxLrpump",
+      "symbol": "PUMP",
+      "origin": "pump.fun / PumpSwap",
+      "t0": {
+        "measuredAt": "2026-12-04T13:34:50.553Z",
+        "verdict": "UNKNOWN",
+        "claimedUsd": 98.6381,
+        "depositedUsd": 0,
+        "coverage": 0
+      },
+      "t1": {
+        "measuredAt": "2026-12-08T22:10:41.673Z",
+        "verdict": "UNKNOWN",
+        "claimedUsd": 87.4836,
+        "depositedUsd": 0,
+        "coverage": 0,
+        "pool": "CNJgT58VmrEZ7e4zmCQEqEuA7VbYKAHVVeZZhKQyjfzC",
+        "dexId": "pump-fun",
+        "orientation": "base"
+      },
+      "state": "unreadable",
+      "reason": "the evidence could not be read this time - not a measurement",
+      "publishedVerdict": "UNKNOWN",
+      "publishedClaimedUsd": 93.3977,
+      "publishedDepositedUsd": 0,
+      "firstSeen": "2026-12-04T06:15:27.000Z",
+      "lastSeen": "2026-12-04T19:20:38.000Z"
+    },
+    {
+      "mint": "9Ei87L3TCMcf2rQMKfHx786imHbFU1q6jnTciSaSuxC",
+      "symbol": "Jesus",
+      "origin": "other / native",
+      "t0": {
+        "measuredAt": "2026-12-04T13:34:31.719Z",
+        "verdict": "CONSISTENT",
+        "claimedUsd": 29.3804,
+        "depositedUsd": 6.543000000000001e-8,
+        "coverage": 2.226994867326517e-9
+      },
+      "t1": {
+        "measuredAt": "2026-12-08T22:10:41.673Z",
+        "verdict": "CONSISTENT",
+        "claimedUsd": 26.0579,
+        "depositedUsd": 5.978000000000001e-8,
+        "coverage": 2.294121936149882e-9,
+        "pool": "FpPYA1YRCxHUrwRe5P2cimWLoEcoVe89GXf9RSy2QK3s",
+        "dexId": "pumpswap",
+        "orientation": "base"
+      },
+      "state": "emptied",
+      "reason": "the pool vault holds $0.000000, below the $100 threshold",
+      "publishedVerdict": "CONSISTENT",
+      "publishedClaimedUsd": 27.8195,
+      "publishedDepositedUsd": 6.292000000000001e-8,
+      "firstSeen": "2026-12-04T06:14:22.000Z",
+      "lastSeen": "2026-12-04T19:20:12.000Z"
+    },
+    {
+      "mint": "Cw9q6VdetoK3GWhkBWH77L2NngyT3faZ23TXC5knpump",
+      "symbol": "QFUCKED",
+      "origin": "pump.fun / PumpSwap",
+      "t0": {
+        "measuredAt": "2026-12-04T13:34:20.205Z",
+        "verdict": "CONSISTENT",
+        "claimedUsd": 1471.185,
+        "depositedUsd": 0.024308684460000004,
+        "coverage": 0.000016523200318110912
+      },
+      "t1": {
+        "measuredAt": "2026-12-08T22:10:41.673Z",
+        "verdict": "CONSISTENT",
+        "claimedUsd": 1330.0346,
+        "depositedUsd": 0.02220958516,
+        "coverage": 0.000016698501798374268,
+        "pool": "43TfenfLNm7Un7Do72jwh3aB4CWcKQZfnURRwo2Mebue",
+        "dexId": "pump-fun",
+        "orientation": "base"
+      },
+      "state": "emptied",
+      "reason": "the pool vault holds $0.022210, below the $100 threshold",
+      "publishedVerdict": "CONSISTENT",
+      "publishedClaimedUsd": 1393.2685,
+      "publishedDepositedUsd": 0.02337616424,
+      "firstSeen": "2026-12-04T06:15:55.000Z",
+      "lastSeen": "2026-12-04T19:20:03.000Z"
+    },
+    {
+      "mint": "2aPpgDhsMd4KEqfigrGqjzctBezCjAetsMbVr9yzpump",
+      "symbol": "BBL",
+      "origin": "pump.fun / PumpSwap",
+      "t0": {
+        "measuredAt": "2026-12-04T13:33:58.449Z",
+        "verdict": "UNKNOWN",
+        "claimedUsd": 670.8216,
+        "depositedUsd": 0,
+        "coverage": 0
+      },
+      "t1": {
+        "measuredAt": "2026-12-08T22:10:41.673Z",
+        "verdict": "UNKNOWN",
+        "claimedUsd": 595.066,
+        "depositedUsd": 0,
+        "coverage": 0,
+        "pool": "8pUs48KhffBTXKv2vD728jzpn82WyZwFGyFVZ1MAUbwo",
+        "dexId": "pump-fun",
+        "orientation": "base"
+      },
+      "state": "unreadable",
+      "reason": "the evidence could not be read this time - not a measurement",
+      "publishedVerdict": "UNKNOWN",
+      "publishedClaimedUsd": 635.2938,
+      "publishedDepositedUsd": 0,
+      "firstSeen": "2026-12-04T06:16:02.000Z",
+      "lastSeen": "2026-12-04T19:19:31.000Z"
+    },
+    {
+      "mint": "CUaHQ3Ej8DTbyir9MJrGsdtW5t7qSgwUfVAiHufNpump",
+      "symbol": "Shekels",
+      "origin": "pump.fun / PumpSwap",
+      "t0": {
+        "measuredAt": "2026-12-04T13:33:22.714Z",
+        "verdict": "CONSISTENT",
+        "claimedUsd": 1499.7244,
+        "depositedUsd": 3.1143998873700007,
+        "coverage": 0.0020766481410651187
+      },
+      "t1": {
+        "measuredAt": "2026-12-08T22:10:41.673Z",
+        "verdict": "UNKNOWN",
+        "claimedUsd": 1337.0232,
+        "depositedUsd": 0,
+        "coverage": 0,
+        "pool": "51TZoCAQXa1WouQqsvrAggS2eZqSmjP85up5BXGrah6U",
+        "dexId": "pump-fun",
+        "orientation": "base"
+      },
+      "state": "unreadable",
+      "reason": "the evidence could not be read this time - not a measurement",
+      "publishedVerdict": "CONSISTENT",
+      "publishedClaimedUsd": 1420.3027,
+      "publishedDepositedUsd": 2.75165254936,
+      "firstSeen": "2026-12-04T06:16:12.000Z",
+      "lastSeen": "2026-12-04T19:19:07.000Z"
+    },
+    {
+      "mint": "EJFaWZHaySFmDiA5uR8eribX65aTXYUoidW6FucsMmp1",
+      "symbol": "ELON",
+      "origin": "other / native",
+      "t0": {
+        "measuredAt": "2026-12-04T13:33:05.429Z",
+        "verdict": "FAKE_LIQUIDITY",
+        "claimedUsd": 13983084.3596,
+        "depositedUsd": 0.00130866543,
+        "coverage": 9.358918221082919e-11
+      },
+      "t1": {
+        "measuredAt": "2026-12-08T22:10:41.673Z",
+        "verdict": "UNBACKED_LIQUIDITY",
+        "claimedUsd": 12362589.8481,
+        "depositedUsd": 0.00119565978,
+        "coverage": 9.671596281128428e-11,
+        "pool": "FgbHdt7pXCmBpERUd4vdNKbtD1MCEw7sQFLyxqD1zCwo",
+        "dexId": "pumpswap",
+        "orientation": "base"
+      },
+      "state": "emptied",
+      "reason": "the pool vault holds $0.001196, below the $100 threshold",
+      "publishedVerdict": "FAKE_LIQUIDITY",
+      "publishedClaimedUsd": 13240195.8444,
+      "publishedDepositedUsd": 0.0012584629200000001,
+      "firstSeen": "2026-12-04T06:16:15.000Z",
+      "lastSeen": "2026-12-04T19:18:39.000Z"
+    },
+    {
+      "mint": "So11111111111111111111111111111111111111112",
+      "symbol": "SOL",
+      "origin": "other / native",
+      "t0": {
+        "measuredAt": "2026-12-04T13:32:56.605Z",
+        "verdict": "UNBACKED_LIQUIDITY",
+        "claimedUsd": 2115269058.2025,
+        "depositedUsd": 175.61526881994,
+        "coverage": 8.302266236011282e-8
+      },
+      "t1": {
+        "measuredAt": "2026-12-08T22:10:41.673Z",
+        "verdict": "CONSISTENT",
+        "claimedUsd": 14569572.4924,
+        "depositedUsd": 2291345.068631,
+        "coverage": 0.1572692040089883,
+        "pool": "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE",
+        "dexId": "orca",
+        "orientation": "base"
+      },
+      "state": "alive",
+      "reason": "the pool vault holds $2291345.07, at or above the $100 threshold",
+      "publishedVerdict": "THIN",
+      "publishedClaimedUsd": 15946464.8869,
+      "publishedDepositedUsd": 1500819.718692,
+      "firstSeen": "2026-12-04T06:33:13.000Z",
+      "lastSeen": "2026-12-04T19:18:21.000Z"
+    },
+    {
+      "mint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+      "symbol": "USDT",
+      "origin": "other / native",
+      "t0": {
+        "measuredAt": "2026-12-04T13:32:48.671Z",
+        "verdict": "UNBACKED_LIQUIDITY",
+        "claimedUsd": 1973305873.3289,
+        "depositedUsd": 9.934642994386467e-7,
+        "coverage": 5.034517521415502e-16
+      },
+      "t1": {
+        "measuredAt": "2026-12-08T22:10:41.673Z",
+        "verdict": "UNKNOWN",
+        "claimedUsd": 3059910.6235,
+        "depositedUsd": 0,
+        "coverage": 0,
+        "pool": "FfEJYz4hLLFe4KyNyKYCjvfhMfbtpLH3CXpcPe8nhmfy",
+        "dexId": "jup-lend-amm",
+        "orientation": "base"
+      },
+      "state": "unreadable",
+      "reason": "the evidence could not be read this time - not a measurement",
+      "publishedVerdict": "UNKNOWN",
+      "publishedClaimedUsd": 3014078.0638,
+      "publishedDepositedUsd": 0,
+      "firstSeen": "2026-12-04T06:35:25.000Z",
+      "lastSeen": "2026-12-04T19:18:15.000Z"
+    },
+    {
+      "mint": "Sn8hgDXVY3K6Drd8jTQziEprh4dzUQeJtAkZLsjpump",
+      "symbol": "ACR",
+      "origin": "pump.fun / PumpSwap",
+      "t0": {
+        "measuredAt": "2026-12-04T13:32:32.302Z",
+        "verdict": "CONSISTENT",
+        "claimedUsd": 4594274.7174,
+        "depositedUsd": 2255470.0790752782,
+        "coverage": 0.4909306077264134
+      },
+      "t1": {
+        "measuredAt": "2026-12-08T22:10:41.673Z",
+        "verdict": "CONSISTENT",
+        "claimedUsd": 2033.91,
+        "depositedUsd": 472.3324677673,
+        "coverage": 0.2322287946700198,
+        "pool": "CE61pBLfoeT5i2Kv498MHzhEPGwFNQ11ip3Zkkdx6Nfp",
+        "dexId": "pumpswap",
+        "orientation": "base"
+      },
+      "state": "alive",
+      "reason": "the pool vault holds $472.33, at or above the $100 threshold",
+      "publishedVerdict": "CONSISTENT",
+      "publishedClaimedUsd": 4428938.7,
+      "publishedDepositedUsd": 2208344.1571636703,
+      "firstSeen": "2026-12-04T06:33:30.000Z",
+      "lastSeen": "2026-12-04T19:18:07.000Z"
+    },
+    {
+      "mint": "6p6xgHyF7AeE6TZkSmFsko444wqoP15icUSqi2jfGiPN",
+      "symbol": "TRUMP",
+      "origin": "other / native",
+      "t0": {
+        "measuredAt": "2026-12-04T13:32:19.815Z",
+        "verdict": "CONSISTENT",
+        "claimedUsd": 3422551.763,
+        "depositedUsd": 856197.2622,
+        "coverage": 0.25016342234938466
+      },
+      "t1": {
+        "measuredAt": "2026-12-08T22:10:41.673Z",
+        "verdict": "CONSISTENT",
+        "claimedUsd": 3270955.4463,
+        "depositedUsd": 803847.725869,
+        "coverage": 0.2457531871240517,
+        "pool": "3C5YE97HADPDxZehYq9Cis8AXr9aNyrUsczKzE1nDbW9",
+        "dexId": "meteora",
+        "orientation": "base"
+      },
+      "state": "alive",
+      "reason": "the pool vault holds $803847.73, at or above the $100 threshold",
+      "publishedVerdict": "CONSISTENT",
+      "publishedClaimedUsd": 3277359.4595,
+      "publishedDepositedUsd": 803544.814549,
+      "firstSeen": "2026-12-04T06:33:53.000Z",
+      "lastSeen": "2026-12-04T19:17:54.000Z"
+    },
+    {
+      "mint": "A7bdiYdS5GjqGFtxf17ppRHtDKPkkRqbKtR27dxvQXaS",
+      "symbol": "ZEC",
+      "origin": "other / native",
+      "t0": {
+        "measuredAt": "2026-12-04T13:32:08.053Z",
+        "verdict": "CONSISTENT",
+        "claimedUsd": 3553665.0413,
+        "depositedUsd": 2039140.4849060639,
+        "coverage": 0.5738133620382259
+      },
+      "t1": {
+        "measuredAt": "2026-12-08T22:10:41.673Z",
+        "verdict": "CONSISTENT",
+        "claimedUsd": 3044995.1502,
+        "depositedUsd": 694114.074255,
+        "coverage": 0.2279524399930192,
+        "pool": "GTHKH8s82ZR8GTSFZ1dUu6wfdxhy59wpMShxzG5zjiPm",
+        "dexId": "orca",
+        "orientation": "base"
+      },
+      "state": "alive",
+      "reason": "the pool vault holds $694114.07, at or above the $100 threshold",
+      "publishedVerdict": "CONSISTENT",
+      "publishedClaimedUsd": 3531619.61,
+      "publishedDepositedUsd": 2532308.598934621,
+      "firstSeen": "2026-12-04T06:33:43.000Z",
+      "lastSeen": "2026-12-04T19:17:45.000Z"
+    },
+    {
+      "mint": "Dz9mQ9NzkBcCsuGPFJ3r1bS4wgqKMHBPiVuniW8Mbonk",
+      "symbol": "USELESS",
+      "origin": "LetsBonk",
+      "t0": {
+        "measuredAt": "2026-12-04T13:31:58.120Z",
+        "verdict": "CONSISTENT",
+        "claimedUsd": 2391446.05,
+        "depositedUsd": 1196658.6492269908,
+        "coverage": 0.5003912378566896
+      },
+      "t1": {
+        "measuredAt": "2026-12-08T22:10:41.673Z",
+        "verdict": "CONSISTENT",
+        "claimedUsd": 2266243.65,
+        "depositedUsd": 1131230.9868121953,
+        "coverage": 0.4991656509714634,
+        "pool": "Q2sPHPdUWFMg7M7wwrQKLrn619cAucfRsmhVJffodSp",
+        "dexId": "raydium",
+        "orientation": "base"
+      },
+      "state": "alive",
+      "reason": "the pool vault holds $1131230.99, at or above the $100 threshold",
+      "publishedVerdict": "CONSISTENT",
+      "publishedClaimedUsd": 2294366.03,
+      "publishedDepositedUsd": 1142695.7644580202,
+      "firstSeen": "2026-12-04T06:34:27.000Z",
+      "lastSeen": "2026-12-04T19:17:31.000Z"
+    },
+    {
+      "mint": "qLqDwUwViL7sM9BrGw4dbfEP6Np8FqBgaU3sKUupump",
+      "symbol": "VIDA",
+      "origin": "pump.fun / PumpSwap",
+      "t0": {
+        "measuredAt": "2026-12-04T13:31:43.884Z",
+        "verdict": "CONSISTENT",
+        "claimedUsd": 2127539.3925,
+        "depositedUsd": 1058258.0348118364,
+        "coverage": 0.4974093727911251
+      },
+      "t1": {
+        "measuredAt": "2026-12-08T22:10:41.673Z",
+        "verdict": "CONSISTENT",
+        "claimedUsd": 1350.32,
+        "depositedUsd": 147.6392912988,
+        "coverage": 0.10933652119408734,
+        "pool": "BX46tros75c1U3yJTWMbiMA5PhxmC2W9wwycCPaJ89oR",
+        "dexId": "pumpswap",
+        "orientation": "base"
+      },
+      "state": "alive",
+      "reason": "the pool vault holds $147.64, at or above the $100 threshold",
+      "publishedVerdict": "CONSISTENT",
+      "publishedClaimedUsd": 2129032.45,
+      "publishedDepositedUsd": 1059805.2032981426,
+      "firstSeen": "2026-12-04T06:34:39.000Z",
+      "lastSeen": "2026-12-04T19:17:17.000Z"
+    },
+    {
+      "mint": "13qp25B4TbLcFeYY1Rs27mug1fYKDmfCqkzfj9uwpump",
+      "symbol": "VIDA",
+      "origin": "pump.fun / PumpSwap",
+      "t0": {
+        "measuredAt": "2026-12-04T13:31:31.355Z",
+        "verdict": "CONSISTENT",
+        "claimedUsd": 1663199.2048,
+        "depositedUsd": 827143.0653201889,
+        "coverage": 0.49732050312016174
+      },
+      "t1": {
+        "measuredAt": "2026-12-08T22:10:41.673Z",
+        "verdict": "CONSISTENT",
+        "claimedUsd": 1948.13,
+        "depositedUsd": 442.27623220088003,
+        "coverage": 0.22702603635326185,
+        "pool": "GhDZwoGGFveRbwbJtAWBNj3n4bPtXi3gAFyUqz5bx3Uc",
+        "dexId": "pumpswap",
+        "orientation": "base"
+      },
+      "state": "alive",
+      "reason": "the pool vault holds $442.28, at or above the $100 threshold",
+      "publishedVerdict": "CONSISTENT",
+      "publishedClaimedUsd": 1727666.79,
+      "publishedDepositedUsd": 859926.0114674993,
+      "firstSeen": "2026-12-04T06:34:42.000Z",
+      "lastSeen": "2026-12-04T19:17:11.000Z"
+    },
+    {
+      "mint": "G7vQWurMkMMm2dU3iZpXYFTHT9Biio4F4gZCrwFpKNwG",
+      "symbol": "BIRB",
+      "origin": "other / native",
+      "t0": {
+        "measuredAt": "2026-12-04T13:31:19.026Z",
+        "verdict": "CONSISTENT",
+        "claimedUsd": 1483340.7631,
+        "depositedUsd": 1121429.851987,
+        "coverage": 0.7560163381766367
+      },
+      "t1": {
+        "measuredAt": "2026-12-08T22:10:41.673Z",
+        "verdict": "CONSISTENT",
+        "claimedUsd": 1513648.5019,
+        "depositedUsd": 1152722.475097,
+        "coverage": 0.7615522848600917,
+        "pool": "GUWFT7bbLphGrcpAPnnEnBbe1uErv9e6LLC2qPx2wZy1",
+        "dexId": "raydium-clmm",
+        "orientation": "base"
+      },
+      "state": "alive",
+      "reason": "the pool vault holds $1152722.48, at or above the $100 threshold",
+      "publishedVerdict": "CONSISTENT",
+      "publishedClaimedUsd": 1454726.1381,
+      "publishedDepositedUsd": 1087297.906493,
+      "firstSeen": "2026-12-04T06:34:55.000Z",
+      "lastSeen": "2026-12-04T19:17:07.000Z"
+    },
+    {
+      "mint": "Bn9oW3GVKQdgNJG5w5P53dbuZfUtAehwFAniZYry68T8",
+      "symbol": "QTC",
+      "origin": "other / native",
+      "t0": {
+        "measuredAt": "2026-12-04T13:31:06.307Z",
+        "verdict": "CONSISTENT",
+        "claimedUsd": 1317085.0072,
+        "depositedUsd": 268452.29799,
+        "coverage": 0.20382306117105117
+      },
+      "t1": {
+        "measuredAt": "2026-12-08T22:10:41.673Z",
+        "verdict": "CONSISTENT",
+        "claimedUsd": 1031687.2772,
+        "depositedUsd": 108057.864947,
+        "coverage": 0.10473897210428834,
+        "pool": "EQp1nZgMJPkbvoYeCkrFpAUdhfzM65TvxtXdBc2BjGN5",
+        "dexId": "raydium-clmm",
+        "orientation": "base"
+      },
+      "state": "alive",
+      "reason": "the pool vault holds $108057.86, at or above the $100 threshold",
+      "publishedVerdict": "CONSISTENT",
+      "publishedClaimedUsd": 1349998.5766,
+      "publishedDepositedUsd": 292808.878184,
+      "firstSeen": "2026-12-04T06:35:08.000Z",
+      "lastSeen": "2026-12-04T19:16:46.000Z"
+    },
+    {
+      "mint": "3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh",
+      "symbol": "WBTC",
+      "origin": "other / native",
+      "t0": {
+        "measuredAt": "2026-12-04T13:31:00.944Z",
+        "verdict": "UNBACKED_LIQUIDITY",
+        "claimedUsd": 52605242.8234,
+        "depositedUsd": 5.790901667072758,
+        "coverage": 1.1008221531289718e-7
+      },
+      "t1": {
+        "measuredAt": "2026-12-08T22:10:41.673Z",
+        "verdict": "CONSISTENT",
+        "claimedUsd": 1249674.174,
+        "depositedUsd": 651770.3886959177,
+        "coverage": 0.5215522591858552,
+        "pool": "B5EwJVDuAauzUEEdwvbuXzbFFgEYnUqqS37TUM1c4PQA",
+        "dexId": "orca",
+        "orientation": "base"
+      },
+      "state": "alive",
+      "reason": "the pool vault holds $651770.39, at or above the $100 threshold",
+      "publishedVerdict": "CONSISTENT",
+      "publishedClaimedUsd": 1228431.54,
+      "publishedDepositedUsd": 452450.5136521099,
+      "firstSeen": "2026-12-04T06:35:15.000Z",
+      "lastSeen": "2026-12-04T19:16:30.000Z"
+    },
+    {
+      "mint": "cbbtcf3aa214zXHbiAZQwf4122FBYbraNdFqgw4iMij",
+      "symbol": "cbBTC",
+      "origin": "other / native",
+      "t0": {
+        "measuredAt": "2026-12-04T13:30:39.771Z",
+        "verdict": "CONSISTENT",
+        "claimedUsd": 4067083.2102,
+        "depositedUsd": 1940506.3059667137,
+        "coverage": 0.477124810503026
+      },
+      "t1": {
+        "measuredAt": "2026-12-08T22:10:41.673Z",
+        "verdict": "CONSISTENT",
+        "claimedUsd": 3877510.2706,
+        "depositedUsd": 2154117.4714519815,
+        "coverage": 0.5555413967010993,
+        "pool": "CeaZcxBNLpJWtxzt58qQmfMBtJY8pQLvursXTJYGQpbN",
+        "dexId": "orca",
+        "orientation": "base"
+      },
+      "state": "alive",
+      "reason": "the pool vault holds $2154117.47, at or above the $100 threshold",
+      "publishedVerdict": "CONSISTENT",
+      "publishedClaimedUsd": 3796977.2604,
+      "publishedDepositedUsd": 1734391.8918216247,
+      "firstSeen": "2026-12-04T06:34:05.000Z",
+      "lastSeen": "2026-12-04T19:16:20.000Z"
+    },
+    {
+      "mint": "CnNQdDejM1sHi5i6hvSK8ciGw9PvrmSgQnKZANUPpump",
+      "symbol": "GOTF",
+      "origin": "pump.fun / PumpSwap",
+      "t0": {
+        "measuredAt": "2026-12-04T13:30:27.843Z",
+        "verdict": "CONSISTENT",
+        "claimedUsd": 782056.1445,
+        "depositedUsd": 387647.80397728604,
+        "coverage": 0.4956777166236893
+      },
+      "t1": {
+        "measuredAt": "2026-12-08T22:10:41.673Z",
+        "verdict": "CONSISTENT",
+        "claimedUsd": 1819.11,
+        "depositedUsd": 428.16457735688005,
+        "coverage": 0.23537036097700528,
+        "pool": "FmqxfJ7kW6qUmyAj5JL6C9VgRBJhrnVvWfRS3q41wWDH",
+        "dexId": "pumpswap",
+        "orientation": "base"
+      },
+      "state": "alive",
+      "reason": "the pool vault holds $428.16, at or above the $100 threshold",
+      "publishedVerdict": "CONSISTENT",
+      "publishedClaimedUsd": 257297.2019,
+      "publishedDepositedUsd": 127569.76044578697,
+      "firstSeen": "2026-12-04T06:42:13.000Z",
+      "lastSeen": "2026-12-04T19:16:16.000Z"
+    },
+    {
+      "mint": "9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump",
+      "symbol": "ANSEM",
+      "origin": "pump.fun / PumpSwap",
+      "t0": {
+        "measuredAt": "2026-12-04T13:30:20.660Z",
+        "verdict": "CONSISTENT",
+        "claimedUsd": 707786.5359,
+        "depositedUsd": 353487.2980828888,
+        "coverage": 0.49942642329781683
+      },
+      "t1": {
+        "measuredAt": "2026-12-08T22:10:41.673Z",
+        "verdict": "CONSISTENT",
+        "claimedUsd": 743273.861,
+        "depositedUsd": 370957.5281979577,
+        "coverage": 0.49908593273934293,
+        "pool": "FnzKY6x7entQ1eR3D225dQyT7ybfka4PskBMQhb8L3CC",
+        "dexId": "pumpswap",
+        "orientation": "base"
+      },
+      "state": "alive",
+      "reason": "the pool vault holds $370957.53, at or above the $100 threshold",
+      "publishedVerdict": "CONSISTENT",
+      "publishedClaimedUsd": 678349.2997,
+      "publishedDepositedUsd": 338494.26644530107,
+      "firstSeen": "2026-12-04T06:42:16.000Z",
+      "lastSeen": "2026-12-04T19:15:55.000Z"
+    },
+    {
+      "mint": "ANTBTZQ1EUuTxUs3tfeampxdqTWPHmwyJmcWj4xoAyNe",
+      "symbol": "ANT",
+      "origin": "other / native",
+      "t0": {
+        "measuredAt": "2026-12-04T13:30:04.846Z",
+        "verdict": "CONSISTENT",
+        "claimedUsd": 3139280.7748,
+        "depositedUsd": 2441044.04176,
+        "coverage": 0.777580667952683
+      },
+      "t1": {
+        "measuredAt": "2026-12-08T22:10:41.673Z",
+        "verdict": "CONSISTENT",
+        "claimedUsd": 2976814.5287,
+        "depositedUsd": 1600438.303475,
+        "coverage": 0.5376345378742574,
+        "pool": "4v6geaGFiFfQP9HbrxSLdwFKsda8V7jr99ADYq9NtJV1",
+        "dexId": "raydium-clmm",
+        "orientation": "base"
+      },
+      "state": "alive",
+      "reason": "the pool vault holds $1600438.30, at or above the $100 threshold",
+      "publishedVerdict": "CONSISTENT",
+      "publishedClaimedUsd": 3128591.7391,
+      "publishedDepositedUsd": 2548615.011069,
+      "firstSeen": "2026-12-04T06:42:29.000Z",
+      "lastSeen": "2026-12-04T19:15:47.000Z"
+    },
+    {
+      "mint": "6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx",
+      "symbol": "STONK",
+      "origin": "other / native",
+      "t0": {
+        "measuredAt": "2026-12-04T13:30:00.173Z",
+        "verdict": "UNBACKED_LIQUIDITY",
+        "claimedUsd": 487476656.9784,
+        "depositedUsd": 49.33322377980519,
+        "coverage": 1.0120120230083373e-7
+      },
+      "t1": {
+        "measuredAt": "2026-12-08T22:10:41.673Z",
+        "verdict": "CONSISTENT",
+        "claimedUsd": 939824.8129,
+        "depositedUsd": 528025.036426298,
+        "coverage": 0.561833470641173,
+        "pool": "7a8xxAJBELDo6P9dikSYctdw6ce8F4mWr3ahcAD8Ao49",
+        "dexId": "raydium-clmm",
+        "orientation": "base"
+      },
+      "state": "alive",
+      "reason": "the pool vault holds $528025.04, at or above the $100 threshold",
+      "publishedVerdict": "CONSISTENT",
+      "publishedClaimedUsd": 856549.7616,
+      "publishedDepositedUsd": 471756.16677310003,
+      "firstSeen": "2026-12-04T06:42:41.000Z",
+      "lastSeen": "2026-12-04T19:15:38.000Z"
+    },
+    {
+      "mint": "DEW9dSN6QpWyNthphCpMmAbZP1Q4cEKR9xQXAri98WDP",
+      "symbol": "SI",
+      "origin": "other / native",
+      "t0": {
+        "measuredAt": "2026-12-04T13:29:45.060Z",
+        "verdict": "THIN",
+        "claimedUsd": 508119.54,
+        "depositedUsd": 2542.0933519037294,
+        "coverage": 0.005002943504010354
+      },
+      "t1": {
+        "measuredAt": "2026-12-08T22:10:41.673Z",
+        "verdict": "THIN",
+        "claimedUsd": 473471.35,
+        "depositedUsd": 2368.009215743865,
+        "coverage": 0.005001378046937508,
+        "pool": "B4VFURUHHzyt8YzBGBV9jiarBvjh1EbMAbRNBnNqaxUD",
+        "dexId": "raydium",
+        "orientation": "base"
+      },
+      "state": "alive",
+      "reason": "the pool vault holds $2368.01, at or above the $100 threshold",
+      "publishedVerdict": "CONSISTENT",
+      "publishedClaimedUsd": 457427.5105,
+      "publishedDepositedUsd": 226230.76595623055,
+      "firstSeen": "2026-12-04T06:42:52.000Z",
+      "lastSeen": "2026-12-04T19:15:31.000Z"
+    },
+    {
+      "mint": "2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM",
+      "symbol": "CLAUDIA",
+      "origin": "other / native",
+      "t0": {
+        "measuredAt": "2026-12-04T13:29:31.260Z",
+        "verdict": "CONSISTENT",
+        "claimedUsd": 463246.8294,
+        "depositedUsd": 229676.46082672477,
+        "coverage": 0.495797156613469
+      },
+      "t1": {
+        "measuredAt": "2026-12-08T22:10:41.673Z",
+        "verdict": "CONSISTENT",
+        "claimedUsd": 543621.3356,
+        "depositedUsd": 270161.3681598748,
+        "coverage": 0.49696608736243797,
+        "pool": "Fe7bpDYCs74GqiCUF14HwgUMToPKV1d9mDYVX5BTohFr",
+        "dexId": "pumpswap",
+        "orientation": "base"
+      },
+      "state": "alive",
+      "reason": "the pool vault holds $270161.37, at or above the $100 threshold",
+      "publishedVerdict": "CONSISTENT",
+      "publishedClaimedUsd": 435355.8194,
+      "publishedDepositedUsd": 216363.65061529947,
+      "firstSeen": "2026-12-04T06:43:03.000Z",
+      "lastSeen": "2026-12-04T19:15:09.000Z"
+    },
+    {
+      "mint": "DtcicPCKTKeAh7TDEzTym3hXeoHAoMiBdYJhMYxZpump",
+      "symbol": "CBUCKS",
+      "origin": "pump.fun / PumpSwap",
+      "t0": {
+        "measuredAt": "2026-12-04T13:29:23.553Z",
+        "verdict": "CONSISTENT",
+        "claimedUsd": 222310.97,
+        "depositedUsd": 110373.448133,
+        "coverage": 0.49648223896913407
+      },
+      "t1": {
+        "measuredAt": "2026-12-08T22:10:41.673Z",
+        "verdict": "CONSISTENT",
+        "claimedUsd": 213331.59,
+        "depositedUsd": 104942.14057,
+        "coverage": 0.4919203038331079,
+        "pool": "B4Cp45PGifVM5FAXfh6AeV8QZ3eUNQnqGBw7KuC7MHnB",
+        "dexId": "pumpswap",
+        "orientation": "base"
+      },
+      "state": "alive",
+      "reason": "the pool vault holds $104942.14, at or above the $100 threshold",
+      "publishedVerdict": "CONSISTENT",
+      "publishedClaimedUsd": 197003.56,
+      "publishedDepositedUsd": 94182.464072,
+      "firstSeen": "2026-12-04T06:55:22.000Z",
+      "lastSeen": "2026-12-04T19:14:57.000Z"
+    },
+    {
+      "mint": "4CZuQ8DbAf7abPwuXCRA6gJxsQEyCHJrw3vhDahGpump",
+      "symbol": "Emmy",
+      "origin": "pump.fun / PumpSwap",
+      "t0": {
+        "measuredAt": "2026-12-04T13:29:06.568Z",
+        "verdict": "CONSISTENT",
+        "claimedUsd": 1611.67,
+        "depositedUsd": 229.33853539039998,
+        "coverage": 0.14229869352311575
+      },
+      "t1": {
+        "measuredAt": "2026-12-08T22:10:41.673Z",
+        "verdict": "CONSISTENT",
+        "claimedUsd": 1361.3063,
+        "depositedUsd": 160.07254785802002,
+        "coverage": 0.11758745835380327,
+        "pool": "C7UaS1vn83vEr3wwXJbJzS72PQxYmjEHLfbs1RVtMWUz",
+        "dexId": "pumpswap",
+        "orientation": "base"
+      },
+      "state": "alive",
+      "reason": "the pool vault holds $160.07, at or above the $100 threshold",
+      "publishedVerdict": "CONSISTENT",
+      "publishedClaimedUsd": 1529.13,
+      "publishedDepositedUsd": 189.74956482203999,
+      "firstSeen": "2026-12-04T06:55:23.000Z",
+      "lastSeen": "2026-12-04T19:14:48.000Z"
+    },
+    {
+      "mint": "BB843oCDKgqZyQXiGfF5RAHF1ZYsEBQx8oxGq5dPZqHq",
+      "symbol": "BB84",
+      "origin": "other / native",
+      "t0": {
+        "measuredAt": "2026-12-04T13:29:01.227Z",
+        "verdict": "CONSISTENT",
+        "claimedUsd": 42420.374,
+        "depositedUsd": 19506.6809569552,
+        "coverage": 0.4598422672311941
+      },
+      "t1": {
+        "measuredAt": "2026-12-08T22:10:41.673Z",
+        "verdict": "CONSISTENT",
+        "claimedUsd": 33190.22,
+        "depositedUsd": 16550.813922947782,
+        "coverage": 0.49866538766382934,
+        "pool": "JDr2NLW1FArFFxUGpz39xiz7mfWiVqZd8zgxWD4gHEry",
+        "dexId": "raydium",
+        "orientation": "base"
+      },
+      "state": "alive",
+      "reason": "the pool vault holds $16550.81, at or above the $100 threshold",
+      "publishedVerdict": "CONSISTENT",
+      "publishedClaimedUsd": 35193.44,
+      "publishedDepositedUsd": 17667.020229130972,
+      "firstSeen": "2026-12-04T06:55:26.000Z",
+      "lastSeen": "2026-12-04T19:14:29.000Z"
+    },
+    {
+      "mint": "WskzsKqEW3ZsmrhPAevfVZb6PuuLzWov9mJWZsfDePC",
+      "symbol": "PUNDU",
+      "origin": "other / native",
+      "t0": {
+        "measuredAt": "2026-12-04T13:28:57.145Z",
+        "verdict": "CONSISTENT",
+        "claimedUsd": 2779896.56,
+        "depositedUsd": 1339810.9814789745,
+        "coverage": 0.4819643294493571
+      },
+      "t1": {
+        "measuredAt": "2026-12-08T22:10:41.673Z",
+        "verdict": "CONSISTENT",
+        "claimedUsd": 2446430.7368,
+        "depositedUsd": 1221032.844150137,
+        "coverage": 0.49910787408896035,
+        "pool": "7yEXWTjLyXwBEjMhNwP9dWVJp8G68JvY9KXGT83sDCaM",
+        "dexId": "raydium",
+        "orientation": "base"
+      },
+      "state": "alive",
+      "reason": "the pool vault holds $1221032.84, at or above the $100 threshold",
+      "publishedVerdict": "CONSISTENT",
+      "publishedClaimedUsd": 2564932.8883,
+      "publishedDepositedUsd": 1283252.3533281093,
+      "firstSeen": "2026-12-04T13:28:57.000Z",
+      "lastSeen": "2026-12-04T19:14:24.000Z"
+    },
+    {
+      "mint": "GVzhPxhxLNBvV7jQJBBa5RvzGexxm6PxcE2NGohLpump",
+      "symbol": "FUNNY",
+      "origin": "pump.fun / PumpSwap",
+      "t0": {
+        "measuredAt": "2026-12-04T13:28:44.962Z",
+        "verdict": "CONSISTENT",
+        "claimedUsd": 35138.8493,
+        "depositedUsd": 15335.574898756799,
+        "coverage": 0.43642791964609945
+      },
+      "t1": {
+        "measuredAt": "2026-12-08T22:10:41.673Z",
+        "verdict": "CONSISTENT",
+        "claimedUsd": 39744.9,
+        "depositedUsd": 19226.4032422231,
+        "coverage": 0.48374516585079086,
+        "pool": "DNbigxWkHfPoV3e2VXgdAFD1vNHu1tkhNB7qBxYAUFgc",
+        "dexId": "pumpswap",
+        "orientation": "base"
+      },
+      "state": "alive",
+      "reason": "the pool vault holds $19226.40, at or above the $100 threshold",
+      "publishedVerdict": "CONSISTENT",
+      "publishedClaimedUsd": 30397.2761,
+      "publishedDepositedUsd": 14624.798737591509,
+      "firstSeen": "2026-12-04T06:55:28.000Z",
+      "lastSeen": "2026-12-04T19:14:06.000Z"
+    },
+    {
+      "mint": "9NrYqxtu8iunrtYABoKnYvqX3zxKziVrkBquCmm8pump",
+      "symbol": "SQI",
+      "origin": "pump.fun / PumpSwap",
+      "t0": {
+        "measuredAt": "2026-12-04T13:28:31.977Z",
+        "verdict": "CONSISTENT",
+        "claimedUsd": 29634.4452,
+        "depositedUsd": 11920.607593027198,
+        "coverage": 0.40225512954861053
+      },
+      "t1": {
+        "measuredAt": "2026-12-08T22:10:41.673Z",
+        "verdict": "CONSISTENT",
+        "claimedUsd": 6964.14,
+        "depositedUsd": 3001.20152644326,
+        "coverage": 0.43095077445933877,
+        "pool": "4TKzNPcoy1mJDvEfGEemWJDS3bffyFBps8qANxprs8bo",
+        "dexId": "pumpswap",
+        "orientation": "base"
+      },
+      "state": "alive",
+      "reason": "the pool vault holds $3001.20, at or above the $100 threshold",
+      "publishedVerdict": "CONSISTENT",
+      "publishedClaimedUsd": 18822.0302,
+      "publishedDepositedUsd": 7000.130086296899,
+      "firstSeen": "2026-12-04T06:55:31.000Z",
+      "lastSeen": "2026-12-04T19:14:02.000Z"
+    },
+    {
+      "mint": "24wZwCMRFeqrgt7CyBsALmFgx3LxXWKEKZwPkQjYpump",
+      "symbol": "NAUGHTY",
+      "origin": "pump.fun / PumpSwap",
+      "t0": {
+        "measuredAt": "2026-12-04T13:28:19.043Z",
+        "verdict": "CONSISTENT",
+        "claimedUsd": 24034.91,
+        "depositedUsd": 11368.922229935999,
+        "coverage": 0.4730170501964018
+      },
+      "t1": {
+        "measuredAt": "2026-12-08T22:10:41.673Z",
+        "verdict": "CONSISTENT",
+        "claimedUsd": 24263.8,
+        "depositedUsd": 11540.89390829886,
+        "coverage": 0.4756424759641466,
+        "pool": "4RLTAZp37cxrx1Lj5fo1gZn6vWf9PoS8CWVMMBbJBubR",
+        "dexId": "pumpswap",
+        "orientation": "base"
+      },
+      "state": "alive",
+      "reason": "the pool vault holds $11540.89, at or above the $100 threshold",
+      "publishedVerdict": "CONSISTENT",
+      "publishedClaimedUsd": 23573.32,
+      "publishedDepositedUsd": 11131.390985507549,
+      "firstSeen": "2026-12-04T06:55:34.000Z",
+      "lastSeen": "2026-12-04T19:13:50.000Z"
+    },
+    {
+      "mint": "EwUVBpdM5vw1CJHRMSLywzVjyQSJZpy6qboxEPBKpump",
+      "symbol": "PumpMas",
+      "origin": "pump.fun / PumpSwap",
+      "t0": {
+        "measuredAt": "2026-12-04T13:28:06.481Z",
+        "verdict": "CONSISTENT",
+        "claimedUsd": 24110.79,
+        "depositedUsd": 11410.4554443168,
+        "coverage": 0.4732509985909545
+      },
+      "t1": {
+        "measuredAt": "2026-12-08T22:10:41.673Z",
+        "verdict": "CONSISTENT",
+        "claimedUsd": 20871.2729,
+        "depositedUsd": 9872.25814730358,
+        "coverage": 0.4730069984041836,
+        "pool": "B1MJhdYiP3T6UqYhoiPJ1HZA1g3YxJBVFYsNJUCB5CgD",
+        "dexId": "pumpswap",
+        "orientation": "base"
+      },
+      "state": "alive",
+      "reason": "the pool vault holds $9872.26, at or above the $100 threshold",
+      "publishedVerdict": "CONSISTENT",
+      "publishedClaimedUsd": 17840.44,
+      "publishedDepositedUsd": 8459.628999960909,
+      "firstSeen": "2026-12-04T06:55:46.000Z",
+      "lastSeen": "2026-12-04T19:13:47.000Z"
+    },
+    {
+      "mint": "6FrrzDk5mQARGc1TDYoyVnSyRdds1t4PbtohCD6p3tgG",
+      "symbol": "USX",
+      "origin": "other / native",
+      "t0": {
+        "measuredAt": "2026-12-04T13:27:06.517Z",
+        "verdict": "CONSISTENT",
+        "claimedUsd": 6010294.88,
+        "depositedUsd": 2943274.392637,
+        "coverage": 0.4897054888989074
+      },
+      "t1": {
+        "measuredAt": "2026-12-08T22:10:41.673Z",
+        "verdict": "CONSISTENT",
+        "claimedUsd": 5817313.9449,
+        "depositedUsd": 2580825.962445,
+        "coverage": 0.44364563901654186,
+        "pool": "2e3WeM4WwdEqwTtRnWN3gJSbhNg1P6Aj2y7kEdfrYbix",
+        "dexId": "orca",
+        "orientation": "base"
+      },
+      "state": "alive",
+      "reason": "the pool vault holds $2580825.96, at or above the $100 threshold",
+      "publishedVerdict": "CONSISTENT",
+      "publishedClaimedUsd": 6021819.1039,
+      "publishedDepositedUsd": 2938831.906247,
+      "firstSeen": "2026-12-04T07:38:21.000Z",
+      "lastSeen": "2026-12-04T19:13:19.000Z"
+    },
+    {
+      "mint": "2Wu1g2ft7qZHfTpfzP3wLdfPeV1is4EwQ3CXBfRYAciD",
+      "symbol": "GOHOME",
+      "origin": "other / native",
+      "t0": {
+        "measuredAt": "2026-12-04T13:26:35.649Z",
+        "verdict": "UNBACKED_LIQUIDITY",
+        "claimedUsd": 344739.77,
+        "depositedUsd": 83.4885730928,
+        "coverage": 0.0002421785368505641
+      },
+      "t1": {
+        "measuredAt": "2026-12-08T22:10:41.673Z",
+        "verdict": "UNBACKED_LIQUIDITY",
+        "claimedUsd": 312355.06,
+        "depositedUsd": 97.41111431618,
+        "coverage": 0.0003118602090716251,
+        "pool": "Cey9E5WixJCre9qa3nwBB2SZKjPF1PEbh94ingxFeBrs",
+        "dexId": "meteora",
+        "orientation": "base"
+      },
+      "state": "emptied",
+      "reason": "the pool vault holds $97.411114, below the $100 threshold",
+      "publishedVerdict": "UNBACKED_LIQUIDITY",
+      "publishedClaimedUsd": 335533.59,
+      "publishedDepositedUsd": 81.71371326085,
+      "firstSeen": "2026-12-04T07:59:40.000Z",
+      "lastSeen": "2026-12-04T19:13:04.000Z"
+    },
+    {
+      "mint": "DuEy8wWrzCUun5ZbbG9hkVqXqqicpTQw8gB7nEAzpCHQ",
+      "symbol": "FLUID",
+      "origin": "other / native",
+      "t0": {
+        "measuredAt": "2026-12-04T13:26:17.097Z",
+        "verdict": "CONSISTENT",
+        "claimedUsd": 251901.56,
+        "depositedUsd": 88558.55809264799,
+        "coverage": 0.3515601812575039
+      },
+      "t1": {
+        "measuredAt": "2026-12-08T22:10:41.673Z",
+        "verdict": "CONSISTENT",
+        "claimedUsd": 213993.5003,
+        "depositedUsd": 75711.89776844736,
+        "coverage": 0.3538046607130869,
+        "pool": "Gis8fU4MutdDa6tHCouMV5Xfgo7hER2fKQWG3v9aQ16U",
+        "dexId": "meteora",
+        "orientation": "base"
+      },
+      "state": "alive",
+      "reason": "the pool vault holds $75711.90, at or above the $100 threshold",
+      "publishedVerdict": "CONSISTENT",
+      "publishedClaimedUsd": 242187.0334,
+      "publishedDepositedUsd": 87523.39804937411,
+      "firstSeen": "2026-12-04T07:59:53.000Z",
+      "lastSeen": "2026-12-04T19:12:47.000Z"
+    },
+    {
+      "mint": "MangoCzJ36AjZyKwVj3VnYU4GTonjfVEnJmvvWaxLac",
+      "symbol": "MNGO",
+      "origin": "other / native",
+      "t0": {
+        "measuredAt": "2026-12-04T13:25:22.504Z",
+        "verdict": "CONSISTENT",
+        "claimedUsd": 44069.628,
+        "depositedUsd": 22000.405559,
+        "coverage": 0.4992192255174017
+      },
+      "t1": {
+        "measuredAt": "2026-12-08T22:10:41.673Z",
+        "verdict": "CONSISTENT",
+        "claimedUsd": 42347.9572,
+        "depositedUsd": 21102.74137,
+        "coverage": 0.4983178118919984,
+        "pool": "34tFULRrRwh4bMcBLPtJaNqqe5pVgGZACi5sR8Xz95KC",
+        "dexId": "raydium",
+        "orientation": "base"
+      },
+      "state": "alive",
+      "reason": "the pool vault holds $21102.74, at or above the $100 threshold",
+      "publishedVerdict": "CONSISTENT",
+      "publishedClaimedUsd": 44346.2391,
+      "publishedDepositedUsd": 21981.137698,
+      "firstSeen": "2026-12-04T07:38:58.000Z",
+      "lastSeen": "2026-12-04T19:12:12.000Z"
+    },
+    {
+      "mint": "GAehkgN1ZDNvavX81FmzCcwRnzekKMkSyUNq8WkMsjX1",
+      "symbol": "SWOP",
+      "origin": "other / native",
+      "t0": {
+        "measuredAt": "2026-12-04T13:25:11.893Z",
+        "verdict": "CONSISTENT",
+        "claimedUsd": 26891.94,
+        "depositedUsd": 13443.125682,
+        "coverage": 0.49989423158016866
+      },
+      "t1": {
+        "measuredAt": "2026-12-08T22:10:41.673Z",
+        "verdict": "CONSISTENT",
+        "claimedUsd": 25895.64,
+        "depositedUsd": 12943.44811,
+        "coverage": 0.49983117273795896,
+        "pool": "44WJ6Jnt52yp7Yk7A52VZCpfMfMBPCSF3g2N5Tgthmu6",
+        "dexId": "raydium",
+        "orientation": "base"
+      },
+      "state": "alive",
+      "reason": "the pool vault holds $12943.45, at or above the $100 threshold",
+      "publishedVerdict": "CONSISTENT",
+      "publishedClaimedUsd": 26891.94,
+      "publishedDepositedUsd": 13443.125682,
+      "firstSeen": "2026-12-04T08:01:24.000Z",
+      "lastSeen": "2026-12-04T19:11:57.000Z"
+    }
+  ]
+}

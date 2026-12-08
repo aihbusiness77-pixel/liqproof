@@ -89,6 +89,8 @@ CoinGecko says $136,094,916.  The chain says $21.45.  Here's the receipt.
 Live dashboard + downloadable dataset. This is the Analytics track brief, answered **on-chain** instead of from claimed numbers.
 
 ### 3.3 The delivery surfaces (no server, no hosting bill)
+
+<!-- liqproof:constants: the costs are the running costs of each surface, not measurements; they do not move -->
 | Surface | Cost | Why |
 |---|---|---|
 | `npx liqproof receipt <mint>` - CLI | $0 | proves the product runs |
@@ -140,6 +142,7 @@ Live dashboard + downloadable dataset. This is the Analytics track brief, answer
 
 ## 5. Risks (stated honestly, with the mitigation)
 
+<!-- liqproof:constants: the likelihoods are the author's own estimates, not measurements -->
 | Risk | Likelihood | Severity | Mitigation |
 |---|---|---|---|
 | The hackathon prize is not guaranteed | 70% | Medium | Five parallel cash channels |

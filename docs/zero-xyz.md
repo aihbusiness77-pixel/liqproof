@@ -52,6 +52,10 @@ pricing_url: https://github.com/aihbusiness77-pixel/liqproof/blob/main/docs/x402
 
 ## Long description
 
+> The figures in this listing were read on **2026-12-08**. The pools keep
+> trading, so the dollar amounts move between reads - the claim, the deposit
+> and the 27 minutes do not.
+
 A pool can claim **$1,914,000,000** of liquidity. Its vault holds
 **$0.000001**. The money was pulled out in one transaction, **27 minutes**
 after the pool was created — and the aggregator still shows the number.
@@ -94,6 +98,7 @@ real token behind a name, it refuses to issue an accusation and says
 
 ## Pricing
 
+<!-- liqproof:constants: the prices are set prices, not measurements; they do not move when the market does -->
 | Tier | Price | What you get |
 |---|---|---|
 | **Free** | **$0.00** | Up to 100 receipts per client per UTC day. No payment, no wallet, no account. |

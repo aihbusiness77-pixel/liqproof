@@ -215,6 +215,24 @@ jobs:
           NO_COLOR: '1'
         run: node scripts/assert-published-consistency.mjs
 
+      # A figure that was true when it was written and published without
+      # saying WHEN is the failure mode that costs a project its credibility
+      # with a judge: the pool keeps trading, the number moves, and the
+      # README now contradicts the live receipt.
+      #
+      # So every public document that publishes money figures must carry a
+      # date, a drift note and the command that regenerates the number - and
+      # every block of figures must carry its own date, unless it is marked
+      # as a constant with a stated reason. This assertion is pure and
+      # offline: it reads only files already in the repository, so it costs
+      # nothing and cannot be flaky.
+      #
+      # It is mutation-proven: removing a date from one table makes it fail.
+      - name: Assert every public figure is dated
+        env:
+          NO_COLOR: '1'
+        run: node scripts/audit-claims.mjs
+
   harness:
     name: falsifiability harness
     runs-on: ubuntu-latest

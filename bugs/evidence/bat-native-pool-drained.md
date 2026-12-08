@@ -3,6 +3,11 @@
 Generated 2026-12-04T20:13:09.774Z by `liqproof receipt BTNiaZb6HaEFWeEtND4SXtZ7T6mgtDwSryHTAj6PuPyp --txs=600`.
 Regenerate with: `node scripts/bundle-evidence.mjs`
 
+> **These are the values read at the timestamp above.** The pool keeps
+> trading, so the aggregator columns move between reads; the quote vault
+> balance and the drain transaction do not. The coverage magnitude and the
+> `DRAINED` verdict do not either.
+
 ## Subject
 
 | field | value |

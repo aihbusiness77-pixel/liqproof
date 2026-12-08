@@ -3,10 +3,16 @@
 **Everything below is paid in USDC on Solana, over x402 v2.**
 No accounts, no subscriptions, no card, no API keys.
 
+> **These are prices, not measurements.** They were set on **2026-12-08** and
+> they do not change when a market moves. The figures that DO move are the
+> ones inside a receipt - the claim, the deposit, the coverage - and every
+> receipt carries the timestamp of its own measurement.
+
 ---
 
 ## The ladder
 
+<!-- liqproof:constants: the prices are set prices, not measurements; they do not move when the market does -->
 | Tier | Price | What you get |
 |---|---|---|
 | **Free** | **$0.00** | Up to **100 receipts per client per UTC day**. No payment header, no wallet, no friction. |

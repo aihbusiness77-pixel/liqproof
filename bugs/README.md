@@ -2,6 +2,12 @@
 
 Three submission-ready reports, each with machine-readable evidence that anyone can regenerate with `node` and a network connection. Every number in every report comes out of a file in `bugs/evidence/` — none of them are typed by hand.
 
+> **Every figure in this package is a dated snapshot.** The bundles were
+> generated on **2026-12-08**, and the pools they describe keep trading, so
+> the dollar amounts move between reads — the coverage magnitudes, the
+> verdicts and the drain transactions do not. Every bundle names the script
+> that regenerates it, and every script is in this directory.
+
 | report | target | field | severity |
 |---|---|---|---|
 | [`geckoterminal-stale-reserve-after-drain.md`](./geckoterminal-stale-reserve-after-drain.md) | GeckoTerminal public API | `reserve_in_usd` (stale after a drain) | High |
@@ -39,6 +45,7 @@ Every bundle exists as a `.json` (machine-readable, all raw values) and a `.md` 
 
 ### The three aggregates, and which one to quote
 
+<!-- liqproof:constants: the captured column carries the timestamp of each aggregate; the amounts are what they read then -->
 | measurement | advertised | deposited | ratio | captured |
 |---|---:|---:|---:|---|
 | receipt engine (canonical; each row's `claimed` value is the aggregator claim observed when that on-chain receipt was minted) | $35,798,963,103.70 | $165.774086 | **215,950,297×** | receipts minted 2026-12-04T18:24:57Z |

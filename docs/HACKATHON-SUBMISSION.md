@@ -47,6 +47,7 @@ Submission page: https://superteam.fun/earn/listing/long-tail-analytics-data-and
 
 **Prizes in this track:**
 
+<!-- liqproof:constants: the prize amounts are published by the hackathon and do not move -->
 | Place | Cash | Plus | Total value |
 |---|---:|---|---:|
 | 1st | **$3,000 USDC** | 1-year CoinGecko API Lite plan | $8,988 |
@@ -92,7 +93,11 @@ Submission page: https://superteam.fun/earn/listing/long-tail-analytics-data-and
 > chain, the aggregators publish **$35,798,963,104** of liquidity and the pool
 > vaults hold **$165.77**. One pool advertised **$1.91 billion** while its
 > vault held **$0.000001**, drained in a single transaction 27 minutes after
-> the pool was created.
+> the pool was created. These figures were read on **2026-12-08**; the pools
+> keep trading, so the dollar amounts move between reads - the coverage
+> magnitudes and the verdicts do not. Regenerate them with
+> `node scripts/impersonator-mining.mjs` and
+> `node scripts/verify-impersonators.mjs --top=16`.
 >
 > What makes it different: LIQPROOF is not a score, it is evidence. A score
 > cannot be checked; a receipt can - every number links to a transaction. And
@@ -188,7 +193,9 @@ Submission page: https://superteam.fun/earn/listing/long-tail-analytics-data-and
 
 ## 7. The evidence (paste-ready numbers)
 
-**The 16 verified impersonators:**
+**The 16 verified impersonators** (read **2026-12-08**; the dollar amounts move
+with the token price, the verdicts do not - regenerate with
+`node scripts/verify-impersonators.mjs --top=16`):
 
 | | |
 |---|---|

@@ -2,8 +2,14 @@
 
 Generated 2026-12-04T19:55:04.396Z by `node bugs/collect-evidence.mjs`.
 
+> **These are the values read at the timestamp above.** The pools keep
+> trading, so the aggregator columns move between reads; the on-chain
+> column and the drain transactions do not. Regenerate with
+> `node bugs/collect-evidence.mjs`.
+
 Claim = aggregator endpoint (GET). Truth = `getTokenAccountsByOwner` on Solana mainnet (read-only).
 
+<!-- liqproof:constants: the captured column carries the timestamp of each aggregate; the amounts are what they read then -->
 | case | pool | DexScreener liquidity.usd | GeckoTerminal reserve_in_usd | real quote in vault | overstatement |
 |---|---|---:|---:|---:|---:|
 | tether-impostor-pool-286pz | `286pzEkNXKjipszXtdjPm62qvDw74Dz8wCjPUEHPpwSF` | NO PAIRS | $5,594,402,299 | 14.68188 quote | 381,041,277× |

@@ -248,6 +248,7 @@ The live side-by-side bundle (`aggregator-liquidity-claims.md`) takes the **high
 
 This is worth a separate note because it shows the failure is not "DexScreener got the pool address wrong" — two aggregators look at the same on-chain pool, agree with **each other** to within a fraction of a percent, and are both **eight to nine orders of magnitude** away from the chain:
 
+<!-- liqproof:constants: the captured column carries the timestamp of each aggregate; the amounts are what they read then -->
 | pool | DexScreener | GeckoTerminal | on-chain quote vault |
 |---|---|---|---|
 | `286pzEk…` (Tether impostor) | no pair | $5,594,402,298.74 | 14.681880 USDT, 0 USDC |

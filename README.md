@@ -75,6 +75,7 @@ We can reproduce this across 16 pools at once — **$35.76 billion advertised, $
 DEPOSIT COVERAGE = deposited USD / claimed USD
 ```
 
+<!-- liqproof:constants: the coverage bands are thresholds of the tool, not measurements of a pool -->
 - A legitimate pool: **25–75%** (the quote leg is normally half the TVL).
 - A legitimate but price-imbalanced pool: **1–25%** — a constant-product AMM naturally goes one-sided as the price moves. Not an accusation.
 - A rug: **0.00002%**.
@@ -273,6 +274,7 @@ where `base_value = live base balance × market price` and `quote_value = live q
 
 ### The verdicts
 
+<!-- liqproof:constants: the verdict thresholds are rules of the tool, not measurements of a pool -->
 | verdict | meaning | threshold |
 |---|---|---|
 | `FAKE_LIQUIDITY` | the advertised liquidity is essentially not there | coverage < 0.5% **and** depth < $1,000, claim > $10K |
@@ -341,7 +343,7 @@ A sweep of **9,053 mints** (7,019 from CoinGecko's platform map + 2,432 from Dex
 
 **$35.80 billion advertised. $165.77 actually there.** A 216-million× overstatement, across sixteen tokens named after real projects.
 
-> These are live numbers — the token price moves, so the dollar figures move with it. Regenerate them yourself:
+> These are live numbers — the token price moves, so the dollar figures move with it. This table was read on **2026-12-08**; re-run it and you will get the same 16 mints and the same order of magnitude, with different digits. Regenerate them yourself:
 > ```bash
 > node scripts/impersonator-mining.mjs          # the sweep → data/impersonators.json
 > node scripts/verify-impersonators.mjs --top=16 # on-chain verification → out/impersonation-table.md
@@ -349,8 +351,9 @@ A sweep of **9,053 mints** (7,019 from CoinGecko's platform map + 2,432 from Dex
 
 > ### The part that makes us trust us: we killed 121 of our own attributions
 >
-> The first sweep said **240**. It was wrong. Hand-auditing every match against the chain killed **121** of them, and each kill taught us a rule that is now enforced in code:
+> The first sweep said **240**. It was wrong. Hand-auditing every match against the chain killed **121** of them, and each kill taught us a rule that is now enforced in code. The figures below are from the **2026-12-08** run; the counts are historical and do not move, the dollar amounts are what the killed attributions had claimed at the time:
 >
+> <!-- liqproof:constants: the counts are a historical audit of one sweep run; the dollar amounts are what those killed attributions claimed on 2026-12-08 -->
 > | what we wrongly called an impersonation | why it was wrong | the rule that now prevents it |
 > |---|---|---|
 > | 14 tokens named "Solana" (**$35B**) | "Solana Swap" matched "Solana" after the word `swap` was stripped | identity-free word list tightened (`swap`, `x`, `coin`, `inu` removed) |
@@ -456,6 +459,7 @@ Solana is not a payment rail in LIQPROOF. It is the **source of truth**.
 
 **When it is worth paying for** — the paid tier is per receipt, in USDC on Solana over x402, and it buys *freshness and depth*, not access to the truth:
 
+<!-- liqproof:constants: the prices are set prices, not measurements; they do not move when the market does -->
 | what | price |
 |---|---:|
 | one receipt | **$0.25** |
