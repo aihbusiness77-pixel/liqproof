@@ -306,6 +306,7 @@ function shortTime(iso: string): string {
 export function buildHtml(
   rows: DashboardRow[],
   survival: ReturnType<typeof survivalFromRows>,
+  chartSvg?: string,
 ): string {
   const total = survival.total;
   const fake = survival.fake;
@@ -401,6 +402,8 @@ export function buildHtml(
   section { margin-bottom: 34px; }
   h2 { font-family: var(--mono); font-size: 14px; letter-spacing: 2px; text-transform: uppercase; color: var(--dim); margin: 0 0 12px; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
   .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 16px; }
+  .chart { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px; overflow-x: auto; }
+  .chart svg { display: block; width: 100%; min-width: 720px; height: auto; }
   .bar-row { display: grid; grid-template-columns: 150px 1fr 56px; gap: 12px; align-items: center; padding: 5px 0; }
   .bar-label { font-size: 12px; letter-spacing: 1px; }
   .bar-track { background: var(--panel-2); border-radius: 4px; height: 14px; overflow: hidden; border: 1px solid var(--line); }
@@ -466,6 +469,21 @@ export function buildHtml(
   </div>
 </header>
 <main>
+  ${
+    chartSvg
+      ? `<section>
+    <h2>Survival, and the control group</h2>
+    <div class="chart">${chartSvg}</div>
+    <p class="table-note">
+      The chart is generated from the committed measurement files by
+      <code>node scripts/build-survival-chart.mjs</code>, so it cannot drift
+      from the data. It states the unflattering half too: below $1M an
+      ordinary random Solana pool is emptied slightly <em>more</em> often
+      than one of our suspects. What separates them is the identity.
+    </p>
+  </section>`
+      : ''
+  }
   <section>
     <h2>Verdict breakdown</h2>
     <div class="panel">
@@ -830,6 +848,7 @@ export function buildPublishedDashboard(
   csv: string,
   verifiedJson: string,
   receipts: Array<{ mint: string; json: string }> = [],
+  chartSvg?: string,
 ): { result: DashboardResult; rows: number; skipped: number; named: number } {
   const { rows: parsed, skipped } = parsePublishedCsv(csv);
   const counterparts = parseVerifiedCounterparts(verifiedJson);
@@ -865,7 +884,7 @@ export function buildPublishedDashboard(
 
   return {
     result: {
-      html: buildHtml(rows, survivalFromRows(rows)),
+      html: buildHtml(rows, survivalFromRows(rows), chartSvg),
       csv: buildCsv(rows),
     },
     rows: rows.length,

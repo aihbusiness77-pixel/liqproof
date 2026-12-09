@@ -44,6 +44,8 @@
   section { margin-bottom: 34px; }
   h2 { font-family: var(--mono); font-size: 14px; letter-spacing: 2px; text-transform: uppercase; color: var(--dim); margin: 0 0 12px; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
   .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 16px; }
+  .chart { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px; overflow-x: auto; }
+  .chart svg { display: block; width: 100%; min-width: 720px; height: auto; }
   .bar-row { display: grid; grid-template-columns: 150px 1fr 56px; gap: 12px; align-items: center; padding: 5px 0; }
   .bar-label { font-size: 12px; letter-spacing: 1px; }
   .bar-track { background: var(--panel-2); border-radius: 4px; height: 14px; overflow: hidden; border: 1px solid var(--line); }
@@ -109,6 +111,115 @@
   </div>
 </header>
 <main>
+  <section>
+    <h2>Survival, and the control group</h2>
+    <div class="chart"><svg xmlns="http://www.w3.org/2000/svg" width="1000" height="820" viewBox="0 0 1000 820" font-family="ui-sans-serif, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif" role="img" aria-label="How often a Solana pool is emptied, by advertised liquidity band, for the suspect cohort and a random control; and the launchpad-origin split of both cohorts.">
+<rect width="1000" height="820" fill="#ffffff"/>
+<text x="190" y="44" font-size="26" font-weight="700" fill="#10131a">Four days of survival, and the one number that separates them</text>
+<text x="190" y="72" font-size="15" fill="#6b7280">Read 2026-12-04 to 2026-12-08 (4 days). A pool counts as alive only above $100 deposited.</text>
+<text x="190" y="800" font-size="12" fill="#6b7280">LIQPROOF - on-chain liquidity receipts. Every number is generated from the committed measurement files; unreadable is never counted as emptied.</text>
+<text x="190" y="106" font-size="16" font-weight="700" fill="#10131a">How often a pool is emptied, by advertised liquidity band</text>
+<text x="190" y="122" font-size="12" fill="#6b7280">Share of each cohort emptied inside the window.</text>
+<line x1="190" y1="324" x2="964" y2="324" stroke="#e5e7eb" stroke-width="1"/>
+<text x="178" y="328" font-size="12" fill="#6b7280" text-anchor="end">0%</text>
+<line x1="190" y1="274" x2="964" y2="274" stroke="#e5e7eb" stroke-width="1"/>
+<text x="178" y="278" font-size="12" fill="#6b7280" text-anchor="end">25%</text>
+<line x1="190" y1="224" x2="964" y2="224" stroke="#e5e7eb" stroke-width="1"/>
+<text x="178" y="228" font-size="12" fill="#6b7280" text-anchor="end">50%</text>
+<line x1="190" y1="174" x2="964" y2="174" stroke="#e5e7eb" stroke-width="1"/>
+<text x="178" y="178" font-size="12" fill="#6b7280" text-anchor="end">75%</text>
+<line x1="190" y1="124" x2="964" y2="124" stroke="#e5e7eb" stroke-width="1"/>
+<text x="178" y="128" font-size="12" fill="#6b7280" text-anchor="end">100%</text>
+<rect x="227.57" y="300.9230769230769" width="54.18000000000001" height="23.076923076923077" fill="#10131a"/>
+<text x="254.66" y="292.9230769230769" font-size="13" font-weight="700" fill="#10131a" text-anchor="middle">3 of 26</text>
+<text x="254.66" y="276.9230769230769" font-size="11" fill="#6b7280" text-anchor="middle">11.5%</text>
+<rect x="291.75" y="294.7317073170732" width="54.18000000000001" height="29.268292682926827" fill="#2563eb"/>
+<text x="318.84000000000003" y="286.7317073170732" font-size="13" font-weight="700" fill="#10131a" text-anchor="middle">12 of 82</text>
+<text x="318.84000000000003" y="270.7317073170732" font-size="11" fill="#6b7280" text-anchor="middle">14.6%</text>
+<text x="286.75" y="346" font-size="13" fill="#10131a" text-anchor="middle">under $1M</text>
+<rect x="421.07" y="322" width="54.18000000000001" height="2" fill="#10131a"/>
+<text x="448.15999999999997" y="314" font-size="13" font-weight="700" fill="#10131a" text-anchor="middle">0 of 15</text>
+<text x="448.15999999999997" y="298" font-size="11" fill="#6b7280" text-anchor="middle">0.0%</text>
+<rect x="485.25" y="299" width="54.18000000000001" height="25" fill="#2563eb"/>
+<text x="512.34" y="291" font-size="13" font-weight="700" fill="#10131a" text-anchor="middle">1 of 8</text>
+<text x="512.34" y="275" font-size="11" fill="#6b7280" text-anchor="middle">12.5%</text>
+<text x="480.25" y="346" font-size="13" fill="#10131a" text-anchor="middle">$1M - $10M</text>
+<rect x="614.5699999999999" y="295.42857142857144" width="54.18000000000001" height="28.57142857142857" fill="#10131a"/>
+<text x="641.66" y="287.42857142857144" font-size="13" font-weight="700" fill="#10131a" text-anchor="middle">1 of 7</text>
+<text x="641.66" y="271.42857142857144" font-size="11" fill="#6b7280" text-anchor="middle">14.3%</text>
+<rect x="678.75" y="295.42857142857144" width="54.18000000000001" height="28.57142857142857" fill="#2563eb"/>
+<text x="705.84" y="287.42857142857144" font-size="13" font-weight="700" fill="#10131a" text-anchor="middle">1 of 7</text>
+<text x="705.84" y="271.42857142857144" font-size="11" fill="#6b7280" text-anchor="middle">14.3%</text>
+<text x="673.75" y="346" font-size="13" fill="#10131a" text-anchor="middle">$10M - $50M</text>
+<rect x="808.0699999999999" y="124" width="54.18000000000001" height="200" fill="#10131a"/>
+<text x="835.16" y="146" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">6 of 6</text>
+<text x="835.16" y="162" font-size="11" fill="#ffffff" text-anchor="middle">100.0%</text>
+<text x="899.34" y="316" font-size="11" fill="#6b7280" text-anchor="middle">no members</text>
+<text x="867.25" y="346" font-size="13" fill="#10131a" text-anchor="middle">$50M and over</text>
+<rect x="190" y="360" width="12" height="12" fill="#10131a"/>
+<text x="208" y="371" font-size="13" fill="#10131a">suspect cohort</text>
+<rect x="314.8" y="360" width="12" height="12" fill="#2563eb"/>
+<text x="332.8" y="371" font-size="13" fill="#10131a">random control</text>
+<text x="190" y="400" font-size="16" font-weight="700" fill="#10131a">Where the tokens came from</text>
+<text x="190" y="416" font-size="12" fill="#6b7280">The origin label is a SIGNAL from the mint address (a "pump" suffix means a pump.fun-style launchpad), not a fact about a creator.</text>
+<line x1="190" y1="440" x2="190" y2="640" stroke="#e5e7eb" stroke-width="1"/>
+<text x="190" y="432" font-size="12" fill="#6b7280" text-anchor="middle">0</text>
+<line x1="383.5" y1="440" x2="383.5" y2="640" stroke="#e5e7eb" stroke-width="1"/>
+<text x="383.5" y="432" font-size="12" fill="#6b7280" text-anchor="middle">15</text>
+<line x1="577" y1="440" x2="577" y2="640" stroke="#e5e7eb" stroke-width="1"/>
+<text x="577" y="432" font-size="12" fill="#6b7280" text-anchor="middle">30</text>
+<line x1="770.5" y1="440" x2="770.5" y2="640" stroke="#e5e7eb" stroke-width="1"/>
+<text x="770.5" y="432" font-size="12" fill="#6b7280" text-anchor="middle">45</text>
+<line x1="964" y1="440" x2="964" y2="640" stroke="#e5e7eb" stroke-width="1"/>
+<text x="964" y="432" font-size="12" fill="#6b7280" text-anchor="middle">60</text>
+<text x="176" y="459.59999999999997" font-size="13" font-weight="700" fill="#10131a" text-anchor="end">other / native</text>
+<text x="176" y="474.59999999999997" font-size="11" fill="#6b7280" text-anchor="end">suspect cohort</text>
+<rect x="190" y="449.3333333333333" width="412.79999999999995" height="14.666666666666668" fill="#1f9d55"/>
+<rect x="602.8" y="449.3333333333333" width="116.1" height="14.666666666666668" fill="#d64545"/>
+<rect x="718.9" y="449.3333333333333" width="38.69999999999999" height="14.666666666666668" fill="#9aa1ad"/>
+<text x="747.5999999999999" y="459.8933333333333" font-size="12" font-weight="700" fill="#ffffff" text-anchor="end">9 emptied / 44 (20.5%)</text>
+<text x="176" y="492.9333333333333" font-size="13" font-weight="700" fill="#10131a" text-anchor="end">pump.fun / PumpSwap</text>
+<text x="176" y="507.9333333333333" font-size="11" fill="#6b7280" text-anchor="end">suspect cohort</text>
+<rect x="190" y="482.66666666666663" width="141.9" height="14.666666666666668" fill="#1f9d55"/>
+<rect x="331.9" y="482.66666666666663" width="12.899999999999999" height="14.666666666666668" fill="#d64545"/>
+<rect x="344.79999999999995" y="482.66666666666663" width="116.09999999999998" height="14.666666666666668" fill="#9aa1ad"/>
+<text x="450.9" y="493.22666666666663" font-size="12" font-weight="700" fill="#ffffff" text-anchor="end">1 emptied / 21 (4.8%)</text>
+<text x="176" y="526.2666666666667" font-size="13" font-weight="700" fill="#10131a" text-anchor="end">LetsBonk</text>
+<text x="176" y="541.2666666666667" font-size="11" fill="#6b7280" text-anchor="end">suspect cohort</text>
+<rect x="190" y="516" width="12.9" height="14.666666666666668" fill="#1f9d55"/>
+<text x="212.9" y="526.56" font-size="12" fill="#10131a">0 emptied / 1 (0.0%)</text>
+<text x="176" y="559.6" font-size="13" font-weight="400" fill="#10131a" text-anchor="end">other / native</text>
+<text x="176" y="574.6" font-size="11" fill="#6b7280" text-anchor="end">random control</text>
+<rect x="190" y="549.3333333333334" width="645" height="14.666666666666668" fill="#1f9d55"/>
+<rect x="835" y="549.3333333333334" width="129" height="14.666666666666668" fill="#d64545"/>
+<text x="954" y="559.8933333333333" font-size="12" font-weight="700" fill="#ffffff" text-anchor="end">10 emptied / 60 (16.7%)</text>
+<text x="176" y="592.9333333333334" font-size="13" font-weight="400" fill="#10131a" text-anchor="end">pump.fun / PumpSwap</text>
+<text x="176" y="607.9333333333334" font-size="11" fill="#6b7280" text-anchor="end">random control</text>
+<rect x="190" y="582.6666666666667" width="386.99999999999994" height="14.666666666666668" fill="#1f9d55"/>
+<rect x="577" y="582.6666666666667" width="51.599999999999994" height="14.666666666666668" fill="#d64545"/>
+<text x="618.5999999999999" y="593.2266666666667" font-size="12" font-weight="700" fill="#ffffff" text-anchor="end">4 emptied / 34 (11.8%)</text>
+<text x="176" y="626.2666666666668" font-size="13" font-weight="400" fill="#10131a" text-anchor="end">LetsBonk</text>
+<text x="176" y="641.2666666666668" font-size="11" fill="#6b7280" text-anchor="end">random control</text>
+<rect x="190" y="616.0000000000001" width="38.7" height="14.666666666666668" fill="#1f9d55"/>
+<text x="238.7" y="626.5600000000001" font-size="12" fill="#10131a">0 emptied / 3 (0.0%)</text>
+<rect x="190" y="662" width="12" height="12" fill="#1f9d55"/>
+<text x="208" y="673" font-size="12" fill="#10131a">alive</text>
+<rect x="249" y="662" width="12" height="12" fill="#d64545"/>
+<text x="267" y="673" font-size="12" fill="#10131a">emptied</text>
+<rect x="322" y="662" width="12" height="12" fill="#9aa1ad"/>
+<text x="340" y="673" font-size="12" fill="#10131a">unreadable (never counted as emptied)</text>
+<text x="190" y="704" font-size="15" font-weight="700" fill="#10131a">Below $1M the emptiness does not discriminate. The identity does.</text>
+<text x="190" y="726" font-size="13" fill="#10131a">Impersonators in the suspect cohort: 16 of 16.   In the random control: 0 of 97.</text>
+<text x="190" y="746" font-size="13" fill="#10131a">Below $1M the control is emptied MORE often than the suspects (14.6% vs 11.5%) - the tool does not discriminate there.</text>
+</svg></div>
+    <p class="table-note">
+      The chart is generated from the committed measurement files by
+      <code>node scripts/build-survival-chart.mjs</code>, so it cannot drift
+      from the data. It states the unflattering half too: below $1M an
+      ordinary random Solana pool is emptied slightly <em>more</em> often
+      than one of our suspects. What separates them is the identity.
+    </p>
+  </section>
   <section>
     <h2>Verdict breakdown</h2>
     <div class="panel">

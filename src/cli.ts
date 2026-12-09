@@ -579,7 +579,19 @@ async function cmdExportPublished(): Promise<void> {
     }
   }
 
-  const { result, rows, skipped, named } = buildPublishedDashboard(csv, verified, receipts);
+  // The survival chart is a committed artefact, generated from the
+  // committed measurement files. It is inlined into the dashboard so the
+  // chart and the table cannot drift apart, and it is read from disk -
+  // no network, no store.
+  const chartPath = `${outDir}/survival-chart.svg`;
+  const chartSvg = existsSync(chartPath) ? readFileSync(chartPath, 'utf8') : undefined;
+
+  const { result, rows, skipped, named } = buildPublishedDashboard(
+    csv,
+    verified,
+    receipts,
+    chartSvg,
+  );
 
   writeFileSync(csvPath, result.csv);
   writeFileSync(`${outDir}/index.html`, result.html);

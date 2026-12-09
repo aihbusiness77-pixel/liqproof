@@ -82,6 +82,10 @@ Submission page: https://superteam.fun/earn/listing/long-tail-analytics-data-and
 
 > LIQPROOF turns market liquidity claims into on-chain receipts.
 >
+> GeckoTerminal publishes `reserve_in_usd`; LIQPROOF publishes the receipt that
+> says whether that reserve is real. Both are needed - a price is a claim, and
+> a receipt is the evidence.
+>
 > Every token listing shows a liquidity number. LIQPROOF reads the same pool
 > directly from Solana mainnet - the quote vault's token balances, the pool's
 > creation transaction, every deposit and withdrawal - and publishes a
@@ -89,7 +93,7 @@ Submission page: https://superteam.fun/earn/listing/long-tail-analytics-data-and
 > deposit coverage, the reconstructed liquidity timeline, the transaction that
 > took the money, and links to every piece of evidence.
 >
-> The headline: across the 16 impersonator mints LIQPROOF has verified on
+> The measurement: across the 16 impersonator mints LIQPROOF has verified on
 > chain, the aggregators publish **$35,151,053,033** of liquidity and the pool
 > vaults hold **$246.45**. One pool advertised **$1.91 billion** while its
 > vault held **$0.000001**, drained in a single transaction 27 minutes after
@@ -106,7 +110,9 @@ Submission page: https://superteam.fun/earn/listing/long-tail-analytics-data-and
 > it is not a scanner that flags everything: a labelled harness catches 4 out
 > of 4 traps with **0 false positives on 12 clean cases**, and a canonical
 > token can never be accused - enforced in the engine, at store time, and
-> asserted in CI on every published row.
+> asserted in CI on every published row. The real Chiliz mint's pool is
+> published as unsupported *without* calling the token fake, because it is
+> the real Chiliz.
 >
 > Everything is read-only and free: no signing, no gas, no paid API, no
 > server. The CLI, the dashboard and the MCP server all run locally or as
@@ -117,10 +123,12 @@ Submission page: https://superteam.fun/earn/listing/long-tail-analytics-data-and
 > LIQPROOF issues on-chain liquidity receipts: it reads a Solana pool's vault
 > balances and transaction history directly from mainnet and publishes what
 > the market claimed against what is actually deposited, with the drain
-> transaction and the evidence links attached. 16 verified impersonators
-> advertise $35.15 billion and hold $246.45. Read-only, zero cost, zero
-> dependencies. A labelled harness shows 4/4 traps caught and 0/12 false
-> positives, and CI blocks any accusation against a real token.
+> transaction and the evidence links attached. GeckoTerminal publishes
+> `reserve_in_usd`; LIQPROOF publishes the receipt that says whether that
+> reserve is real. 16 verified impersonators advertise $35.15 billion and hold
+> $246.45. Read-only, zero cost, zero dependencies. A labelled harness shows
+> 4/4 traps caught and 0/12 false positives, and CI blocks any accusation
+> against a real token.
 
 ---
 
