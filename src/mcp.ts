@@ -38,7 +38,7 @@ import { impactText } from './util.js';
 
 export const PROTOCOL_VERSION = '2024-11-05';
 export const SERVER_NAME = 'liqproof';
-export const SERVER_VERSION = '0.1.5';
+export const SERVER_VERSION = '0.1.6';
 
 /**
  * The protocol versions this server speaks.

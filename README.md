@@ -1,5 +1,7 @@
 # LIQPROOF
 
+<img src="assets/liqproof-icon.png" alt="LIQPROOF" width="96" align="right">
+
 [![CI](https://github.com/aihbusiness77-pixel/liqproof/actions/workflows/ci.yml/badge.svg)](https://github.com/aihbusiness77-pixel/liqproof/actions/workflows/ci.yml)
 [![Pages](https://github.com/aihbusiness77-pixel/liqproof/actions/workflows/pages.yml/badge.svg)](https://aihbusiness77-pixel.github.io/liqproof/)
 [![npm](https://img.shields.io/npm/v/liqproof.svg)](https://www.npmjs.com/package/liqproof)
@@ -706,7 +708,7 @@ it by name instead of by a path someone has to copy:
 | | |
 |---|---|
 | name | `io.github.aihbusiness77-pixel/liqproof` |
-| version | `0.1.5` |
+| version | `0.1.4` |
 | status | `active` |
 | transport | `stdio` (npm) + `streamable-http` (hosted Worker) |
 | remote | `https://liqproof.liqproof.workers.dev/mcp` |
