@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "title": "LIQPROOF - on-chain liquidity receipts",
+  "canvas": {
+    "width": 1200,
+    "height": 630
+  },
+  "numbers": {
+    "verifiedImpersonators": 16,
+    "claimedUsd": 35151053033.3818,
+    "depositedUsd": 246.4470091639673,
+    "ratio": 142631282.69491366,
+    "fakeLiquidity": 11,
+    "drained": 5,
+    "windowDays": 4,
+    "windowFrom": "2026-12-04",
+    "windowTo": "2026-12-08",
+    "lowBandSuspectPct": 0.11538461538461539,
+    "lowBandControlPct": 0.14634146341463414,
+    "lowBandSuspectN": 26,
+    "lowBandControlN": 82,
+    "suspectImpersonators": 16,
+    "suspectN": 16,
+    "controlImpersonators": 0,
+    "controlN": 97,
+    "harnessTrapsCaught": 4,
+    "harnessCleanCases": 12,
+    "harnessFalsePositives": 0,
+    "accusationsAgainstCanonicalMints": 0,
+    "adverseFindingsWithheld": 3
+  }
+}

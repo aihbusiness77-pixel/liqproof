@@ -116,6 +116,14 @@ That is not a pool that is slightly illiquid. That is a number printed on a bill
 
 ---
 
+## The one image
+
+![LIQPROOF - on-chain liquidity receipts](out/share-card.png)
+
+[`out/share-card.png`](out/share-card.png) is the whole project in one frame: what the market advertised, what was actually deposited, **the honest limit**, and the guard rail. It is generated from the committed measurement files by `python scripts/build-share-card.py`, and it carries its own numbers inside the PNG as text metadata, so `node scripts/test-share-card.mjs` can read them back and compare them with the data — a card cannot be checked by reading it, so the check is mechanical.
+
+---
+
 ## Watch the demo (2:56)
 
 The video is **rendered from real captured CLI output** - every frame is the

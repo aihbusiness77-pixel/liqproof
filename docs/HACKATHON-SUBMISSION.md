@@ -20,6 +20,7 @@ repository. Nothing is typed by hand.
 | Live dashboard | https://aihbusiness77-pixel.github.io/liqproof/ |
 | npm package | **`liqproof` - published** - https://www.npmjs.com/package/liqproof (`npx -y liqproof receipt MINT_ADDRESS`) |
 | Demo video | **https://www.youtube.com/watch?v=TzWXsyfWm1U** (2:56, with narration) - direct file: https://github.com/aihbusiness77-pixel/liqproof/releases/download/v0.1.0/liqproof-demo.mp4 |
+| Share card (for the launch post) | `out/share-card.png` - generated from the committed measurement files, numbers embedded in the PNG so CI can check them |
 | Submitter | **Ahmed Ibrahim Hassan** |
 | Contact | aih.business77@gmail.com |
 | X handle | _liqproof (to be confirmed before submitting) |

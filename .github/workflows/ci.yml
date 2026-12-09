@@ -283,6 +283,22 @@ jobs:
           NO_COLOR: '1'
         run: node scripts/test-survival-chart.mjs
 
+      # The share card is the one artefact a judge sees without reading
+      # anything, so it carries the most risk of a wrong number - and a
+      # card cannot be checked by reading it.
+      #
+      # So the card embeds its own numbers inside the PNG as text
+      # metadata, and this test reads that metadata back and compares it
+      # with the committed measurement files. If a pixel and a number ever
+      # disagree, this fails.
+      #
+      # It reads the committed PNG; it does not need Python and it does not
+      # rebuild the card.
+      - name: Share card test
+        env:
+          NO_COLOR: '1'
+        run: node scripts/test-share-card.mjs
+
       # Mojibake is invisible in a diff, survives a copy-paste, and makes a
       # project look machine-generated. The scanner writes its own patterns
       # as escape sequences so it never flags itself, and it has been
