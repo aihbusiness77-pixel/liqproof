@@ -49,6 +49,25 @@ export const DEFAULT_DATASET_URL =
 export const DEFAULT_DETAIL_URL =
   'https://raw.githubusercontent.com/aihbusiness77-pixel/liqproof/main/data/verified-impersonators.json';
 
+/**
+ * The published liquidity curves.
+ *
+ * MEASURED on 2026-12-07, from the Worker's own edge: Solana's public RPC
+ * refuses Cloudflare's shared egress range with HTTP 403, and the free tiers
+ * of the alternatives do not serve `getSignaturesForAddress` at all. So the
+ * hosted server cannot reconstruct a curve for any mint.
+ *
+ * The CLI, run from an unrestricted network, can. So the curve is measured
+ * once, on a machine that can reach the chain, committed to the repository,
+ * and served from here - the same pattern the dataset already uses.
+ *
+ * A published curve is a DATED measurement. The pool keeps trading, so the
+ * current balances move; the curve itself does not. Every entry carries its
+ * own `measuredAt`, and that date travels with the answer.
+ */
+export const DEFAULT_TIMELINES_URL =
+  'https://raw.githubusercontent.com/aihbusiness77-pixel/liqproof/main/data/timelines.json';
+
 const CSV_VERDICTS: Verdict[] = [
   'FAKE_LIQUIDITY',
   'UNBACKED_LIQUIDITY',
@@ -138,6 +157,48 @@ export interface PublishedEvidence {
   detailSource: string;
 }
 
+/**
+ * One published liquidity curve.
+ *
+ * The shape is the receipt's timeline shape, so a consumer does not have to
+ * know whether the curve came from the chain just now or from a committed
+ * file. What changes is the honesty of the labels: `measuredAt` says when
+ * the curve was reconstructed, and the receipt that carries it says in prose
+ * that this is a dated measurement.
+ */
+export interface PublishedTimeline {
+  mint: string;
+  symbol: string;
+  verdict: Verdict;
+  claimedUsd: number;
+  depositedUsd: number;
+  coverage: number;
+  selfDenominatedPct: number;
+  peakDepositedUsd: number | null;
+  peakAt: string | null;
+  drainAt: string | null;
+  drainSlot: number | null;
+  drainSignature: string | null;
+  drainDeltaUsd: number | null;
+  timeline: {
+    points: Array<{
+      at: string;
+      slot: number;
+      signature: string;
+      depositedUsd: number;
+      deltaUsd: number;
+      note?: string;
+    }>;
+    scanned: number;
+    unavailable: number;
+    truncated: boolean;
+    strategy: string;
+    totalSignatures: number;
+  };
+  /** when the curve was reconstructed from the chain */
+  measuredAt: string;
+}
+
 // ── the isolate-level cache ──────────────────────────────────────────────────
 
 interface CacheEntry<T> {
@@ -147,6 +208,7 @@ interface CacheEntry<T> {
 
 const datasetCache: { value?: CacheEntry<{ rows: Map<string, DatasetRow>; malformed: number }> } = {};
 const detailCache: { value?: CacheEntry<Map<string, DetailRow>> } = {};
+const timelineCache: { value?: CacheEntry<Map<string, PublishedTimeline>> } = {};
 
 const CACHE_TTL_MS = 6 * 60 * 60_000;
 
@@ -248,6 +310,84 @@ async function loadDetails(url: string): Promise<Map<string, DetailRow>> {
 
   detailCache.value = { value: out, expires: Date.now() + CACHE_TTL_MS };
   return out;
+}
+
+/**
+ * The published curves, parsed.
+ *
+ * A malformed file means "no published curves", never a guessed curve. The
+ * loader never invents a point, never fills a gap and never reorders the
+ * series: a curve that cannot be read is not a curve.
+ */
+async function loadTimelines(url: string): Promise<Map<string, PublishedTimeline>> {
+  const cached = timelineCache.value;
+  if (cached && Date.now() < cached.expires) return cached.value;
+
+  const text = await fetchText(url);
+  if (text === null) {
+    if (cached) return cached.value;
+    return new Map();
+  }
+
+  const out = new Map<string, PublishedTimeline>();
+  try {
+    const parsed = JSON.parse(text);
+    const list = parsed?.timelines;
+    if (list && typeof list === 'object') {
+      for (const [mint, entry] of Object.entries(list as Record<string, unknown>)) {
+        if (!entry || typeof entry !== 'object') continue;
+        const t = entry as Partial<PublishedTimeline>;
+        if (typeof t.mint !== 'string' || !t.mint) continue;
+        if (!t.timeline || !Array.isArray(t.timeline.points)) continue;
+        out.set(mint, {
+          mint: t.mint,
+          symbol: t.symbol ?? '',
+          verdict: (t.verdict ?? 'UNKNOWN') as Verdict,
+          claimedUsd: num(String(t.claimedUsd ?? 0)),
+          depositedUsd: num(String(t.depositedUsd ?? 0)),
+          coverage: num(String(t.coverage ?? 0)),
+          selfDenominatedPct: num(String(t.selfDenominatedPct ?? 0)),
+          peakDepositedUsd: t.peakDepositedUsd ?? null,
+          peakAt: t.peakAt ?? null,
+          drainAt: t.drainAt ?? null,
+          drainSlot: t.drainSlot ?? null,
+          drainSignature: t.drainSignature ?? null,
+          drainDeltaUsd: t.drainDeltaUsd ?? null,
+          timeline: {
+            points: t.timeline.points as PublishedTimeline['timeline']['points'],
+            scanned: t.timeline.scanned ?? 0,
+            unavailable: t.timeline.unavailable ?? 0,
+            truncated: t.timeline.truncated === true,
+            strategy: t.timeline.strategy ?? '',
+            totalSignatures: t.timeline.totalSignatures ?? 0,
+          },
+          measuredAt: t.measuredAt ?? '',
+        });
+      }
+    }
+  } catch {
+    // A malformed timeline file means "no published curves", never "guessed
+    // curves".
+  }
+
+  timelineCache.value = { value: out, expires: Date.now() + CACHE_TTL_MS };
+  return out;
+}
+
+/**
+ * The published curve for one mint, or null when there is none.
+ *
+ * Null is a real answer and must be reported as one: it means "this mint's
+ * history has not been reconstructed and published", NOT "this mint has no
+ * history". The hosted server says which one it is.
+ */
+export async function fetchPublishedTimeline(
+  mint: string,
+  opts: { timelinesUrl?: string } = {},
+): Promise<PublishedTimeline | null> {
+  const url = opts.timelinesUrl ?? process.env.LIQPROOF_TIMELINES_URL ?? DEFAULT_TIMELINES_URL;
+  const timelines = await loadTimelines(url);
+  return timelines.get(mint) ?? null;
 }
 
 /**
@@ -389,6 +529,10 @@ export function publishedReceipt(evidence: PublishedEvidence): Receipt {
       truncated: false,
       strategy: 'published-dataset',
       totalSignatures: 0,
+      historyStatus: 'unavailable',
+      historyDetail:
+        'this receipt was served from the published dataset, which carries no transaction history; ' +
+        'the history is UNKNOWN here, not empty',
     },
     pools: [],
     audited: {

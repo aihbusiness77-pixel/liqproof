@@ -247,6 +247,20 @@ export interface Receipt {
     truncated: boolean;
     strategy: string;
     totalSignatures: number;
+    /**
+     * What the providers said about this pool's history.
+     *
+     * 'read'                - a provider served the signatures
+     * 'empty-corroborated' - two independent providers each said there is no
+     *                         history, so "no timeline" is a fact
+     * 'empty-uncorroborated'
+     *                       - one provider said so and no second one could be
+     *                         asked: the history is UNKNOWN, not empty
+     * 'unavailable'         - nobody answered
+     */
+    historyStatus: 'read' | 'empty-corroborated' | 'empty-uncorroborated' | 'unavailable';
+    /** the providers that answered, and what they said */
+    historyDetail: string;
   };
 
   pools: VaultSnapshot[];
@@ -1397,11 +1411,33 @@ export async function buildReceipt(
     detail: jupiter.method,
   });
   if (curve) {
+    // The status must not overstate what was read.
+    //
+    // MEASURED on 2026-12-08: `getSignaturesForAddress` on the free tiers
+    // can answer successfully with an EMPTY array for a pool that has
+    // history, so "empty" is only allowed to mean "no history" when a
+    // second independent provider said the same thing.
+    const status =
+      curve.points.length > 0
+        ? 'ok'
+        : curve.historyStatus === 'empty-corroborated'
+          ? 'empty'
+          : curve.historyStatus === 'empty-uncorroborated'
+            ? 'unavailable'
+            : 'unavailable';
+    const detail =
+      curve.points.length > 0
+        ? `${curve.scanned} transaction(s) scanned (${curve.strategy} strategy)`
+        : curve.historyStatus === 'empty-corroborated'
+          ? curve.historyDetail
+          : curve.historyStatus === 'empty-uncorroborated'
+            ? `the transaction history of this pool is UNKNOWN, not empty: ${curve.historyDetail}`
+            : `the transaction history of this pool could not be read: ${curve.historyDetail}`;
     consulted.push({
       source: 'solana-rpc',
       role: 'history',
-      status: curve.points.length > 0 ? 'ok' : 'empty',
-      detail: `${curve.scanned} transaction(s) scanned (${curve.strategy} strategy)`,
+      status,
+      detail,
     });
   } else {
     consulted.push({
@@ -1511,6 +1547,17 @@ export async function buildReceipt(
       truncated: curve?.truncated ?? false,
       strategy: curve?.strategy ?? 'none',
       totalSignatures: curve?.totalSignatures ?? 0,
+      /**
+       * What the providers said about this pool's history.
+       *
+       * 'empty-corroborated' - two independent providers each said there is
+       * no history, so "no timeline" is a fact.
+       * 'empty-uncorroborated' - one provider said so and no second one could
+       * be asked, so the history is UNKNOWN. The receipt must not claim the
+       * pool never had one.
+       */
+      historyStatus: curve?.historyStatus ?? 'unavailable',
+      historyDetail: curve?.historyDetail ?? '',
     },
     pools: snapshots,
     audited: {

@@ -463,10 +463,22 @@ async function cmdTimeline(): Promise<void> {
   console.log(c.gray('  ' + '─'.repeat(88)));
 
   if (!pts.length) {
+    // The three cases must not be confused with each other:
+    //   - the curve was switched off
+    //   - the providers agree the pool has no history
+    //   - the providers could not tell us whether the pool has history
+    const history =
+      receipt.timeline.historyStatus === 'empty-corroborated'
+        ? '  no liquidity events: two independent providers each report no transaction history for this pool'
+        : receipt.timeline.historyStatus === 'empty-uncorroborated'
+          ? '  no liquidity events could be reconstructed, and the history of this pool is UNKNOWN rather than empty'
+          : receipt.timeline.historyStatus === 'unavailable'
+            ? '  the transaction history of this pool could not be read from any endpoint this machine could reach'
+            : '';
     console.log(
       c.gray(
         includeCurve
-          ? '  no liquidity events could be reconstructed (no vault activity found in the scanned window)'
+          ? history || '  no liquidity events could be reconstructed'
           : '  no timeline — curve reconstruction disabled (--no-curve)',
       ),
     );
@@ -494,6 +506,9 @@ async function cmdTimeline(): Promise<void> {
       `  scanned ${receipt.timeline.scanned} txs · ${receipt.timeline.totalSignatures} signatures · strategy ${receipt.timeline.strategy}`,
     ),
   );
+  if (receipt.timeline.historyDetail) {
+    console.log(c.gray(`  history: ${receipt.timeline.historyDetail}`));
+  }
   console.log(c.gray(`  ${receipt.disclaimer}`));
   console.log('');
 }

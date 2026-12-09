@@ -171,6 +171,30 @@ jobs:
           NO_COLOR: '1'
         run: node scripts/test-drained-evidence.mjs
 
+      # An empty signature list is not evidence that a pool has no history.
+      #
+      # MEASURED on 2026-12-08, from this machine:
+      #   solana-rpc.publicnode.com   answered `[]` for the BCH trap pool,
+      #                                 which demonstrably HAS a drain
+      #                                 transaction, while
+      #                                 api.mainnet-beta.solana.com answered
+      #                                 with five signatures for the SAME
+      #                                 address at the SAME time
+      #   solana-mainnet.gateway.tatum.io
+      #                                 refused outright (-16401)
+      #
+      # So the empty answer is cross-checked against a DIFFERENT provider
+      # before it is allowed to mean "no history", and when no second
+      # provider can be asked the receipt says the history is UNKNOWN.
+      #
+      # This is the rule that lets a drained pool be reported as DRAINED at
+      # all: DRAINED is the verdict that names the transaction that took the
+      # money, and a pool whose history cannot be read can never carry it.
+      - name: History corroboration test
+        env:
+          NO_COLOR: '1'
+        run: node scripts/test-history-corroboration.mjs
+
       # The README publishes the harness's numbers. A table typed by hand
       # drifts from the run that produced it, and a README that quotes a
       # measurement no run ever made is the worst kind of wrong. So the run

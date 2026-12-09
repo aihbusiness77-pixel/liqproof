@@ -21,7 +21,11 @@ import './warnings.js';
 import { createInterface } from 'node:readline';
 import { RpcPool } from './rpc.js';
 import { buildReceipt, type Receipt } from './receipt.js';
-import { fetchPublishedEvidence, publishedReceipt } from './published.js';
+import {
+  fetchPublishedEvidence,
+  fetchPublishedTimeline,
+  publishedReceipt,
+} from './published.js';
 import {
   geckoTerminalNewPools,
   geckoTerminalTopPools,
@@ -180,7 +184,10 @@ export const TOOLS: McpToolDefinition[] = [
   {
     name: 'liquidity_timeline',
     description:
-      "Reconstruct the historical liquidity curve of a token's pool from on-chain transaction metadata. Returns timestamped deposit/withdrawal events and the peak deposit ever held.",
+      "The historical liquidity curve of a token's pool, reconstructed from on-chain transaction metadata: timestamped deposit/withdrawal events, the peak deposit ever held, and the drain transaction when the money left. " +
+      'The hosted server cannot read Solana transaction history (measured from its own edge on 2026-12-07: the public RPC refuses its egress range, and the free alternatives do not serve getSignaturesForAddress), ' +
+      'so it serves the PUBLISHED curve for mints that have one - each carrying its own measuredAt date - and says plainly that no published curve exists for the rest. ' +
+      'The local CLI reconstructs a fresh curve for any mint.',
     annotations: {
       readOnlyHint: true,
       destructiveHint: false,
@@ -440,8 +447,64 @@ async function toolLiquidityTimeline(
   const maxTransactions = clamp(Math.round(argNumber(args, 'max_transactions', 200)), 10, 1000);
 
   if (runtime.hosted) {
-    // The hosted server cannot read a transaction history, so it says so
-    // instead of returning an empty timeline that reads like "no history".
+    // The hosted server cannot read a transaction history, so it cannot
+    // reconstruct a curve for a mint it has not measured.
+    //
+    // MEASURED on 2026-12-07, from the Worker's own edge: Solana's public
+    // RPC refuses Cloudflare's shared egress range with HTTP 403, and the
+    // free tiers of the alternatives do not serve getSignaturesForAddress
+    // at all. So this branch used to answer "unavailable" for EVERY mint,
+    // which left the paid receipt+timeline tier with nothing to sell.
+    //
+    // What it does now: serve the PUBLISHED curve for the mints that have
+    // one. The curve is reconstructed by the CLI on a machine that can
+    // reach the chain, committed to the repository, and served from here -
+    // the same pattern the dataset already uses. Every published curve
+    // carries its own `measuredAt`, so the answer says when the curve was
+    // read, not when the request was served.
+    //
+    // When there is no published curve, the answer says THAT, in words that
+    // cannot be misread as "this pool has no history":
+    //
+    //   "no published curve for this mint" is different from
+    //   "this mint has no history" and from
+    //   "the hosted server cannot read history".
+    const published = await fetchPublishedTimeline(mint);
+    if (published) {
+      const payload = {
+        mint: published.mint,
+        symbol: published.symbol || null,
+        timelineAvailable: true,
+        source: 'published',
+        measuredAt: published.measuredAt,
+        verdict: published.verdict,
+        claimedUsd: published.claimedUsd,
+        depositedUsd: published.depositedUsd,
+        coverage: published.coverage,
+        selfDenominatedPct: published.selfDenominatedPct,
+        points: published.timeline.points,
+        scanned: published.timeline.scanned,
+        totalSignatures: published.timeline.totalSignatures,
+        truncated: published.timeline.truncated,
+        strategy: published.timeline.strategy,
+        peakDepositedUsd: published.peakDepositedUsd,
+        peakAt: published.peakAt,
+        drainAt: published.drainAt,
+        drainSlot: published.drainSlot,
+        drainSignature: published.drainSignature,
+        drainDeltaUsd: published.drainDeltaUsd,
+        note:
+          'This curve is a DATED measurement, reconstructed from Solana transaction metadata and published ' +
+          `on ${published.measuredAt}. The pool keeps trading, so the CURRENT balances move; the curve does not. ` +
+          'The hosted server cannot read Solana transaction history itself, so it serves the published curve ' +
+          'rather than reconstructing a fresh one.',
+      };
+      process.stderr.write(
+        `[liqproof:mcp] liquidity_timeline ${shortMint(mint)} → published curve (${published.timeline.points.length} points, measured ${published.measuredAt})\n`,
+      );
+      return JSON.stringify(payload, null, 2);
+    }
+
     const receipt = await buildReceipt(rpc(), mint, {
       includeCurve: false,
       maxTransactions: 0,
@@ -455,6 +518,7 @@ async function toolLiquidityTimeline(
       reason:
         runtime.curveOmissionReason ??
         'The hosted server cannot read Solana transaction history, so it cannot reconstruct the liquidity curve.',
+      reasonCode: 'NO_PUBLISHED_CURVE',
       verdict: receipt.verdict,
       claimedUsd: receipt.claimed.liquidityUsd,
       depositedUsd: receipt.real.depositedUsd,
@@ -466,10 +530,13 @@ async function toolLiquidityTimeline(
       drainAt: receipt.real.drainAt ?? null,
       drainSignature: receipt.real.drainSignature ?? null,
       note:
-        'The current on-chain deposit is measured and reported above. The historical curve is available from the CLI (`liqproof receipt <mint>`) and from the published dataset.',
+        'No published curve exists for this mint. That is NOT a statement that the pool has no history - it ' +
+        'means the history has not been reconstructed and published yet. The current on-chain deposit is ' +
+        'measured and reported above, and the full curve is available from the CLI (`liqproof receipt <mint>`), ' +
+        'which reads the transaction history directly.',
     };
     process.stderr.write(
-      `[liqproof:mcp] liquidity_timeline ${shortMint(mint)} → unavailable (hosted)\n`,
+      `[liqproof:mcp] liquidity_timeline ${shortMint(mint)} → unavailable (hosted, no published curve)\n`,
     );
     return JSON.stringify(payload, null, 2);
   }
@@ -499,6 +566,8 @@ async function toolLiquidityTimeline(
       truncated: receipt.timeline.truncated,
       strategy: receipt.timeline.strategy,
       totalSignatures: receipt.timeline.totalSignatures,
+      historyStatus: receipt.timeline.historyStatus,
+      historyDetail: receipt.timeline.historyDetail,
     },
   };
 

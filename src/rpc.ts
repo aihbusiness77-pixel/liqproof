@@ -154,6 +154,15 @@ export interface BatchResult {
   error?: string;
   rpcCode?: number;
   retriable?: boolean;
+  /**
+   * The endpoint that served this call.
+   *
+   * It is recorded because a caller sometimes needs to know WHICH provider
+   * answered before it can ask an INDEPENDENT second provider. The
+   * cross-check in `src/curve.ts` is that caller: an empty answer from one
+   * provider is only evidence if a DIFFERENT provider agrees.
+   */
+  endpoint?: string;
 }
 
 export class RpcPool {
@@ -521,7 +530,7 @@ export class RpcPool {
             const r = byId.get(p.id);
             const slot = base + i;
             if (!r) {
-              results[slot] = { error: 'missing response', retriable: true };
+              results[slot] = { error: 'missing response', retriable: true, endpoint };
             } else if (r.error) {
               const code = Number(r.error.code);
               const is429 = code === 429 || code === -32005;
@@ -533,9 +542,10 @@ export class RpcPool {
                 error: `${code}: ${r.error.message}`,
                 rpcCode: code,
                 retriable: is429,
+                endpoint,
               };
             } else {
-              results[slot] = { value: r.result };
+              results[slot] = { value: r.result, endpoint };
             }
           });
 
@@ -702,14 +712,92 @@ export class RpcPool {
     return res.value as T;
   }
 
-  /** Single call with an explicit success flag — no ambiguity. */
+  /**
+   * Single call with an explicit success flag — no ambiguity.
+   *
+   * The endpoint that answered is returned too, because a caller that wants
+   * a SECOND OPINION needs to know which provider to avoid asking twice.
+   */
   async callDetailed<T>(
     method: string,
     params: unknown[] = [],
-  ): Promise<{ ok: boolean; value: T | null; error?: string }> {
+  ): Promise<{ ok: boolean; value: T | null; error?: string; endpoint?: string }> {
     const [res] = await this.batch([{ method, params }]);
     if (!res) return { ok: false, value: null, error: 'no response' };
-    if (res.error) return { ok: false, value: null, error: res.error };
-    return { ok: true, value: res.value as T };
+    if (res.error) {
+      return { ok: false, value: null, error: res.error, endpoint: res.endpoint };
+    }
+    return { ok: true, value: res.value as T, endpoint: res.endpoint };
+  }
+
+  /**
+   * A call to ONE named endpoint.
+   *
+   * WHY THIS EXISTS
+   *
+   * On the free tiers, one method has a special property: it answers
+   * SUCCESSFULLY with an empty result instead of refusing.
+   * `getSignaturesForAddress` is that method.
+   *
+   * MEASURED on 2026-12-08, from this machine:
+   *
+   *   solana-rpc.publicnode.com   answered `[]` for a pool that
+   *                               demonstrably had history, and answered
+   *                               three real signatures for the SAME
+   *                               address on the SAME day
+   *   solana-mainnet.gateway.tatum.io
+   *                               refused outright (-16401, "not available
+   *                               for anonymous access")
+   *   api.mainnet-beta.solana.com answered with real signatures
+   *
+   * So an empty array is NOT evidence that a pool has no history. It is
+   * evidence that ONE provider did not serve the question.
+   *
+   * `batch()` cannot answer that question: it picks one endpoint for the
+   * whole chunk and rotates only on an ERROR, never on a successful-but-
+   * empty answer. So this method exists to put the question to a named
+   * endpoint and report exactly what that endpoint said.
+   *
+   * It never throws: a caller asking a second provider must get an answer
+   * even when the answer is "this one did not answer either".
+   */
+  async callOn<T>(
+    endpoint: string,
+    method: string,
+    params: unknown[] = [],
+  ): Promise<{ ok: boolean; value: T | null; error?: string }> {
+    if (!(await this.acquire(endpoint, method, 1))) {
+      return { ok: false, value: null, error: 'rate limited' };
+    }
+    const payload = [{ jsonrpc: '2.0', id: this.id++, method, params }];
+    try {
+      const { responses, headers } = await this.post(endpoint, payload);
+      this.stats.calls += 1;
+      this.learnLimits(endpoint, method, headers);
+      const r = responses[0];
+      if (!r) return { ok: false, value: null, error: 'missing response' };
+      if (r.error) {
+        const code = Number(r.error.code);
+        // -16401 / -32601 = "this endpoint does not serve this method".
+        if (code === -16401 || code === -32601) {
+          this.markUnsupported(endpoint, method);
+        }
+        return { ok: false, value: null, error: `${code}: ${r.error.message}` };
+      }
+      return { ok: true, value: r.result as T };
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      return { ok: false, value: null, error: msg };
+    }
+  }
+
+  /**
+   * The endpoints of this pool, minus the one just used.
+   *
+   * Used for the second opinion: an empty answer from one provider is only
+   * meaningful when a second, independent provider has been asked.
+   */
+  otherEndpoints(exclude: string): string[] {
+    return this.endpoints.filter((ep) => ep !== exclude);
   }
 }

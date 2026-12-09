@@ -61,6 +61,17 @@ export interface LiquidityCurve {
   strategy: 'full' | 'bisect' | 'sample';
   /** signatures available in total */
   totalSignatures: number;
+  /**
+   * What the providers actually said about this pool's history.
+   *
+   * 'empty-corroborated' means two independent providers each said there is
+   * no history, so "no timeline" is a fact. 'empty-uncorroborated' means one
+   * provider said so and no second one could be asked, so the history is
+   * UNKNOWN and the receipt must not claim the pool never had one.
+   */
+  historyStatus: SignatureFetch['historyStatus'];
+  /** the providers that answered, and what they said */
+  historyDetail: string;
 }
 
 export interface CurveOptions {
@@ -88,23 +99,110 @@ interface TokenBalance {
   uiAmount: number;
 }
 
-/** Fetch all signatures for an address, newest → oldest, paginated. */
+/** One transaction signature, as the RPC reports it. */
+export interface Signature {
+  signature: string;
+  slot: number;
+  blockTime: number | null;
+  err: any;
+}
+
+/**
+ * The answer to "does this pool have a history?", with the provenance.
+ *
+ * WHY THE PROVENANCE MATTERS
+ *
+ * `getSignaturesForAddress` on the free tiers has a nasty property: it can
+ * answer SUCCESSFULLY with an empty array for a pool that has history.
+ *
+ * MEASURED on 2026-12-08, from this machine:
+ *
+ *   solana-rpc.publicnode.com   answered `[]` for a pool with a documented
+ *                               drain, and answered three real signatures
+ *                               for the SAME address on the SAME day
+ *   solana-mainnet.gateway.tatum.io
+ *                               refused outright (-16401)
+ *   api.mainnet-beta.solana.com answered with real signatures
+ *
+ * So "the array was empty" is NOT the same as "the pool has no history".
+ * The old code read it as the latter, which is how a drained pool ends up
+ * reported as "no timeline" - and a pool with no timeline can never be
+ * reported as DRAINED, because DRAINED is the verdict that names the
+ * transaction that took the money.
+ *
+ * THE RULE
+ *
+ *   historyStatus = 'read'              a provider served the signatures
+ *   historyStatus = 'empty-corroborated' two independent providers each said
+ *                                        "nothing" - the pool really has no
+ *                                        history
+ *   historyStatus = 'empty-uncorroborated'
+ *                                        one provider said "nothing" and no
+ *                                        second provider could be asked -
+ *                                        UNKNOWN, not "no history"
+ *   historyStatus = 'unavailable'       nobody answered
+ */
+export interface SignatureFetch {
+  signatures: Signature[];
+  historyStatus: 'read' | 'empty-corroborated' | 'empty-uncorroborated' | 'unavailable';
+  /** the providers that answered, in the order they were asked */
+  providers: string[];
+  /** what the providers said, for the receipt's audit trail */
+  detail: string;
+  error?: string;
+}
+
+/**
+ * Fetch all signatures for an address, newest → oldest, paginated.
+ *
+ * When the first provider answers with an EMPTY array, a second and
+ * independent provider is asked before the answer is allowed to mean
+ * "this pool has no history". If the second provider cannot be reached, the
+ * answer is `empty-uncorroborated` and the receipt says the history is
+ * unknown rather than empty.
+ */
 export async function fetchSignatures(
   rpc: RpcPool,
   address: string,
   max: number,
-): Promise<Array<{ signature: string; slot: number; blockTime: number | null; err: any }>> {
-  const out: Array<{ signature: string; slot: number; blockTime: number | null; err: any }> = [];
+): Promise<SignatureFetch> {
+  const out: Signature[] = [];
   let before: string | undefined;
+  const providers: string[] = [];
 
   while (out.length < max) {
     const params: any[] = before
       ? [address, { limit: Math.min(1000, max - out.length), before }]
       : [address, { limit: Math.min(1000, max - out.length) }];
     const pageRes = await rpc.callDetailed<any[]>('getSignaturesForAddress', params);
-    if (!pageRes.ok) break;
+    if (!pageRes.ok) {
+      return {
+        signatures: out,
+        historyStatus: out.length > 0 ? 'read' : 'unavailable',
+        providers,
+        detail: out.length
+          ? `${out.length} signature(s) read before the provider failed`
+          : `no provider served the transaction history (${pageRes.error ?? 'unknown error'})`,
+        error: pageRes.error,
+      };
+    }
     const page = pageRes.value;
-    if (!page || page.length === 0) break;
+    if (!page || page.length === 0) {
+      // THE SECOND OPINION.
+      //
+      // An empty answer from one provider is not evidence. Ask another one.
+      if (out.length > 0) {
+        // We already have signatures: the empty page simply ended the
+        // pagination. That is the normal end of a history.
+        return {
+          signatures: out,
+          historyStatus: 'read',
+          providers,
+          detail: `${out.length} signature(s) read`,
+        };
+      }
+      return crossCheck(rpc, address, max, providers, pageRes.endpoint);
+    }
     out.push(
       ...page.map((s) => ({
         signature: s.signature,
@@ -116,7 +214,80 @@ export async function fetchSignatures(
     if (page.length < 1000) break;
     before = page[page.length - 1]!.signature;
   }
-  return out.slice(0, max);
+
+  return {
+    signatures: out.slice(0, max),
+    historyStatus: 'read',
+    providers,
+    detail: `${out.length} signature(s) read`,
+  };
+}
+
+/**
+ * Ask a second provider whether the pool really has no history.
+ *
+ * Every provider is asked in turn until one answers. A provider that serves
+ * signatures settles the question. A provider that refuses, or cannot be
+ * reached, is recorded and the next one is tried.
+ */
+async function crossCheck(
+  rpc: RpcPool,
+  address: string,
+  max: number,
+  providers: string[],
+  primaryEndpoint?: string,
+): Promise<SignatureFetch> {
+  // The provider that just answered must NOT be asked again: asking the same
+  // provider twice is not a second opinion, it is the same opinion. Only a
+  // DIFFERENT provider can corroborate or contradict it.
+  const others = rpc.otherEndpoints(primaryEndpoint ?? '');
+  if (primaryEndpoint) providers.push(primaryEndpoint);
+
+  for (const endpoint of others) {
+    const res = await rpc.callOn<any[]>(endpoint, 'getSignaturesForAddress', [
+      address,
+      { limit: Math.min(1000, max) },
+    ]);
+    if (!res.ok) continue;
+    const page = res.value;
+    if (!page || page.length === 0) {
+      // A second provider also says "nothing". Two independent providers
+      // agreeing IS evidence.
+      providers.push(endpoint);
+      return {
+        signatures: [],
+        historyStatus: 'empty-corroborated',
+        providers,
+        detail:
+          `no transaction history: ${providers.length} independent provider(s) each answered with an empty list ` +
+          `(${providers.join(', ')})`,
+      };
+    }
+    // The second provider HAS the history. Use it.
+    providers.push(endpoint);
+    const signatures: Signature[] = page.map((s) => ({
+      signature: s.signature,
+      slot: s.slot,
+      blockTime: s.blockTime ?? null,
+      err: s.err ?? null,
+    }));
+    return {
+      signatures,
+      historyStatus: 'read',
+      providers,
+      detail: `${signatures.length} signature(s) read from ${endpoint} after the first provider answered empty`,
+    };
+  }
+
+  // Nobody corroborated the empty answer.
+  return {
+    signatures: [],
+    historyStatus: 'empty-uncorroborated',
+    providers,
+    detail:
+      'one provider answered with an empty signature list and no independent second provider could be asked, ' +
+      'so the transaction history of this pool is UNKNOWN rather than empty',
+  };
 }
 
 function indexBalances(list: any[] | undefined): Map<string, TokenBalance> {
@@ -227,7 +398,8 @@ export async function liquidityCurve(
   const samplePoints = opts.samplePoints ?? 14;
   const prices = opts.prices ?? {};
 
-  const sigs = await fetchSignatures(rpc, pool, maxSignatures);
+  const fetched = await fetchSignatures(rpc, pool, maxSignatures);
+  const sigs = fetched.signatures;
   const truncated = sigs.length >= maxSignatures;
   const totalSignatures = sigs.length;
 
@@ -252,7 +424,17 @@ export async function liquidityCurve(
       if (p) points.push(p);
     }
     points.reverse();
-    return finalize(pool, points, done, unavailable, truncated, 'full', totalSignatures);
+    return finalize(
+      pool,
+      points,
+      done,
+      unavailable,
+      truncated,
+      'full',
+      totalSignatures,
+      fetched.historyStatus,
+      fetched.detail,
+    );
   }
 
   // ── strategy 2: bisect for the liquidity cliff ──────────────────────────
@@ -318,7 +500,17 @@ export async function liquidityCurve(
     .sort((a, b) => b[0] - a[0]) // oldest first (higher index = older)
     .map(([, p]) => p);
 
-  return finalize(pool, ordered, done, unavailable, truncated, 'bisect', totalSignatures);
+  return finalize(
+    pool,
+    ordered,
+    done,
+    unavailable,
+    truncated,
+    'bisect',
+    totalSignatures,
+    fetched.historyStatus,
+    fetched.detail,
+  );
 }
 
 function finalize(
@@ -329,6 +521,8 @@ function finalize(
   truncated: boolean,
   strategy: LiquidityCurve['strategy'],
   totalSignatures: number,
+  historyStatus: SignatureFetch['historyStatus'],
+  historyDetail: string,
 ): LiquidityCurve {
   let drain: CurvePoint | undefined;
   for (const p of points) {
@@ -345,5 +539,7 @@ function finalize(
     truncated,
     strategy,
     totalSignatures,
+    historyStatus,
+    historyDetail,
   };
 }
