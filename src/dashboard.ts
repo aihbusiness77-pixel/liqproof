@@ -20,6 +20,17 @@
 
 import { Store, type TokenRow } from './store.js';
 import { impactText } from './util.js';
+import {
+  CSV_HEADER,
+  parsePublishedCsv,
+  splitCsvLine,
+  type PublishedCsvRow,
+} from './csv.js';
+
+// The published dataset has exactly one parser, and it lives in `csv.ts`.
+// It is re-exported here because the dashboard is where readers expect it.
+export { CSV_HEADER, parsePublishedCsv, splitCsvLine };
+export type { PublishedCsvRow };
 
 export interface DashboardResult {
   html: string;
@@ -180,26 +191,10 @@ export function collectRows(store: Store): DashboardRow[] {
   }));
 }
 
-const CSV_HEADER = [
-  'mint',
-  'symbol',
-  'verdict',
-  'claimed_usd',
-  'deposited_usd',
-  'coverage',
-  'self_denominated_pct',
-  'price_impact',
-  'first_seen_iso',
-  'last_seen_iso',
-  // The LAST column, on purpose: every reader of this file already parses
-  // the ten columns before it by position, and a new column at the end
-  // cannot move a field out from under them.
-  'impersonates',
-  // ... and this one after it, for the same reason. `measured_at` says when
-  // the row was read, which is the first question anybody asks about a
-  // number from a moving market.
-  'measured_at',
-];
+/**
+ * The header is written from `CSV_HEADER` in `src/csv.ts`, so the file that
+ * is written and the file that is read can never drift apart.
+ */
 
 /** Build the LIQPROOF dataset as CSV text. */
 export function buildCsv(rows: DashboardRow[]): string {
@@ -645,114 +640,11 @@ export function buildDashboard(store: Store): DashboardResult {
  * dashboard is built from. It has to be readable back without a store, so
  * that `liqproof export --published` can rebuild it byte for byte from the
  * repository alone.
- */
-export interface PublishedCsvRow {
-  mint: string;
-  symbol: string;
-  verdict: string;
-  claimedUsd: number | null;
-  depositedUsd: number | null;
-  coverage: number | null;
-  selfDenominatedPct: number | null;
-  priceImpact: number | null;
-  firstSeenIso: string;
-  lastSeenIso: string;
-  impersonates: string;
-  impersonatesMint: string;
-  measuredAt: string;
-}
-
-/**
- * Parse the published CSV back into rows.
  *
- * It accepts BOTH the ten-column snapshot and the twelve-column one, so a
- * reader who has the older file still gets a usable answer. A malformed row
- * is skipped and counted, never guessed at.
+ * The parser itself lives in `src/csv.ts` so that every reader of this file
+ * - the dashboard, the hosted server's fallback, and the hosted MCP tools -
+ * reads it the same way. See the note there about defect D11.
  */
-export function parsePublishedCsv(csv: string): { rows: PublishedCsvRow[]; skipped: number } {
-  const lines = csv.split(/\r?\n/).filter((l) => l.trim().length > 0);
-  const rows: PublishedCsvRow[] = [];
-  let skipped = 0;
-  if (lines.length === 0) return { rows, skipped };
-
-  const header = splitCsvLine(lines[0]!).map((h) => h.trim());
-  const idx = (name: string) => header.indexOf(name);
-  const has = (name: string) => idx(name) >= 0;
-
-  for (let i = 1; i < lines.length; i++) {
-    const parts = splitCsvLine(lines[i]!);
-    const mint = (parts[idx('mint')] ?? '').trim();
-    if (!mint) {
-      skipped++;
-      continue;
-    }
-    const at = (name: string) => {
-      const i2 = idx(name);
-      return i2 >= 0 && i2 < parts.length ? parts[i2]!.trim() : '';
-    };
-    const numOrNull = (s: string): number | null => {
-      if (s === '') return null;
-      const n = Number(s);
-      return Number.isFinite(n) ? n : null;
-    };
-    const selfRaw = numOrNull(at('self_denominated_pct'));
-    rows.push({
-      mint,
-      symbol: at('symbol'),
-      verdict: at('verdict') || 'UNKNOWN',
-      claimedUsd: numOrNull(at('claimed_usd')),
-      depositedUsd: numOrNull(at('deposited_usd')),
-      coverage: numOrNull(at('coverage')),
-      // The CSV carries a PERCENTAGE; the row carries the fraction.
-      selfDenominatedPct: selfRaw === null ? null : selfRaw / 100,
-      priceImpact: numOrNull(at('price_impact')),
-      firstSeenIso: at('first_seen_iso'),
-      lastSeenIso: at('last_seen_iso'),
-      impersonates: at('impersonates'),
-      impersonatesMint: '',
-      // `measured_at` is the last column of the twelve-column file. When it
-      // is absent - the older ten-column snapshot - the measurement time is
-      // the last time the row was seen, which is the same fact.
-      measuredAt: has('measured_at') ? at('measured_at') : at('last_seen_iso'),
-    });
-  }
-  return { rows, skipped };
-}
-
-/** Split one CSV line, honouring RFC 4180 quoting. */
-function splitCsvLine(line: string): string[] {
-  const out: string[] = [];
-  let cur = '';
-  let inQuotes = false;
-  for (let i = 0; i < line.length; i++) {
-    const ch = line[i]!;
-    if (inQuotes) {
-      if (ch === '"') {
-        if (line[i + 1] === '"') {
-          cur += '"';
-          i++;
-        } else {
-          inQuotes = false;
-        }
-      } else {
-        cur += ch;
-      }
-      continue;
-    }
-    if (ch === '"') {
-      inQuotes = true;
-      continue;
-    }
-    if (ch === ',') {
-      out.push(cur);
-      cur = '';
-      continue;
-    }
-    cur += ch;
-  }
-  out.push(cur);
-  return out;
-}
 
 /**
  * The counterpart a mint is impersonating, read from the committed

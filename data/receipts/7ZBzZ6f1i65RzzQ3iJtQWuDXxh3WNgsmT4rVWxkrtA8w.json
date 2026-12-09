@@ -1,12 +1,12 @@
 {
   "version": "1.0",
-  "generatedAt": "2026-12-09T00:41:14.535Z",
+  "generatedAt": "2026-12-09T02:00:27.285Z",
   "mint": "7ZBzZ6f1i65RzzQ3iJtQWuDXxh3WNgsmT4rVWxkrtA8w",
   "symbol": "USDT  ",
   "name": "Tether  ",
-  "verdict": "FAKE_LIQUIDITY",
-  "headline": "Market claims $5.04B for \"Tether  \". The pool holds $14.62. This mint is not Tether.",
-  "summary": "claimed $5.04B vs deposited $14.62 · coverage 2.90e-7% · 100.00% of the claim is the token itself · 344.37M× overstated · buy price impact not reported · IMPERSONATION + CREATOR_LINEAGE + SELF_DENOMINATED",
+  "verdict": "DRAINED",
+  "headline": "Pool drained to $14.62 while still advertising $5.04B.",
+  "summary": "claimed $5.04B vs deposited $14.62 · coverage 2.90e-7% · 100.00% of the claim is the token itself · 344.37M× overstated · peak ever deposited $57.86K · buy price impact not reported · IMPERSONATION + CREATOR_LINEAGE + SELF_DENOMINATED + STALE_CLAIM_AFTER_DRAIN",
   "identity": {
     "onChainName": "Tether  ",
     "onChainSymbol": "USDT  ",
@@ -3747,7 +3747,8 @@
   "flags": [
     "IMPERSONATION",
     "CREATOR_LINEAGE",
-    "SELF_DENOMINATED"
+    "SELF_DENOMINATED",
+    "STALE_CLAIM_AFTER_DRAIN"
   ],
   "claimed": {
     "liquidityUsd": 5036142472.6724,
@@ -3766,7 +3767,13 @@
     "heldTokens": 5757208139.780421,
     "coverage": 2.9038837251573956e-9,
     "divergenceRatio": 344366405.35453886,
-    "selfDenominatedPct": 0.9999999974498263
+    "selfDenominatedPct": 0.9999999974498263,
+    "peakDepositedUsd": 57864.10839215659,
+    "peakAt": "2026-03-13T07:17:35.000Z",
+    "drainAt": "2026-03-13T07:17:35.000Z",
+    "drainSlot": 406087940,
+    "drainSignature": "F5e8s8ZNt9RiBRANMYkwGsXMV12Mr3DJpXh2RuDqc8roDoDPvottSdSgmChEQXi7GA7PXs6HDd8bwyHPWBdmCXC",
+    "drainDeltaUsd": -57757.5537908563
   },
   "oracle": {
     "buyQuote": {
@@ -3796,12 +3803,80 @@
     "tokenToSolRoutable": false
   },
   "timeline": {
-    "points": [],
-    "scanned": 0,
-    "unavailable": 0,
+    "points": [
+      {
+        "at": "2026-03-11T18:55:29.000Z",
+        "slot": 405753635,
+        "signature": "4t6gd1mmGAEYGgSG4MT4KC6Jqg8BoJQbbVRLatAxTmxV4gvvG2zfdmSNQSABJ3sbrbh7ecyZdYd7PLb8ifbL78pB",
+        "depositedUsd": 52439.20706745968,
+        "deltaUsd": -0.001978220978344325
+      },
+      {
+        "at": "2026-03-12T11:49:22.000Z",
+        "slot": 405909186,
+        "signature": "3wAhxaZD1RpS1WVWbxN1Ph3Ys9KNstUrpACZcBMMM6HdKDaaEVDaniHPFVAKnQrHUbct8NAutwT7jWEmxSSRoUvd",
+        "depositedUsd": 54.656629177213375,
+        "deltaUsd": 0
+      },
+      {
+        "at": "2026-03-12T15:55:51.000Z",
+        "slot": 405947018,
+        "signature": "4bKQkCbyWxHswkERspr4ENtyTC3LHQqaoSAMowJdMJrojMFs4AS2qoUt6JjthRzBieaLPze5egiS7vK5ruGicCjA",
+        "depositedUsd": 83.33107384011105,
+        "deltaUsd": 0.010146102192791773
+      },
+      {
+        "at": "2026-03-13T07:17:35.000Z",
+        "slot": 406087940,
+        "signature": "F5e8s8ZNt9RiBRANMYkwGsXMV12Mr3DJpXh2RuDqc8roDoDPvottSdSgmChEQXi7GA7PXs6HDd8bwyHPWBdmCXC",
+        "depositedUsd": 106.55460130029142,
+        "deltaUsd": -57757.5537908563,
+        "note": "LIQUIDITY_REMOVED"
+      },
+      {
+        "at": "2026-03-13T20:06:09.000Z",
+        "slot": 406205344,
+        "signature": "5WAj1iapL6PFpmPGfeapWiJujj7SeqfjZgUh2ijFaDJtLKmMyWpbbZJVFQa88k5osLWsjQFgTPopuph5pCbgAVbG",
+        "depositedUsd": 136.22325440894363,
+        "deltaUsd": 0.002177437599982568
+      },
+      {
+        "at": "2026-03-22T13:47:27.000Z",
+        "slot": 408119016,
+        "signature": "5SRFaWtC4KqTXTm8Br4k98unfSSfnxRNWDLQP1HeYiiLcM7DdbJMS13m5AvkzpEBzWmEHaLrzrDz3WBXWh5f91Qq",
+        "depositedUsd": 14.46695019885347,
+        "deltaUsd": -121.78318251576168,
+        "note": "LIQUIDITY_REMOVED"
+      },
+      {
+        "at": "2026-12-03T11:37:31.000Z",
+        "slot": 476956683,
+        "signature": "3sgppzgsafrn17dNXkr4TyeygVUWs6S81Tpi1fRiLZNSxzqSKwhvUvZXQrQjV7pvvf5MEFHB6FUqPESrJLKRtrPu",
+        "depositedUsd": 14.548159855801769,
+        "deltaUsd": -51.03938238002837
+      },
+      {
+        "at": "2026-12-03T11:37:43.000Z",
+        "slot": 476956737,
+        "signature": "3vPyF5xU9UQHz4rJMYRMUN2tBPgtg9G17HhUitc6zR6Fv8Bki54qVM8pvK3yc1ij338vrM3WrwvEoiCq2sYMirK9",
+        "depositedUsd": 65.57733238432061,
+        "deltaUsd": 51.02917252851884
+      },
+      {
+        "at": "2026-12-03T11:37:48.000Z",
+        "slot": 476956763,
+        "signature": "5KDTbrTmtiNuYiFiU67LhUDKFHLSmsnDhntztBigFeUoWcpbzsB8YDx4FW44basbJ7ZkjtuSMDKDbR2QmXLDzWqB",
+        "depositedUsd": 14.624372163967307,
+        "deltaUsd": -50.952960220353305
+      }
+    ],
+    "scanned": 18,
+    "unavailable": 9,
     "truncated": false,
-    "strategy": "full",
-    "totalSignatures": 0
+    "strategy": "bisect",
+    "totalSignatures": 215,
+    "historyStatus": "read",
+    "historyDetail": "215 signature(s) read from https://api.mainnet-beta.solana.com after the first provider answered empty"
   },
   "pools": [
     {
@@ -3872,6 +3947,11 @@
       "kind": "vault",
       "url": "https://solscan.io/account/6bPGNNbjQNNLtHPm5nmz382oZ77ELhiS5JVBtVWRp4Xc",
       "label": "quote vault 6bPGNNbjQNNLtHPm5nmz382oZ77ELhiS5JVBtVWRp4Xc"
+    },
+    {
+      "kind": "tx",
+      "url": "https://solscan.io/tx/F5e8s8ZNt9RiBRANMYkwGsXMV12Mr3DJpXh2RuDqc8roDoDPvottSdSgmChEQXi7GA7PXs6HDd8bwyHPWBdmCXC",
+      "label": "drain tx F5e8s8ZNt9Ri…"
     },
     {
       "kind": "source",
@@ -3963,8 +4043,8 @@
       {
         "source": "solana-rpc",
         "role": "history",
-        "status": "empty",
-        "detail": "0 transaction(s) scanned (full strategy)"
+        "status": "ok",
+        "detail": "18 transaction(s) scanned (bisect strategy)"
       }
     ],
     "limitations": [

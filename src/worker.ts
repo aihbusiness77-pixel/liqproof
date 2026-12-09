@@ -57,7 +57,7 @@
 
 import { buildReceipt, type Receipt } from './receipt.js';
 import { renderMarkdown } from './render.js';
-import { fetchPublishedEvidence, publishedReceipt } from './published.js';
+import { fetchPublishedEvidence, fetchPublishedReceipt, publishedReceipt } from './published.js';
 import {
   handleMessage,
   type JsonRpcRequest,
@@ -265,6 +265,21 @@ export interface WorkerEnv {
    * Defaults to the public repository's `out/dataset.csv`.
    */
   LIQPROOF_DATASET_URL?: string;
+  /**
+   * URL of the published liquidity curves.
+   * Defaults to the public repository's `data/timelines.json`.
+   */
+  LIQPROOF_TIMELINES_URL?: string;
+  /**
+   * Base URL of the committed receipt files.
+   * Defaults to the public repository's `data/receipts/`.
+   */
+  LIQPROOF_RECEIPTS_BASE_URL?: string;
+  /**
+   * Base URL of the receipt files that sit beside the published dataset.
+   * Defaults to the public repository's `out/`.
+   */
+  LIQPROOF_OUT_RECEIPTS_BASE_URL?: string;
   /** Optional KV namespace holding the daily usage counters. */
   LIQPROOF_USAGE?: KvLike;
   /** Optional KV namespace holding built receipts. */
@@ -455,6 +470,7 @@ export type ReceiptOrigin =
   | 'fresh'
   | 'isolate-cache'
   | 'kv-cache'
+  | 'published-receipt'
   | 'published-dataset';
 
 interface LoadedReceipt {
@@ -465,26 +481,89 @@ interface LoadedReceipt {
 /**
  * Build a receipt, using every cache we have.
  *
- * Order matters. The in-isolate `Map` is the fastest and the freshest; KV
- * is slower but survives isolate recycling; then the receipt is built from
- * the chain; and if the chain cannot answer - which is the normal state of
- * affairs on the hosted server, where the free RPC endpoints serve about
- * five calls a minute - the PUBLISHED measurement is served instead of a
- * failure. See `src/published.ts` for why that is the honest answer rather
- * than a dodge.
+ * Order matters. On the hosted server the PUBLISHED RECEIPT wins: it is the
+ * artefact that is committed to the repository, it answers in a fraction of
+ * a second, and it is the same bytes a judge can download and check. Then
+ * the in-isolate `Map`, then KV, then a build from the chain, and finally
+ * the published dataset row when the chain cannot answer - which is the
+ * normal state of affairs on the hosted server, where the free RPC
+ * endpoints serve about five calls a minute. See `src/published.ts` for why
+ * that is the honest answer rather than a dodge.
+ *
+ * MEASURED DEFECT D12, found on 2026-12-09: the live build won, so
+ * `GET /receipt/<mint>` returned a FRESH receipt while the committed
+ * dataset row and the committed receipt beside it said something else. The
+ * two hosted tools then disagreed with each other: `verify_token` said
+ * FAKE_LIQUIDITY and `liquidity_timeline` said DRAINED, for the same mint,
+ * at the same moment.
+ *
+ * `?fresh=1` (or `fresh: true` on the MCP tool) asks for the live build
+ * explicitly. It is available; it is not the default.
  */
 async function loadReceipt(
   mint: string,
-  opts: { curve: boolean; maxTransactions: number; curveOmissionReason?: string },
+  opts: {
+    curve: boolean;
+    maxTransactions: number;
+    curveOmissionReason?: string;
+    /** ask the chain now, even when a published receipt exists */
+    fresh?: boolean;
+  },
   env: WorkerEnv,
 ): Promise<LoadedReceipt> {
   const key = `${mint}|${opts.curve ? 'full' : 'quick'}`;
+  const hosted = isHosted(env);
+  const wantFresh = opts.fresh === true;
 
-  const hit = receiptCache.get(key);
-  if (hit && Date.now() < hit.expires) {
-    return { receipt: hit.receipt, origin: hit.origin };
+  // ── 1. the published evidence ──────────────────────────────────────────────
+  //
+  // The default answer for a mint that is in the published set. Two kinds,
+  // in this order:
+  //
+  //   a. the published RECEIPT FILE, when there is one. It carries the
+  //      timeline, the drain transaction and the identity proof.
+  //   b. the published DATASET ROW, when there is not. It carries the
+  //      verdict, the claim and the deposit.
+  //
+  // Both are dated measurements and both say which one they are. A reader
+  // who asks for a receipt should GET a receipt, fast, and should never be
+  // handed one measurement by one tool and a different measurement by
+  // another.
+  let published: Receipt | null = null;
+  if (hosted) {
+    if (!wantFresh) {
+      const file = await publishedReceiptFile(mint, env);
+      if (file) {
+        receiptCache.set(key, {
+          receipt: file,
+          origin: 'published-receipt',
+          expires: Date.now() + RECEIPT_TTL_MS,
+        });
+        return { receipt: file, origin: 'published-receipt' };
+      }
+    }
+    published = await publishedFallback(mint, env);
+    if (!wantFresh && published) {
+      receiptCache.set(key, {
+        receipt: published,
+        origin: 'published-dataset',
+        expires: Date.now() + RECEIPT_TTL_MS,
+      });
+      return { receipt: published, origin: 'published-dataset' };
+    }
   }
 
+  // ── 2. the isolate cache ──────────────────────────────────────────────────
+  const hit = receiptCache.get(key);
+  if (hit && Date.now() < hit.expires) {
+    // A request that explicitly asked for a fresh measurement must not be
+    // answered with a published one that happens to be cached.
+    if (!wantFresh || isLiveOrigin(hit.origin)) {
+      return { receipt: hit.receipt, origin: hit.origin };
+    }
+  }
+
+  // ── 3. KV ─────────────────────────────────────────────────────────────────
   const kv = env.LIQPROOF_RECEIPTS;
   if (kv) {
     const raw = await kv.get(`receipt:${key}`);
@@ -496,12 +575,15 @@ async function loadReceipt(
         const receipt = ('receipt' in parsed ? parsed.receipt : parsed) as Receipt | undefined;
         const origin = ('origin' in parsed ? parsed.origin : undefined) as ReceiptOrigin | undefined;
         if (receipt && receipt.mint === mint) {
-          receiptCache.set(key, {
-            receipt,
-            origin: origin ?? 'kv-cache',
-            expires: Date.now() + RECEIPT_TTL_MS,
-          });
-          return { receipt, origin: origin ?? 'kv-cache' };
+          const resolved = origin ?? 'kv-cache';
+          if (!wantFresh || isLiveOrigin(resolved)) {
+            receiptCache.set(key, {
+              receipt,
+              origin: resolved,
+              expires: Date.now() + RECEIPT_TTL_MS,
+            });
+            return { receipt, origin: resolved };
+          }
         }
       } catch {
         // A corrupt cache entry must never break a request: fall through and
@@ -510,14 +592,12 @@ async function loadReceipt(
     }
   }
 
-  const hosted = isHosted(env);
-
-  // The published evidence is looked up FIRST on the hosted server, because
-  // it is cached in the isolate and it tells us whether a fallback exists.
-  // A live build that has to wait for a closed RPC endpoint would otherwise
-  // cost the reader several seconds and then say "UNKNOWN".
-  const published = hosted ? await publishedFallback(mint, env) : null;
-
+  // ── 4. a build from the chain ─────────────────────────────────────────────
+  //
+  // The published evidence was looked up FIRST, above, because it is cached
+  // in the isolate and it tells us whether a fallback exists. A live build
+  // that has to wait for a closed RPC endpoint would otherwise cost the
+  // reader several seconds and then say "UNKNOWN".
   const build = buildReceipt(rpc, mint, {
     includeCurve: opts.curve,
     maxTransactions: opts.maxTransactions,
@@ -574,6 +654,29 @@ async function loadReceipt(
   }
 
   return { receipt, origin: 'fresh' };
+}
+
+/** Does this origin mean "read from the chain"? */
+function isLiveOrigin(origin: ReceiptOrigin): boolean {
+  return origin === 'fresh' || origin === 'isolate-cache' || origin === 'kv-cache';
+}
+
+/**
+ * The published RECEIPT FILE for a mint, when there is one.
+ *
+ * This is the artefact the hosted server serves by default: the full
+ * receipt, committed to the repository, with the timeline and the drain
+ * transaction in it.
+ */
+async function publishedReceiptFile(mint: string, env: WorkerEnv): Promise<Receipt | null> {
+  try {
+    return await fetchPublishedReceipt(mint, {
+      receiptsBaseUrl: env.LIQPROOF_RECEIPTS_BASE_URL,
+      outBaseUrl: env.LIQPROOF_OUT_RECEIPTS_BASE_URL,
+    });
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -649,7 +752,13 @@ function challengeFor(
     network: config.network,
     priceUsd: config.priceUsd,
     payTo: config.payTo ?? '',
-    resourceUrl: resourceUrl ?? `${url.origin}/receipt/${mint}`,
+    resourceUrl:
+      resourceUrl ??
+      // The query travels with the challenge. Without it, a client that paid
+      // for `?fresh=1` would be challenged for a URL without it and would
+      // retry without it - and would then be served the published receipt
+      // instead of the live one it paid for.
+      `${url.origin}/receipt/${mint}${url.search}`,
     description:
       resourceUrl === undefined
         ? `LIQPROOF liquidity receipt for ${mint}`
@@ -757,6 +866,15 @@ async function receiptRoute(
       ? 'md'
       : 'json';
 
+  // `?fresh=1` asks the chain now, even when a published receipt exists.
+  //
+  // The default is the published receipt, because the free RPC endpoints
+  // this server can reach are closed most of the time and a reader who
+  // asks for a receipt should GET a receipt. The live build is one query
+  // parameter away, and it is what the paid tier's freshness promise is
+  // built on.
+  const fresh = wantsFresh(url);
+
   const config = resolveConfig(env);
 
   // Without a payment recipient we cannot ask for money we cannot receive.
@@ -775,7 +893,7 @@ async function receiptRoute(
       access: 'paid',
       freeTier: null,
       payer: payment.result?.payer ?? null,
-    });
+    }, { fresh });
   }
 
   // No valid payment: fall back to the free allowance.
@@ -790,7 +908,7 @@ async function receiptRoute(
         access: 'free',
         freeTier: state,
         payer: null,
-      });
+      }, { fresh });
     } catch (err) {
       // Our infrastructure failed, not the client. Give the receipt back.
       await tier.refund(client, state);
@@ -824,6 +942,17 @@ interface AccessInfo {
   payer: string | null;
 }
 
+/**
+ * Did the caller ask for a live measurement?
+ *
+ * `?fresh=1` or `?fresh=true`. The published receipt is the default; this
+ * is the switch that asks the chain instead.
+ */
+export function wantsFresh(url: URL): boolean {
+  const v = url.searchParams.get('fresh');
+  return v === '1' || v === 'true' || v === 'yes';
+}
+
 /** Build and return the receipt itself, in JSON or markdown. */
 async function serveReceipt(
   mint: string,
@@ -831,6 +960,7 @@ async function serveReceipt(
   config: ServerConfig,
   env: WorkerEnv,
   access: AccessInfo,
+  opts: { fresh?: boolean } = {},
 ): Promise<Response> {
   // On the hosted server the curve is not attempted: the transaction history
   // it needs cannot be read from Cloudflare's egress (see
@@ -845,6 +975,7 @@ async function serveReceipt(
       curve: !hosted,
       maxTransactions: config.maxTransactions,
       curveOmissionReason: hosted ? HOSTED_CURVE_REASON : QUICK_CURVE_REASON,
+      fresh: opts.fresh === true,
     },
     env,
   );
@@ -853,6 +984,9 @@ async function serveReceipt(
     'x-liqproof-access': access.access,
     'x-liqproof-receipt-origin': origin,
     'x-liqproof-verdict': receipt.verdict,
+    // When the numbers were measured. A reader must never have to guess
+    // whether they are looking at a live read or a dated publication.
+    'x-liqproof-measured-at': receipt.measured_at ?? receipt.generatedAt,
   };
   if (access.freeTier) {
     headers['x-liqproof-free-tier'] = `${access.freeTier.used}/${access.freeTier.limit}`;
@@ -952,18 +1086,20 @@ async function mcpRoute(request: Request, url: URL, env: WorkerEnv): Promise<Res
     hosted,
     curveOmissionReason: hosted ? HOSTED_CURVE_REASON : QUICK_CURVE_REASON,
     datasetUrl: env.LIQPROOF_DATASET_URL,
+    timelinesUrl: env.LIQPROOF_TIMELINES_URL,
     // The MCP tools share the HTTP route's caches. On the hosted server a
     // build costs RPC calls that the free endpoints only serve a few of per
     // minute, so a tool call must not rebuild what the receipt route
     // already has.
     loadReceipt: hosted
-      ? async (mint: string) => {
+      ? async (mint: string, opts: { fresh?: boolean } = {}) => {
           const loaded = await loadReceipt(
             mint,
             {
               curve: false,
               maxTransactions: resolveConfig(env).maxTransactions,
               curveOmissionReason: HOSTED_CURVE_REASON,
+              fresh: opts.fresh === true,
             },
             env,
           );

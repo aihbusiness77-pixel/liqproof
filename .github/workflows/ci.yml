@@ -195,6 +195,59 @@ jobs:
           NO_COLOR: '1'
         run: node scripts/test-history-corroboration.mjs
 
+      # The published dataset has THREE readers - the dashboard, the hosted
+      # fallback and the hosted MCP tools - and they used to parse it three
+      # different ways.
+      #
+      # MEASURED DEFECT D11, on 2026-12-09: the dataset grew from ten columns
+      # to twelve, and the MCP tools still counted the columns, so they
+      # rejected EVERY row. The hosted server answered `total: 0, fake: 0` and
+      # `findings: []` for a file of sixty-six rows with five accusatory ones.
+      #
+      # So there is now ONE parser, and it reads by column NAME. This test
+      # serves the committed dataset from a loopback socket and calls the
+      # real hosted tools against it, checking that they see every row and
+      # the right numbers - and that the percentage column is converted to a
+      # fraction exactly once (defect D13).
+      - name: Published dataset parser test
+        env:
+          NO_COLOR: '1'
+        run: node scripts/test-published-parsers.mjs
+
+      # The published evidence lives in five surfaces: the dataset, the
+      # receipts beside it, the receipt set, the curves and the verified
+      # cohort.
+      #
+      # MEASURED DEFECT D15, on 2026-12-09: two of them disagreed about a
+      # VERDICT, because one generation of the evidence had been published
+      # before two engine fixes landed. A verdict is a judgement, not a
+      # timestamp: two surfaces must never publish two different verdicts for
+      # the same mint.
+      #
+      # This test asserts one verdict per mint, one generation of the receipt
+      # files, a derived (never hand-edited) curves file, and a date on every
+      # surface that carries a measurement.
+      - name: Published surfaces agreement test
+        env:
+          NO_COLOR: '1'
+        run: node scripts/test-published-surfaces.mjs
+
+      # The hosted server used to build a FRESH receipt while the committed
+      # dataset row and the committed receipt beside it said something else,
+      # so two hosted tools gave two different verdicts for the same mint at
+      # the same moment (defect D12).
+      #
+      # The published receipt is now the default answer and `?fresh=1` asks
+      # the chain instead. This test drives the real Worker handler against
+      # the committed artefacts on a loopback socket and checks that the
+      # receipt route, `verify_token` and `liquidity_timeline` all say the
+      # same thing, that every body carries `measured_at`, and that the free
+      # tier still counts a receipt once.
+      - name: Hosted receipt source test
+        env:
+          NO_COLOR: '1'
+        run: node scripts/test-hosted-receipt-source.mjs
+
       # The README publishes the harness's numbers. A table typed by hand
       # drifts from the run that produced it, and a README that quotes a
       # measurement no run ever made is the worst kind of wrong. So the run

@@ -1,12 +1,12 @@
 {
   "version": "1.0",
-  "generatedAt": "2026-12-09T00:45:48.172Z",
+  "generatedAt": "2026-12-09T02:42:23.252Z",
   "mint": "3STApFSfFDiCWnfV5eimnCeoHZqmLzqu9hqcGnsZ4XoN",
   "symbol": "ՍЅⅮΤ",
   "name": "ՍЅⅮΤ",
   "verdict": "FAKE_LIQUIDITY",
-  "headline": "$16.66M advertised — but 100.00% of it is the token itself. Only $3.16 is real money.",
-  "summary": "claimed $16.66M vs deposited $3.16 · coverage 0.0000189% · 100.00% of the claim is the token itself · 5.28M× overstated · buy price impact not reported · VISUAL_IMPERSONATION + CREATOR_LINEAGE + SELF_DENOMINATED + STALE_CLAIM_AFTER_DRAIN",
+  "headline": "$16.56M advertised — but 100.00% of it is the token itself. Only $3.16 is real money.",
+  "summary": "claimed $16.56M vs deposited $3.16 · coverage 0.0000191% · 100.00% of the claim is the token itself · 5.25M× overstated · buy price impact not reported · VISUAL_IMPERSONATION + CREATOR_LINEAGE + SELF_DENOMINATED + STALE_CLAIM_AFTER_DRAIN",
   "identity": {
     "onChainName": "ՍЅⅮΤ",
     "onChainSymbol": "ՍЅⅮΤ",
@@ -968,12 +968,12 @@
     "STALE_CLAIM_AFTER_DRAIN"
   ],
   "claimed": {
-    "liquidityUsd": 16662368.6542,
+    "liquidityUsd": 16559787.1793,
     "priceUsd": 0.9964,
     "sources": [
       {
         "source": "geckoterminal",
-        "liquidityUsd": 16662368.6542,
+        "liquidityUsd": 16559787.1793,
         "priceUsd": 0.9984119076,
         "pool": "CAngSupLDAtHZ6Z3SG3ePZNk4U2Bcmjf28ugjmiaNrDs"
       },
@@ -988,8 +988,8 @@
   "real": {
     "depositedUsd": 3.155443982050066,
     "heldTokens": 16427440.161733,
-    "coverage": 1.8937547521220453e-7,
-    "divergenceRatio": 5280514.80203258,
+    "coverage": 1.9054858301527096e-7,
+    "divergenceRatio": 5248005.438696219,
     "selfDenominatedPct": 0.999999807610775,
     "peakDepositedUsd": 3.176210845104735,
     "peakAt": "2026-12-08T12:03:30.000Z",
@@ -1410,20 +1410,22 @@
     "unavailable": 0,
     "truncated": false,
     "strategy": "full",
-    "totalSignatures": 54
+    "totalSignatures": 54,
+    "historyStatus": "read",
+    "historyDetail": "54 signature(s) read"
   },
   "pools": [
     {
       "pool": "CAngSupLDAtHZ6Z3SG3ePZNk4U2Bcmjf28ugjmiaNrDs",
       "dexId": "meteora",
-      "claimedLiquidityUsd": 16662368.6542,
+      "claimedLiquidityUsd": 16559787.1793,
       "realQuoteUsd": 3.155443982050066,
       "realBaseTokens": 16427440.161733,
       "selfDenominatedPct": 0.999999807610775,
       "selfDenominatedBySource": [
         {
           "source": "geckoterminal",
-          "claimUsd": 16662368.6542,
+          "claimUsd": 16559787.1793,
           "priceUsd": 0.9984119076,
           "selfDenominatedPct": 0.999999807610775
         },
@@ -1438,8 +1440,8 @@
       "quoteMint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
       "quoteSymbol": "USDT",
       "baseSymbol": "ՍЅⅮΤ",
-      "coverage": 1.8937547521220453e-7,
-      "divergenceRatio": 5280514.80203258,
+      "coverage": 1.9054858301527096e-7,
+      "divergenceRatio": 5248005.438696219,
       "vaults": [
         {
           "address": "DBaSRTsfsyRodz5TffT1r8ZYjEcyKSvNgPKD1YQRV2ZE",

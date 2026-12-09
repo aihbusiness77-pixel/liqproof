@@ -189,16 +189,26 @@ Submission page: https://superteam.fun/earn/listing/long-tail-analytics-data-and
 
 | Piece | State |
 |---|---|
-| Receipt engine (claimed vs deposited, coverage, self-denominated liquidity, price impact, canonical resolution, timeline, flags, evidence links) | done, 19 TypeScript source files |
+| Receipt engine (claimed vs deposited, coverage, self-denominated liquidity, price impact, canonical resolution, timeline, flags, evidence links) | done, 20 TypeScript source files |
 | CLI, 12 commands | done (`receipt`, `timeline`, `scan`, `export`, `survival`, `mcp`, `serve`, `x402`, `verify`, `wallet`, `doctor`, `x402 --selftest`) |
 | Store (`node:sqlite`) | done |
 | Falsifiability harness | done - 4 traps caught, 0/12 false positives, 12 clean passed, 12 real projects protected |
 | Canonical-protection guard (engine gate + store guard + CI assertion) | done, shipped |
 | MCP server (stdio, 4 tools) | done |
 | Dataset | 66 audited tokens published as CSV |
+| Published evidence (23 receipts, 19 curves) | done, one generation, cross-checked in CI |
 | Dashboard (self-contained HTML, GitHub Pages) | done, live |
 | Bug reports against aggregator APIs | 3 published, with machine-readable evidence bundles |
 | Demo video | 2:56, rendered from real captured CLI output |
+
+**The hosted server answers from ONE source, and says which.** The default
+answer for a mint in the published set is the committed receipt (or the
+committed dataset row), carrying `measured_at` and `provenance.origin`; a
+live chain read is one switch away (`?fresh=1` on `/receipt`, `fresh: true`
+on the MCP tool). That is a measured fix: before it, two hosted tools gave
+two different verdicts for the same mint at the same moment, and the hosted
+`survival_stats` tool answered "0 tokens audited" for a dataset of 66. Both
+are pinned in CI now.
 
 ---
 

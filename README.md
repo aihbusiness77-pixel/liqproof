@@ -684,10 +684,36 @@ serve about **five calls a minute** and then refuse for sixty seconds
 
 | | hosted server | npm CLI |
 |---|---|---|
-| `verify_token` | a live receipt when the chain can be read; otherwise the **published measurement**, labelled in `provenance.origin` and `provenance.limitations` | always a live receipt |
-| `liquidity_timeline` | `timelineAvailable: false` with the reason — the transaction history cannot be read from this host | the full curve and the drain transaction |
+| `verify_token` | the **published receipt** for a mint that has one — the same dated artefact the repository publishes — labelled in `provenance.origin` | always a live receipt |
+| `liquidity_timeline` | the **published curve**, carrying its own `measuredAt`; and it says plainly when there is no published curve, instead of claiming the pool has no history | the full curve and the drain transaction |
 | `find_fake_liquidity` | answers from the committed dataset | mines the live discovery feeds |
 | `survival_stats` | answers from the committed dataset | the local store |
+
+**Every hosted answer says where it came from.** The body carries
+`measured_at` (when the numbers were measured) and `provenance.origin` —
+`published-receipt` when it served a committed receipt file,
+`published-dataset` when it served a committed dataset row, `live` when it
+read the chain. The response header `x-liqproof-receipt-origin` says the
+same thing, and `x-liqproof-measured-at` carries the date.
+
+**Ask for a live measurement when you want one.** The published receipt is
+the default because the free endpoints are closed most of the time and a
+reader who asks for a receipt should get one. The live build is one switch
+away:
+
+```
+GET https://liqproof.liqproof.workers.dev/receipt/<mint>          # published, fast
+GET https://liqproof.liqproof.workers.dev/receipt/<mint>?fresh=1  # read the chain now
+```
+
+and on the MCP tool, `verify_token` takes `fresh: true`.
+
+This was a measured fix, not a design preference. Before it, the hosted
+`/receipt` route built a fresh receipt while the committed dataset row and
+the committed receipt beside it said something else, so two hosted tools
+gave two different verdicts for the same mint at the same moment. The
+invariant now is pinned in CI: **one mint, one verdict, one source, and the
+body says which source.**
 
 The handshake (`initialize`, `ping`, `tools/list`) is free; a `tools/call` is
 metered like a receipt — free allowance first, then an x402 challenge.

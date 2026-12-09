@@ -118,6 +118,26 @@ export interface OracleSnapshot {
 
 /** The provenance block: which sources a receipt read, and what it skipped. */
 export interface ReceiptProvenance {
+  /**
+   * Where this receipt's NUMBERS come from.
+   *
+   *   'live'               - read from the chain at the moment it was built
+   *   'published-dataset'  - the committed dataset row
+   *   'published-receipt'  - a committed receipt file
+   *
+   * MEASURED DEFECT D14, found on 2026-12-09: this field was DOCUMENTED in
+   * `src/published.ts` and it did not exist. Across all twenty-seven
+   * committed published receipts the count was zero. A promise in a
+   * comment is not a field in the payload.
+   */
+  origin?: 'live' | 'published-dataset' | 'published-receipt';
+  /**
+   * When the numbers were MEASURED.
+   *
+   * Not when the receipt was rendered. A published receipt rendered today
+   * from a row measured last week must say last week.
+   */
+  measuredAt?: string;
   /** the external sources this receipt read */
   consulted: Array<{
     source: string;
@@ -132,6 +152,19 @@ export interface ReceiptProvenance {
 export interface Receipt {
   version: '1.0';
   generatedAt: string;
+  /**
+   * When the numbers in this receipt were MEASURED.
+   *
+   * The same instant as `generatedAt` for a live build. For a published
+   * receipt it is the date the measurement was taken, which is NOT the date
+   * the receipt was rendered - otherwise every published receipt would
+   * claim to have been measured at the moment it was served, which is
+   * exactly the kind of quiet lie this project exists to avoid.
+   *
+   * Optional only so that the committed receipt files, which predate the
+   * field, still parse. Every receipt this server SERVES carries it.
+   */
+  measured_at?: string;
   mint: string;
   symbol?: string;
   name?: string;
@@ -1485,9 +1518,13 @@ export async function buildReceipt(
     METHODOLOGY[4]!,
   ];
 
+  const generatedAt = new Date().toISOString();
+
   return {
     version: '1.0',
-    generatedAt: new Date().toISOString(),
+    generatedAt,
+    // A live build measures now, so the measurement time IS the build time.
+    measured_at: generatedAt,
     mint,
     symbol: identitySymbol || report.symbol,
     name: identityName || report.name,
@@ -1590,7 +1627,7 @@ export async function buildReceipt(
       baseSidePools: baseSidePools.length,
     },
     evidence,
-    provenance: { consulted, limitations },
+    provenance: { origin: 'live', measuredAt: generatedAt, consulted, limitations },
     methodology,
     disclaimer: DISCLAIMER,
   };

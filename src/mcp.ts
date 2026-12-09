@@ -26,6 +26,7 @@ import {
   fetchPublishedTimeline,
   publishedReceipt,
 } from './published.js';
+import { parsePublishedCsv } from './csv.js';
 import {
   geckoTerminalNewPools,
   geckoTerminalTopPools,
@@ -158,7 +159,8 @@ export const TOOLS: McpToolDefinition[] = [
   {
     name: 'verify_token',
     description:
-      "Verify a Solana token's liquidity against on-chain vault balances. Returns claimed vs deposited USD, deposit coverage, self-denominated liquidity %, price impact, the token's on-chain identity (name/symbol from its own Metaplex metadata account) and whether that mint is the canonical token or an impostor, plus a verdict (FAKE_LIQUIDITY | UNBACKED_LIQUIDITY | NO_DEPTH | DRAINED | THIN | CONSISTENT | NO_ROUTE | UNKNOWN). A canonical token is never reported as fake.",
+      "Verify a Solana token's liquidity against on-chain vault balances. Returns claimed vs deposited USD, deposit coverage, self-denominated liquidity %, price impact, the token's on-chain identity (name/symbol from its own Metaplex metadata account) and whether that mint is the canonical token or an impostor, plus a verdict (FAKE_LIQUIDITY | UNBACKED_LIQUIDITY | NO_DEPTH | DRAINED | THIN | CONSISTENT | NO_ROUTE | UNKNOWN). A canonical token is never reported as fake. " +
+      'The hosted server answers from the PUBLISHED receipt for mints that have one - the same dated artefact the repository publishes - and says so in `provenance.origin` and `measured_at`; pass `fresh: true` to read the chain instead.',
     annotations: {
       readOnlyHint: true,
       destructiveHint: false,
@@ -176,6 +178,12 @@ export const TOOLS: McpToolDefinition[] = [
           type: 'boolean',
           default: false,
           description: 'Reconstruct the historical liquidity curve (costs more RPC calls)',
+        },
+        fresh: {
+          type: 'boolean',
+          default: false,
+          description:
+            'Read the chain now instead of serving the published receipt (hosted server only; slower, and it can fail when the free RPC endpoints are closed)',
         },
       },
       required: ['mint'],
@@ -396,6 +404,11 @@ async function toolVerifyToken(
   const mint = argString(args, 'mint');
   if (!mint) throw new Error('mint is required (Solana SPL mint address)');
   const includeCurve = argBool(args, 'include_curve', false) && !runtime.hosted;
+  // `fresh: true` asks the chain now, even when a published receipt exists.
+  // On the hosted server the default is the PUBLISHED receipt, which is the
+  // same artefact the repository publishes and the same one the
+  // `liquidity_timeline` tool serves. See defect D12.
+  const fresh = argBool(args, 'fresh', false);
 
   // On the hosted server the published measurement is looked up first: it is
   // cached in the isolate, and it tells us whether a fallback exists.
@@ -406,7 +419,7 @@ async function toolVerifyToken(
   let receipt;
   try {
     receipt = runtime.loadReceipt
-      ? await runtime.loadReceipt(mint)
+      ? await runtime.loadReceipt(mint, { fresh })
       : await buildReceipt(rpc(), mint, {
           includeCurve,
           maxTransactions: includeCurve ? 600 : 0,
@@ -469,7 +482,9 @@ async function toolLiquidityTimeline(
     //   "no published curve for this mint" is different from
     //   "this mint has no history" and from
     //   "the hosted server cannot read history".
-    const published = await fetchPublishedTimeline(mint);
+    const published = await fetchPublishedTimeline(mint, {
+      timelinesUrl: runtime.timelinesUrl ?? process.env.LIQPROOF_TIMELINES_URL,
+    });
     if (published) {
       const payload = {
         mint: published.mint,
@@ -941,6 +956,8 @@ export interface McpRuntime {
   curveOmissionReason?: string;
   /** URL of the published dataset used by the hosted, store-backed tools */
   datasetUrl?: string;
+  /** URL of the published liquidity curves used by the hosted timeline tool */
+  timelinesUrl?: string;
   /**
    * How to obtain a receipt for a mint.
    *
@@ -952,8 +969,10 @@ export interface McpRuntime {
    *
    * When it is absent the tool builds the receipt itself, which is what the
    * local stdio server wants.
+   *
+   * `opts.fresh` asks the chain now, even when a published receipt exists.
    */
-  loadReceipt?: (mint: string) => Promise<Receipt>;
+  loadReceipt?: (mint: string, opts?: { fresh?: boolean }) => Promise<Receipt>;
 }
 
 /** The published dataset, as served in the public repository. */
@@ -972,9 +991,12 @@ interface DatasetRow {
   claimedUsd: number;
   depositedUsd: number;
   coverage: number;
+  /** A FRACTION (0..1). The CSV column is a percentage; see `src/csv.ts`. */
   selfDenominatedPct: number;
   firstSeen: string;
   lastSeen: string;
+  /** when this row's numbers were measured */
+  measuredAt: string;
 }
 
 /**
@@ -984,6 +1006,15 @@ interface DatasetRow {
  * it is the same artifact a reader can download and check. It is fetched
  * read-only, over plain HTTPS, and nothing about it is trusted beyond its
  * numbers: a malformed row is skipped and counted, never guessed at.
+ *
+ * THE PARSER IS SHARED AND READS BY HEADER NAME. This function used to
+ * count the columns (`parts.length !== 10`) and read them by position.
+ * MEASURED DEFECT D11, 2026-12-09: the committed dataset has TWELVE
+ * columns, so every row was skipped. The hosted `survival_stats` tool
+ * answered `total: 0, fake: 0` and `find_fake_liquidity` answered
+ * `findings: []` while the file it had just downloaded held sixty-six rows
+ * and five accusatory ones. A reader that counts columns breaks the next
+ * time a column is added; a reader that looks up a name cannot.
  */
 async function fetchPublishedDataset(
   runtime: McpRuntime,
@@ -996,32 +1027,22 @@ async function fetchPublishedDataset(
     throw new Error(`the published dataset could not be fetched (HTTP ${res.status})`);
   }
   const text = await res.text();
-  const lines = text.split(/\r?\n/).filter((l) => l.trim().length > 0);
-  const rows: DatasetRow[] = [];
-  let malformed = 0;
-  for (let i = 1; i < lines.length; i++) {
-    const parts = lines[i]!.split(',');
-    if (parts.length !== 10) {
-      malformed++;
-      continue;
-    }
-    const num = (s: string): number => {
-      const n = Number(s);
-      return Number.isFinite(n) ? n : 0;
-    };
-    rows.push({
-      mint: parts[0]!.trim(),
-      symbol: parts[1]!.trim(),
-      verdict: parts[2]!.trim(),
-      claimedUsd: num(parts[3]!),
-      depositedUsd: num(parts[4]!),
-      coverage: num(parts[5]!),
-      selfDenominatedPct: num(parts[6]!),
-      firstSeen: parts[8]!.trim(),
-      lastSeen: parts[9]!.trim(),
-    });
-  }
-  return { rows, malformed, source };
+  const { rows: parsed, skipped } = parsePublishedCsv(text);
+  const rows: DatasetRow[] = parsed.map((row) => ({
+    mint: row.mint,
+    symbol: row.symbol,
+    verdict: row.verdict,
+    claimedUsd: row.claimedUsd ?? 0,
+    depositedUsd: row.depositedUsd ?? 0,
+    coverage: row.coverage ?? 0,
+    // A FRACTION. The CSV column is a percentage and the conversion
+    // happens once, in `src/csv.ts`. Defect D13.
+    selfDenominatedPct: row.selfDenominatedPct ?? 0,
+    firstSeen: row.firstSeenIso,
+    lastSeen: row.lastSeenIso,
+    measuredAt: row.measuredAt || row.lastSeenIso || row.firstSeenIso,
+  }));
+  return { rows, malformed: skipped, source };
 }
 
 

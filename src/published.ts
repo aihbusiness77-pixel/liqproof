@@ -26,17 +26,30 @@
  * whether the numbers in front of them were measured now or earlier, or
  * where they came from:
  *
- *   • `provenance.origin`      says `published-dataset`
+ *   • `provenance.origin`      says `published-dataset` or `published-receipt`
  *   • `provenance.measuredAt`  says when the numbers were measured
+ *   • `measured_at`            says the same thing at the top level
  *   • `provenance.limitations` spells out that this is not a live read
  *   • the receipt's `methodology` says the same thing in prose
  *
- * A live build, when the endpoints allow one, always wins over the
- * published row.
+ * MEASURED DEFECT D14, found on 2026-12-09: the first two of those were
+ * DOCUMENTED right here and DID NOT EXIST. Across all twenty-seven
+ * committed published receipts the count was zero. A promise in a comment
+ * is not a field in the payload.
+ *
+ * WHICH PUBLISHED SOURCE WINS
+ *
+ * The published receipt set is the committed receipt file when there is one
+ * - it carries the timeline, the drain transaction and the identity proof.
+ * The committed dataset row is the fallback for a mint that has no receipt
+ * file. A live build is available on demand (`?fresh=1` on the HTTP route,
+ * `fresh: true` on the MCP tool); it is not the default, because the free
+ * RPC endpoints this server can reach are closed most of the time and a
+ * reader who asks for a receipt should get one.
  */
 
 import type { Receipt, Verdict } from './receipt.js';
-
+import { parsePublishedCsv } from './csv.js';
 /** The dataset the public dashboard is built from. */
 export const DEFAULT_DATASET_URL =
   'https://raw.githubusercontent.com/aihbusiness77-pixel/liqproof/main/out/dataset.csv';
@@ -87,9 +100,12 @@ interface DatasetRow {
   claimedUsd: number;
   depositedUsd: number;
   coverage: number;
+  /** A FRACTION (0..1). The CSV column is a percentage; see `src/csv.ts`. */
   selfDenominatedPct: number;
   firstSeen: string;
   lastSeen: string;
+  /** when this row's numbers were measured */
+  measuredAt: string;
 }
 
 /** The detail record for a re-verified row, when there is one. */
@@ -246,6 +262,13 @@ async function fetchText(url: string): Promise<string | null> {
  * A malformed row is skipped and counted, never guessed at: the published
  * CSV is the same artifact the public dashboard is built from, so a row that
  * cannot be read is a defect in the artifact, not something to paper over.
+ *
+ * THE PARSER IS SHARED. `src/csv.ts` holds the one parser, and it reads by
+ * HEADER NAME. That is not tidiness: defect D11 (measured 2026-12-09) was
+ * exactly this code reading the dataset by POSITION, so a reader that
+ * counted columns rejected every row of the committed twelve-column file
+ * and the hosted server answered "total: 0, fake: 0" for a dataset of
+ * sixty-six rows with five accusatory ones.
  */
 async function loadDataset(url: string): Promise<Map<string, DatasetRow>> {
   const cached = datasetCache.value;
@@ -257,24 +280,27 @@ async function loadDataset(url: string): Promise<Map<string, DatasetRow>> {
     return new Map();
   }
 
-  const lines = text.split(/\r?\n/).filter((l) => l.trim().length > 0);
+  const { rows: parsed } = parsePublishedCsv(text);
   const rows = new Map<string, DatasetRow>();
-  for (let i = 1; i < lines.length; i++) {
-    const parts = lines[i]!.split(',');
-    if (parts.length < 10) continue;
-    const verdict = parts[2]!.trim() as Verdict;
-    const mint = parts[0]!.trim();
-    if (!mint || !CSV_VERDICTS.includes(verdict)) continue;
-    rows.set(mint, {
-      mint,
-      symbol: parts[1]!.trim(),
+  for (const row of parsed) {
+    const verdict = row.verdict as Verdict;
+    if (!row.mint || !CSV_VERDICTS.includes(verdict)) continue;
+    rows.set(row.mint, {
+      mint: row.mint,
+      symbol: row.symbol,
       verdict,
-      claimedUsd: num(parts[3]),
-      depositedUsd: num(parts[4]),
-      coverage: num(parts[5]),
-      selfDenominatedPct: num(parts[6]),
-      firstSeen: parts[8]!.trim(),
-      lastSeen: parts[9]!.trim(),
+      claimedUsd: row.claimedUsd ?? 0,
+      depositedUsd: row.depositedUsd ?? 0,
+      coverage: row.coverage ?? 0,
+      // A FRACTION, because the CSV column is a percentage and every
+      // consumer of this number wants a fraction. See defect D13.
+      selfDenominatedPct: row.selfDenominatedPct ?? 0,
+      firstSeen: row.firstSeenIso,
+      lastSeen: row.lastSeenIso,
+      // `measured_at` is the row's own date. The old code fell back to
+      // `last_seen_iso`, which is the same fact for an unpatched row but
+      // NOT the same fact for a row that was re-measured.
+      measuredAt: row.measuredAt || row.lastSeenIso || row.firstSeenIso,
     });
   }
 
@@ -391,6 +417,94 @@ export async function fetchPublishedTimeline(
 }
 
 /**
+ * The committed RECEIPT FILES.
+ *
+ * The dataset row is a summary; a receipt file is the whole evidence - the
+ * timeline, the drain transaction, the identity proof, the vault addresses.
+ * The hosted server serves the receipt file when there is one, so that the
+ * receipt it hands a reader is the same artefact a judge can download from
+ * the repository and check byte for byte.
+ */
+export const DEFAULT_RECEIPTS_BASE_URL =
+  'https://raw.githubusercontent.com/aihbusiness77-pixel/liqproof/main/data/receipts';
+
+/**
+ * The receipt files that sit beside the published dataset.
+ *
+ * Four mints have a receipt in `out/` and not in `data/receipts/`; they are
+ * the rows the dataset names. Both sets are tried, and the newer generation
+ * wins - see `scripts/reconcile-published-receipts.mjs`, which keeps the two
+ * directories in step so the two can never disagree.
+ */
+export const DEFAULT_OUT_RECEIPTS_BASE_URL =
+  'https://raw.githubusercontent.com/aihbusiness77-pixel/liqproof/main/out';
+
+const receiptFileCache = new Map<string, { value: Receipt | null; expires: number }>();
+
+/**
+ * The published receipt for one mint, or null when there is none.
+ *
+ * Null is a real answer: it means "this mint's receipt has not been
+ * published", NOT "this mint has nothing to say". The caller decides what
+ * to do about it - the hosted server falls back to a live build.
+ *
+ * A published receipt file is normalised on the way out, so that EVERY
+ * receipt this server serves carries the same three facts:
+ *
+ *   • `measured_at`             - when the numbers were measured
+ *   • `provenance.origin`       - 'published-receipt'
+ *   • `provenance.measuredAt`   - the same date
+ *
+ * The committed files predate those fields, so a file that lacks them gets
+ * them filled in from its own `generatedAt`, which for a published receipt
+ * IS the moment it was measured.
+ */
+export async function fetchPublishedReceipt(
+  mint: string,
+  opts: { receiptsBaseUrl?: string; outBaseUrl?: string } = {},
+): Promise<Receipt | null> {
+  const bases = [
+    opts.receiptsBaseUrl ?? process.env.LIQPROOF_RECEIPTS_BASE_URL ?? DEFAULT_RECEIPTS_BASE_URL,
+    opts.outBaseUrl ?? process.env.LIQPROOF_OUT_RECEIPTS_BASE_URL ?? DEFAULT_OUT_RECEIPTS_BASE_URL,
+  ];
+  const cached = receiptFileCache.get(mint);
+  if (cached && Date.now() < cached.expires) return cached.value;
+
+  for (const base of bases) {
+    const url = `${base.replace(/\/+$/, '')}/${mint}.json`;
+    const text = await fetchText(url);
+    if (text === null) continue;
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(text);
+    } catch {
+      continue;
+    }
+    const receipt = parsed as Partial<Receipt> | null;
+    if (!receipt || typeof receipt !== 'object') continue;
+    // A receipt that is not about this mint is not this mint's receipt.
+    if (receipt.mint !== mint) continue;
+    if (typeof receipt.verdict !== 'string') continue;
+
+    const measuredAt = receipt.measured_at ?? receipt.generatedAt ?? '';
+    const normalised: Receipt = {
+      ...(receipt as Receipt),
+      measured_at: measuredAt,
+      provenance: {
+        ...(receipt.provenance ?? { consulted: [], limitations: [] }),
+        origin: receipt.provenance?.origin ?? 'published-receipt',
+        measuredAt: receipt.provenance?.measuredAt ?? measuredAt,
+      },
+    };
+    receiptFileCache.set(mint, { value: normalised, expires: Date.now() + CACHE_TTL_MS });
+    return normalised;
+  }
+
+  receiptFileCache.set(mint, { value: null, expires: Date.now() + CACHE_TTL_MS });
+  return null;
+}
+
+/**
  * The published evidence for one mint, or null when the dataset does not
  * cover it.
  */
@@ -445,7 +559,7 @@ export async function fetchPublishedEvidence(
     depositedUsd: row.depositedUsd,
     coverage: row.coverage,
     selfDenominatedPct: row.selfDenominatedPct,
-    measuredAt: row.lastSeen || row.firstSeen,
+    measuredAt: row.measuredAt || row.lastSeen || row.firstSeen,
     firstSeen: row.firstSeen,
     flags: detail?.flags ?? [],
     canonical,
@@ -490,13 +604,22 @@ export function publishedReceipt(evidence: PublishedEvidence): Receipt {
   const summary =
     `claimed $${claimedUsd.toFixed(2)} vs deposited $${depositedUsd.toFixed(2)} · ` +
     `coverage ${(coverage * 100).toPrecision(3)}% · ` +
-    `${selfDenominatedPct.toFixed(2)}% of the claim is the token itself` +
+    // `selfDenominatedPct` is a FRACTION everywhere in this codebase (see
+    // `src/receipt.ts`), and the CSV column it came from is a percentage.
+    // The conversion happens in `src/csv.ts`. Printing the fraction as if it
+    // were a percentage is defect D13: it printed "9999.998%" and it made
+    // the flag thresholds fire on a number 100 times too large.
+    `${(selfDenominatedPct * 100).toFixed(2)}% of the claim is the token itself` +
     (flags.length ? ` · ${flags.join(' + ')}` : '') +
     ` · measured ${measuredAt} from the published dataset`;
 
   return {
     version: '1.0',
     generatedAt: new Date().toISOString(),
+    // The measurement time is the ROW's date, not the moment this receipt
+    // was rendered. A receipt rendered today from a row measured last week
+    // must say last week.
+    measured_at: measuredAt,
     mint,
     symbol,
     name: evidence.name || undefined,
@@ -551,6 +674,8 @@ export function publishedReceipt(evidence: PublishedEvidence): Receipt {
         : []),
     ],
     provenance: {
+      origin: 'published-dataset' as const,
+      measuredAt,
       consulted: [
         {
           source: 'published dataset',

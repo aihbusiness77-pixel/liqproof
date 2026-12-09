@@ -65,6 +65,38 @@ by the free public RPC's ten `getTransaction` calls per ten seconds. That
 work is the expensive part, and it is the part a buyer cannot reproduce
 without waiting minutes for a rate limiter.
 
+### What the free tier serves, and what `?fresh=1` buys
+
+The hosted server's DEFAULT answer for a mint in the published set is the
+**published** measurement: the committed receipt file when there is one, the
+committed dataset row when there is not. It is dated, it says so
+(`measured_at`, `provenance.origin`), and it answers in milliseconds instead
+of waiting behind a rate limiter that serves about five calls a minute.
+
+That is the right default for a free tier: a reader who asks for a receipt
+gets a receipt. It is also the right default for the paid tier's honesty:
+a published measurement and a live one are different things and the body
+says which one you got.
+
+**`?fresh=1` reads the chain now.** It is the upgrade path, and it is the
+one to use when the question is "what does this pool look like *right now*":
+
+```
+GET https://liqproof.liqproof.workers.dev/receipt/<mint>          # published, fast
+GET https://liqproof.liqproof.workers.dev/receipt/<mint>?fresh=1  # read the chain now
+```
+
+On the MCP server the same switch is the `fresh` argument on `verify_token`.
+The query string travels with the x402 challenge, so a paid `?fresh=1`
+request is challenged for the `?fresh=1` URL and is answered with the live
+measurement.
+
+Payment buys ACCESS, not freshness: the free allowance is 100 receipts per
+client per UTC day, and beyond it a receipt costs `$0.25` (or `$2.00` with
+a freshly reconstructed timeline). The x402 accounting is unchanged by the
+published-first path — a published receipt is still one receipt, and asking
+for the same mint again does not consume another unit.
+
 ---
 
 ## Honest unit economics
