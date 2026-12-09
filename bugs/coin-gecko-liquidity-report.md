@@ -32,13 +32,15 @@ The single largest pool we found:
 
 Across the 16 mints LIQPROOF has independently verified on chain, the receipt engine's aggregate (each row's `claimed` value is the aggregator claim observed when that on-chain receipt was minted) is:
 
-> **16 tokens · $35,798,963,103.70 advertised · $165.774086 deposited · 215,950,297× overstatement · 16/16 `FAKE_LIQUIDITY`**
+> **16 tokens · $35,151,053,033 advertised · $246.45 deposited · 142,631,283× overstatement · 11 `FAKE_LIQUIDITY` + 5 `DRAINED` = 16/16 accusatory**
 
 The same measurement taken purely against GeckoTerminal's own `reserve_in_usd`, captured 2026-12-04T19:55:43Z:
 
 > **$35,119,224,543.44 published · $165.831881 deposited · 211,776,073×**
 
-The two aggregates differ because both fields are live: `reserve_in_usd` is the pool owner's token count multiplied by a moving price, and the receipts were minted at 18:24:57Z. The magnitudes do not differ.
+The two aggregates differ because both fields are live: `reserve_in_usd` is the pool owner's token count multiplied by a moving price, and the receipts were minted five days later than the live capture (2026-12-09T01:38:47Z, with each pool's transaction history read). The magnitudes do not differ.
+
+> **What `DRAINED` adds.** `FAKE_LIQUIDITY` says the pool advertises liquidity it does not have. `DRAINED` says the pool *had* the money, it is gone, and the receipt names the transaction that took it, together with the peak deposit it reached before the drain. Five of the sixteen are `DRAINED`. That verdict is only reachable by reading the pool's transaction history, so it is also the strongest evidence in this package.
 
 ---
 
@@ -53,7 +55,7 @@ The two aggregates differ because both fields are live: `reserve_in_usd` is the 
 
 **Scope — what this report is about.** This report is about **one field**: `reserve_in_usd`, the aggregate liquidity figure GeckoTerminal publishes for a pool. It is **not** about CoinGecko's platform map, about coin listings, about price feeds, or about anything else in the CoinGecko product surface. We list the affected pools; we make no claim about how CoinGecko maps platforms to mints.
 
-**Mints** — 16, each of which advertises a registered project's name on-chain. All 16 came back `FAKE_LIQUIDITY` from LIQPROOF's receipt engine, which reads the vaults directly and is independent of `reserve_in_usd`:
+**Mints** — 16, each of which advertises a registered project's name on-chain. All 16 came back with an accusatory verdict from LIQPROOF's receipt engine — 11 `FAKE_LIQUIDITY` and 5 `DRAINED` — which reads the vaults directly and is independent of `reserve_in_usd`:
 
 | # | mint | claims to be | pool |
 |---:|---|---|---|
@@ -82,7 +84,7 @@ The two aggregates differ because both fields are live: `reserve_in_usd` is the 
 
 **Why it is not Low or Medium.**
 
-- **Scale.** $35,119,224,543.44 published against $165.831881 deposited across the sixteen pools — 211,776,073× — and $35,798,963,103.70 against $165.774086 in the receipt engine's aggregate.
+- **Scale.** $35,119,224,543.44 published against $165.831881 deposited across the sixteen pools — 211,776,073× — and $35,151,053,033 against $246.45 in the receipt engine's aggregate.
 - **It is the trust signal.** `reserve_in_usd` is the number integrators, wallets and analytics dashboards use to decide whether a token has real depth. It is wrong by eight to nine orders of magnitude here.
 - **It lands on exactly the searches where people check trust.** The affected mints advertise the names *Tether*, *Aave*, *PayPal USD*, *Render*, *PancakeSwap* — projects whose users are the most likely to open a "liquidity" check before swapping.
 - **Even a real deposit does not fix it.** The deepest pool in the set holds **$22.829023** of USDC and publishes **$1,235,069,611.53** — a **54,100,853×** overstatement — because the base leg is valued at a price, not at money. Putting real cash into the pool does not make the headline number true.

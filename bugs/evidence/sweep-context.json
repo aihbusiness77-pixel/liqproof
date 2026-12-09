@@ -1,12 +1,12 @@
 {
   "slug": "sweep-context",
   "title": "How the published set was produced: the sweep, the exclusions, and the on-chain verification",
-  "generatedAt": "2026-12-04T19:56:40.730Z",
+  "generatedAt": "2026-12-09T02:03:13.862Z",
   "sources": {
     "miner": "data/impersonators.json",
     "minerGeneratedAt": "2026-12-04T18:22:01.402Z",
     "receipts": "data/verified-impersonators.json",
-    "receiptsGeneratedAt": "2026-12-04T18:24:57.927Z"
+    "receiptsGeneratedAt": "2026-12-09T01:38:47.730Z"
   },
   "sweep": {
     "mintsScanned": 4950,
@@ -20,12 +20,13 @@
   "verified": {
     "tokens": 16,
     "verdicts": {
-      "FAKE_LIQUIDITY": 16
+      "DRAINED": 5,
+      "FAKE_LIQUIDITY": 11
     },
-    "advertisedUsd": 35798963103.69759,
-    "depositedUsd": 165.77408616443117,
-    "overstatement": 215950296.76826954,
-    "coverage": 4.630695187573987e-9
+    "advertisedUsd": 35151053033.3818,
+    "depositedUsd": 246.4470091639673,
+    "overstatement": 142631282.69491366,
+    "coverage": 7.011084673051607e-9
   },
   "policy": {
     "published": "Mints whose on-chain NAME is the registered name of a different canonical mint, AND whose pool was verified on chain with a receipt. Only these are published as findings.",
@@ -41,14 +42,15 @@
       "canonicalMint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
       "proof": "https://www.coingecko.com/en/coins/tether",
       "pool": "286pzEkNXKjipszXtdjPm62qvDw74Dz8wCjPUEHPpwSF",
-      "advertisedUsd": 5713819514.9576,
-      "depositedUsd": 14.62437216443117,
-      "coverage": 2.5594739431561645e-9,
-      "verdict": "FAKE_LIQUIDITY",
+      "advertisedUsd": 5036142472.6724,
+      "depositedUsd": 14.624372163967307,
+      "coverage": 2.9038837251573956e-9,
+      "verdict": "DRAINED",
       "flags": [
         "IMPERSONATION",
         "CREATOR_LINEAGE",
-        "SELF_DENOMINATED"
+        "SELF_DENOMINATED",
+        "STALE_CLAIM_AFTER_DRAIN"
       ]
     },
     {
@@ -59,14 +61,15 @@
       "canonicalMint": "AavE1kKKnesPw4MuRJmJ9jZs9QzEE8CPxQ3ViczUDfc1",
       "proof": "https://www.coingecko.com/en/coins/aave",
       "pool": "BXsWsZe4VUquBNbL3q765Ya8quJyN8Ehqmeb8EJ1ctUp",
-      "advertisedUsd": 3317523013.26,
-      "depositedUsd": 20.252256,
-      "coverage": 6.104631654114405e-9,
-      "verdict": "FAKE_LIQUIDITY",
+      "advertisedUsd": 3331179913.1125,
+      "depositedUsd": 24.974144,
+      "coverage": 7.497086513308527e-9,
+      "verdict": "DRAINED",
       "flags": [
         "IMPERSONATION",
         "CREATOR_LINEAGE",
-        "SELF_DENOMINATED"
+        "SELF_DENOMINATED",
+        "STALE_CLAIM_AFTER_DRAIN"
       ]
     },
     {
@@ -77,14 +80,15 @@
       "canonicalMint": "2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo",
       "proof": "https://www.coingecko.com/en/coins/paypal-usd",
       "pool": "4cTJdTayuxa81zCAzLCoTRvvVFmcs8Sj1MiFK1KTMDhf",
-      "advertisedUsd": 2790829656.68,
-      "depositedUsd": 1.895549,
-      "coverage": 6.792062695273795e-10,
+      "advertisedUsd": 2791894164.629,
+      "depositedUsd": 1.907642,
+      "coverage": 6.832787661395812e-10,
       "verdict": "FAKE_LIQUIDITY",
       "flags": [
         "IMPERSONATION",
         "CREATOR_LINEAGE",
-        "SELF_DENOMINATED"
+        "SELF_DENOMINATED",
+        "STALE_CLAIM_AFTER_DRAIN"
       ]
     },
     {
@@ -95,14 +99,15 @@
       "canonicalMint": "AavE1kKKnesPw4MuRJmJ9jZs9QzEE8CPxQ3ViczUDfc1",
       "proof": "https://www.coingecko.com/en/coins/aave",
       "pool": "JDQE5EyDAzwTc5XkqND227da7sXnn4LaGqREhRb7gTNM",
-      "advertisedUsd": 2668263605.94,
-      "depositedUsd": 8.347711,
-      "coverage": 3.128518104964068e-9,
+      "advertisedUsd": 2668263606.01,
+      "depositedUsd": 8.459804,
+      "coverage": 3.1705278222680573e-9,
       "verdict": "FAKE_LIQUIDITY",
       "flags": [
         "IMPERSONATION",
         "CREATOR_LINEAGE",
-        "SELF_DENOMINATED"
+        "SELF_DENOMINATED",
+        "STALE_CLAIM_AFTER_DRAIN"
       ]
     },
     {
@@ -113,14 +118,15 @@
       "canonicalMint": "4qQeZ5LwSz6HuupUu8jCtgXyW1mYQcNbFAW1sWZp89HL",
       "proof": "https://www.coingecko.com/en/coins/pancakeswap-token",
       "pool": "3Wt1bEBuWVLDpmMh46KFdBMC7SwnHerNi5XuY3nqH5qy",
-      "advertisedUsd": 2549840210.16,
-      "depositedUsd": 18.492635,
-      "coverage": 7.252468184600323e-9,
-      "verdict": "FAKE_LIQUIDITY",
+      "advertisedUsd": 2549840271.68,
+      "depositedUsd": 49.754265,
+      "coverage": 1.951269871787642e-8,
+      "verdict": "DRAINED",
       "flags": [
         "IMPERSONATION",
         "CREATOR_LINEAGE",
-        "SELF_DENOMINATED"
+        "SELF_DENOMINATED",
+        "STALE_CLAIM_AFTER_DRAIN"
       ]
     },
     {
@@ -131,14 +137,15 @@
       "canonicalMint": "5GgRAEmv8ZxF2PR5hY72Qs5x1bnQ6UK2RbTPoqJ3wSwW",
       "proof": "https://www.coingecko.com/en/coins/pax-gold",
       "pool": "9uRg3iYJ51qdg4oNPGUFXeqf1xJQuEHgbmfPjrb5hNQ1",
-      "advertisedUsd": 2503955356.62,
-      "depositedUsd": 16.928603,
-      "coverage": 6.7607447374186886e-9,
+      "advertisedUsd": 2503955356.71,
+      "depositedUsd": 16.99407,
+      "coverage": 6.7868901713682585e-9,
       "verdict": "FAKE_LIQUIDITY",
       "flags": [
         "IMPERSONATION",
         "CREATOR_LINEAGE",
-        "SELF_DENOMINATED"
+        "SELF_DENOMINATED",
+        "STALE_CLAIM_AFTER_DRAIN"
       ]
     },
     {
@@ -149,14 +156,15 @@
       "canonicalMint": "AavE1kKKnesPw4MuRJmJ9jZs9QzEE8CPxQ3ViczUDfc1",
       "proof": "https://www.coingecko.com/en/coins/aave",
       "pool": "4oFFHmRVDDgZhvamMWQMZxStfuvDrGjgTd661uQx2UyP",
-      "advertisedUsd": 2233370235.42,
-      "depositedUsd": 5.048702,
-      "coverage": 2.260575483603397e-9,
+      "advertisedUsd": 2242185316.8037,
+      "depositedUsd": 5.050637,
+      "coverage": 2.2525510992105814e-9,
       "verdict": "FAKE_LIQUIDITY",
       "flags": [
         "IMPERSONATION",
         "CREATOR_LINEAGE",
-        "SELF_DENOMINATED"
+        "SELF_DENOMINATED",
+        "STALE_CLAIM_AFTER_DRAIN"
       ]
     },
     {
@@ -167,14 +175,15 @@
       "canonicalMint": "AavE1kKKnesPw4MuRJmJ9jZs9QzEE8CPxQ3ViczUDfc1",
       "proof": "https://www.coingecko.com/en/coins/aave",
       "pool": "6SmEcVmEtQydAP6xkkc9J4angMmQMfn1sGsbYrCLCRSi",
-      "advertisedUsd": 2100161296.44,
-      "depositedUsd": 5.816605,
-      "coverage": 2.7695991778630398e-9,
+      "advertisedUsd": 2100161296.45,
+      "depositedUsd": 5.819305,
+      "coverage": 2.7708847933902224e-9,
       "verdict": "FAKE_LIQUIDITY",
       "flags": [
         "IMPERSONATION",
         "CREATOR_LINEAGE",
-        "SELF_DENOMINATED"
+        "SELF_DENOMINATED",
+        "STALE_CLAIM_AFTER_DRAIN"
       ]
     },
     {
@@ -185,14 +194,15 @@
       "canonicalMint": "4k3Dyjzvzp8eMZWUXbBCjEvwSkkk59S5iCNLY3QrkX6R",
       "proof": "https://www.coingecko.com/en/coins/raydium",
       "pool": "EXxDoqE28AHRrSa4ZrGqzeHJuLz96FaJUMLYKtZo1KZt",
-      "advertisedUsd": 2069709604.03,
-      "depositedUsd": 12.174597,
-      "coverage": 5.882273037866975e-9,
+      "advertisedUsd": 2075227973.7898,
+      "depositedUsd": 12.18669,
+      "coverage": 5.872458425733611e-9,
       "verdict": "FAKE_LIQUIDITY",
       "flags": [
         "IMPERSONATION",
         "CREATOR_LINEAGE",
-        "SELF_DENOMINATED"
+        "SELF_DENOMINATED",
+        "STALE_CLAIM_AFTER_DRAIN"
       ]
     },
     {
@@ -203,14 +213,15 @@
       "canonicalMint": "rndrizKT3MK1iimdxRdWabcF7Zg7AR5T4nud4EkHBof",
       "proof": "https://www.coingecko.com/en/coins/render-token",
       "pool": "8QxgksYE3fjVtTSaDQwYKPjBR7noxwEfDwpt7sSePQ2i",
-      "advertisedUsd": 1709830957.92,
-      "depositedUsd": 18.027418,
-      "coverage": 1.054339197480098e-8,
-      "verdict": "FAKE_LIQUIDITY",
+      "advertisedUsd": 1709831019.47,
+      "depositedUsd": 49.293772,
+      "coverage": 2.882961616597627e-8,
+      "verdict": "DRAINED",
       "flags": [
         "IMPERSONATION",
         "CREATOR_LINEAGE",
-        "SELF_DENOMINATED"
+        "SELF_DENOMINATED",
+        "STALE_CLAIM_AFTER_DRAIN"
       ]
     },
     {
@@ -221,14 +232,15 @@
       "canonicalMint": "8RWFpyz9VW7Wyv626v49f8ybzREcYhYDC19vaWedpump",
       "proof": "https://www.coingecko.com/en/coins/dash-3",
       "pool": "2hE6qhUqencNL1KU5t88yxcaBm5TdMRLepAndR2YxpCv",
-      "advertisedUsd": 1456692802.25,
-      "depositedUsd": 1.985873,
-      "coverage": 1.3632750823870558e-9,
+      "advertisedUsd": 1456692802.28,
+      "depositedUsd": 1.997966,
+      "coverage": 1.371576764073252e-9,
       "verdict": "FAKE_LIQUIDITY",
       "flags": [
         "IMPERSONATION",
         "CREATOR_LINEAGE",
-        "SELF_DENOMINATED"
+        "SELF_DENOMINATED",
+        "STALE_CLAIM_AFTER_DRAIN"
       ]
     },
     {
@@ -239,14 +251,15 @@
       "canonicalMint": "8RWFpyz9VW7Wyv626v49f8ybzREcYhYDC19vaWedpump",
       "proof": "https://www.coingecko.com/en/coins/dash-3",
       "pool": "FwZ8dEjJJQz857VkpjkDcAQStd2XgziA5tuJ73JJJdrb",
-      "advertisedUsd": 1455964744.62,
-      "depositedUsd": 2.540149,
-      "coverage": 1.7446500743827882e-9,
+      "advertisedUsd": 1455964744.65,
+      "depositedUsd": 2.552242,
+      "coverage": 1.7529559073310766e-9,
       "verdict": "FAKE_LIQUIDITY",
       "flags": [
         "IMPERSONATION",
         "CREATOR_LINEAGE",
-        "SELF_DENOMINATED"
+        "SELF_DENOMINATED",
+        "STALE_CLAIM_AFTER_DRAIN"
       ]
     },
     {
@@ -257,14 +270,15 @@
       "canonicalMint": "8RWFpyz9VW7Wyv626v49f8ybzREcYhYDC19vaWedpump",
       "proof": "https://www.coingecko.com/en/coins/dash-3",
       "pool": "BENuRSEviJuvZAiq4HsBtyjCsyc14gaSJRrKhKCiWLK6",
-      "advertisedUsd": 1415062549.61,
-      "depositedUsd": 4.174394,
-      "coverage": 2.9499713642697204e-9,
+      "advertisedUsd": 1415062549.64,
+      "depositedUsd": 4.186487,
+      "coverage": 2.958517276190417e-9,
       "verdict": "FAKE_LIQUIDITY",
       "flags": [
         "IMPERSONATION",
         "CREATOR_LINEAGE",
-        "SELF_DENOMINATED"
+        "SELF_DENOMINATED",
+        "STALE_CLAIM_AFTER_DRAIN"
       ]
     },
     {
@@ -275,14 +289,15 @@
       "canonicalMint": "8RWFpyz9VW7Wyv626v49f8ybzREcYhYDC19vaWedpump",
       "proof": "https://www.coingecko.com/en/coins/dash-3",
       "pool": "8jFTMuf1MKeiH1BU1WQVbjzuSDf13W5WwdDpZoYP58pv",
-      "advertisedUsd": 1327047839.11,
-      "depositedUsd": 9.329097,
-      "coverage": 7.02996284313056e-9,
+      "advertisedUsd": 1327047839.14,
+      "depositedUsd": 9.34119,
+      "coverage": 7.039075551378467e-9,
       "verdict": "FAKE_LIQUIDITY",
       "flags": [
         "IMPERSONATION",
         "CREATOR_LINEAGE",
-        "SELF_DENOMINATED"
+        "SELF_DENOMINATED",
+        "STALE_CLAIM_AFTER_DRAIN"
       ]
     },
     {
@@ -293,14 +308,15 @@
       "canonicalMint": "BPxxfRCXkUVhig4HS1Lh7kZqV6SPJhzfEk4x6fVBjPCy",
       "proof": "https://www.coingecko.com/en/coins/backpack",
       "pool": "RPJKwqJFq1Xqe5aXrnN6TEQChqFvUjy4t138Ebjqk2d",
-      "advertisedUsd": 1249791624.84,
-      "depositedUsd": 22.829006,
-      "coverage": 1.8266249786177438e-8,
-      "verdict": "FAKE_LIQUIDITY",
+      "advertisedUsd": 1249791650.16,
+      "depositedUsd": 35.985211,
+      "coverage": 2.8792968008222107e-8,
+      "verdict": "DRAINED",
       "flags": [
         "IMPERSONATION",
         "CREATOR_LINEAGE",
-        "SELF_DENOMINATED"
+        "SELF_DENOMINATED",
+        "STALE_CLAIM_AFTER_DRAIN"
       ]
     },
     {
@@ -311,14 +327,15 @@
       "canonicalMint": "8RWFpyz9VW7Wyv626v49f8ybzREcYhYDC19vaWedpump",
       "proof": "https://www.coingecko.com/en/coins/dash-3",
       "pool": "4PXFZYZzKsHwoTHNbXSWD1hWBSu4vBM8SPss4snFw5n6",
-      "advertisedUsd": 1237100091.84,
-      "depositedUsd": 3.307119,
-      "coverage": 2.6732832871115214e-9,
+      "advertisedUsd": 1237812056.1844,
+      "depositedUsd": 3.319212,
+      "coverage": 2.68151532651216e-9,
       "verdict": "FAKE_LIQUIDITY",
       "flags": [
         "IMPERSONATION",
         "CREATOR_LINEAGE",
-        "SELF_DENOMINATED"
+        "SELF_DENOMINATED",
+        "STALE_CLAIM_AFTER_DRAIN"
       ]
     }
   ]

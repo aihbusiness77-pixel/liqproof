@@ -1,22 +1,22 @@
 # LIQPROOF receipt — `ENGkoidj2jNs73A7GZuseVmnkRg6EVF9tDtViwPz8o85`
 
-> **Pool drained to $0.0000 while still advertising $1.71B.**
+> **Pool drained to $0.0000 while still advertising $1.76B.**
 
-`claimed $1.71B vs deposited $0.0000 · coverage 5.82e-14% · 100.00% of the claim is the token itself · 1719.15T× overstated · peak ever deposited $12.38K · buy price impact not reported · CREATOR_LINEAGE + SELF_DENOMINATED + STALE_CLAIM_AFTER_DRAIN`
+`claimed $1.76B vs deposited $0.0000 · coverage 5.66e-14% · 100.00% of the claim is the token itself · 1767.36T× overstated · peak ever deposited $12.38K · buy price impact not reported · CREATOR_LINEAGE + SELF_DENOMINATED + STALE_CLAIM_AFTER_DRAIN`
 
 | | |
 |---|---|
 | **Verdict** | `DRAINED` |
-| **Claimed liquidity** | $1707.92M |
+| **Claimed liquidity** | $1755.81M |
 | **Actually deposited** | $9.93e-7 |
-| **Coverage** | 5.82e-14% |
+| **Coverage** | 5.66e-14% |
 | **Self-denominated** | 100.00% of the claim is the token itself |
-| **Overstatement** | 1719.15T× |
+| **Overstatement** | 1767.36T× |
 | **Audited pool** | [`CEvMnd2b79GFzsxSvJntvBZyjwJvrEaXbEfUURkyHg4f`](https://solscan.io/account/CEvMnd2b79GFzsxSvJntvBZyjwJvrEaXbEfUURkyHg4f) — raydium-clmm |
 
 | Claim source | Says |
 |---|---|
-| geckoterminal | $1707.92M |
+| geckoterminal | $1755.81M |
 | **Peak ever deposited** | $12.38K (2026-12-04T09:24:52.000Z) |
 | **Drain event** | 2026-12-04T09:25:29.000Z |
 | **Drain tx** | [`4b2SgzpTcPaTNguxWMFH6aUAD14NJq78muypWbf46Rk3Rre6aHAAs37cqUgZQHpLhC7E45iTuLyvCU49LfMEhUMj`](https://solscan.io/tx/4b2SgzpTcPaTNguxWMFH6aUAD14NJq78muypWbf46Rk3Rre6aHAAs37cqUgZQHpLhC7E45iTuLyvCU49LfMEhUMj) |
@@ -36,8 +36,8 @@
 
 | Pool | Vault | Side | Balance |
 |---|---|---|---|
-| [`CEvMnd2b79…`](https://solscan.io/account/CEvMnd2b79GFzsxSvJntvBZyjwJvrEaXbEfUURkyHg4f) | [`8u9C39jfCj…`](https://solscan.io/account/8u9C39jfCjGog7Px2qRHBfaMu1hjk3KAz97CveNpy87c) | quote | 0.000001 |
 | [`CEvMnd2b79…`](https://solscan.io/account/CEvMnd2b79GFzsxSvJntvBZyjwJvrEaXbEfUURkyHg4f) | [`HVNbASctQa…`](https://solscan.io/account/HVNbASctQaKzjxKMpFY87YAQp4gJL4Fy4kuYiUJkVVVs) | base | 0.001018 |
+| [`CEvMnd2b79…`](https://solscan.io/account/CEvMnd2b79GFzsxSvJntvBZyjwJvrEaXbEfUURkyHg4f) | [`8u9C39jfCj…`](https://solscan.io/account/8u9C39jfCjGog7Px2qRHBfaMu1hjk3KAz97CveNpy87c) | quote | 0.000001 |
 
 ## Liquidity timeline
 

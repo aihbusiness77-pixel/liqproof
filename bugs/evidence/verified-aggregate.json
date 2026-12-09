@@ -1,13 +1,13 @@
 {
   "slug": "verified-aggregate",
   "title": "16 independently verified name collisions: advertised liquidity vs money actually deposited",
-  "generatedAt": "2026-12-04T19:55:04.396Z",
-  "source": "data/verified-impersonators.json (generated 2026-12-04T18:24:57.927Z)",
+  "generatedAt": "2026-12-09T02:03:13.696Z",
+  "source": "data/verified-impersonators.json (generated 2026-12-09T01:38:47.730Z)",
   "totals": {
     "tokens": 16,
-    "advertisedUsd": 35798963103.69759,
-    "depositedUsd": 165.77408616443117,
-    "overstatement": 215950296.76826954
+    "advertisedUsd": 35151053033.3818,
+    "depositedUsd": 246.4470091639673,
+    "overstatement": 142631282.69491366
   },
   "rows": [
     {
@@ -19,25 +19,25 @@
       "source": "coingecko-platform",
       "confidence": "confirmed",
       "pool": "286pzEkNXKjipszXtdjPm62qvDw74Dz8wCjPUEHPpwSF",
-      "advertisedUsd": 5713819514.9576,
-      "depositedUsd": 14.62437216443117,
-      "coverage": 2.5594739431561645e-9,
-      "verdict": "FAKE_LIQUIDITY",
+      "advertisedUsd": 5036142472.6724,
+      "depositedUsd": 14.624372163967307,
+      "coverage": 2.9038837251573956e-9,
+      "verdict": "DRAINED",
       "vaults": [
-        {
-          "address": "6bPGNNbjQNNLtHPm5nmz382oZ77ELhiS5JVBtVWRp4Xc",
-          "mint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
-          "side": "quote",
-          "amount": "14681880",
-          "uiAmount": 14.68188,
-          "decimals": 6
-        },
         {
           "address": "92j4xt5hCynvSaseKzVXWxHKVJdFFWXgZgvF9AEBTR5U",
           "mint": "7ZBzZ6f1i65RzzQ3iJtQWuDXxh3WNgsmT4rVWxkrtA8w",
           "side": "base",
           "amount": "5757208139780421",
           "uiAmount": 5757208139.780421,
+          "decimals": 6
+        },
+        {
+          "address": "6bPGNNbjQNNLtHPm5nmz382oZ77ELhiS5JVBtVWRp4Xc",
+          "mint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+          "side": "quote",
+          "amount": "14681880",
+          "uiAmount": 14.68188,
           "decimals": 6
         }
       ]
@@ -51,25 +51,25 @@
       "source": "coingecko-platform",
       "confidence": "confirmed",
       "pool": "BXsWsZe4VUquBNbL3q765Ya8quJyN8Ehqmeb8EJ1ctUp",
-      "advertisedUsd": 3317523013.26,
-      "depositedUsd": 20.252256,
-      "coverage": 6.104631654114405e-9,
-      "verdict": "FAKE_LIQUIDITY",
+      "advertisedUsd": 3331179913.1125,
+      "depositedUsd": 24.974144,
+      "coverage": 7.497086513308527e-9,
+      "verdict": "DRAINED",
       "vaults": [
         {
           "address": "BxFizcGrgUFM2dynMDNmwXAmMN9XoN85xN8zFF9JvfJE",
           "mint": "83kw8RbTvD3192wYPfb9D3msgV2ABoEnD4hEZrUDyyVh",
           "side": "base",
-          "amount": "20997992125890",
-          "uiAmount": 20997992.12589,
+          "amount": "20997992148087",
+          "uiAmount": 20997992.148087,
           "decimals": 6
         },
         {
           "address": "EMbp2uRMJQxbk6HHFGSc2sQepy3rx3p4uUSPXjVYKZk8",
           "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
           "side": "quote",
-          "amount": "20252256",
-          "uiAmount": 20.252256,
+          "amount": "24974144",
+          "uiAmount": 24.974144,
           "decimals": 6
         }
       ]
@@ -83,25 +83,25 @@
       "source": "coingecko-platform",
       "confidence": "confirmed",
       "pool": "4cTJdTayuxa81zCAzLCoTRvvVFmcs8Sj1MiFK1KTMDhf",
-      "advertisedUsd": 2790829656.68,
-      "depositedUsd": 1.895549,
-      "coverage": 6.792062695273795e-10,
+      "advertisedUsd": 2791894164.629,
+      "depositedUsd": 1.907642,
+      "coverage": 6.832787661395812e-10,
       "verdict": "FAKE_LIQUIDITY",
       "vaults": [
         {
           "address": "WwsZrsskuTdFKJd7FXbgfWXehMTYTbLDLY1FnYDKnaw",
           "mint": "9SuoKpshLWiuDj1rgnLvMJGtPi1TrD4CYgRQgCpTuxF5",
           "side": "base",
-          "amount": "2791666987299322",
-          "uiAmount": 2791666987.299322,
+          "amount": "2791666987310956",
+          "uiAmount": 2791666987.310956,
           "decimals": 6
         },
         {
           "address": "DYmpTmAAJzbhUs6A7fWfkoAgyfgxhXMFduzri4jVWw5k",
           "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
           "side": "quote",
-          "amount": "1895549",
-          "uiAmount": 1.895549,
+          "amount": "1907642",
+          "uiAmount": 1.907642,
           "decimals": 6
         }
       ]
@@ -115,25 +115,25 @@
       "source": "coingecko-platform",
       "confidence": "confirmed",
       "pool": "JDQE5EyDAzwTc5XkqND227da7sXnn4LaGqREhRb7gTNM",
-      "advertisedUsd": 2668263605.94,
-      "depositedUsd": 8.347711,
-      "coverage": 3.128518104964068e-9,
+      "advertisedUsd": 2668263606.01,
+      "depositedUsd": 8.459804,
+      "coverage": 3.1705278222680573e-9,
       "verdict": "FAKE_LIQUIDITY",
       "vaults": [
         {
           "address": "AGfVAk41y3R3CanqsNiZTTuiNansUiBpHTY9GMFcYycJ",
           "mint": "DQEV6m1mtJvk9197YQanUVP5xsgDRKpYRFXhvrSSp96h",
           "side": "base",
-          "amount": "20997963053616",
-          "uiAmount": 20997963.053616,
+          "amount": "20997963052999",
+          "uiAmount": 20997963.052999,
           "decimals": 6
         },
         {
           "address": "7MipjuLbwPRtcBRTtgDnqvdNi3C64sGTDQ6gjq7pP1G1",
           "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
           "side": "quote",
-          "amount": "8347711",
-          "uiAmount": 8.347711,
+          "amount": "8459804",
+          "uiAmount": 8.459804,
           "decimals": 6
         }
       ]
@@ -147,25 +147,25 @@
       "source": "coingecko-platform",
       "confidence": "confirmed",
       "pool": "3Wt1bEBuWVLDpmMh46KFdBMC7SwnHerNi5XuY3nqH5qy",
-      "advertisedUsd": 2549840210.16,
-      "depositedUsd": 18.492635,
-      "coverage": 7.252468184600323e-9,
-      "verdict": "FAKE_LIQUIDITY",
+      "advertisedUsd": 2549840271.68,
+      "depositedUsd": 49.754265,
+      "coverage": 1.951269871787642e-8,
+      "verdict": "DRAINED",
       "vaults": [
         {
           "address": "F7BnvNpAGH8tCuuYYZoQAoohEC9shB7YTPKTnjsAh4E4",
           "mint": "2Syibr4EcKieM4f717yzSLMS92iJZYL4mYhAW5anxRZK",
           "side": "base",
-          "amount": "999877501142593",
-          "uiAmount": 999877501.142593,
+          "amount": "999877512920628",
+          "uiAmount": 999877512.920628,
           "decimals": 6
         },
         {
           "address": "HCVK29CdePpfbQNy3MLc32LcWk1C54JWQzQ1mSbBbLqL",
           "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
           "side": "quote",
-          "amount": "18492635",
-          "uiAmount": 18.492635,
+          "amount": "49754265",
+          "uiAmount": 49.754265,
           "decimals": 6
         }
       ]
@@ -179,9 +179,9 @@
       "source": "coingecko-platform",
       "confidence": "confirmed",
       "pool": "9uRg3iYJ51qdg4oNPGUFXeqf1xJQuEHgbmfPjrb5hNQ1",
-      "advertisedUsd": 2503955356.62,
-      "depositedUsd": 16.928603,
-      "coverage": 6.7607447374186886e-9,
+      "advertisedUsd": 2503955356.71,
+      "depositedUsd": 16.99407,
+      "coverage": 6.7868901713682585e-9,
       "verdict": "FAKE_LIQUIDITY",
       "vaults": [
         {
@@ -196,8 +196,8 @@
           "address": "91cFpHi5ZpXD4oMwaysCkV5erwSbEJHTLjfUq1UnH1c",
           "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
           "side": "quote",
-          "amount": "16928603",
-          "uiAmount": 16.928603,
+          "amount": "16994070",
+          "uiAmount": 16.99407,
           "decimals": 6
         }
       ]
@@ -211,9 +211,9 @@
       "source": "coingecko-platform",
       "confidence": "confirmed",
       "pool": "4oFFHmRVDDgZhvamMWQMZxStfuvDrGjgTd661uQx2UyP",
-      "advertisedUsd": 2233370235.42,
-      "depositedUsd": 5.048702,
-      "coverage": 2.260575483603397e-9,
+      "advertisedUsd": 2242185316.8037,
+      "depositedUsd": 5.050637,
+      "coverage": 2.2525510992105814e-9,
       "verdict": "FAKE_LIQUIDITY",
       "vaults": [
         {
@@ -228,8 +228,8 @@
           "address": "Ayf9U6k5i2qCj8h3Wxzqio7arAYzVdjUFzdDwQGwM7mw",
           "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
           "side": "quote",
-          "amount": "5048702",
-          "uiAmount": 5.048702,
+          "amount": "5050637",
+          "uiAmount": 5.050637,
           "decimals": 6
         }
       ]
@@ -243,9 +243,9 @@
       "source": "coingecko-platform",
       "confidence": "confirmed",
       "pool": "6SmEcVmEtQydAP6xkkc9J4angMmQMfn1sGsbYrCLCRSi",
-      "advertisedUsd": 2100161296.44,
-      "depositedUsd": 5.816605,
-      "coverage": 2.7695991778630398e-9,
+      "advertisedUsd": 2100161296.45,
+      "depositedUsd": 5.819305,
+      "coverage": 2.7708847933902224e-9,
       "verdict": "FAKE_LIQUIDITY",
       "vaults": [
         {
@@ -260,8 +260,8 @@
           "address": "BD82v9k6vcD4hwiL9znyft6ycnR7mjCKffuDZp29u5Vx",
           "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
           "side": "quote",
-          "amount": "5816605",
-          "uiAmount": 5.816605,
+          "amount": "5819305",
+          "uiAmount": 5.819305,
           "decimals": 6
         }
       ]
@@ -275,25 +275,25 @@
       "source": "coingecko-platform",
       "confidence": "confirmed",
       "pool": "EXxDoqE28AHRrSa4ZrGqzeHJuLz96FaJUMLYKtZo1KZt",
-      "advertisedUsd": 2069709604.03,
-      "depositedUsd": 12.174597,
-      "coverage": 5.882273037866975e-9,
+      "advertisedUsd": 2075227973.7898,
+      "depositedUsd": 12.18669,
+      "coverage": 5.872458425733611e-9,
       "verdict": "FAKE_LIQUIDITY",
       "vaults": [
         {
           "address": "s1mwNvUK8JvZ1b62KELF2t5MUHDkAdvP3U3rHjBdwtW",
           "mint": "FJkTpy5rTZYCAUn3FXDzz9hgJYHYwBsxGm5ee75rAZNC",
           "side": "base",
-          "amount": "999844693147723",
-          "uiAmount": 999844693.147723,
+          "amount": "999844693153375",
+          "uiAmount": 999844693.153375,
           "decimals": 6
         },
         {
           "address": "24a1KZbBr6QKE7cHxSRazKcAfLGvVUHo2N2XwQgmgkFp",
           "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
           "side": "quote",
-          "amount": "12174597",
-          "uiAmount": 12.174597,
+          "amount": "12186690",
+          "uiAmount": 12.18669,
           "decimals": 6
         }
       ]
@@ -307,25 +307,25 @@
       "source": "coingecko-platform",
       "confidence": "confirmed",
       "pool": "8QxgksYE3fjVtTSaDQwYKPjBR7noxwEfDwpt7sSePQ2i",
-      "advertisedUsd": 1709830957.92,
-      "depositedUsd": 18.027418,
-      "coverage": 1.054339197480098e-8,
-      "verdict": "FAKE_LIQUIDITY",
+      "advertisedUsd": 1709831019.47,
+      "depositedUsd": 49.293772,
+      "coverage": 2.882961616597627e-8,
+      "verdict": "DRAINED",
       "vaults": [
         {
           "address": "BCVRs1u397wj3VqVuqHQUpnEmBceqwwBEjhcBfELhtZn",
           "mint": "7wcT8pY4Anv31b6QyPWFcXTmLVUcBkr2S7hNDqk4Qf9r",
           "side": "base",
-          "amount": "999821344174203",
-          "uiAmount": 999821344.174203,
+          "amount": "999821361754164",
+          "uiAmount": 999821361.754164,
           "decimals": 6
         },
         {
           "address": "9x7HeGL8eNdtB9MC3WryVjjjkJ3WZjHq6g2v6KSjYPSB",
           "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
           "side": "quote",
-          "amount": "18027418",
-          "uiAmount": 18.027418,
+          "amount": "49293772",
+          "uiAmount": 49.293772,
           "decimals": 6
         }
       ]
@@ -339,25 +339,25 @@
       "source": "coingecko-platform",
       "confidence": "confirmed",
       "pool": "2hE6qhUqencNL1KU5t88yxcaBm5TdMRLepAndR2YxpCv",
-      "advertisedUsd": 1456692802.25,
-      "depositedUsd": 1.985873,
-      "coverage": 1.3632750823870558e-9,
+      "advertisedUsd": 1456692802.28,
+      "depositedUsd": 1.997966,
+      "coverage": 1.371576764073252e-9,
       "verdict": "FAKE_LIQUIDITY",
       "vaults": [
         {
           "address": "88EKXon3c9cnzsNRLVyMw1f8kfJxDhZedjMRah72snHS",
           "mint": "HT21wEtwzU4V1YFpbi5Ew4g6KLaAgnhkqNUoTzo4KKwH",
           "side": "base",
-          "amount": "20993984001159",
-          "uiAmount": 20993984.001159,
+          "amount": "20993984001395",
+          "uiAmount": 20993984.001395,
           "decimals": 6
         },
         {
           "address": "BbMasqQhQLnti8UrWsh4xhemRfjgXd96hZwAVdPVSqUr",
           "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
           "side": "quote",
-          "amount": "1985873",
-          "uiAmount": 1.985873,
+          "amount": "1997966",
+          "uiAmount": 1.997966,
           "decimals": 6
         }
       ]
@@ -371,25 +371,25 @@
       "source": "coingecko-platform",
       "confidence": "confirmed",
       "pool": "FwZ8dEjJJQz857VkpjkDcAQStd2XgziA5tuJ73JJJdrb",
-      "advertisedUsd": 1455964744.62,
-      "depositedUsd": 2.540149,
-      "coverage": 1.7446500743827882e-9,
+      "advertisedUsd": 1455964744.65,
+      "depositedUsd": 2.552242,
+      "coverage": 1.7529559073310766e-9,
       "verdict": "FAKE_LIQUIDITY",
       "vaults": [
         {
           "address": "FtxtjwUBtEgshE8T4UNARdzsXwvN43q9hzfmptdg6jJM",
           "mint": "29ezTKKQhPpNR4yHBFQTL8rEb84euCK8zoWrDEwYXp1i",
           "side": "base",
-          "amount": "20993985006689",
-          "uiAmount": 20993985.006689,
+          "amount": "20993985006925",
+          "uiAmount": 20993985.006925,
           "decimals": 6
         },
         {
           "address": "DZB1cDHZitNwdLe22zR6y16V9hntfXEVRstdbexJCF4",
           "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
           "side": "quote",
-          "amount": "2540149",
-          "uiAmount": 2.540149,
+          "amount": "2552242",
+          "uiAmount": 2.552242,
           "decimals": 6
         }
       ]
@@ -403,25 +403,25 @@
       "source": "coingecko-platform",
       "confidence": "confirmed",
       "pool": "BENuRSEviJuvZAiq4HsBtyjCsyc14gaSJRrKhKCiWLK6",
-      "advertisedUsd": 1415062549.61,
-      "depositedUsd": 4.174394,
-      "coverage": 2.9499713642697204e-9,
+      "advertisedUsd": 1415062549.64,
+      "depositedUsd": 4.186487,
+      "coverage": 2.958517276190417e-9,
       "verdict": "FAKE_LIQUIDITY",
       "vaults": [
         {
           "address": "4JKG5Bgg8dFuC4phs8cAAoRZPVPnUpZc2t7v5t9QW6nY",
           "mint": "D5EDAYy1SLqu5zvCURdrBY1umpmDPzdwcAGEwckv4vsZ",
           "side": "base",
-          "amount": "20994060016700",
-          "uiAmount": 20994060.0167,
+          "amount": "20994060016936",
+          "uiAmount": 20994060.016936,
           "decimals": 6
         },
         {
           "address": "HNiAKwvszBPuo9GpEeL85Xvgyab8N6QZePTiqc2gjQub",
           "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
           "side": "quote",
-          "amount": "4174394",
-          "uiAmount": 4.174394,
+          "amount": "4186487",
+          "uiAmount": 4.186487,
           "decimals": 6
         }
       ]
@@ -435,25 +435,25 @@
       "source": "coingecko-platform",
       "confidence": "confirmed",
       "pool": "8jFTMuf1MKeiH1BU1WQVbjzuSDf13W5WwdDpZoYP58pv",
-      "advertisedUsd": 1327047839.11,
-      "depositedUsd": 9.329097,
-      "coverage": 7.02996284313056e-9,
+      "advertisedUsd": 1327047839.14,
+      "depositedUsd": 9.34119,
+      "coverage": 7.039075551378467e-9,
       "verdict": "FAKE_LIQUIDITY",
       "vaults": [
         {
           "address": "3DQCKn7wuyQqyog8dvzZ3n7U7zpTgZPHqYi2wxzBe8ce",
           "mint": "2Rc5zjfAxxiBD94jnHT3YfawULbigpvxSWJVNcbMYhGU",
           "side": "base",
-          "amount": "20993637135529",
-          "uiAmount": 20993637.135529,
+          "amount": "20993637135787",
+          "uiAmount": 20993637.135787,
           "decimals": 6
         },
         {
           "address": "AJcqS14LAEkUdMG2U7WWP3mUxCFpZyXMUn8f9qzACUK1",
           "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
           "side": "quote",
-          "amount": "9329097",
-          "uiAmount": 9.329097,
+          "amount": "9341190",
+          "uiAmount": 9.34119,
           "decimals": 6
         }
       ]
@@ -467,25 +467,25 @@
       "source": "coingecko-platform",
       "confidence": "confirmed",
       "pool": "RPJKwqJFq1Xqe5aXrnN6TEQChqFvUjy4t138Ebjqk2d",
-      "advertisedUsd": 1249791624.84,
-      "depositedUsd": 22.829006,
-      "coverage": 1.8266249786177438e-8,
-      "verdict": "FAKE_LIQUIDITY",
+      "advertisedUsd": 1249791650.16,
+      "depositedUsd": 35.985211,
+      "coverage": 2.8792968008222107e-8,
+      "verdict": "DRAINED",
       "vaults": [
         {
           "address": "R6Zv4UtDvJvi4EK6ebFrTF6tbFjYwC7NsFZF7NQYDcF",
           "mint": "GMWrcQ185wqe7HNKg5m4qCtC3NQhAwS5fFMhbEgm8BiN",
           "side": "base",
-          "amount": "999787999526549",
-          "uiAmount": 999787999.526549,
+          "amount": "999788009070317",
+          "uiAmount": 999788009.070317,
           "decimals": 6
         },
         {
           "address": "CHbWuprWcRjaiNcbfJJkmvnApcvViz1UCTVcP9wzYePf",
           "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
           "side": "quote",
-          "amount": "22829006",
-          "uiAmount": 22.829006,
+          "amount": "35985211",
+          "uiAmount": 35.985211,
           "decimals": 6
         }
       ]
@@ -499,25 +499,25 @@
       "source": "coingecko-platform",
       "confidence": "confirmed",
       "pool": "4PXFZYZzKsHwoTHNbXSWD1hWBSu4vBM8SPss4snFw5n6",
-      "advertisedUsd": 1237100091.84,
-      "depositedUsd": 3.307119,
-      "coverage": 2.6732832871115214e-9,
+      "advertisedUsd": 1237812056.1844,
+      "depositedUsd": 3.319212,
+      "coverage": 2.68151532651216e-9,
       "verdict": "FAKE_LIQUIDITY",
       "vaults": [
         {
           "address": "2hQfmr7NX7XyEWuQpP5eL9pNBtqubDTP56MXiBqy97HY",
           "mint": "8UyAe2kkna3XKoqWVsaJW1GZXnwRWB25WThYCY7xsSpN",
           "side": "base",
-          "amount": "20995940042083",
-          "uiAmount": 20995940.042083,
+          "amount": "20995940042341",
+          "uiAmount": 20995940.042341,
           "decimals": 6
         },
         {
           "address": "6AMNdCpGcWiq921NkGPgXFNu5sxFUnbFbA2RmA64gj9Q",
           "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
           "side": "quote",
-          "amount": "3307119",
-          "uiAmount": 3.307119,
+          "amount": "3319212",
+          "uiAmount": 3.319212,
           "decimals": 6
         }
       ]

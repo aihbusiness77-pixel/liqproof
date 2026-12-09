@@ -205,6 +205,37 @@ jobs:
           NO_COLOR: '1'
         run: node scripts/test-readme-harness-table.mjs
 
+      # The published dataset must be reproducible from the repository.
+      #
+      # The local store has drifted past the published snapshot, so a plain
+      # `liqproof export` on a contributor's machine produces a DIFFERENT
+      # dataset from the published one. `liqproof export --published` closes
+      # that hole: it rebuilds the artefact from the committed rows, the
+      # committed verification file and the committed receipts - no store, no
+      # chain, no network.
+      #
+      # This test asserts that the rebuild is deterministic, that it is
+      # idempotent, and that the committed file IS the output of the
+      # rebuild, byte for byte. A dataset that cannot be rebuilt is a
+      # dataset nobody can check.
+      - name: Published export reproducibility test
+        env:
+          NO_COLOR: '1'
+        run: node scripts/test-published-export.mjs
+
+      # The README's impersonator table is RENDERED from the committed
+      # verification file, not typed by hand.
+      #
+      # Sixteen rows of five figures is eighty numbers, and a human typing
+      # eighty numbers makes a mistake. A wrong digit in a README is not a
+      # crash, it is a wrong claim in a document a judge reads - so the
+      # table is rendered from `data/verified-impersonators.json` and this
+      # test fails if the two ever disagree.
+      - name: README verified-table test
+        env:
+          NO_COLOR: '1'
+        run: node scripts/test-verified-table.mjs
+
       # Mojibake is invisible in a diff, survives a copy-paste, and makes a
       # project look machine-generated. The scanner writes its own patterns
       # as escape sequences so it never flags itself, and it has been

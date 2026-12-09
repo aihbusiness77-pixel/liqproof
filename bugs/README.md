@@ -3,10 +3,12 @@
 Three submission-ready reports, each with machine-readable evidence that anyone can regenerate with `node` and a network connection. Every number in every report comes out of a file in `bugs/evidence/` — none of them are typed by hand.
 
 > **Every figure in this package is a dated snapshot.** The bundles were
-> generated on **2026-12-08**, and the pools they describe keep trading, so
-> the dollar amounts move between reads — the coverage magnitudes, the
-> verdicts and the drain transactions do not. Every bundle names the script
-> that regenerates it, and every script is in this directory.
+> generated on **2026-12-08** and the verified aggregate was re-read on
+> **2026-12-09** with each pool's transaction history read, and the pools
+> they describe keep trading, so the dollar amounts move between reads — the
+> coverage magnitudes, the verdicts and the drain transactions do not. Every
+> bundle names the script that regenerates it, and every script is in this
+> directory.
 
 | report | target | field | severity |
 |---|---|---|---|
@@ -14,7 +16,7 @@ Three submission-ready reports, each with machine-readable evidence that anyone 
 | [`dexscreener-liquidity-usd-report.md`](./dexscreener-liquidity-usd-report.md) | DexScreener public API | `liquidity.usd` | High |
 | [`coin-gecko-liquidity-report.md`](./coin-gecko-liquidity-report.md) | GeckoTerminal public API | `attributes.reserve_in_usd` | High |
 
-**The one number that matters.** Across the 16 mints LIQPROOF has verified on chain, the aggregators publish **$35,798,963,104** of liquidity and the pool vaults hold **$165.77**. That is a **215,950,297×** overstatement, and **16 of 16** verdicts are `FAKE_LIQUIDITY`.
+**The one number that matters.** Across the 16 mints LIQPROOF has verified on chain, the aggregators publish **$35,151,053,033** of liquidity and the pool vaults hold **$246.45**. That is a **142,631,283×** overstatement, and **all 16** verdicts are accusatory — 11 `FAKE_LIQUIDITY` and 5 `DRAINED`, the latter naming the transaction that took the money.
 
 **And the single cleanest reproduction of all.** One pool, `CEvMnd2b79GFzsxSvJntvBZyjwJvrEaXbEfUURkyHg4f`: created 08:58:05, drained in **one transaction** at 09:25:29 — **27.4 minutes** later — taking **$12,459.137633** of real USDT out of it and leaving **$0.000001**. GeckoTerminal still publishes **$1,913,975,762** for it. DexScreener publishes **$0.19** for the same pool address. See [`geckoterminal-stale-reserve-after-drain.md`](./geckoterminal-stale-reserve-after-drain.md).
 
@@ -48,11 +50,11 @@ Every bundle exists as a `.json` (machine-readable, all raw values) and a `.md` 
 <!-- liqproof:constants: the captured column carries the timestamp of each aggregate; the amounts are what they read then -->
 | measurement | advertised | deposited | ratio | captured |
 |---|---:|---:|---:|---|
-| receipt engine (canonical; each row's `claimed` value is the aggregator claim observed when that on-chain receipt was minted) | $35,798,963,103.70 | $165.774086 | **215,950,297×** | receipts minted 2026-12-04T18:24:57Z |
+| receipt engine (canonical; each row's `claimed` value is the aggregator claim observed when that on-chain receipt was minted) | $35,151,053,033 | $246.45 | **142,631,283×** | receipts minted 2026-12-09T01:38:47Z, each pool's transaction history read |
 | GeckoTerminal `reserve_in_usd`, live | $35,119,224,543.44 | $165.831881 | **211,776,073×** | 2026-12-04T19:55:43Z |
 | DexScreener `liquidity.usd`, live | $30,085,143,588.74 | $165.831881 | **181,419,540×** | 2026-12-04T19:54:51Z |
 
-The receipt-engine aggregate is the headline: every row was minted as an on-chain receipt, independent of either aggregator's live field. The live figures are lower because `reserve_in_usd` and `liquidity.usd` are a pool's own token count multiplied by a moving price, and because the receipts were minted 76 minutes earlier. The live side-by-side bundle (`aggregator-liquidity-claims.md`) takes the **highest** claim either aggregator makes for each pool, so every accusation can be made against the strongest claim on record. The magnitudes do not differ: all three sit between 181 million× and 216 million×.
+The receipt-engine aggregate is the headline: every row was minted as an on-chain receipt, independent of either aggregator's live field. The live figures are lower because `reserve_in_usd` and `liquidity.usd` are a pool's own token count multiplied by a moving price, and because the receipts were minted 76 minutes earlier. The live side-by-side bundle (`aggregator-liquidity-claims.md`) takes the **highest** claim either aggregator makes for each pool, so every accusation can be made against the strongest claim on record. The magnitudes do not differ: all three sit between 142 million× and 212 million×.
 
 ---
 
@@ -104,7 +106,7 @@ The 12 non-trap cases include eleven clean tokens, one **must-not-accuse** case 
 
 These reports are about **aggregator data quality**. They are not accusations against the developers of any token, and they make no claim about the projects whose names the mints borrow.
 
-**Published — the only set in this package.** 16 mints whose on-chain **name** is the registered name of a different canonical mint, each independently verified against the chain with a receipt. 16/16 came back `FAKE_LIQUIDITY`.
+**Published — the only set in this package.** 16 mints whose on-chain **name** is the registered name of a different canonical mint, each independently verified against the chain with a receipt. All 16 came back with an accusatory verdict: 11 `FAKE_LIQUIDITY` and 5 `DRAINED`, the latter naming the transaction that took the money.
 
 **Excluded — ticker-only collisions.** A separate, weaker category (72 cases) where a mint merely spells someone else's ticker. A ticker is not an identity — dozens of legitimate coins share a ticker. These are reported as an observation and are **never published as fraud**, and no ticker-only mint is named as an impostor anywhere in this package.
 

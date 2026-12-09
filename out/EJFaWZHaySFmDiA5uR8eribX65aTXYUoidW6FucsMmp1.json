@@ -1,0 +1,313 @@
+{
+  "version": "1.0",
+  "generatedAt": "2026-12-09T02:01:02.885Z",
+  "mint": "EJFaWZHaySFmDiA5uR8eribX65aTXYUoidW6FucsMmp1",
+  "verdict": "UNBACKED_LIQUIDITY",
+  "headline": "$12.36M advertised, $0.0012 deposited — 10.31B× overstated.",
+  "summary": "claimed $12.36M vs deposited $0.0012 · coverage 9.70e-9% · 10.31B× overstated · peak ever deposited $6.99K · buy price impact 1.000 (the field's maximum) · STALE_CLAIM_AFTER_DRAIN",
+  "identity": {
+    "canonical": {
+      "status": "unresolved",
+      "isCanonical": false,
+      "method": "on-chain name \"\" matches only a bridge/wrapper representation — not an identity claim",
+      "confidence": "unresolved",
+      "secondSource": {
+        "source": "jupiter-registry",
+        "status": "unavailable",
+        "ticker": "",
+        "detail": "this mint carries no ticker, so the second canonical source could not be asked who owns it; no accusation is issued"
+      }
+    }
+  },
+  "flags": [
+    "STALE_CLAIM_AFTER_DRAIN"
+  ],
+  "claimed": {
+    "liquidityUsd": 12362589.8481,
+    "priceUsd": 3.356963693e-7,
+    "sources": [
+      {
+        "source": "geckoterminal",
+        "liquidityUsd": 12362589.8481,
+        "priceUsd": 3.356963693e-7,
+        "pool": "FgbHdt7pXCmBpERUd4vdNKbtD1MCEw7sQFLyxqD1zCwo"
+      }
+    ]
+  },
+  "real": {
+    "depositedUsd": 0.00119885994,
+    "heldTokens": 1522.408525,
+    "coverage": 9.697482119284676e-11,
+    "divergenceRatio": 10311955079.673443,
+    "selfDenominatedPct": 0.2988823663541084,
+    "peakDepositedUsd": 6987.48296357898,
+    "peakAt": "2026-12-04T06:27:54.000Z",
+    "drainAt": "2026-12-04T06:27:54.000Z",
+    "drainSlot": 477272952,
+    "drainSignature": "dyaQoNMkRHgi24o8zhnaRBziDwe3qje7rFgw9oXLeYk1LXPNrvxLnKZyVpYUf3tiXd8QbX8pms2MBGxAVQUkB2S",
+    "drainDeltaUsd": -25.453244077199997
+  },
+  "oracle": {
+    "buyQuote": {
+      "inputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "outputMint": "EJFaWZHaySFmDiA5uR8eribX65aTXYUoidW6FucsMmp1",
+      "inAmount": "1000000",
+      "outAmount": "1516020181",
+      "priceImpactPct": 1,
+      "contextSlot": 479220055,
+      "timeTaken": 0.000832973,
+      "routePlan": [
+        {
+          "swapInfo": {
+            "ammKey": "23XoPQqGw9WMsLoqTu8HMzJLD6RnXsufbKyWPLJywsCT",
+            "label": "Byreal",
+            "inputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+            "outputMint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+            "inAmount": "1000000",
+            "outAmount": "1000722",
+            "updateContextSlot": "479220050"
+          },
+          "percent": 100,
+          "bps": null
+        },
+        {
+          "swapInfo": {
+            "ammKey": "4bS6bkBdJ4B1Bt4ft3oGF8La7eKpCqz8xnu1AMpMxWSP",
+            "label": "Orca V1",
+            "inputMint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+            "outputMint": "So11111111111111111111111111111111111111112",
+            "inAmount": "1000722",
+            "outAmount": "16650168",
+            "updateContextSlot": "479213765"
+          },
+          "percent": 100,
+          "bps": null
+        },
+        {
+          "swapInfo": {
+            "ammKey": "FgbHdt7pXCmBpERUd4vdNKbtD1MCEw7sQFLyxqD1zCwo",
+            "label": "Pump.fun Amm",
+            "inputMint": "So11111111111111111111111111111111111111112",
+            "outputMint": "EJFaWZHaySFmDiA5uR8eribX65aTXYUoidW6FucsMmp1",
+            "inAmount": "16650168",
+            "outAmount": "1516020181",
+            "updateContextSlot": "478632364"
+          },
+          "percent": 100,
+          "bps": null
+        }
+      ]
+    },
+    "sellQuote": {
+      "inputMint": "EJFaWZHaySFmDiA5uR8eribX65aTXYUoidW6FucsMmp1",
+      "outputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "inAmount": "1000000",
+      "outAmount": "0",
+      "contextSlot": 0,
+      "timeTaken": 0,
+      "routePlan": [],
+      "error": "HTTP 400 for https://lite-api.jup.ag/swap/v1/quote?inputMint=EJFaWZHaySFmDiA5uR8eribX65aTXYUoidW6FucsMmp1&outputMint=EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v&amount=1000000&slippageBps=100&restrictIntermediateTokens=true",
+      "httpStatus": 400
+    },
+    "executablePriceUsd": 0.0006596218259709301,
+    "displayedPriceUsd": 3.356963693e-7,
+    "priceDivergence": 0.0005089224705472289,
+    "tokensPerDollar": 1516.020181,
+    "solToTokenRoutable": true,
+    "tokenToSolRoutable": false
+  },
+  "timeline": {
+    "points": [
+      {
+        "at": "2026-12-04T06:21:32.000Z",
+        "slot": 477271161,
+        "signature": "36sKhVTpKy11b47jCB8QXAg9DypCoxp9VUFY2K7A6sShoSigcB3uAXHi53iMT4a2KkjVVHDQAxXXAbq8Bby9RBDb",
+        "depositedUsd": 6462.27036897192,
+        "deltaUsd": 0
+      },
+      {
+        "at": "2026-12-04T06:21:33.000Z",
+        "slot": 477271166,
+        "signature": "4QpLkN7YDK6aXYoB3CgzGzq7eRjwwmRyqqY8GuXY8tcu52XVFFnuNzDtuBBuEs69Ybp1ri43zdEcwPVQoGNNzeyC",
+        "depositedUsd": 6454.300923334979,
+        "deltaUsd": 0
+      },
+      {
+        "at": "2026-12-04T06:22:04.000Z",
+        "slot": 477271309,
+        "signature": "4mV7zMJBfQPUHajzu9G6AFJanLG55RiMTWXvA9JRfYaJ8DSUgPYdxrq2zzVmpicBCddh75hp9WSmasKD64arzYkG",
+        "depositedUsd": 6526.0359293022,
+        "deltaUsd": 0.00631521846025862
+      },
+      {
+        "at": "2026-12-04T06:25:39.000Z",
+        "slot": 477272320,
+        "signature": "4R8ZtmYrbRVQNodhgD1YSHCa2tiY4nn11ZgdyPmoi7YKiLytBj5o5SNNqeXb2M5WqAXjZwZWYFmeMgmAnEdpcyBz",
+        "depositedUsd": 6821.117805608639,
+        "deltaUsd": 0.2384612800196919
+      },
+      {
+        "at": "2026-12-04T06:27:25.000Z",
+        "slot": 477272818,
+        "signature": "5emSysHn9idKUpZDzaxoZEteo1w3pePpzHcWL753vuaGbWE3oM3Qgeg69T3wmaBnKkasdc4JfxN8LpNWYzUQoPtb",
+        "depositedUsd": 6906.11581491624,
+        "deltaUsd": 1.6120917545404154
+      },
+      {
+        "at": "2026-12-04T06:27:54.000Z",
+        "slot": 477272952,
+        "signature": "dyaQoNMkRHgi24o8zhnaRBziDwe3qje7rFgw9oXLeYk1LXPNrvxLnKZyVpYUf3tiXd8QbX8pms2MBGxAVQUkB2S",
+        "depositedUsd": 6962.02971950178,
+        "deltaUsd": -25.453244077199997
+      },
+      {
+        "at": "2026-12-04T06:38:35.000Z",
+        "slot": 477275948,
+        "signature": "4UhrMSeHaJgs83cqowBNcZJBdthg6ZcsR4p1C19SooJr9161BLTwMgc3EfHbDFVXxmsmJvmz2CbZXtJ24tEKYgF1",
+        "depositedUsd": 0,
+        "deltaUsd": 0
+      },
+      {
+        "at": "2026-12-04T06:39:59.000Z",
+        "slot": 477276333,
+        "signature": "2MMBkgkh5vhwzcpLoPL1uRo7U1deYpWfsHLh97hVU9aa533Lkpt6YNPBkVRjR6PZKs5fpkvxc93vEjvfYkD9A5v",
+        "depositedUsd": 0.00119885994,
+        "deltaUsd": 0
+      }
+    ],
+    "scanned": 26,
+    "unavailable": 18,
+    "truncated": false,
+    "strategy": "bisect",
+    "totalSignatures": 1000,
+    "historyStatus": "read",
+    "historyDetail": "1000 signature(s) read from https://api.mainnet-beta.solana.com after the first provider answered empty"
+  },
+  "pools": [
+    {
+      "pool": "FgbHdt7pXCmBpERUd4vdNKbtD1MCEw7sQFLyxqD1zCwo",
+      "dexId": "pumpswap",
+      "claimedLiquidityUsd": 12362589.8481,
+      "realQuoteUsd": 0.00119885994,
+      "realBaseTokens": 1522.408525,
+      "selfDenominatedPct": 0.2988823663541084,
+      "selfDenominatedBySource": [
+        {
+          "source": "geckoterminal",
+          "claimUsd": 12362589.8481,
+          "priceUsd": 3.356963693e-7,
+          "selfDenominatedPct": 0.2988823663541084
+        }
+      ],
+      "baseMint": "EJFaWZHaySFmDiA5uR8eribX65aTXYUoidW6FucsMmp1",
+      "quoteMint": "So11111111111111111111111111111111111111112",
+      "quoteSymbol": "SOL",
+      "baseSymbol": "",
+      "coverage": 9.697482119284676e-11,
+      "divergenceRatio": 10311955079.673443,
+      "vaults": [
+        {
+          "address": "27P5ZwXqSfu5C4DXZtmNMzZ5wAa7z4hggpTWqmMUUSLM",
+          "mint": "So11111111111111111111111111111111111111112",
+          "side": "quote",
+          "amount": "20001",
+          "uiAmount": 0.000020001,
+          "decimals": 9
+        },
+        {
+          "address": "FRfBQejWyfHWwBfLTZKPXr8UJyUvLbSbjg2s8p3D9iZn",
+          "mint": "EJFaWZHaySFmDiA5uR8eribX65aTXYUoidW6FucsMmp1",
+          "side": "base",
+          "amount": "1522408525",
+          "uiAmount": 1522.408525,
+          "decimals": 6
+        }
+      ],
+      "poolOwnerProgram": "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+      "poolLamports": 2179320,
+      "method": "rawScan"
+    }
+  ],
+  "audited": {
+    "pool": "FgbHdt7pXCmBpERUd4vdNKbtD1MCEw7sQFLyxqD1zCwo",
+    "dexId": "pumpswap",
+    "name": "ELON / SOL",
+    "orientation": "base",
+    "counterpartyOnly": false,
+    "candidatePools": 1,
+    "baseSidePools": 1
+  },
+  "evidence": [
+    {
+      "kind": "pool",
+      "url": "https://solscan.io/account/FgbHdt7pXCmBpERUd4vdNKbtD1MCEw7sQFLyxqD1zCwo",
+      "label": "pool FgbHdt7pXCmBpERUd4vdNKbtD1MCEw7sQFLyxqD1zCwo"
+    },
+    {
+      "kind": "vault",
+      "url": "https://solscan.io/account/27P5ZwXqSfu5C4DXZtmNMzZ5wAa7z4hggpTWqmMUUSLM",
+      "label": "quote vault 27P5ZwXqSfu5C4DXZtmNMzZ5wAa7z4hggpTWqmMUUSLM"
+    },
+    {
+      "kind": "vault",
+      "url": "https://solscan.io/account/FRfBQejWyfHWwBfLTZKPXr8UJyUvLbSbjg2s8p3D9iZn",
+      "label": "base vault FRfBQejWyfHWwBfLTZKPXr8UJyUvLbSbjg2s8p3D9iZn"
+    },
+    {
+      "kind": "tx",
+      "url": "https://solscan.io/tx/dyaQoNMkRHgi24o8zhnaRBziDwe3qje7rFgw9oXLeYk1LXPNrvxLnKZyVpYUf3tiXd8QbX8pms2MBGxAVQUkB2S",
+      "label": "drain tx dyaQoNMkRHgi…"
+    },
+    {
+      "kind": "source",
+      "url": "https://dexscreener.com/solana/EJFaWZHaySFmDiA5uR8eribX65aTXYUoidW6FucsMmp1",
+      "label": "aggregator claim"
+    }
+  ],
+  "provenance": {
+    "consulted": [
+      {
+        "source": "geckoterminal",
+        "role": "claim",
+        "status": "ok",
+        "detail": "the advertised liquidity figure this receipt tests"
+      },
+      {
+        "source": "solana-rpc",
+        "role": "chain",
+        "status": "ok",
+        "detail": "1 pool vault set(s) read directly from Solana mainnet"
+      },
+      {
+        "source": "jupiter",
+        "role": "oracle",
+        "status": "ok",
+        "detail": "live swap quote - the price a real trade would pay"
+      },
+      {
+        "source": "jupiter-registry",
+        "role": "identity",
+        "status": "unavailable",
+        "detail": "this mint carries no ticker, so the second canonical source could not be asked who owns it; no accusation is issued"
+      },
+      {
+        "source": "solana-rpc",
+        "role": "history",
+        "status": "ok",
+        "detail": "26 transaction(s) scanned (bisect strategy)"
+      }
+    ],
+    "limitations": [
+      "The price impact shown is the ratio the quote API reported for the route, recorded exactly as reported. LIQPROOF never reads it as a verdict on its own, and every depth figure in this receipt is read from the chain.",
+      "The liquidity gap in this pool is real, but no accusation is issued against this mint because: Jupiter's token registry could not be consulted, so a source we could not ask is not a source that said yes."
+    ]
+  },
+  "methodology": [
+    "Deposited USD = SPL token-account balance of the pool's quote-side vault, read directly from Solana mainnet (no aggregator, no paid API).",
+    "Claimed USD = reserve_in_usd as reported by GeckoTerminal (CoinGecko) and DexScreener.",
+    "Historical liquidity curve reconstructed from preTokenBalances/postTokenBalances in transaction metadata — no archive node required.",
+    "Executable price derived from a live Jupiter swap quote (lite-api), which simulates the actual route and reports price impact.",
+    "Every number above is reproducible with the read-only public RPC; no private indexer, no paid API, no chain mutation."
+  ],
+  "disclaimer": "LIQPROOF reports on-chain measurements only. It does not issue investment advice or legal conclusions. Values are derived from public chain state at the stated slot and may differ from the state at the time of reading."
+}

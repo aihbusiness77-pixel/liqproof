@@ -87,8 +87,8 @@
   .copy.ok { color: var(--green); border-color: var(--green); }
   footer { max-width: 1180px; margin: 0 auto; padding: 0 20px; color: var(--dim); font-size: 12px; border-top: 1px solid var(--line); padding-top: 16px; }
   .empty { color: var(--dim); font-family: var(--mono); padding: 18px; }
-  .table-note code { font-family: var(--mono); }
   .table-note { color: var(--dim); font-size: 12px; margin: 10px 0 0; max-width: 900px; }
+  .table-note code { font-family: var(--mono); }
   @media (max-width: 640px) {
     h1 { font-size: 20px; letter-spacing: 4px; }
     .bar-row { grid-template-columns: 110px 1fr 40px; }
@@ -102,9 +102,9 @@
     <p class="tagline">The chain doesn&#39;t lie. We keep receipts.</p>
     <div class="stats">
       <div class="stat"><div class="stat-label">tokens audited</div><div class="stat-value">66</div></div>
-      <div class="stat bad"><div class="stat-label">fake / no depth</div><div class="stat-value">6</div></div>
+      <div class="stat bad"><div class="stat-label">fake / no depth</div><div class="stat-value">5</div></div>
       <div class="stat good"><div class="stat-label">consistent</div><div class="stat-value">45</div></div>
-      <div class="stat"><div class="stat-label">avg coverage</div><div class="stat-value">30.70%</div></div>
+      <div class="stat"><div class="stat-label">avg coverage</div><div class="stat-value">30.69%</div></div>
     </div>
   </div>
 </header>
@@ -126,15 +126,15 @@
       </div>
 
       <div class="bar-row">
-        <span class="bar-label FAKE_LIQUIDITY">FAKE_LIQUIDITY</span>
-        <span class="bar-track"><span class="bar-fill FAKE_LIQUIDITY" style="width:11%"></span></span>
-        <span class="bar-count">5</span>
+        <span class="bar-label UNBACKED_LIQUIDITY">UNBACKED_LIQUIDITY</span>
+        <span class="bar-track"><span class="bar-fill UNBACKED_LIQUIDITY" style="width:9%"></span></span>
+        <span class="bar-count">4</span>
       </div>
 
       <div class="bar-row">
-        <span class="bar-label UNBACKED_LIQUIDITY">UNBACKED_LIQUIDITY</span>
-        <span class="bar-track"><span class="bar-fill UNBACKED_LIQUIDITY" style="width:7%"></span></span>
-        <span class="bar-count">3</span>
+        <span class="bar-label DRAINED">DRAINED</span>
+        <span class="bar-track"><span class="bar-fill DRAINED" style="width:9%"></span></span>
+        <span class="bar-count">4</span>
       </div>
 
       <div class="bar-row">
@@ -144,8 +144,8 @@
       </div>
 
       <div class="bar-row">
-        <span class="bar-label DRAINED">DRAINED</span>
-        <span class="bar-track"><span class="bar-fill DRAINED" style="width:2%"></span></span>
+        <span class="bar-label FAKE_LIQUIDITY">FAKE_LIQUIDITY</span>
+        <span class="bar-track"><span class="bar-fill FAKE_LIQUIDITY" style="width:2%"></span></span>
         <span class="bar-count">1</span>
       </div>
     </div>
@@ -159,6 +159,7 @@
             <th data-type="text">mint</th>
             <th data-type="text">symbol</th>
             <th data-type="text">verdict</th>
+            <th data-type="text">impersonates</th>
             <th data-type="num">claimed usd</th>
             <th data-type="num">deposited usd</th>
             <th data-type="num">coverage</th>
@@ -166,6 +167,7 @@
             <th data-type="num">price impact</th>
             <th data-type="text">first seen</th>
             <th data-type="text">last seen</th>
+            <th data-type="text">measured at</th>
           </tr>
         </thead>
         <tbody>
@@ -175,13 +177,15 @@
           <button class="copy" type="button" data-mint="6eftxVbSAunVEoxUWdGhPdxg5UdsJ8Wkwy5w5YFuxouw" title="copy mint">copy</button></td>
         <td>CHZ</td>
         <td class="mono"><span class="tag UNBACKED_LIQUIDITY">UNBACKED_LIQUIDITY</span></td>
-        <td class="num" data-sort="39103.49">$39.10K</td>
-        <td class="num" data-sort="131.325396">$131.33</td>
-        <td class="num" data-sort="0.0033584060143992266">0.3358%</td>
-        <td class="num" data-sort="99.66405647058116">99.66%</td>
-        <td class="num" data-sort="0.0000893586327962483">0.00894%</td>
+        <td class="dim">—</td>
+        <td class="num" data-sort="42227.231">$42.23K</td>
+        <td class="num" data-sort="125.851179">$125.85</td>
+        <td class="num" data-sort="0.0029803322647416783">0.2980%</td>
+        <td class="num" data-sort="99.67726402036233">99.68%</td>
+        <td class="num" data-sort="0.005093034265619843">0.51%</td>
         <td class="mono dim">2026-12-04 07:39:14Z</td>
-        <td class="mono dim">2026-12-05 23:11:20Z</td>
+        <td class="mono dim">2026-12-09 01:59:30Z</td>
+        <td class="mono dim"><a href="https://liqproof.liqproof.workers.dev/receipt/6eftxVbSAunVEoxUWdGhPdxg5UdsJ8Wkwy5w5YFuxouw" target="_blank" rel="noopener">2026-12-09 01:59:30Z</a></td>
       </tr>
 
       <tr>
@@ -189,6 +193,7 @@
           <button class="copy" type="button" data-mint="BNpRagRShfkNd9hg3QRDWuJADH7j187jViNTnHMvhWL5" title="copy mint">copy</button></td>
         <td>OZA</td>
         <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="dim">—</td>
         <td class="num" data-sort="42915.25">$42.92K</td>
         <td class="num" data-sort="21492.44981291015">$21.49K</td>
         <td class="num" data-sort="0.5008114787379813">50.08%</td>
@@ -196,6 +201,7 @@
         <td class="num" data-sort="0.012080456047105169">1.21%</td>
         <td class="mono dim">2026-12-05 23:11:17Z</td>
         <td class="mono dim">2026-12-05 23:11:17Z</td>
+        <td class="mono dim"><a href="https://liqproof.liqproof.workers.dev/receipt/BNpRagRShfkNd9hg3QRDWuJADH7j187jViNTnHMvhWL5" target="_blank" rel="noopener">2026-12-05 23:11:17Z</a></td>
       </tr>
 
       <tr>
@@ -203,13 +209,15 @@
           <button class="copy" type="button" data-mint="UNTyTuyNPhLufn4K4SMsW6BxbvfYEMgQ4qUT9orPapp" title="copy mint">copy</button></td>
         <td>UNT</td>
         <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="dim">—</td>
         <td class="num" data-sort="79608.31">$79.61K</td>
         <td class="num" data-sort="39173.432113069444">$39.17K</td>
         <td class="num" data-sort="0.4920771727608518">49.21%</td>
         <td class="num" data-sort="50.57276049354707">50.57%</td>
-        <td class="num" data-sort="1">1.000 (the field's maximum)</td>
+        <td class="num" data-sort="1">1.000 (the field&#39;s maximum)</td>
         <td class="mono dim">2026-12-04 07:38:46Z</td>
         <td class="mono dim">2026-12-05 23:11:05Z</td>
+        <td class="mono dim"><a href="https://liqproof.liqproof.workers.dev/receipt/UNTyTuyNPhLufn4K4SMsW6BxbvfYEMgQ4qUT9orPapp" target="_blank" rel="noopener">2026-12-05 23:11:05Z</a></td>
       </tr>
 
       <tr>
@@ -217,6 +225,7 @@
           <button class="copy" type="button" data-mint="7dUKUopcNWW6CcU4eRxCHh1uiMh32zDrmGf6ufqhxann" title="copy mint">copy</button></td>
         <td>BabyDoge</td>
         <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="dim">—</td>
         <td class="num" data-sort="113872.81">$113.87K</td>
         <td class="num" data-sort="55792.013977978546">$55.79K</td>
         <td class="num" data-sort="0.4899502697613113">49.00%</td>
@@ -224,6 +233,7 @@
         <td class="num" data-sort="0">0.00%</td>
         <td class="mono dim">2026-12-04 08:00:15Z</td>
         <td class="mono dim">2026-12-05 23:11:00Z</td>
+        <td class="mono dim"><a href="https://liqproof.liqproof.workers.dev/receipt/7dUKUopcNWW6CcU4eRxCHh1uiMh32zDrmGf6ufqhxann" target="_blank" rel="noopener">2026-12-05 23:11:00Z</a></td>
       </tr>
 
       <tr>
@@ -231,6 +241,7 @@
           <button class="copy" type="button" data-mint="5aLhp9VnUEKcsdtkfsf2DUgpJfomx7GmYVny24dHUZoB" title="copy mint">copy</button></td>
         <td>XAUM</td>
         <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="dim">—</td>
         <td class="num" data-sort="129401.5">$129.40K</td>
         <td class="num" data-sort="44337.876481">$44.34K</td>
         <td class="num" data-sort="0.3426380411432634">34.26%</td>
@@ -238,6 +249,7 @@
         <td class="num" data-sort="0.0004272833723208814">0.0427%</td>
         <td class="mono dim">2026-12-04 07:38:33Z</td>
         <td class="mono dim">2026-12-05 23:10:55Z</td>
+        <td class="mono dim"><a href="https://liqproof.liqproof.workers.dev/receipt/5aLhp9VnUEKcsdtkfsf2DUgpJfomx7GmYVny24dHUZoB" target="_blank" rel="noopener">2026-12-05 23:10:55Z</a></td>
       </tr>
 
       <tr>
@@ -245,6 +257,7 @@
           <button class="copy" type="button" data-mint="Grass7B4RdKfBCjTKgSqnXkqjwiGvQyFbuSCUJr3XXjs" title="copy mint">copy</button></td>
         <td>GRASS</td>
         <td class="mono"><span class="tag THIN">THIN</span></td>
+        <td class="dim">—</td>
         <td class="num" data-sort="193244.5872">$193.24K</td>
         <td class="num" data-sort="12799.92516512205">$12.80K</td>
         <td class="num" data-sort="0.06623691431975098">6.62%</td>
@@ -252,6 +265,7 @@
         <td class="num" data-sort="0.003625772186914913">0.36%</td>
         <td class="mono dim">2026-12-04 07:38:30Z</td>
         <td class="mono dim">2026-12-05 23:10:50Z</td>
+        <td class="mono dim"><a href="https://liqproof.liqproof.workers.dev/receipt/Grass7B4RdKfBCjTKgSqnXkqjwiGvQyFbuSCUJr3XXjs" target="_blank" rel="noopener">2026-12-05 23:10:50Z</a></td>
       </tr>
 
       <tr>
@@ -259,6 +273,7 @@
           <button class="copy" type="button" data-mint="9ckR7pPPvyPadACDTzLwK2ZAEeUJ3qGSnzPs8bVaHrSy" title="copy mint">copy</button></td>
         <td>USDu</td>
         <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="dim">—</td>
         <td class="num" data-sort="2542866.59">$2.54M</td>
         <td class="num" data-sort="897543.24252">$897.54K</td>
         <td class="num" data-sort="0.35296513236268523">35.30%</td>
@@ -266,6 +281,7 @@
         <td class="num" data-sort="0">0.00%</td>
         <td class="mono dim">2026-12-04 07:38:27Z</td>
         <td class="mono dim">2026-12-05 23:10:45Z</td>
+        <td class="mono dim"><a href="https://liqproof.liqproof.workers.dev/receipt/9ckR7pPPvyPadACDTzLwK2ZAEeUJ3qGSnzPs8bVaHrSy" target="_blank" rel="noopener">2026-12-05 23:10:45Z</a></td>
       </tr>
 
       <tr>
@@ -273,6 +289,7 @@
           <button class="copy" type="button" data-mint="A1KLoBrKBde8Ty9qtNQUtq3C2ortoC3u7twggz7sEto6" title="copy mint">copy</button></td>
         <td>USDY</td>
         <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="dim">—</td>
         <td class="num" data-sort="2925585.6949">$2.93M</td>
         <td class="num" data-sort="2128785.700024">$2.13M</td>
         <td class="num" data-sort="0.7276442811895703">72.76%</td>
@@ -280,6 +297,7 @@
         <td class="num" data-sort="0.0000024511803914468243">0.000245%</td>
         <td class="mono dim">2026-12-04 07:38:24Z</td>
         <td class="mono dim">2026-12-05 23:10:40Z</td>
+        <td class="mono dim"><a href="https://liqproof.liqproof.workers.dev/receipt/A1KLoBrKBde8Ty9qtNQUtq3C2ortoC3u7twggz7sEto6" target="_blank" rel="noopener">2026-12-05 23:10:40Z</a></td>
       </tr>
 
       <tr>
@@ -287,6 +305,7 @@
           <button class="copy" type="button" data-mint="FUAfBo2jgks6gB4Z4LfZkqSZgzNucisEHqnNebaRxM1P" title="copy mint">copy</button></td>
         <td>MELANIA</td>
         <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="dim">—</td>
         <td class="num" data-sort="6267855.3833">$6.27M</td>
         <td class="num" data-sort="1963139.471459">$1.96M</td>
         <td class="num" data-sort="0.31320752496772114">31.32%</td>
@@ -294,6 +313,7 @@
         <td class="num" data-sort="0.005263557203332235">0.53%</td>
         <td class="mono dim">2026-12-04 07:38:18Z</td>
         <td class="mono dim">2026-12-05 23:10:35Z</td>
+        <td class="mono dim"><a href="https://liqproof.liqproof.workers.dev/receipt/FUAfBo2jgks6gB4Z4LfZkqSZgzNucisEHqnNebaRxM1P" target="_blank" rel="noopener">2026-12-05 23:10:35Z</a></td>
       </tr>
 
       <tr>
@@ -301,6 +321,7 @@
           <button class="copy" type="button" data-mint="Ex8hKasfFCfj3yGuN5TyYRUjHePgVs3uYUJRT8geT7rv" title="copy mint">copy</button></td>
         <td>apyUSD</td>
         <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="dim">—</td>
         <td class="num" data-sort="6248585.39">$6.25M</td>
         <td class="num" data-sort="3642697.288427814">$3.64M</td>
         <td class="num" data-sort="0.5829635127108048">58.30%</td>
@@ -308,6 +329,7 @@
         <td class="num" data-sort="0.0009908481740348604">0.0991%</td>
         <td class="mono dim">2026-12-04 07:38:15Z</td>
         <td class="mono dim">2026-12-05 23:10:30Z</td>
+        <td class="mono dim"><a href="https://liqproof.liqproof.workers.dev/receipt/Ex8hKasfFCfj3yGuN5TyYRUjHePgVs3uYUJRT8geT7rv" target="_blank" rel="noopener">2026-12-05 23:10:30Z</a></td>
       </tr>
 
       <tr>
@@ -315,13 +337,15 @@
           <button class="copy" type="button" data-mint="ousd2mJsPEckLHcSCDxyKD7NDGARZcfLbDZkKiatYHB" title="copy mint">copy</button></td>
         <td>OUSD</td>
         <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="dim">—</td>
         <td class="num" data-sort="18767088.7174">$18.77M</td>
         <td class="num" data-sort="12819494.12293">$12.82M</td>
         <td class="num" data-sort="0.683083791842703">68.31%</td>
         <td class="num" data-sort="31.554137756583657">31.55%</td>
-        <td class="num" data-sort="1">1.000 (the field's maximum)</td>
+        <td class="num" data-sort="1">1.000 (the field&#39;s maximum)</td>
         <td class="mono dim">2026-12-04 07:38:04Z</td>
         <td class="mono dim">2026-12-05 23:10:17Z</td>
+        <td class="mono dim"><a href="https://liqproof.liqproof.workers.dev/receipt/ousd2mJsPEckLHcSCDxyKD7NDGARZcfLbDZkKiatYHB" target="_blank" rel="noopener">2026-12-05 23:10:17Z</a></td>
       </tr>
 
       <tr>
@@ -329,6 +353,7 @@
           <button class="copy" type="button" data-mint="DrZ26cKJDksVRWib3DVVsjo9eeXccc7hKhDJviiYEEZY" title="copy mint">copy</button></td>
         <td>YZY</td>
         <td class="mono"><span class="tag THIN">THIN</span></td>
+        <td class="dim">—</td>
         <td class="num" data-sort="37578626.8456">$37.58M</td>
         <td class="num" data-sort="1535344.080167">$1.54M</td>
         <td class="num" data-sort="0.040856843611537394">4.09%</td>
@@ -336,6 +361,7 @@
         <td class="num" data-sort="0.01747380634755991">1.75%</td>
         <td class="mono dim">2026-12-04 07:38:04Z</td>
         <td class="mono dim">2026-12-05 23:10:14Z</td>
+        <td class="mono dim"><a href="https://liqproof.liqproof.workers.dev/receipt/DrZ26cKJDksVRWib3DVVsjo9eeXccc7hKhDJviiYEEZY" target="_blank" rel="noopener">2026-12-05 23:10:14Z</a></td>
       </tr>
 
       <tr>
@@ -343,6 +369,7 @@
           <button class="copy" type="button" data-mint="JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN" title="copy mint">copy</button></td>
         <td>JUP</td>
         <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="dim">—</td>
         <td class="num" data-sort="1315320.3045">$1.32M</td>
         <td class="num" data-sort="662830.2611016161">$662.83K</td>
         <td class="num" data-sort="0.5039306842857424">50.39%</td>
@@ -350,20 +377,23 @@
         <td class="num" data-sort="0.0014946992260771673">0.15%</td>
         <td class="mono dim">2026-12-05 23:09:59Z</td>
         <td class="mono dim">2026-12-05 23:09:59Z</td>
+        <td class="mono dim"><a href="https://liqproof.liqproof.workers.dev/receipt/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN" target="_blank" rel="noopener">2026-12-05 23:09:59Z</a></td>
       </tr>
 
       <tr>
         <td class="mono"><a href="https://solscan.io/token/ENGkoidj2jNs73A7GZuseVmnkRg6EVF9tDtViwPz8o85" target="_blank" rel="noopener">ENGkoidj2jNs73A7GZuseVmnkRg6EVF9tDtViwPz8o85</a>
           <button class="copy" type="button" data-mint="ENGkoidj2jNs73A7GZuseVmnkRg6EVF9tDtViwPz8o85" title="copy mint">copy</button></td>
-        <td>BCH </td>
+        <td>BCH</td>
         <td class="mono"><span class="tag DRAINED">DRAINED</span></td>
-        <td class="num" data-sort="1678387030.4224">$1.68B</td>
-        <td class="num" data-sort="0.0000009934642994386467">$0.0000</td>
-        <td class="num" data-sort="0.0000000000000005919160964849813">5.919e-14%</td>
-        <td class="num" data-sort="99.99949908098208">100.00%</td>
-        <td class="num" data-sort="1">1.000 (the field's maximum)</td>
+        <td class="dim">—</td>
+        <td class="num" data-sort="1755811751.2824">$1.76B</td>
+        <td class="num" data-sort="0.0000009934642994">$0.0000</td>
+        <td class="num" data-sort="0.0000000000000005658148139596395">5.658e-14%</td>
+        <td class="num" data-sort="99.99949908098209">100.00%</td>
+        <td class="num" data-sort="">—</td>
         <td class="mono dim">2026-12-04 16:09:17Z</td>
-        <td class="mono dim">2026-12-05 23:09:16Z</td>
+        <td class="mono dim">2026-12-09 01:59:45Z</td>
+        <td class="mono dim"><a href="https://liqproof.liqproof.workers.dev/receipt/ENGkoidj2jNs73A7GZuseVmnkRg6EVF9tDtViwPz8o85" target="_blank" rel="noopener">2026-12-09 01:59:45Z</a></td>
       </tr>
 
       <tr>
@@ -371,27 +401,31 @@
           <button class="copy" type="button" data-mint="9GV3oZL4p5uGFhtSxS4JsyP64Dqvw4ZuvzgX7FzJ7eTD" title="copy mint">copy</button></td>
         <td>USDB</td>
         <td class="mono"><span class="tag UNBACKED_LIQUIDITY">UNBACKED_LIQUIDITY</span></td>
+        <td class="dim">—</td>
         <td class="num" data-sort="416164296.0052">$416.16M</td>
         <td class="num" data-sort="5430.837446">$5.43K</td>
         <td class="num" data-sort="0.000013049743810632283">0.001305%</td>
         <td class="num" data-sort="99.99891241770456">100.00%</td>
-        <td class="num" data-sort="1">1.000 (the field's maximum)</td>
+        <td class="num" data-sort="1">1.000 (the field&#39;s maximum)</td>
         <td class="mono dim">2026-12-04 13:27:50Z</td>
         <td class="mono dim">2026-12-05 20:03:52Z</td>
+        <td class="mono dim"><a href="https://liqproof.liqproof.workers.dev/receipt/9GV3oZL4p5uGFhtSxS4JsyP64Dqvw4ZuvzgX7FzJ7eTD" target="_blank" rel="noopener">2026-12-05 20:03:52Z</a></td>
       </tr>
 
       <tr>
         <td class="mono"><a href="https://solscan.io/token/BTNiaZb6HaEFWeEtND4SXtZ7T6mgtDwSryHTAj6PuPyp" target="_blank" rel="noopener">BTNiaZb6HaEFWeEtND4SXtZ7T6mgtDwSryHTAj6PuPyp</a>
           <button class="copy" type="button" data-mint="BTNiaZb6HaEFWeEtND4SXtZ7T6mgtDwSryHTAj6PuPyp" title="copy mint">copy</button></td>
         <td>BAT</td>
-        <td class="mono"><span class="tag FAKE_LIQUIDITY">FAKE_LIQUIDITY</span></td>
-        <td class="num" data-sort="136104320.05">$136.10M</td>
-        <td class="num" data-sort="27.637767">$27.64</td>
-        <td class="num" data-sort="0.0000002030631135723454">2.031e-5%</td>
-        <td class="num" data-sort="99.99997969240637">100.00%</td>
-        <td class="num" data-sort="1">1.000 (the field's maximum)</td>
+        <td class="mono"><span class="tag DRAINED">DRAINED</span></td>
+        <td class="dim"><a href="https://solscan.io/token/EPeUFDgHRxs9xxEPVaL6kfGQvCon7jmAWKVUHuux1Tpz" target="_blank" rel="noopener">Basic Attention (BAT)</a></td>
+        <td class="num" data-sort="136463783.5643">$136.46M</td>
+        <td class="num" data-sort="31.968725">$31.97</td>
+        <td class="num" data-sort="0.00000023426526925319158">2.343e-5%</td>
+        <td class="num" data-sort="99.99997653581435">100.00%</td>
+        <td class="num" data-sort="1">1.000 (the field&#39;s maximum)</td>
         <td class="mono dim">2026-12-04 02:47:37Z</td>
-        <td class="mono dim">2026-12-04 21:16:53Z</td>
+        <td class="mono dim">2026-12-09 02:00:01Z</td>
+        <td class="mono dim"><a href="https://liqproof.liqproof.workers.dev/receipt/BTNiaZb6HaEFWeEtND4SXtZ7T6mgtDwSryHTAj6PuPyp" target="_blank" rel="noopener">2026-12-09 02:00:01Z</a></td>
       </tr>
 
       <tr>
@@ -399,6 +433,7 @@
           <button class="copy" type="button" data-mint="Bo9jh3wsmcC2AjakLWzNmKJ3SgtZmXEcSaW7L2FAvUsU" title="copy mint">copy</button></td>
         <td>LIBRA</td>
         <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="dim">—</td>
         <td class="num" data-sort="20900470.78">$20.90M</td>
         <td class="num" data-sort="4553877.610313">$4.55M</td>
         <td class="num" data-sort="0.2178839729615411">21.79%</td>
@@ -406,20 +441,23 @@
         <td class="num" data-sort="0.9895452066060862">98.95%</td>
         <td class="mono dim">2026-12-04 13:27:30Z</td>
         <td class="mono dim">2026-12-04 19:26:41Z</td>
+        <td class="mono dim"><a href="https://liqproof.liqproof.workers.dev/receipt/Bo9jh3wsmcC2AjakLWzNmKJ3SgtZmXEcSaW7L2FAvUsU" target="_blank" rel="noopener">2026-12-04 19:26:41Z</a></td>
       </tr>
 
       <tr>
         <td class="mono"><a href="https://solscan.io/token/TaoJ9yZUozEjBYfhGNwQGspVeXP4JqoPhu4K4gLGj1C" target="_blank" rel="noopener">TaoJ9yZUozEjBYfhGNwQGspVeXP4JqoPhu4K4gLGj1C</a>
           <button class="copy" type="button" data-mint="TaoJ9yZUozEjBYfhGNwQGspVeXP4JqoPhu4K4gLGj1C" title="copy mint">copy</button></td>
         <td>TAO</td>
-        <td class="mono"><span class="tag FAKE_LIQUIDITY">FAKE_LIQUIDITY</span></td>
-        <td class="num" data-sort="6074041807.45">$6.07B</td>
-        <td class="num" data-sort="4.573943">$4.57</td>
-        <td class="num" data-sort="0.0000000007530312014629069">7.530e-8%</td>
-        <td class="num" data-sort="99.99999992469498">100.00%</td>
-        <td class="num" data-sort="1">1.000 (the field's maximum)</td>
+        <td class="mono"><span class="tag DRAINED">DRAINED</span></td>
+        <td class="dim"><a href="https://solscan.io/token/taoC6xyv2v8tDLcev4uaGUgV4vdQsWJrGft2kcBRrBY" target="_blank" rel="noopener">Bittensor (TAO)</a></td>
+        <td class="num" data-sort="6169114356.9612">$6.17B</td>
+        <td class="num" data-sort="4.576949">$4.58</td>
+        <td class="num" data-sort="0.0000000007419134636133617">7.419e-8%</td>
+        <td class="num" data-sort="99.99999992470259">100.00%</td>
+        <td class="num" data-sort="">—</td>
         <td class="mono dim">2026-12-04 13:56:21Z</td>
-        <td class="mono dim">2026-12-04 19:26:25Z</td>
+        <td class="mono dim">2026-12-09 02:00:20Z</td>
+        <td class="mono dim"><a href="https://liqproof.liqproof.workers.dev/receipt/TaoJ9yZUozEjBYfhGNwQGspVeXP4JqoPhu4K4gLGj1C" target="_blank" rel="noopener">2026-12-09 02:00:20Z</a></td>
       </tr>
 
       <tr>
@@ -427,6 +465,7 @@
           <button class="copy" type="button" data-mint="7BgBvyjrZX1YKz4oh9mjb8ZScatkkwb8DzFx7LoiVkM3" title="copy mint">copy</button></td>
         <td>Old Slerf</td>
         <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="dim">—</td>
         <td class="num" data-sort="10727325.13">$10.73M</td>
         <td class="num" data-sort="5368037.8437121855">$5.37M</td>
         <td class="num" data-sort="0.5004078629722846">50.04%</td>
@@ -434,20 +473,23 @@
         <td class="num" data-sort="0">0.00%</td>
         <td class="mono dim">2026-12-04 13:28:06Z</td>
         <td class="mono dim">2026-12-04 19:26:19Z</td>
+        <td class="mono dim"><a href="https://liqproof.liqproof.workers.dev/receipt/7BgBvyjrZX1YKz4oh9mjb8ZScatkkwb8DzFx7LoiVkM3" target="_blank" rel="noopener">2026-12-04 19:26:19Z</a></td>
       </tr>
 
       <tr>
         <td class="mono"><a href="https://solscan.io/token/7ZBzZ6f1i65RzzQ3iJtQWuDXxh3WNgsmT4rVWxkrtA8w" target="_blank" rel="noopener">7ZBzZ6f1i65RzzQ3iJtQWuDXxh3WNgsmT4rVWxkrtA8w</a>
           <button class="copy" type="button" data-mint="7ZBzZ6f1i65RzzQ3iJtQWuDXxh3WNgsmT4rVWxkrtA8w" title="copy mint">copy</button></td>
-        <td>USDT  </td>
-        <td class="mono"><span class="tag FAKE_LIQUIDITY">FAKE_LIQUIDITY</span></td>
-        <td class="num" data-sort="5713819514.9576">$5.71B</td>
-        <td class="num" data-sort="14.62437216443117">$14.62</td>
-        <td class="num" data-sort="0.0000000025594739431561645">2.559e-7%</td>
+        <td>USDT</td>
+        <td class="mono"><span class="tag DRAINED">DRAINED</span></td>
+        <td class="dim"><a href="https://solscan.io/token/Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB" target="_blank" rel="noopener">Tether (USDT)</a></td>
+        <td class="num" data-sort="5036142472.6724">$5.04B</td>
+        <td class="num" data-sort="14.624372163967307">$14.62</td>
+        <td class="num" data-sort="0.0000000029038837251573956">2.904e-7%</td>
         <td class="num" data-sort="99.99999974498263">100.00%</td>
-        <td class="num" data-sort="1">1.000 (the field's maximum)</td>
+        <td class="num" data-sort="">—</td>
         <td class="mono dim">2026-12-04 13:56:26Z</td>
-        <td class="mono dim">2026-12-04 19:26:15Z</td>
+        <td class="mono dim">2026-12-09 02:00:27Z</td>
+        <td class="mono dim"><a href="https://liqproof.liqproof.workers.dev/receipt/7ZBzZ6f1i65RzzQ3iJtQWuDXxh3WNgsmT4rVWxkrtA8w" target="_blank" rel="noopener">2026-12-09 02:00:27Z</a></td>
       </tr>
 
       <tr>
@@ -455,6 +497,7 @@
           <button class="copy" type="button" data-mint="4G86CMxGsMdLETrYnavMFKPhQzKTvDBYGMRAdVtr72nu" title="copy mint">copy</button></td>
         <td>$NAP</td>
         <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="dim">—</td>
         <td class="num" data-sort="3817649.5676">$3.82M</td>
         <td class="num" data-sort="1907739.576154672">$1.91M</td>
         <td class="num" data-sort="0.49971573932439006">49.97%</td>
@@ -462,6 +505,7 @@
         <td class="num" data-sort="0">0.00%</td>
         <td class="mono dim">2026-12-04 13:28:36Z</td>
         <td class="mono dim">2026-12-04 19:25:45Z</td>
+        <td class="mono dim"><a href="https://liqproof.liqproof.workers.dev/receipt/4G86CMxGsMdLETrYnavMFKPhQzKTvDBYGMRAdVtr72nu" target="_blank" rel="noopener">2026-12-04 19:25:45Z</a></td>
       </tr>
 
       <tr>
@@ -469,6 +513,7 @@
           <button class="copy" type="button" data-mint="9Ttyez3xiruyj6cqaR495hbBkJU6SUWdV6AmQ9MvbyyS" title="copy mint">copy</button></td>
         <td>smole</td>
         <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="dim">—</td>
         <td class="num" data-sort="10414549.068">$10.41M</td>
         <td class="num" data-sort="5212395.898895536">$5.21M</td>
         <td class="num" data-sort="0.5004917509977721">50.05%</td>
@@ -476,6 +521,7 @@
         <td class="num" data-sort="0">0.00%</td>
         <td class="mono dim">2026-12-04 13:28:21Z</td>
         <td class="mono dim">2026-12-04 19:25:32Z</td>
+        <td class="mono dim"><a href="https://liqproof.liqproof.workers.dev/receipt/9Ttyez3xiruyj6cqaR495hbBkJU6SUWdV6AmQ9MvbyyS" target="_blank" rel="noopener">2026-12-04 19:25:32Z</a></td>
       </tr>
 
       <tr>
@@ -483,13 +529,15 @@
           <button class="copy" type="button" data-mint="TaoFYsbq8b45Qxig2pkMHFCKq62hvxQrU8aXZwHb1XY" title="copy mint">copy</button></td>
         <td>TAO</td>
         <td class="mono"><span class="tag FAKE_LIQUIDITY">FAKE_LIQUIDITY</span></td>
-        <td class="num" data-sort="5526530195.64">$5.53B</td>
-        <td class="num" data-sort="10.166674">$10.17</td>
-        <td class="num" data-sort="0.0000000018396124946572644">1.840e-7%</td>
-        <td class="num" data-sort="99.99999981603487">100.00%</td>
-        <td class="num" data-sort="1">1.000 (the field's maximum)</td>
+        <td class="dim"><a href="https://solscan.io/token/taoC6xyv2v8tDLcev4uaGUgV4vdQsWJrGft2kcBRrBY" target="_blank" rel="noopener">Bittensor (TAO)</a></td>
+        <td class="num" data-sort="5548878972.4582">$5.55B</td>
+        <td class="num" data-sort="10.169239">$10.17</td>
+        <td class="num" data-sort="0.0000000018326654898178362">1.833e-7%</td>
+        <td class="num" data-sort="99.99999981544464">100.00%</td>
+        <td class="num" data-sort="">—</td>
         <td class="mono dim">2026-12-04 13:56:35Z</td>
-        <td class="mono dim">2026-12-04 19:25:14Z</td>
+        <td class="mono dim">2026-12-09 02:00:45Z</td>
+        <td class="mono dim"><a href="https://liqproof.liqproof.workers.dev/receipt/TaoFYsbq8b45Qxig2pkMHFCKq62hvxQrU8aXZwHb1XY" target="_blank" rel="noopener">2026-12-09 02:00:45Z</a></td>
       </tr>
 
       <tr>
@@ -497,6 +545,7 @@
           <button class="copy" type="button" data-mint="5Jqu7q5ghkGeKbeA4TPyGQUjsrK4iosRv9Csx3xkpump" title="copy mint">copy</button></td>
         <td>FIGHT</td>
         <td class="mono"><span class="tag UNKNOWN">UNKNOWN</span></td>
+        <td class="dim">—</td>
         <td class="num" data-sort="1393.3251">$1.39K</td>
         <td class="num" data-sort="0">$0.0000</td>
         <td class="num" data-sort="0">0%</td>
@@ -504,6 +553,7 @@
         <td class="num" data-sort="0">0.00%</td>
         <td class="mono dim">2026-12-04 06:14:01Z</td>
         <td class="mono dim">2026-12-04 19:23:19Z</td>
+        <td class="mono dim"><a href="https://liqproof.liqproof.workers.dev/receipt/5Jqu7q5ghkGeKbeA4TPyGQUjsrK4iosRv9Csx3xkpump" target="_blank" rel="noopener">2026-12-04 19:23:19Z</a></td>
       </tr>
 
       <tr>
@@ -511,6 +561,7 @@
           <button class="copy" type="button" data-mint="7yMoPDUbtJL53ah1nCngNTqjtx2jxnUEQCsDFip4pump" title="copy mint">copy</button></td>
         <td>POM</td>
         <td class="mono"><span class="tag UNKNOWN">UNKNOWN</span></td>
+        <td class="dim">—</td>
         <td class="num" data-sort="1393.3816">$1.39K</td>
         <td class="num" data-sort="0">$0.0000</td>
         <td class="num" data-sort="0">0%</td>
@@ -518,6 +569,7 @@
         <td class="num" data-sort="0">0.00%</td>
         <td class="mono dim">2026-12-04 06:14:13Z</td>
         <td class="mono dim">2026-12-04 19:22:48Z</td>
+        <td class="mono dim"><a href="https://liqproof.liqproof.workers.dev/receipt/7yMoPDUbtJL53ah1nCngNTqjtx2jxnUEQCsDFip4pump" target="_blank" rel="noopener">2026-12-04 19:22:48Z</a></td>
       </tr>
 
       <tr>
@@ -525,6 +577,7 @@
           <button class="copy" type="button" data-mint="5UboSH5u1oQmDPXyrJ5juFEAh7Vnuyt2beYxLKE8pump" title="copy mint">copy</button></td>
         <td>Jordape</td>
         <td class="mono"><span class="tag UNKNOWN">UNKNOWN</span></td>
+        <td class="dim">—</td>
         <td class="num" data-sort="842.5704">$842.57</td>
         <td class="num" data-sort="0">$0.0000</td>
         <td class="num" data-sort="0">0%</td>
@@ -532,6 +585,7 @@
         <td class="num" data-sort="0">0.00%</td>
         <td class="mono dim">2026-12-04 06:14:34Z</td>
         <td class="mono dim">2026-12-04 19:22:20Z</td>
+        <td class="mono dim"><a href="https://liqproof.liqproof.workers.dev/receipt/5UboSH5u1oQmDPXyrJ5juFEAh7Vnuyt2beYxLKE8pump" target="_blank" rel="noopener">2026-12-04 19:22:20Z</a></td>
       </tr>
 
       <tr>
@@ -539,6 +593,7 @@
           <button class="copy" type="button" data-mint="4c6t8XcdH8uZTmASrtweJfiHZdjgEu1rFkVCxHRipump" title="copy mint">copy</button></td>
         <td>xQAM</td>
         <td class="mono"><span class="tag UNKNOWN">UNKNOWN</span></td>
+        <td class="dim">—</td>
         <td class="num" data-sort="41.346">$41.35</td>
         <td class="num" data-sort="0">$0.0000</td>
         <td class="num" data-sort="0">0%</td>
@@ -546,6 +601,7 @@
         <td class="num" data-sort="0">0.00%</td>
         <td class="mono dim">2026-12-04 06:14:47Z</td>
         <td class="mono dim">2026-12-04 19:21:55Z</td>
+        <td class="mono dim"><a href="https://liqproof.liqproof.workers.dev/receipt/4c6t8XcdH8uZTmASrtweJfiHZdjgEu1rFkVCxHRipump" target="_blank" rel="noopener">2026-12-04 19:21:55Z</a></td>
       </tr>
 
       <tr>
@@ -553,6 +609,7 @@
           <button class="copy" type="button" data-mint="7phJ7UurTR5BYSCzbXG5gK51eFM1gX6UTbHJbqjcpump" title="copy mint">copy</button></td>
         <td>$Gigolo</td>
         <td class="mono"><span class="tag UNKNOWN">UNKNOWN</span></td>
+        <td class="dim">—</td>
         <td class="num" data-sort="117.7052">$117.71</td>
         <td class="num" data-sort="0">$0.0000</td>
         <td class="num" data-sort="0">0%</td>
@@ -560,6 +617,7 @@
         <td class="num" data-sort="0">0.00%</td>
         <td class="mono dim">2026-12-04 06:14:55Z</td>
         <td class="mono dim">2026-12-04 19:21:25Z</td>
+        <td class="mono dim"><a href="https://liqproof.liqproof.workers.dev/receipt/7phJ7UurTR5BYSCzbXG5gK51eFM1gX6UTbHJbqjcpump" target="_blank" rel="noopener">2026-12-04 19:21:25Z</a></td>
       </tr>
 
       <tr>
@@ -567,6 +625,7 @@
           <button class="copy" type="button" data-mint="4JKqHEPVhnLtCMq2KMhy2yG11Kwf6d9uJYGXd1DYpump" title="copy mint">copy</button></td>
         <td>CHAOS</td>
         <td class="mono"><span class="tag UNKNOWN">UNKNOWN</span></td>
+        <td class="dim">—</td>
         <td class="num" data-sort="189.9178">$189.92</td>
         <td class="num" data-sort="0">$0.0000</td>
         <td class="num" data-sort="0">0%</td>
@@ -574,6 +633,7 @@
         <td class="num" data-sort="0">0.00%</td>
         <td class="mono dim">2026-12-04 06:15:16Z</td>
         <td class="mono dim">2026-12-04 19:21:05Z</td>
+        <td class="mono dim"><a href="https://liqproof.liqproof.workers.dev/receipt/4JKqHEPVhnLtCMq2KMhy2yG11Kwf6d9uJYGXd1DYpump" target="_blank" rel="noopener">2026-12-04 19:21:05Z</a></td>
       </tr>
 
       <tr>
@@ -581,6 +641,7 @@
           <button class="copy" type="button" data-mint="69mrGzeq4QaPn8r3cgdjXTmhrEVUqHGjhFs4hxLrpump" title="copy mint">copy</button></td>
         <td>PUMP</td>
         <td class="mono"><span class="tag UNKNOWN">UNKNOWN</span></td>
+        <td class="dim">—</td>
         <td class="num" data-sort="93.3977">$93.40</td>
         <td class="num" data-sort="0">$0.0000</td>
         <td class="num" data-sort="0">0%</td>
@@ -588,6 +649,7 @@
         <td class="num" data-sort="0">0.00%</td>
         <td class="mono dim">2026-12-04 06:15:27Z</td>
         <td class="mono dim">2026-12-04 19:20:38Z</td>
+        <td class="mono dim"><a href="https://liqproof.liqproof.workers.dev/receipt/69mrGzeq4QaPn8r3cgdjXTmhrEVUqHGjhFs4hxLrpump" target="_blank" rel="noopener">2026-12-04 19:20:38Z</a></td>
       </tr>
 
       <tr>
@@ -595,13 +657,15 @@
           <button class="copy" type="button" data-mint="9Ei87L3TCMcf2rQMKfHx786imHbFU1q6jnTciSaSuxC" title="copy mint">copy</button></td>
         <td>Jesus</td>
         <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="dim">—</td>
         <td class="num" data-sort="27.8195">$27.82</td>
         <td class="num" data-sort="0.00000006292000000000001">$0.0000</td>
         <td class="num" data-sort="0.000000002261722892215892">2.262e-7%</td>
         <td class="num" data-sort="99.99999972950273">100.00%</td>
-        <td class="num" data-sort="1">1.000 (the field's maximum)</td>
+        <td class="num" data-sort="1">1.000 (the field&#39;s maximum)</td>
         <td class="mono dim">2026-12-04 06:14:22Z</td>
         <td class="mono dim">2026-12-04 19:20:12Z</td>
+        <td class="mono dim"><a href="https://liqproof.liqproof.workers.dev/receipt/9Ei87L3TCMcf2rQMKfHx786imHbFU1q6jnTciSaSuxC" target="_blank" rel="noopener">2026-12-04 19:20:12Z</a></td>
       </tr>
 
       <tr>
@@ -609,6 +673,7 @@
           <button class="copy" type="button" data-mint="Cw9q6VdetoK3GWhkBWH77L2NngyT3faZ23TXC5knpump" title="copy mint">copy</button></td>
         <td>QFUCKED</td>
         <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="dim">—</td>
         <td class="num" data-sort="1393.2685">$1.39K</td>
         <td class="num" data-sort="0.02337616424">$0.0234</td>
         <td class="num" data-sort="0.00001677793206406375">0.001678%</td>
@@ -616,6 +681,7 @@
         <td class="num" data-sort="0">0.00%</td>
         <td class="mono dim">2026-12-04 06:15:55Z</td>
         <td class="mono dim">2026-12-04 19:20:03Z</td>
+        <td class="mono dim"><a href="https://liqproof.liqproof.workers.dev/receipt/Cw9q6VdetoK3GWhkBWH77L2NngyT3faZ23TXC5knpump" target="_blank" rel="noopener">2026-12-04 19:20:03Z</a></td>
       </tr>
 
       <tr>
@@ -623,6 +689,7 @@
           <button class="copy" type="button" data-mint="2aPpgDhsMd4KEqfigrGqjzctBezCjAetsMbVr9yzpump" title="copy mint">copy</button></td>
         <td>BBL</td>
         <td class="mono"><span class="tag UNKNOWN">UNKNOWN</span></td>
+        <td class="dim">—</td>
         <td class="num" data-sort="635.2938">$635.29</td>
         <td class="num" data-sort="0">$0.0000</td>
         <td class="num" data-sort="0">0%</td>
@@ -630,6 +697,7 @@
         <td class="num" data-sort="0">0.00%</td>
         <td class="mono dim">2026-12-04 06:16:02Z</td>
         <td class="mono dim">2026-12-04 19:19:31Z</td>
+        <td class="mono dim"><a href="https://liqproof.liqproof.workers.dev/receipt/2aPpgDhsMd4KEqfigrGqjzctBezCjAetsMbVr9yzpump" target="_blank" rel="noopener">2026-12-04 19:19:31Z</a></td>
       </tr>
 
       <tr>
@@ -637,6 +705,7 @@
           <button class="copy" type="button" data-mint="CUaHQ3Ej8DTbyir9MJrGsdtW5t7qSgwUfVAiHufNpump" title="copy mint">copy</button></td>
         <td>Shekels</td>
         <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="dim">—</td>
         <td class="num" data-sort="1420.3027">$1.42K</td>
         <td class="num" data-sort="2.75165254936">$2.75</td>
         <td class="num" data-sort="0.0019373704981057913">0.1937%</td>
@@ -644,20 +713,23 @@
         <td class="num" data-sort="0">0.00%</td>
         <td class="mono dim">2026-12-04 06:16:12Z</td>
         <td class="mono dim">2026-12-04 19:19:07Z</td>
+        <td class="mono dim"><a href="https://liqproof.liqproof.workers.dev/receipt/CUaHQ3Ej8DTbyir9MJrGsdtW5t7qSgwUfVAiHufNpump" target="_blank" rel="noopener">2026-12-04 19:19:07Z</a></td>
       </tr>
 
       <tr>
         <td class="mono"><a href="https://solscan.io/token/EJFaWZHaySFmDiA5uR8eribX65aTXYUoidW6FucsMmp1" target="_blank" rel="noopener">EJFaWZHaySFmDiA5uR8eribX65aTXYUoidW6FucsMmp1</a>
           <button class="copy" type="button" data-mint="EJFaWZHaySFmDiA5uR8eribX65aTXYUoidW6FucsMmp1" title="copy mint">copy</button></td>
         <td>ELON</td>
-        <td class="mono"><span class="tag FAKE_LIQUIDITY">FAKE_LIQUIDITY</span></td>
-        <td class="num" data-sort="13240195.8444">$13.24M</td>
-        <td class="num" data-sort="0.0012584629200000001">$0.0013</td>
-        <td class="num" data-sort="0.00000000009504866353863434">9.505e-9%</td>
-        <td class="num" data-sort="28.881512795508353">28.88%</td>
-        <td class="num" data-sort="1">1.000 (the field's maximum)</td>
+        <td class="mono"><span class="tag UNBACKED_LIQUIDITY">UNBACKED_LIQUIDITY</span></td>
+        <td class="dim">—</td>
+        <td class="num" data-sort="12362589.8481">$12.36M</td>
+        <td class="num" data-sort="0.00119885994">$0.0012</td>
+        <td class="num" data-sort="0.00000000009697482119284676">9.697e-9%</td>
+        <td class="num" data-sort="29.88823663541084">29.89%</td>
+        <td class="num" data-sort="1">1.000 (the field&#39;s maximum)</td>
         <td class="mono dim">2026-12-04 06:16:15Z</td>
-        <td class="mono dim">2026-12-04 19:18:39Z</td>
+        <td class="mono dim">2026-12-09 02:01:02Z</td>
+        <td class="mono dim"><a href="https://liqproof.liqproof.workers.dev/receipt/EJFaWZHaySFmDiA5uR8eribX65aTXYUoidW6FucsMmp1" target="_blank" rel="noopener">2026-12-09 02:01:02Z</a></td>
       </tr>
 
       <tr>
@@ -665,6 +737,7 @@
           <button class="copy" type="button" data-mint="So11111111111111111111111111111111111111112" title="copy mint">copy</button></td>
         <td>SOL</td>
         <td class="mono"><span class="tag THIN">THIN</span></td>
+        <td class="dim">—</td>
         <td class="num" data-sort="15946464.8869">$15.95M</td>
         <td class="num" data-sort="1500819.718692">$1.50M</td>
         <td class="num" data-sort="0.09411613980506246">9.41%</td>
@@ -672,6 +745,7 @@
         <td class="num" data-sort="0.000016719778671924934">0.00167%</td>
         <td class="mono dim">2026-12-04 06:33:13Z</td>
         <td class="mono dim">2026-12-04 19:18:21Z</td>
+        <td class="mono dim"><a href="https://liqproof.liqproof.workers.dev/receipt/So11111111111111111111111111111111111111112" target="_blank" rel="noopener">2026-12-04 19:18:21Z</a></td>
       </tr>
 
       <tr>
@@ -679,6 +753,7 @@
           <button class="copy" type="button" data-mint="Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB" title="copy mint">copy</button></td>
         <td>USDT</td>
         <td class="mono"><span class="tag UNKNOWN">UNKNOWN</span></td>
+        <td class="dim">—</td>
         <td class="num" data-sort="3014078.0638">$3.01M</td>
         <td class="num" data-sort="0">$0.0000</td>
         <td class="num" data-sort="0">0%</td>
@@ -686,6 +761,7 @@
         <td class="num" data-sort="0.000014638544034398263">0.00146%</td>
         <td class="mono dim">2026-12-04 06:35:25Z</td>
         <td class="mono dim">2026-12-04 19:18:15Z</td>
+        <td class="mono dim"><a href="https://liqproof.liqproof.workers.dev/receipt/Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB" target="_blank" rel="noopener">2026-12-04 19:18:15Z</a></td>
       </tr>
 
       <tr>
@@ -693,6 +769,7 @@
           <button class="copy" type="button" data-mint="Sn8hgDXVY3K6Drd8jTQziEprh4dzUQeJtAkZLsjpump" title="copy mint">copy</button></td>
         <td>ACR</td>
         <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="dim">—</td>
         <td class="num" data-sort="4428938.7">$4.43M</td>
         <td class="num" data-sort="2208344.1571636703">$2.21M</td>
         <td class="num" data-sort="0.49861700663494624">49.86%</td>
@@ -700,6 +777,7 @@
         <td class="num" data-sort="0">0.00%</td>
         <td class="mono dim">2026-12-04 06:33:30Z</td>
         <td class="mono dim">2026-12-04 19:18:07Z</td>
+        <td class="mono dim"><a href="https://liqproof.liqproof.workers.dev/receipt/Sn8hgDXVY3K6Drd8jTQziEprh4dzUQeJtAkZLsjpump" target="_blank" rel="noopener">2026-12-04 19:18:07Z</a></td>
       </tr>
 
       <tr>
@@ -707,6 +785,7 @@
           <button class="copy" type="button" data-mint="6p6xgHyF7AeE6TZkSmFsko444wqoP15icUSqi2jfGiPN" title="copy mint">copy</button></td>
         <td>TRUMP</td>
         <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="dim">—</td>
         <td class="num" data-sort="3277359.4595">$3.28M</td>
         <td class="num" data-sort="803544.814549">$803.54K</td>
         <td class="num" data-sort="0.24518055601737085">24.52%</td>
@@ -714,6 +793,7 @@
         <td class="num" data-sort="0">0.00%</td>
         <td class="mono dim">2026-12-04 06:33:53Z</td>
         <td class="mono dim">2026-12-04 19:17:54Z</td>
+        <td class="mono dim"><a href="https://liqproof.liqproof.workers.dev/receipt/6p6xgHyF7AeE6TZkSmFsko444wqoP15icUSqi2jfGiPN" target="_blank" rel="noopener">2026-12-04 19:17:54Z</a></td>
       </tr>
 
       <tr>
@@ -721,6 +801,7 @@
           <button class="copy" type="button" data-mint="A7bdiYdS5GjqGFtxf17ppRHtDKPkkRqbKtR27dxvQXaS" title="copy mint">copy</button></td>
         <td>ZEC</td>
         <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="dim">—</td>
         <td class="num" data-sort="3531619.61">$3.53M</td>
         <td class="num" data-sort="2532308.598934621">$2.53M</td>
         <td class="num" data-sort="0.7170388882665144">71.70%</td>
@@ -728,6 +809,7 @@
         <td class="num" data-sort="0.0002708749166900186">0.0271%</td>
         <td class="mono dim">2026-12-04 06:33:43Z</td>
         <td class="mono dim">2026-12-04 19:17:45Z</td>
+        <td class="mono dim"><a href="https://liqproof.liqproof.workers.dev/receipt/A7bdiYdS5GjqGFtxf17ppRHtDKPkkRqbKtR27dxvQXaS" target="_blank" rel="noopener">2026-12-04 19:17:45Z</a></td>
       </tr>
 
       <tr>
@@ -735,6 +817,7 @@
           <button class="copy" type="button" data-mint="Dz9mQ9NzkBcCsuGPFJ3r1bS4wgqKMHBPiVuniW8Mbonk" title="copy mint">copy</button></td>
         <td>USELESS</td>
         <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="dim">—</td>
         <td class="num" data-sort="2294366.03">$2.29M</td>
         <td class="num" data-sort="1142695.7644580202">$1.14M</td>
         <td class="num" data-sort="0.498044230744656">49.80%</td>
@@ -742,6 +825,7 @@
         <td class="num" data-sort="0">0.00%</td>
         <td class="mono dim">2026-12-04 06:34:27Z</td>
         <td class="mono dim">2026-12-04 19:17:31Z</td>
+        <td class="mono dim"><a href="https://liqproof.liqproof.workers.dev/receipt/Dz9mQ9NzkBcCsuGPFJ3r1bS4wgqKMHBPiVuniW8Mbonk" target="_blank" rel="noopener">2026-12-04 19:17:31Z</a></td>
       </tr>
 
       <tr>
@@ -749,6 +833,7 @@
           <button class="copy" type="button" data-mint="qLqDwUwViL7sM9BrGw4dbfEP6Np8FqBgaU3sKUupump" title="copy mint">copy</button></td>
         <td>VIDA</td>
         <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="dim">—</td>
         <td class="num" data-sort="2129032.45">$2.13M</td>
         <td class="num" data-sort="1059805.2032981426">$1.06M</td>
         <td class="num" data-sort="0.49778724758194387">49.78%</td>
@@ -756,6 +841,7 @@
         <td class="num" data-sort="0">0.00%</td>
         <td class="mono dim">2026-12-04 06:34:39Z</td>
         <td class="mono dim">2026-12-04 19:17:17Z</td>
+        <td class="mono dim"><a href="https://liqproof.liqproof.workers.dev/receipt/qLqDwUwViL7sM9BrGw4dbfEP6Np8FqBgaU3sKUupump" target="_blank" rel="noopener">2026-12-04 19:17:17Z</a></td>
       </tr>
 
       <tr>
@@ -763,6 +849,7 @@
           <button class="copy" type="button" data-mint="13qp25B4TbLcFeYY1Rs27mug1fYKDmfCqkzfj9uwpump" title="copy mint">copy</button></td>
         <td>VIDA</td>
         <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="dim">—</td>
         <td class="num" data-sort="1727666.79">$1.73M</td>
         <td class="num" data-sort="859926.0114674993">$859.93K</td>
         <td class="num" data-sort="0.49773834656363297">49.77%</td>
@@ -770,6 +857,7 @@
         <td class="num" data-sort="0.0031211180236621326">0.31%</td>
         <td class="mono dim">2026-12-04 06:34:42Z</td>
         <td class="mono dim">2026-12-04 19:17:11Z</td>
+        <td class="mono dim"><a href="https://liqproof.liqproof.workers.dev/receipt/13qp25B4TbLcFeYY1Rs27mug1fYKDmfCqkzfj9uwpump" target="_blank" rel="noopener">2026-12-04 19:17:11Z</a></td>
       </tr>
 
       <tr>
@@ -777,6 +865,7 @@
           <button class="copy" type="button" data-mint="G7vQWurMkMMm2dU3iZpXYFTHT9Biio4F4gZCrwFpKNwG" title="copy mint">copy</button></td>
         <td>BIRB</td>
         <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="dim">—</td>
         <td class="num" data-sort="1454726.1381">$1.45M</td>
         <td class="num" data-sort="1087297.906493">$1.09M</td>
         <td class="num" data-sort="0.7474244656888522">74.74%</td>
@@ -784,6 +873,7 @@
         <td class="num" data-sort="0.00019492654178556568">0.0195%</td>
         <td class="mono dim">2026-12-04 06:34:55Z</td>
         <td class="mono dim">2026-12-04 19:17:07Z</td>
+        <td class="mono dim"><a href="https://liqproof.liqproof.workers.dev/receipt/G7vQWurMkMMm2dU3iZpXYFTHT9Biio4F4gZCrwFpKNwG" target="_blank" rel="noopener">2026-12-04 19:17:07Z</a></td>
       </tr>
 
       <tr>
@@ -791,6 +881,7 @@
           <button class="copy" type="button" data-mint="Bn9oW3GVKQdgNJG5w5P53dbuZfUtAehwFAniZYry68T8" title="copy mint">copy</button></td>
         <td>QTC</td>
         <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="dim">—</td>
         <td class="num" data-sort="1349998.5766">$1.35M</td>
         <td class="num" data-sort="292808.878184">$292.81K</td>
         <td class="num" data-sort="0.21689569400987468">21.69%</td>
@@ -798,6 +889,7 @@
         <td class="num" data-sort="0.00499506169372917">0.50%</td>
         <td class="mono dim">2026-12-04 06:35:08Z</td>
         <td class="mono dim">2026-12-04 19:16:46Z</td>
+        <td class="mono dim"><a href="https://liqproof.liqproof.workers.dev/receipt/Bn9oW3GVKQdgNJG5w5P53dbuZfUtAehwFAniZYry68T8" target="_blank" rel="noopener">2026-12-04 19:16:46Z</a></td>
       </tr>
 
       <tr>
@@ -805,6 +897,7 @@
           <button class="copy" type="button" data-mint="3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh" title="copy mint">copy</button></td>
         <td>WBTC</td>
         <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="dim">—</td>
         <td class="num" data-sort="1228431.54">$1.23M</td>
         <td class="num" data-sort="452450.5136521099">$452.45K</td>
         <td class="num" data-sort="0.3683156113462455">36.83%</td>
@@ -812,6 +905,7 @@
         <td class="num" data-sort="0">0.00%</td>
         <td class="mono dim">2026-12-04 06:35:15Z</td>
         <td class="mono dim">2026-12-04 19:16:30Z</td>
+        <td class="mono dim"><a href="https://liqproof.liqproof.workers.dev/receipt/3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh" target="_blank" rel="noopener">2026-12-04 19:16:30Z</a></td>
       </tr>
 
       <tr>
@@ -819,6 +913,7 @@
           <button class="copy" type="button" data-mint="cbbtcf3aa214zXHbiAZQwf4122FBYbraNdFqgw4iMij" title="copy mint">copy</button></td>
         <td>cbBTC</td>
         <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="dim">—</td>
         <td class="num" data-sort="3796977.2604">$3.80M</td>
         <td class="num" data-sort="1734391.8918216247">$1.73M</td>
         <td class="num" data-sort="0.456782269915125">45.68%</td>
@@ -826,6 +921,7 @@
         <td class="num" data-sort="0">0.00%</td>
         <td class="mono dim">2026-12-04 06:34:05Z</td>
         <td class="mono dim">2026-12-04 19:16:20Z</td>
+        <td class="mono dim"><a href="https://liqproof.liqproof.workers.dev/receipt/cbbtcf3aa214zXHbiAZQwf4122FBYbraNdFqgw4iMij" target="_blank" rel="noopener">2026-12-04 19:16:20Z</a></td>
       </tr>
 
       <tr>
@@ -833,6 +929,7 @@
           <button class="copy" type="button" data-mint="CnNQdDejM1sHi5i6hvSK8ciGw9PvrmSgQnKZANUPpump" title="copy mint">copy</button></td>
         <td>GOTF</td>
         <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="dim">—</td>
         <td class="num" data-sort="257297.2019">$257.30K</td>
         <td class="num" data-sort="127569.76044578697">$127.57K</td>
         <td class="num" data-sort="0.49580702589749764">49.58%</td>
@@ -840,6 +937,7 @@
         <td class="num" data-sort="0">0.00%</td>
         <td class="mono dim">2026-12-04 06:42:13Z</td>
         <td class="mono dim">2026-12-04 19:16:16Z</td>
+        <td class="mono dim"><a href="https://liqproof.liqproof.workers.dev/receipt/CnNQdDejM1sHi5i6hvSK8ciGw9PvrmSgQnKZANUPpump" target="_blank" rel="noopener">2026-12-04 19:16:16Z</a></td>
       </tr>
 
       <tr>
@@ -847,6 +945,7 @@
           <button class="copy" type="button" data-mint="9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump" title="copy mint">copy</button></td>
         <td>ANSEM</td>
         <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="dim">—</td>
         <td class="num" data-sort="678349.2997">$678.35K</td>
         <td class="num" data-sort="338494.26644530107">$338.49K</td>
         <td class="num" data-sort="0.4989970013899921">49.90%</td>
@@ -854,6 +953,7 @@
         <td class="num" data-sort="0.0040618557171505495">0.41%</td>
         <td class="mono dim">2026-12-04 06:42:16Z</td>
         <td class="mono dim">2026-12-04 19:15:55Z</td>
+        <td class="mono dim"><a href="https://liqproof.liqproof.workers.dev/receipt/9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump" target="_blank" rel="noopener">2026-12-04 19:15:55Z</a></td>
       </tr>
 
       <tr>
@@ -861,6 +961,7 @@
           <button class="copy" type="button" data-mint="ANTBTZQ1EUuTxUs3tfeampxdqTWPHmwyJmcWj4xoAyNe" title="copy mint">copy</button></td>
         <td>ANT</td>
         <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="dim">—</td>
         <td class="num" data-sort="3128591.7391">$3.13M</td>
         <td class="num" data-sort="2548615.011069">$2.55M</td>
         <td class="num" data-sort="0.8146205141493337">81.46%</td>
@@ -868,6 +969,7 @@
         <td class="num" data-sort="0.00045716957968882933">0.0457%</td>
         <td class="mono dim">2026-12-04 06:42:29Z</td>
         <td class="mono dim">2026-12-04 19:15:47Z</td>
+        <td class="mono dim"><a href="https://liqproof.liqproof.workers.dev/receipt/ANTBTZQ1EUuTxUs3tfeampxdqTWPHmwyJmcWj4xoAyNe" target="_blank" rel="noopener">2026-12-04 19:15:47Z</a></td>
       </tr>
 
       <tr>
@@ -875,6 +977,7 @@
           <button class="copy" type="button" data-mint="6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx" title="copy mint">copy</button></td>
         <td>STONK</td>
         <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="dim">—</td>
         <td class="num" data-sort="856549.7616">$856.55K</td>
         <td class="num" data-sort="471756.16677310003">$471.76K</td>
         <td class="num" data-sort="0.5507632923647995">55.08%</td>
@@ -882,6 +985,7 @@
         <td class="num" data-sort="0.00003856148658455725">0.00386%</td>
         <td class="mono dim">2026-12-04 06:42:41Z</td>
         <td class="mono dim">2026-12-04 19:15:38Z</td>
+        <td class="mono dim"><a href="https://liqproof.liqproof.workers.dev/receipt/6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx" target="_blank" rel="noopener">2026-12-04 19:15:38Z</a></td>
       </tr>
 
       <tr>
@@ -889,6 +993,7 @@
           <button class="copy" type="button" data-mint="DEW9dSN6QpWyNthphCpMmAbZP1Q4cEKR9xQXAri98WDP" title="copy mint">copy</button></td>
         <td>SI</td>
         <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="dim">—</td>
         <td class="num" data-sort="457427.5105">$457.43K</td>
         <td class="num" data-sort="226230.76595623055">$226.23K</td>
         <td class="num" data-sort="0.49457184092173345">49.46%</td>
@@ -896,6 +1001,7 @@
         <td class="num" data-sort="0.010957054120694159">1.10%</td>
         <td class="mono dim">2026-12-04 06:42:52Z</td>
         <td class="mono dim">2026-12-04 19:15:31Z</td>
+        <td class="mono dim"><a href="https://liqproof.liqproof.workers.dev/receipt/DEW9dSN6QpWyNthphCpMmAbZP1Q4cEKR9xQXAri98WDP" target="_blank" rel="noopener">2026-12-04 19:15:31Z</a></td>
       </tr>
 
       <tr>
@@ -903,6 +1009,7 @@
           <button class="copy" type="button" data-mint="2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM" title="copy mint">copy</button></td>
         <td>CLAUDIA</td>
         <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="dim">—</td>
         <td class="num" data-sort="435355.8194">$435.36K</td>
         <td class="num" data-sort="216363.65061529947">$216.36K</td>
         <td class="num" data-sort="0.4969811840656872">49.70%</td>
@@ -910,6 +1017,7 @@
         <td class="num" data-sort="0.0032266257290805857">0.32%</td>
         <td class="mono dim">2026-12-04 06:43:03Z</td>
         <td class="mono dim">2026-12-04 19:15:09Z</td>
+        <td class="mono dim"><a href="https://liqproof.liqproof.workers.dev/receipt/2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM" target="_blank" rel="noopener">2026-12-04 19:15:09Z</a></td>
       </tr>
 
       <tr>
@@ -917,6 +1025,7 @@
           <button class="copy" type="button" data-mint="DtcicPCKTKeAh7TDEzTym3hXeoHAoMiBdYJhMYxZpump" title="copy mint">copy</button></td>
         <td>CBUCKS</td>
         <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="dim">—</td>
         <td class="num" data-sort="197003.56">$197.00K</td>
         <td class="num" data-sort="94182.464072">$94.18K</td>
         <td class="num" data-sort="0.4780749346458511">47.81%</td>
@@ -924,6 +1033,7 @@
         <td class="num" data-sort="0.0002727299816265611">0.0273%</td>
         <td class="mono dim">2026-12-04 06:55:22Z</td>
         <td class="mono dim">2026-12-04 19:14:57Z</td>
+        <td class="mono dim"><a href="https://liqproof.liqproof.workers.dev/receipt/DtcicPCKTKeAh7TDEzTym3hXeoHAoMiBdYJhMYxZpump" target="_blank" rel="noopener">2026-12-04 19:14:57Z</a></td>
       </tr>
 
       <tr>
@@ -931,6 +1041,7 @@
           <button class="copy" type="button" data-mint="4CZuQ8DbAf7abPwuXCRA6gJxsQEyCHJrw3vhDahGpump" title="copy mint">copy</button></td>
         <td>Emmy</td>
         <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="dim">—</td>
         <td class="num" data-sort="1529.13">$1.53K</td>
         <td class="num" data-sort="189.74956482203999">$189.75</td>
         <td class="num" data-sort="0.12408988432771574">12.41%</td>
@@ -938,6 +1049,7 @@
         <td class="num" data-sort="0">0.00%</td>
         <td class="mono dim">2026-12-04 06:55:23Z</td>
         <td class="mono dim">2026-12-04 19:14:48Z</td>
+        <td class="mono dim"><a href="https://liqproof.liqproof.workers.dev/receipt/4CZuQ8DbAf7abPwuXCRA6gJxsQEyCHJrw3vhDahGpump" target="_blank" rel="noopener">2026-12-04 19:14:48Z</a></td>
       </tr>
 
       <tr>
@@ -945,6 +1057,7 @@
           <button class="copy" type="button" data-mint="BB843oCDKgqZyQXiGfF5RAHF1ZYsEBQx8oxGq5dPZqHq" title="copy mint">copy</button></td>
         <td>BB84</td>
         <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="dim">—</td>
         <td class="num" data-sort="35193.44">$35.19K</td>
         <td class="num" data-sort="17667.020229130972">$17.67K</td>
         <td class="num" data-sort="0.5019975378687327">50.20%</td>
@@ -952,6 +1065,7 @@
         <td class="num" data-sort="0.04790092270986214">4.79%</td>
         <td class="mono dim">2026-12-04 06:55:26Z</td>
         <td class="mono dim">2026-12-04 19:14:29Z</td>
+        <td class="mono dim"><a href="https://liqproof.liqproof.workers.dev/receipt/BB843oCDKgqZyQXiGfF5RAHF1ZYsEBQx8oxGq5dPZqHq" target="_blank" rel="noopener">2026-12-04 19:14:29Z</a></td>
       </tr>
 
       <tr>
@@ -959,6 +1073,7 @@
           <button class="copy" type="button" data-mint="WskzsKqEW3ZsmrhPAevfVZb6PuuLzWov9mJWZsfDePC" title="copy mint">copy</button></td>
         <td>PUNDU</td>
         <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="dim">—</td>
         <td class="num" data-sort="2564932.8883">$2.56M</td>
         <td class="num" data-sort="1283252.3533281093">$1.28M</td>
         <td class="num" data-sort="0.5003064053573074">50.03%</td>
@@ -966,6 +1081,7 @@
         <td class="num" data-sort="0.009263114444085327">0.93%</td>
         <td class="mono dim">2026-12-04 13:28:57Z</td>
         <td class="mono dim">2026-12-04 19:14:24Z</td>
+        <td class="mono dim"><a href="https://liqproof.liqproof.workers.dev/receipt/WskzsKqEW3ZsmrhPAevfVZb6PuuLzWov9mJWZsfDePC" target="_blank" rel="noopener">2026-12-04 19:14:24Z</a></td>
       </tr>
 
       <tr>
@@ -973,6 +1089,7 @@
           <button class="copy" type="button" data-mint="GVzhPxhxLNBvV7jQJBBa5RvzGexxm6PxcE2NGohLpump" title="copy mint">copy</button></td>
         <td>FUNNY</td>
         <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="dim">—</td>
         <td class="num" data-sort="30397.2761">$30.40K</td>
         <td class="num" data-sort="14624.798737591509">$14.62K</td>
         <td class="num" data-sort="0.4811220153239819">48.11%</td>
@@ -980,6 +1097,7 @@
         <td class="num" data-sort="0.0024315216189821067">0.24%</td>
         <td class="mono dim">2026-12-04 06:55:28Z</td>
         <td class="mono dim">2026-12-04 19:14:06Z</td>
+        <td class="mono dim"><a href="https://liqproof.liqproof.workers.dev/receipt/GVzhPxhxLNBvV7jQJBBa5RvzGexxm6PxcE2NGohLpump" target="_blank" rel="noopener">2026-12-04 19:14:06Z</a></td>
       </tr>
 
       <tr>
@@ -987,6 +1105,7 @@
           <button class="copy" type="button" data-mint="9NrYqxtu8iunrtYABoKnYvqX3zxKziVrkBquCmm8pump" title="copy mint">copy</button></td>
         <td>SQI</td>
         <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="dim">—</td>
         <td class="num" data-sort="18822.0302">$18.82K</td>
         <td class="num" data-sort="7000.130086296899">$7.00K</td>
         <td class="num" data-sort="0.37191153196093046">37.19%</td>
@@ -994,6 +1113,7 @@
         <td class="num" data-sort="0.024654429702407457">2.47%</td>
         <td class="mono dim">2026-12-04 06:55:31Z</td>
         <td class="mono dim">2026-12-04 19:14:02Z</td>
+        <td class="mono dim"><a href="https://liqproof.liqproof.workers.dev/receipt/9NrYqxtu8iunrtYABoKnYvqX3zxKziVrkBquCmm8pump" target="_blank" rel="noopener">2026-12-04 19:14:02Z</a></td>
       </tr>
 
       <tr>
@@ -1001,6 +1121,7 @@
           <button class="copy" type="button" data-mint="24wZwCMRFeqrgt7CyBsALmFgx3LxXWKEKZwPkQjYpump" title="copy mint">copy</button></td>
         <td>NAUGHTY</td>
         <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="dim">—</td>
         <td class="num" data-sort="23573.32">$23.57K</td>
         <td class="num" data-sort="11131.390985507549">$11.13K</td>
         <td class="num" data-sort="0.47220293897964094">47.22%</td>
@@ -1008,6 +1129,7 @@
         <td class="num" data-sort="0.0013370665873550095">0.13%</td>
         <td class="mono dim">2026-12-04 06:55:34Z</td>
         <td class="mono dim">2026-12-04 19:13:50Z</td>
+        <td class="mono dim"><a href="https://liqproof.liqproof.workers.dev/receipt/24wZwCMRFeqrgt7CyBsALmFgx3LxXWKEKZwPkQjYpump" target="_blank" rel="noopener">2026-12-04 19:13:50Z</a></td>
       </tr>
 
       <tr>
@@ -1015,6 +1137,7 @@
           <button class="copy" type="button" data-mint="EwUVBpdM5vw1CJHRMSLywzVjyQSJZpy6qboxEPBKpump" title="copy mint">copy</button></td>
         <td>PumpMas</td>
         <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="dim">—</td>
         <td class="num" data-sort="17840.44">$17.84K</td>
         <td class="num" data-sort="8459.628999960909">$8.46K</td>
         <td class="num" data-sort="0.4741827555800703">47.42%</td>
@@ -1022,6 +1145,7 @@
         <td class="num" data-sort="0.000940184343648923">0.0940%</td>
         <td class="mono dim">2026-12-04 06:55:46Z</td>
         <td class="mono dim">2026-12-04 19:13:47Z</td>
+        <td class="mono dim"><a href="https://liqproof.liqproof.workers.dev/receipt/EwUVBpdM5vw1CJHRMSLywzVjyQSJZpy6qboxEPBKpump" target="_blank" rel="noopener">2026-12-04 19:13:47Z</a></td>
       </tr>
 
       <tr>
@@ -1029,6 +1153,7 @@
           <button class="copy" type="button" data-mint="6FrrzDk5mQARGc1TDYoyVnSyRdds1t4PbtohCD6p3tgG" title="copy mint">copy</button></td>
         <td>USX</td>
         <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="dim">—</td>
         <td class="num" data-sort="6021819.1039">$6.02M</td>
         <td class="num" data-sort="2938831.906247">$2.94M</td>
         <td class="num" data-sort="0.48803058603066984">48.80%</td>
@@ -1036,6 +1161,7 @@
         <td class="num" data-sort="0.000029551614509869397">0.00296%</td>
         <td class="mono dim">2026-12-04 07:38:21Z</td>
         <td class="mono dim">2026-12-04 19:13:19Z</td>
+        <td class="mono dim"><a href="https://liqproof.liqproof.workers.dev/receipt/6FrrzDk5mQARGc1TDYoyVnSyRdds1t4PbtohCD6p3tgG" target="_blank" rel="noopener">2026-12-04 19:13:19Z</a></td>
       </tr>
 
       <tr>
@@ -1043,6 +1169,7 @@
           <button class="copy" type="button" data-mint="2Wu1g2ft7qZHfTpfzP3wLdfPeV1is4EwQ3CXBfRYAciD" title="copy mint">copy</button></td>
         <td>GOHOME</td>
         <td class="mono"><span class="tag UNBACKED_LIQUIDITY">UNBACKED_LIQUIDITY</span></td>
+        <td class="dim">—</td>
         <td class="num" data-sort="335533.59">$335.53K</td>
         <td class="num" data-sort="81.71371326085">$81.71</td>
         <td class="num" data-sort="0.00024353363030166366">0.0244%</td>
@@ -1050,6 +1177,7 @@
         <td class="num" data-sort="0.003334272195323932">0.33%</td>
         <td class="mono dim">2026-12-04 07:59:40Z</td>
         <td class="mono dim">2026-12-04 19:13:04Z</td>
+        <td class="mono dim"><a href="https://liqproof.liqproof.workers.dev/receipt/2Wu1g2ft7qZHfTpfzP3wLdfPeV1is4EwQ3CXBfRYAciD" target="_blank" rel="noopener">2026-12-04 19:13:04Z</a></td>
       </tr>
 
       <tr>
@@ -1057,6 +1185,7 @@
           <button class="copy" type="button" data-mint="DuEy8wWrzCUun5ZbbG9hkVqXqqicpTQw8gB7nEAzpCHQ" title="copy mint">copy</button></td>
         <td>FLUID</td>
         <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="dim">—</td>
         <td class="num" data-sort="242187.0334">$242.19K</td>
         <td class="num" data-sort="87523.39804937411">$87.52K</td>
         <td class="num" data-sort="0.36138763013302644">36.14%</td>
@@ -1064,6 +1193,7 @@
         <td class="num" data-sort="0">0.00%</td>
         <td class="mono dim">2026-12-04 07:59:53Z</td>
         <td class="mono dim">2026-12-04 19:12:47Z</td>
+        <td class="mono dim"><a href="https://liqproof.liqproof.workers.dev/receipt/DuEy8wWrzCUun5ZbbG9hkVqXqqicpTQw8gB7nEAzpCHQ" target="_blank" rel="noopener">2026-12-04 19:12:47Z</a></td>
       </tr>
 
       <tr>
@@ -1071,6 +1201,7 @@
           <button class="copy" type="button" data-mint="MangoCzJ36AjZyKwVj3VnYU4GTonjfVEnJmvvWaxLac" title="copy mint">copy</button></td>
         <td>MNGO</td>
         <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="dim">—</td>
         <td class="num" data-sort="44346.2391">$44.35K</td>
         <td class="num" data-sort="21981.137698">$21.98K</td>
         <td class="num" data-sort="0.4956708425360021">49.57%</td>
@@ -1078,6 +1209,7 @@
         <td class="num" data-sort="0.004102438305527545">0.41%</td>
         <td class="mono dim">2026-12-04 07:38:58Z</td>
         <td class="mono dim">2026-12-04 19:12:12Z</td>
+        <td class="mono dim"><a href="https://liqproof.liqproof.workers.dev/receipt/MangoCzJ36AjZyKwVj3VnYU4GTonjfVEnJmvvWaxLac" target="_blank" rel="noopener">2026-12-04 19:12:12Z</a></td>
       </tr>
 
       <tr>
@@ -1085,21 +1217,27 @@
           <button class="copy" type="button" data-mint="GAehkgN1ZDNvavX81FmzCcwRnzekKMkSyUNq8WkMsjX1" title="copy mint">copy</button></td>
         <td>SWOP</td>
         <td class="mono"><span class="tag CONSISTENT">CONSISTENT</span></td>
+        <td class="dim">—</td>
         <td class="num" data-sort="26891.94">$26.89K</td>
         <td class="num" data-sort="13443.125682">$13.44K</td>
         <td class="num" data-sort="0.49989423158016866">49.99%</td>
         <td class="num" data-sort="50.00723228797887">50.01%</td>
-        <td class="num" data-sort="1">1.000 (the field's maximum)</td>
+        <td class="num" data-sort="1">1.000 (the field&#39;s maximum)</td>
         <td class="mono dim">2026-12-04 08:01:24Z</td>
         <td class="mono dim">2026-12-04 19:11:57Z</td>
+        <td class="mono dim"><a href="https://liqproof.liqproof.workers.dev/receipt/GAehkgN1ZDNvavX81FmzCcwRnzekKMkSyUNq8WkMsjX1" target="_blank" rel="noopener">2026-12-04 19:11:57Z</a></td>
       </tr>
         </tbody>
       </table>
     </div>
     <p class="table-note">
+      <strong>impersonates</strong> names the canonical token a mint is wearing the name of, and is blank for
+      every row that accuses nobody. Two tokens can share a ticker; only one of them names the real project.
       <strong>price impact</strong> is the ratio the quote API reported for the route, recorded exactly as
       reported. <code>1.000 (the field's maximum)</code> is the largest value the field can carry; LIQPROOF
       never reads it as a verdict - every depth figure in this table is read from the chain.
+      <strong>measured at</strong> says when the row was read and links to the live receipt, where the number
+      is re-measured on demand - the market moves, so the live figure will differ from this snapshot.
     </p>
   </section>
 </main>

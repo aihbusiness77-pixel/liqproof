@@ -9,17 +9,17 @@
   <line x1="64" y1="300" x2="1136" y2="300" stroke="#22222c" stroke-width="2"/>
 
   <text x="64" y="352" font-family="ui-monospace,Menlo,monospace" font-size="19" fill="#8b8b9a">CLAIMED LIQUIDITY</text>
-  <text x="64" y="404" font-family="ui-monospace,Menlo,monospace" font-size="48" font-weight="700" fill="#f4f4f6">$39.22K</text>
+  <text x="64" y="404" font-family="ui-monospace,Menlo,monospace" font-size="48" font-weight="700" fill="#f4f4f6">$42.23K</text>
 
   <text x="440" y="352" font-family="ui-monospace,Menlo,monospace" font-size="19" fill="#8b8b9a">ACTUALLY DEPOSITED</text>
-  <text x="440" y="404" font-family="ui-monospace,Menlo,monospace" font-size="48" font-weight="700" fill="#ffb020">$131.33</text>
+  <text x="440" y="404" font-family="ui-monospace,Menlo,monospace" font-size="48" font-weight="700" fill="#ffb020">$125.85</text>
 
   <text x="880" y="352" font-family="ui-monospace,Menlo,monospace" font-size="19" fill="#8b8b9a">DIVERGENCE</text>
-  <text x="880" y="404" font-family="ui-monospace,Menlo,monospace" font-size="48" font-weight="700" fill="#ffb020">299×</text>
+  <text x="880" y="404" font-family="ui-monospace,Menlo,monospace" font-size="48" font-weight="700" fill="#ffb020">336×</text>
   <text x="880" y="436" font-family="ui-monospace,Menlo,monospace" font-size="19" fill="#8b8b9a"> overstated</text>
 
   <line x1="64" y1="468" x2="1136" y2="468" stroke="#22222c" stroke-width="2"/>
-  <text x="64" y="510" font-family="system-ui,sans-serif" font-size="24" fill="#f4f4f6">$39.22K advertised, $131.33 deposited — a finding about this pool, not abo</text>
+  <text x="64" y="510" font-family="system-ui,sans-serif" font-size="24" fill="#f4f4f6">$42.23K advertised, $125.85 deposited — a finding about this pool, not abo</text>
   <text x="64" y="546" font-family="system-ui,sans-serif" font-size="24" fill="#f4f4f6">ut the token.</text>
-  <text x="64" y="596" font-family="ui-monospace,Menlo,monospace" font-size="18" fill="#8b8b9a">read-only · no paid API · reproducible on mainnet · 2026-12-06</text>
+  <text x="64" y="596" font-family="ui-monospace,Menlo,monospace" font-size="18" fill="#8b8b9a">read-only · no paid API · reproducible on mainnet · 2026-12-09</text>
 </svg>

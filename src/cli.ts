@@ -20,7 +20,7 @@
  */
 
 import './warnings.js';
-import { writeFileSync, mkdirSync } from 'node:fs';
+import { writeFileSync, mkdirSync, readFileSync, existsSync, readdirSync } from 'node:fs';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { RpcPool } from './rpc.js';
 import { buildReceipt, type Receipt } from './receipt.js';
@@ -41,7 +41,7 @@ import {
   type DiscoveryFeed,
   type PoolReport,
 } from './sources.js';
-import { buildDashboard } from './dashboard.js';
+import { buildDashboard, buildPublishedDashboard } from './dashboard.js';
 import { inspectWallet } from './wallet.js';
 import { c, num, usd, fetchJson, DiskCache } from './util.js';
 import type { WorkerEnv } from './worker.js';
@@ -534,9 +534,72 @@ function requireStore(path: string): Store {
   process.exit(1);
 }
 
-async function cmdExport(): Promise<void> {
-  const db = arg('db') ?? '.liqproof/liqproof.db';
+/**
+ * Rebuild the published dataset and dashboard from the COMMITTED rows.
+ *
+ * `--published` is the reproducible path: it reads `out/dataset.csv` and
+ * `data/verified-impersonators.json` from the repository and writes the
+ * result back, with no store, no chain and no network. The local store has
+ * drifted past the published snapshot, so a plain `liqproof export` on a
+ * contributor's machine produces a DIFFERENT dataset from the published one
+ * - and the published artefact is the file people analyse.
+ *
+ * It also fills the `impersonates` column from the committed verification
+ * file, so the published dataset names the canonical token each impostor is
+ * wearing the name of, without a live call.
+ */
+async function cmdExportPublished(): Promise<void> {
   const outDir = arg('out') ?? 'out';
+  const csvPath = `${outDir}/dataset.csv`;
+  const verifiedPath = arg('verified') ?? 'data/verified-impersonators.json';
+
+  if (!existsSync(csvPath)) {
+    console.error('');
+    console.error(c.red(`  ${csvPath} does not exist, so there is nothing published to rebuild.`));
+    console.error(c.gray('  Run this from the repository root, or pass --out=<dir>.'));
+    console.error('');
+    process.exit(1);
+  }
+
+  const csv = readFileSync(csvPath, 'utf8');
+  const verified = existsSync(verifiedPath) ? readFileSync(verifiedPath, 'utf8') : '';
+
+  // The committed receipts carry the identity resolution for the mints they
+  // cover, so the published dataset can name a counterpart without a store
+  // and without a network call.
+  const receipts: Array<{ mint: string; json: string }> = [];
+  if (existsSync(outDir)) {
+    for (const name of readdirSync(outDir)) {
+      if (!name.endsWith('.json')) continue;
+      try {
+        receipts.push({ mint: name.slice(0, -5), json: readFileSync(`${outDir}/${name}`, 'utf8') });
+      } catch {
+        // A receipt that cannot be read is no evidence. Skip it.
+      }
+    }
+  }
+
+  const { result, rows, skipped, named } = buildPublishedDashboard(csv, verified, receipts);
+
+  writeFileSync(csvPath, result.csv);
+  writeFileSync(`${outDir}/index.html`, result.html);
+
+  console.error(c.gray(`  rebuilt ${csvPath} from the committed published rows`));
+  console.error(c.gray(`  rebuilt ${outDir}/index.html`));
+  console.error(c.gray(`  ${rows} token rows · ${named} name a counterpart · ${skipped} skipped`));
+
+  console.log(
+    `republished ${rows} audited tokens → ${csvPath} + ${outDir}/index.html (no store, no network)`,
+  );
+}
+
+async function cmdExport(): Promise<void> {
+  const outDir = arg('out') ?? 'out';
+  if (has('published')) {
+    await cmdExportPublished();
+    return;
+  }
+  const db = arg('db') ?? '.liqproof/liqproof.db';
   const store = requireStore(db);
   let html: string;
   let csv: string;

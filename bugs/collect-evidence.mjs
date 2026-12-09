@@ -269,7 +269,29 @@ const CASES = [
 const generatedAt = new Date().toISOString();
 const claimCases = [];
 
-for (const c of CASES) {
+/**
+ * `--aggregate-only` rebuilds ONLY the verified aggregate, from the
+ * committed verification file, and skips the live aggregator section.
+ *
+ * WHY
+ *
+ * The two halves of this script measure different things at different
+ * speeds. The aggregate is a pure function of
+ * `data/verified-impersonators.json` — a committed file — so it can be
+ * rebuilt in a second and is always in step with the verification run.
+ * The aggregator section calls two live APIs and has to respect
+ * GeckoTerminal's free-tier rate limit, which takes minutes and produces
+ * numbers that move.
+ *
+ * So when the verification is re-run and the aggregate has to follow it,
+ * this script is run with `--aggregate-only`: the aggregate moves, and the
+ * live bundles keep their own capture timestamps. A dated bundle that is
+ * still dated is honest; a bundle that was silently re-captured with a
+ * different number is not.
+ */
+const AGGREGATE_ONLY = process.argv.includes('--aggregate-only');
+
+for (const c of AGGREGATE_ONLY ? [] : CASES) {
   console.log(`\n=== ${c.slug}`);
   const ds = await dexscreener(c.mint);
   await sleep(400);
@@ -337,62 +359,66 @@ for (const c of CASES) {
   );
 }
 
-const claimBundle = {
-  slug: 'aggregator-liquidity-claims',
-  title: 'DexScreener / GeckoTerminal liquidity claims vs on-chain vault balances',
-  generatedAt,
-  tool: { name: 'LIQPROOF', version: '0.1.0', command: 'node bugs/collect-evidence.mjs' },
-  method: {
-    claim: 'GET the aggregator endpoint, read liquidity.usd / reserve_in_usd for the pool address.',
-    truth:
-      'JSON-RPC getTokenAccountsByOwner(pool, {programId: Tokenkeg…}) on Solana mainnet, then read ' +
-      'the SPL token balance of each vault the pool owns.',
-    note: 'Read-only. No key, no account, no signature, no paid API.',
-  },
-  usdcMint: USDC,
-  cases: claimCases,
-};
-writeFileSync(join(OUT, 'aggregator-liquidity-claims.json'), JSON.stringify(claimBundle, null, 2));
-
-const cm = [
-  `# Evidence — DexScreener / GeckoTerminal liquidity claims vs on-chain vault balances`,
-  '',
-  `Generated ${generatedAt} by \`node bugs/collect-evidence.mjs\`.`,
-  '',
-  'Claim = aggregator endpoint (GET). Truth = `getTokenAccountsByOwner` on Solana mainnet (read-only).',
-  '',
-  '| case | pool | DexScreener liquidity.usd | GeckoTerminal reserve_in_usd | real quote in vault | overstatement |',
-  '|---|---|---:|---:|---:|---:|',
-];
-for (const r of claimCases) {
-  const ratio = r.ratios.maxClaimOverRealQuote;
-  cm.push(
-    `| ${r.slug} | \`${r.pool}\` | ${r.aggregatorClaims.dexscreener.poolClaimUsd ? usd(r.aggregatorClaims.dexscreener.poolClaimUsd) : 'NO PAIRS'} | ${r.aggregatorClaims.geckoterminal.poolClaimUsd ? usd(r.aggregatorClaims.geckoterminal.poolClaimUsd) : '—'} | ${num(r.onChain.realQuoteUsd, 6)} ${r.onChain.quoteVault?.mint === USDC ? 'USDC' : 'quote'} | ${ratio ? num(ratio, 0) + '×' : '∞'} |`,
-  );
+if (!AGGREGATE_ONLY) {
+  const claimBundle = {
+    slug: 'aggregator-liquidity-claims',
+    title: 'DexScreener / GeckoTerminal liquidity claims vs on-chain vault balances',
+    generatedAt,
+    tool: { name: 'LIQPROOF', version: '0.1.0', command: 'node bugs/collect-evidence.mjs' },
+    method: {
+      claim: 'GET the aggregator endpoint, read liquidity.usd / reserve_in_usd for the pool address.',
+      truth:
+        'JSON-RPC getTokenAccountsByOwner(pool, {programId: Tokenkeg…}) on Solana mainnet, then read ' +
+        'the SPL token balance of each vault the pool owns.',
+      note: 'Read-only. No key, no account, no signature, no paid API.',
+    },
+    usdcMint: USDC,
+    cases: claimCases,
+  };
+  writeFileSync(join(OUT, 'aggregator-liquidity-claims.json'), JSON.stringify(claimBundle, null, 2));
 }
-cm.push('');
-for (const r of claimCases) {
-  cm.push(`## ${r.title}`, '');
-  cm.push(`- mint: \`${r.mint.address}\``);
-  cm.push(`- pool: \`${r.pool}\``);
-  cm.push(`- DexScreener: ${r.aggregatorClaims.dexscreener.endpoint}`);
-  cm.push(`  - pairs returned for this mint: **${r.aggregatorClaims.dexscreener.pairCount}**`);
-  cm.push(`  - claim for this pool: **${usd(r.aggregatorClaims.dexscreener.poolClaimUsd)}**`);
-  cm.push(`- GeckoTerminal: ${r.aggregatorClaims.geckoterminal.endpoint}`);
-  cm.push(`  - pools returned for this mint: **${r.aggregatorClaims.geckoterminal.poolCount}**`);
-  cm.push(`  - claim for this pool: **${usd(r.aggregatorClaims.geckoterminal.poolClaimUsd)}**`);
-  cm.push('- on-chain token accounts owned by the pool:');
-  for (const t of r.onChain.tokenAccountsInPool) {
+
+if (!AGGREGATE_ONLY) {
+  const cm = [
+    `# Evidence — DexScreener / GeckoTerminal liquidity claims vs on-chain vault balances`,
+    '',
+    `Generated ${generatedAt} by \`node bugs/collect-evidence.mjs\`.`,
+    '',
+    'Claim = aggregator endpoint (GET). Truth = `getTokenAccountsByOwner` on Solana mainnet (read-only).',
+    '',
+    '| case | pool | DexScreener liquidity.usd | GeckoTerminal reserve_in_usd | real quote in vault | overstatement |',
+    '|---|---|---:|---:|---:|---:|',
+  ];
+  for (const r of claimCases) {
+    const ratio = r.ratios.maxClaimOverRealQuote;
     cm.push(
-      `  - \`${t.address}\` — ${num(t.uiAmount, 6)} of \`${t.mint}\` (raw ${t.amountRaw}, ${t.decimals} decimals)`,
+      `| ${r.slug} | \`${r.pool}\` | ${r.aggregatorClaims.dexscreener.poolClaimUsd ? usd(r.aggregatorClaims.dexscreener.poolClaimUsd) : 'NO PAIRS'} | ${r.aggregatorClaims.geckoterminal.poolClaimUsd ? usd(r.aggregatorClaims.geckoterminal.poolClaimUsd) : '—'} | ${num(r.onChain.realQuoteUsd, 6)} ${r.onChain.quoteVault?.mint === USDC ? 'USDC' : 'quote'} | ${ratio ? num(ratio, 0) + '×' : '∞'} |`,
     );
   }
-  cm.push(
-    `- real quote-side value in the vault: **${usd(r.onChain.realQuoteUsd)}** (${num(r.onChain.realQuoteUsd, 6)} tokens)`,
-  );
   cm.push('');
+  for (const r of claimCases) {
+    cm.push(`## ${r.title}`, '');
+    cm.push(`- mint: \`${r.mint.address}\``);
+    cm.push(`- pool: \`${r.pool}\``);
+    cm.push(`- DexScreener: ${r.aggregatorClaims.dexscreener.endpoint}`);
+    cm.push(`  - pairs returned for this mint: **${r.aggregatorClaims.dexscreener.pairCount}**`);
+    cm.push(`  - claim for this pool: **${usd(r.aggregatorClaims.dexscreener.poolClaimUsd)}**`);
+    cm.push(`- GeckoTerminal: ${r.aggregatorClaims.geckoterminal.endpoint}`);
+    cm.push(`  - pools returned for this mint: **${r.aggregatorClaims.geckoterminal.poolCount}**`);
+    cm.push(`  - claim for this pool: **${usd(r.aggregatorClaims.geckoterminal.poolClaimUsd)}**`);
+    cm.push('- on-chain token accounts owned by the pool:');
+    for (const t of r.onChain.tokenAccountsInPool) {
+      cm.push(
+        `  - \`${t.address}\` — ${num(t.uiAmount, 6)} of \`${t.mint}\` (raw ${t.amountRaw}, ${t.decimals} decimals)`,
+      );
+    }
+    cm.push(
+      `- real quote-side value in the vault: **${usd(r.onChain.realQuoteUsd)}** (${num(r.onChain.realQuoteUsd, 6)} tokens)`,
+    );
+    cm.push('');
+  }
+  writeFileSync(join(OUT, 'aggregator-liquidity-claims.md'), cm.join('\n'));
 }
-writeFileSync(join(OUT, 'aggregator-liquidity-claims.md'), cm.join('\n'));
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 2. The verified name collisions (aggregate)

@@ -113,20 +113,29 @@ function readDataset() {
     verdict: header.indexOf('verdict'),
     claimed_usd: header.indexOf('claimed_usd'),
     deposited_usd: header.indexOf('deposited_usd'),
+    first_seen_iso: header.indexOf('first_seen_iso'),
+    impersonates: header.indexOf('impersonates'),
+    measured_at: header.indexOf('measured_at'),
   };
   for (const [k, v] of Object.entries(idx)) {
     if (v === -1) fail(`out/dataset.csv has no "${k}" column`);
   }
-  return lines.slice(1).map((line) => {
-    const cells = splitCsv(line);
-    return {
-      mint: cells[idx.mint] ?? '',
-      symbol: cells[idx.symbol] ?? '',
-      verdict: cells[idx.verdict] ?? 'UNKNOWN',
-      claimed_usd: cells[idx.claimed_usd] ?? '',
-      deposited_usd: cells[idx.deposited_usd] ?? '',
-    };
-  });
+  return {
+    rows: lines.slice(1).map((line) => {
+      const cells = splitCsv(line);
+      return {
+        mint: cells[idx.mint] ?? '',
+        symbol: cells[idx.symbol] ?? '',
+        verdict: cells[idx.verdict] ?? 'UNKNOWN',
+        claimed_usd: cells[idx.claimed_usd] ?? '',
+        deposited_usd: cells[idx.deposited_usd] ?? '',
+        first_seen_iso: cells[idx.first_seen_iso] ?? '',
+        impersonates: cells[idx.impersonates] ?? '',
+        measured_at: cells[idx.measured_at] ?? '',
+      };
+    }),
+    header,
+  };
 }
 
 // ── the dashboard ────────────────────────────────────────────────────────────
@@ -210,7 +219,7 @@ if (!existsSync(htmlPath)) {
 }
 
 if (failures.length === 0) {
-  const rows = readDataset();
+  const { rows, header } = readDataset();
   const html = readFileSync(htmlPath, 'utf8');
 
   // ── the dataset's own shape ────────────────────────────────────────────────
@@ -226,6 +235,101 @@ if (failures.length === 0) {
     mints.add(r.mint);
   }
   notes.push(`dataset.csv: ${rows.length} rows, ${mints.size} distinct mints`);
+
+  // ── the measurement time ───────────────────────────────────────────────────
+  //
+  // The dataset is a snapshot of a moving market, so every row has to say
+  // when it was read. Without `measured_at` a reader cannot tell a stale
+  // number from a fresh one - and the published CSV is the artefact people
+  // analyse, quote and chart.
+  //
+  // MEASURED DEFECT, found on 2026-12-09. The check used to pin a single
+  // snapshot date and fail any row dated after it. That was right while the
+  // dataset was ONE sweep - but the dataset is no longer one sweep: the
+  // seven rows that have a published receipt beside them were re-measured
+  // by the current engine on 2026-12-09, because the engine can now name
+  // the transaction that took the money. A pinned snapshot date would have
+  // forbidden the dataset from carrying its own evidence.
+  //
+  // So the invariant is now the one that actually matters, and it is
+  // STRONGER than the old one:
+  //
+  //   1. every row carries a parseable `measured_at`;
+  //   2. no row is dated before it was first seen;
+  //   3. no row is dated in the future;
+  //   4. where a row has a published RECEIPT beside it, the row's
+  //      `measured_at` IS that receipt's `generatedAt` - so the number and
+  //      the evidence can never be from two different runs.
+  const FUTURE_SKEW_MS = 24 * 60 * 60 * 1000;
+  const now = Date.now();
+  let dated = 0;
+  let backed = 0;
+  for (const r of rows) {
+    if (!r.measured_at) {
+      fail(`out/dataset.csv row ${r.mint} has no measured_at`);
+      continue;
+    }
+    const t = Date.parse(r.measured_at);
+    if (!Number.isFinite(t)) {
+      fail(`out/dataset.csv row ${r.mint} has an unreadable measured_at: ${r.measured_at}`);
+      continue;
+    }
+    dated++;
+    if (r.first_seen_iso) {
+      const seen = Date.parse(r.first_seen_iso);
+      if (Number.isFinite(seen) && t < seen) {
+        fail(
+          `out/dataset.csv row ${r.mint} is measured at ${r.measured_at}, which is BEFORE it was ` +
+            `first seen (${r.first_seen_iso}) - a row cannot be measured before it exists`,
+        );
+      }
+    }
+    if (t > now + FUTURE_SKEW_MS) {
+      fail(
+        `out/dataset.csv row ${r.mint} is dated ${r.measured_at}, which is in the FUTURE - ` +
+          `a row whose number was never measured`,
+      );
+    }
+
+    // The row and the receipt beside it must come from the same run.
+    const receiptPath = join(ROOT, 'out', `${r.mint}.json`);
+    if (existsSync(receiptPath)) {
+      try {
+        const receipt = JSON.parse(readFileSync(receiptPath, 'utf8'));
+        backed++;
+        if (receipt.generatedAt && receipt.generatedAt !== r.measured_at) {
+          fail(
+            `out/dataset.csv row ${r.mint} is measured at ${r.measured_at}, but its published ` +
+              `receipt was generated at ${receipt.generatedAt} - the row and the evidence beside it ` +
+              `must come from the same run`,
+          );
+        }
+      } catch {
+        fail(`out/${r.mint}.json is not readable JSON, so the row's measurement cannot be checked`);
+      }
+    }
+  }
+  notes.push(`dataset.csv: ${dated}/${rows.length} rows carry a measured_at`);
+  notes.push(`dataset.csv: ${backed} row(s) are backed by a published receipt from the same run`);
+
+  // The dashboard must carry the same column, or the table and the CSV
+  // describe different datasets.
+  //
+  // The pattern is `<th` followed by whitespace or `>` so that `<thead>` is
+  // not counted as a header cell.
+  const ths = (html.match(/<th[\s>]/g) || []).length;
+  if (ths !== header.length) {
+    fail(
+      `the dashboard renders ${ths} column headers, but out/dataset.csv has ${header.length} columns ` +
+        `(${header.join(', ')})`,
+    );
+  }
+  if (!/<th[^>]*>\s*measured at\s*<\/th>/.test(html)) {
+    fail('out/index.html has no "measured at" column header');
+  }
+  if (!/<th[^>]*>\s*impersonates\s*<\/th>/.test(html)) {
+    fail('out/index.html has no "impersonates" column header');
+  }
 
   // ── 1 + 2: the dashboard must describe the dataset ─────────────────────────
   const statTotal = readStat(html, 'tokens audited');
@@ -329,20 +433,81 @@ if (failures.length === 0) {
         `$${claimed.toFixed(0)} claimed vs $${deposited.toFixed(2)} deposited`,
     );
 
-    // Every public document that quotes the verified total must quote it
-    // correctly. A typo here is a typo a judge will read.
-    const headline = '$35,798,963,104';
+    // Every public document that quotes the verified total must quote the
+    // CURRENT one, and the current one is COMPUTED from the committed file
+    // rather than hard-coded here.
+    //
+    // MEASURED DEFECT, found on 2026-12-09. The check used to compare the
+    // documents against a literal string. When the verification was re-run
+    // with the transaction history - which found five of the sixteen to be
+    // DRAINED rather than FAKE_LIQUIDITY, and re-measured the deposits -
+    // the committed data moved and the literal did not. The check then
+    // asserted that the documents said a number the data no longer held.
+    //
+    // So the total is computed from the file, and the documents must quote
+    // it. A stale number in a document is now a failure rather than a
+    // coincidence.
+    const headline = `$${Math.round(claimed).toLocaleString('en-US')}`;
     for (const rel of ['README.md', 'docs/HACKATHON-SUBMISSION.md', 'bugs/README.md']) {
       const p = join(ROOT, rel);
       if (!existsSync(p)) continue;
       const text = readFileSync(p, 'utf8');
-      if (!text.includes(headline)) continue;
+      if (!text.includes(headline)) {
+        fail(
+          `${rel} does not quote the verified impersonators' advertised liquidity as ${headline}, ` +
+            `which is what data/verified-impersonators.json sums to`,
+        );
+        continue;
+      }
       const parsed = toNumber(headline);
       if (!sameMoney(parsed, claimed)) {
         fail(
           `${rel} quotes the verified impersonators' advertised liquidity as ${headline}, ` +
             `but data/verified-impersonators.json sums to $${claimed.toFixed(2)}`,
         );
+      }
+    }
+
+    // The deposited total must be quoted too, and it is a smaller number
+    // that is easy to mistype.
+    const depositedHeadline = `$${deposited.toFixed(2)}`;
+    for (const rel of ['README.md', 'docs/HACKATHON-SUBMISSION.md', 'bugs/README.md']) {
+      const p = join(ROOT, rel);
+      if (!existsSync(p)) continue;
+      const text = readFileSync(p, 'utf8');
+      if (!text.includes(depositedHeadline)) {
+        fail(
+          `${rel} does not quote the verified impersonators' deposited liquidity as ${depositedHeadline}, ` +
+            `which is what data/verified-impersonators.json sums to`,
+        );
+      }
+    }
+
+    // The verdict mix must be stated, and must be right. A document that
+    // says "16/16 FAKE_LIQUIDITY" while the data says five of them are
+    // DRAINED is making a claim the data does not support.
+    //
+    // The pattern has to be careful: "16/16 accusatory - 11 FAKE_LIQUIDITY
+    // + 5 DRAINED" is the CORRECT statement and must not be flagged. So the
+    // match is only a failure when no other verdict follows the mention.
+    const byVerdict = {};
+    for (const r of results) byVerdict[r.verdict] = (byVerdict[r.verdict] ?? 0) + 1;
+    const drained = byVerdict.DRAINED ?? 0;
+    const fake = byVerdict.FAKE_LIQUIDITY ?? 0;
+    if (drained > 0 && fake > 0) {
+      const singleVerdictClaim =
+        /(?:16\/16|16 of 16|all sixteen)[^.\n]{0,60}FAKE_LIQUIDITY(?![^.\n]{0,30}(?:DRAINED|NO_DEPTH|UNBACKED))/i;
+      for (const rel of ['README.md', 'docs/HACKATHON-SUBMISSION.md', 'bugs/README.md']) {
+        const p = join(ROOT, rel);
+        if (!existsSync(p)) continue;
+        const text = readFileSync(p, 'utf8');
+        const m = text.match(singleVerdictClaim);
+        if (m) {
+          fail(
+            `${rel} says all sixteen verdicts are FAKE_LIQUIDITY ("${m[0].replace(/\s+/g, ' ').trim()}"), ` +
+              `but data/verified-impersonators.json says ${fake} FAKE_LIQUIDITY and ${drained} DRAINED`,
+          );
+        }
       }
     }
   } else {

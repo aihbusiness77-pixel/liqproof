@@ -240,7 +240,9 @@ DexScreener `liquidity.usd` against the real quote-side balance, all 16 mints (b
 
 The receipt engine's own aggregate over the same 16 mints — each row's `claimed` value is the aggregator claim observed over JSON-RPC and the aggregator API when that on-chain receipt was minted — is in `verified-aggregate.md`:
 
-> **16 tokens · $35,798,963,103.70 advertised · $165.774086 deposited · 215,950,297× overstatement · 16/16 `FAKE_LIQUIDITY`**
+> **16 tokens · $35,151,053,033 advertised · $246.45 deposited · 142,631,283× overstatement · 11 `FAKE_LIQUIDITY` + 5 `DRAINED` = 16/16 accusatory**
+
+> **What `DRAINED` adds.** `FAKE_LIQUIDITY` says the pool advertises liquidity it does not have. `DRAINED` says the pool *had* the money, it is gone, and the receipt names the transaction that took it, together with the peak deposit it reached before the drain. Five of the sixteen are `DRAINED`. That verdict is only reachable by reading the pool's transaction history, so it is also the strongest evidence in this package.
 
 The live side-by-side bundle (`aggregator-liquidity-claims.md`) takes the **highest** claim either aggregator makes for each pool, so every accusation can be made against the strongest claim on record.
 

@@ -1,12 +1,12 @@
 {
   "version": "1.0",
-  "generatedAt": "2026-12-06T01:21:58.167Z",
+  "generatedAt": "2026-12-09T01:59:45.616Z",
   "mint": "ENGkoidj2jNs73A7GZuseVmnkRg6EVF9tDtViwPz8o85",
   "symbol": "BCH ",
   "name": "BCH ",
   "verdict": "DRAINED",
-  "headline": "Pool drained to $0.0000 while still advertising $1.71B.",
-  "summary": "claimed $1.71B vs deposited $0.0000 · coverage 5.82e-14% · 100.00% of the claim is the token itself · 1719.15T× overstated · peak ever deposited $12.38K · buy price impact not reported · CREATOR_LINEAGE + SELF_DENOMINATED + STALE_CLAIM_AFTER_DRAIN",
+  "headline": "Pool drained to $0.0000 while still advertising $1.76B.",
+  "summary": "claimed $1.76B vs deposited $0.0000 · coverage 5.66e-14% · 100.00% of the claim is the token itself · 1767.36T× overstated · peak ever deposited $12.38K · buy price impact not reported · CREATOR_LINEAGE + SELF_DENOMINATED + STALE_CLAIM_AFTER_DRAIN",
   "identity": {
     "onChainName": "BCH ",
     "onChainSymbol": "BCH ",
@@ -57,13 +57,20 @@
       "status": "unresolved",
       "isCanonical": false,
       "method": "no registered token claims this name or ticker",
-      "confidence": "unresolved"
+      "confidence": "unresolved",
+      "secondSource": {
+        "source": "jupiter-registry",
+        "status": "ok",
+        "ticker": "BCH",
+        "detail": "Jupiter's registry lists 8 token(s) with the ticker BCH and verifies none of them"
+      }
     },
     "operator": {
       "creator": "HxidcC14CX7BoaeCwV1jfbi1Qa8pKmhLz1FkPuwu48Gf",
       "link": "identical",
       "cluster": "creator:HxidcC14CX7B…",
       "clusterSize": 183,
+      "note": "This wallet deployed 183 tokens. A shared creator is a lineage, not evidence of wrongdoing: launchpads, bridges and football clubs all deploy many tokens from one wallet. The finding in this receipt is about the pool's vault balances, not about this wallet.",
       "peers": [
         {
           "mint": "BSwp4GjLnejXKqvmjueJmPXC7UZhNoF6RuMQJRpSmeta",
@@ -1188,8 +1195,7 @@
           "liquidity": 129085.88,
           "origin": "dexscreener"
         }
-      ],
-      "note": "This wallet deployed 183 tokens. A shared creator is a lineage, not evidence of wrongdoing: launchpads, bridges and football clubs all deploy many tokens from one wallet. The finding in this receipt is about the pool's vault balances, not about this wallet."
+      ]
     }
   },
   "flags": [
@@ -1198,29 +1204,29 @@
     "STALE_CLAIM_AFTER_DRAIN"
   ],
   "claimed": {
-    "liquidityUsd": 1707917043.8151,
+    "liquidityUsd": 1755811751.2824,
     "priceUsd": 194.8205617424,
     "sources": [
       {
         "source": "geckoterminal",
-        "liquidityUsd": 1707917043.8151,
+        "liquidityUsd": 1755811751.2824,
         "priceUsd": 194.8205617424,
         "pool": "CEvMnd2b79GFzsxSvJntvBZyjwJvrEaXbEfUURkyHg4f"
       }
     ]
   },
   "real": {
-    "depositedUsd": 9.934642994386467e-7,
+    "depositedUsd": 9.934642994e-7,
     "heldTokens": 0.001018,
-    "coverage": 5.81681822917741e-16,
-    "divergenceRatio": 1719152912470183.5,
-    "selfDenominatedPct": 0.9999949908098208,
-    "peakDepositedUsd": 12377.708441171488,
+    "coverage": 5.658148139596395e-16,
+    "divergenceRatio": 1767362704772398.5,
+    "selfDenominatedPct": 0.9999949908098209,
+    "peakDepositedUsd": 12377.708440689985,
     "peakAt": "2026-12-04T09:24:52.000Z",
     "drainAt": "2026-12-04T09:25:29.000Z",
     "drainSlot": 477322636,
     "drainSignature": "4b2SgzpTcPaTNguxWMFH6aUAD14NJq78muypWbf46Rk3Rre6aHAAs37cqUgZQHpLhC7E45iTuLyvCU49LfMEhUMj",
-    "drainDeltaUsd": -12377.708440178023
+    "drainDeltaUsd": -12377.70843969652
   },
   "oracle": {
     "buyQuote": {
@@ -1262,43 +1268,43 @@
         "at": "2026-12-04T08:58:05.000Z",
         "slot": 477314954,
         "signature": "2NHzKtb5iQwNfcNxxmVNeWPTAeTM5AKWmNioiB57rwkwgkszM4FZ2wBotdLg7gmS58SSUGFzrMcvequzJzmFQBq3",
-        "depositedUsd": 5066.667927137098,
-        "deltaUsd": 5066.667927137098
+        "depositedUsd": 5066.66792694,
+        "deltaUsd": 5066.66792694
       },
       {
         "at": "2026-12-04T08:58:32.000Z",
         "slot": 477315082,
         "signature": "3FGzTsVEB8Fmo5h6xkBWnaim9SPXZdhVdQspwPk847FE6YXB6bXVVw9CwS9GSyv7DRipSsszw4XL3jBYcmn8kwCi",
-        "depositedUsd": 5076.5528969165125,
-        "deltaUsd": 9.88496977941486
+        "depositedUsd": 5076.55289671903,
+        "deltaUsd": 9.884969779030143
       },
       {
         "at": "2026-12-04T08:58:39.000Z",
         "slot": 477315114,
         "signature": "3oaemro152UkFhEpMHvwvN1sg4KrSbqW5eDrTAnbrpijhhdLepBisJB2UJdsJtYnNJ5C2YvokNHe9eDQRddrVjUQ",
-        "depositedUsd": 5076.651746614307,
-        "deltaUsd": 0.0988496977943214
+        "depositedUsd": 5076.651746416821,
+        "deltaUsd": 0.09884969779068342
       },
       {
         "at": "2026-12-04T09:19:41.000Z",
         "slot": 477321011,
         "signature": "5k1jfS8gW6EZxpcuQY2Mh1XtQhUv5nCN92VhWizMsjkHzEoLy8LNFouSHqHZnq3PPAtrf5gzr34ppuMXXPkoJg3u",
-        "depositedUsd": 5076.669762095913,
-        "deltaUsd": 0.01801548160619859
+        "depositedUsd": 5076.669761898425,
+        "deltaUsd": 0.018015481604379602
       },
       {
         "at": "2026-12-04T09:24:52.000Z",
         "slot": 477322463,
         "signature": "sH9EA16hL32UTyLWEHjPkEci7wsZSRp8bJPuBFijEHPeR7TY2RYq8v2NrCkpRfBLjedXQdtjFqV6x39RfY2uGys",
-        "depositedUsd": 12377.708441171488,
-        "deltaUsd": 7301.038679075575
+        "depositedUsd": 12377.708440689985,
+        "deltaUsd": 7301.0386787915595
       },
       {
         "at": "2026-12-04T09:25:29.000Z",
         "slot": 477322636,
         "signature": "4b2SgzpTcPaTNguxWMFH6aUAD14NJq78muypWbf46Rk3Rre6aHAAs37cqUgZQHpLhC7E45iTuLyvCU49LfMEhUMj",
-        "depositedUsd": 9.934642994386467e-7,
-        "deltaUsd": -12377.708440178023,
+        "depositedUsd": 9.934642994e-7,
+        "deltaUsd": -12377.70843969652,
         "note": "LIQUIDITY_REMOVED"
       }
     ],
@@ -1306,39 +1312,33 @@
     "unavailable": 0,
     "truncated": false,
     "strategy": "full",
-    "totalSignatures": 7
+    "totalSignatures": 7,
+    "historyStatus": "read",
+    "historyDetail": "7 signature(s) read"
   },
   "pools": [
     {
       "pool": "CEvMnd2b79GFzsxSvJntvBZyjwJvrEaXbEfUURkyHg4f",
       "dexId": "raydium-clmm",
-      "claimedLiquidityUsd": 1707917043.8151,
-      "realQuoteUsd": 9.934642994386467e-7,
+      "claimedLiquidityUsd": 1755811751.2824,
+      "realQuoteUsd": 9.934642994e-7,
       "realBaseTokens": 0.001018,
-      "selfDenominatedPct": 0.9999949908098208,
+      "selfDenominatedPct": 0.9999949908098209,
       "selfDenominatedBySource": [
         {
           "source": "geckoterminal",
-          "claimUsd": 1707917043.8151,
+          "claimUsd": 1755811751.2824,
           "priceUsd": 194.8205617424,
-          "selfDenominatedPct": 0.9999949908098208
+          "selfDenominatedPct": 0.9999949908098209
         }
       ],
       "baseMint": "ENGkoidj2jNs73A7GZuseVmnkRg6EVF9tDtViwPz8o85",
       "quoteMint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
       "quoteSymbol": "",
       "baseSymbol": "",
-      "coverage": 5.81681822917741e-16,
-      "divergenceRatio": 1719152912470183.5,
+      "coverage": 5.658148139596395e-16,
+      "divergenceRatio": 1767362704772398.5,
       "vaults": [
-        {
-          "address": "8u9C39jfCjGog7Px2qRHBfaMu1hjk3KAz97CveNpy87c",
-          "mint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
-          "side": "quote",
-          "amount": "1",
-          "uiAmount": 0.000001,
-          "decimals": 6
-        },
         {
           "address": "HVNbASctQaKzjxKMpFY87YAQp4gJL4Fy4kuYiUJkVVVs",
           "mint": "ENGkoidj2jNs73A7GZuseVmnkRg6EVF9tDtViwPz8o85",
@@ -1346,11 +1346,19 @@
           "amount": "1018",
           "uiAmount": 0.001018,
           "decimals": 6
+        },
+        {
+          "address": "8u9C39jfCjGog7Px2qRHBfaMu1hjk3KAz97CveNpy87c",
+          "mint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+          "side": "quote",
+          "amount": "1",
+          "uiAmount": 0.000001,
+          "decimals": 6
         }
       ],
       "poolOwnerProgram": "CAMMCzo5YL8w4VFF8KVHrK22GGUsp5VTaW7grrKgrWqK",
       "poolLamports": 8493760,
-      "method": "txProbe"
+      "method": "rawScan"
     }
   ],
   "audited": {
@@ -1370,13 +1378,13 @@
     },
     {
       "kind": "vault",
-      "url": "https://solscan.io/account/8u9C39jfCjGog7Px2qRHBfaMu1hjk3KAz97CveNpy87c",
-      "label": "quote vault 8u9C39jfCjGog7Px2qRHBfaMu1hjk3KAz97CveNpy87c"
+      "url": "https://solscan.io/account/HVNbASctQaKzjxKMpFY87YAQp4gJL4Fy4kuYiUJkVVVs",
+      "label": "base vault HVNbASctQaKzjxKMpFY87YAQp4gJL4Fy4kuYiUJkVVVs"
     },
     {
       "kind": "vault",
-      "url": "https://solscan.io/account/HVNbASctQaKzjxKMpFY87YAQp4gJL4Fy4kuYiUJkVVVs",
-      "label": "base vault HVNbASctQaKzjxKMpFY87YAQp4gJL4Fy4kuYiUJkVVVs"
+      "url": "https://solscan.io/account/8u9C39jfCjGog7Px2qRHBfaMu1hjk3KAz97CveNpy87c",
+      "label": "quote vault 8u9C39jfCjGog7Px2qRHBfaMu1hjk3KAz97CveNpy87c"
     },
     {
       "kind": "tx",
@@ -1434,6 +1442,43 @@
       "label": "metadata creator 111111111111…"
     }
   ],
+  "provenance": {
+    "consulted": [
+      {
+        "source": "geckoterminal",
+        "role": "claim",
+        "status": "ok",
+        "detail": "the advertised liquidity figure this receipt tests"
+      },
+      {
+        "source": "solana-rpc",
+        "role": "chain",
+        "status": "ok",
+        "detail": "1 pool vault set(s) read directly from Solana mainnet"
+      },
+      {
+        "source": "jupiter",
+        "role": "oracle",
+        "status": "empty",
+        "detail": "no routable quote for this mint; the execution oracle is unavailable"
+      },
+      {
+        "source": "jupiter-registry",
+        "role": "identity",
+        "status": "ok",
+        "detail": "Jupiter's registry lists 8 token(s) with the ticker BCH and verifies none of them"
+      },
+      {
+        "source": "solana-rpc",
+        "role": "history",
+        "status": "ok",
+        "detail": "7 transaction(s) scanned (full strategy)"
+      }
+    ],
+    "limitations": [
+      "The price impact shown is the ratio the quote API reported for the route, recorded exactly as reported. LIQPROOF never reads it as a verdict on its own, and every depth figure in this receipt is read from the chain."
+    ]
+  },
   "methodology": [
     "Deposited USD = SPL token-account balance of the pool's quote-side vault, read directly from Solana mainnet (no aggregator, no paid API).",
     "Claimed USD = reserve_in_usd as reported by GeckoTerminal (CoinGecko) and DexScreener.",

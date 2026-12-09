@@ -47,6 +47,15 @@ interface DashboardRow {
   impersonates: string;
   /** the canonical mint, for a link */
   impersonatesMint: string;
+  /**
+   * When this row's numbers were measured.
+   *
+   * The dataset is a snapshot of a moving market, so every row has to say
+   * when it was read. Without this column a reader cannot tell a stale
+   * number from a fresh one, and the published CSV is the artefact people
+   * analyse.
+   */
+  measuredAt: string;
 }
 
 const TAGLINE = 'The chain doesn\'t lie. We keep receipts.';
@@ -167,6 +176,7 @@ export function collectRows(store: Store): DashboardRow[] {
     lastSeenIso: isoFromEpoch(t.last_seen),
     impersonates: counterparts.get(t.mint)?.label ?? '',
     impersonatesMint: counterparts.get(t.mint)?.mint ?? '',
+    measuredAt: isoFromEpoch(t.last_seen),
   }));
 }
 
@@ -185,6 +195,10 @@ const CSV_HEADER = [
   // the ten columns before it by position, and a new column at the end
   // cannot move a field out from under them.
   'impersonates',
+  // ... and this one after it, for the same reason. `measured_at` says when
+  // the row was read, which is the first question anybody asks about a
+  // number from a moving market.
+  'measured_at',
 ];
 
 /** Build the LIQPROOF dataset as CSV text. */
@@ -206,10 +220,46 @@ export function buildCsv(rows: DashboardRow[]): string {
         csvField(r.firstSeenIso),
         csvField(r.lastSeenIso),
         csvField(r.impersonates),
+        csvField(r.measuredAt),
       ].join(','),
     );
   }
   return lines.join('\n') + '\n';
+}
+
+/**
+ * Survival statistics, computed from any set of rows.
+ *
+ * It is a pure function of the rows so that the published export - which
+ * reads the COMMITTED dataset rather than the local store - produces the
+ * same summary the live export does. A dashboard whose summary came from a
+ * different source than its table would be a dashboard that lies.
+ */
+export function survivalFromRows(rows: Array<{ verdict?: string | null; coverage?: number | null }>): {
+  total: number;
+  byVerdict: Record<string, number>;
+  fake: number;
+  consistent: number;
+  coverageAvg: number;
+} {
+  const byVerdict: Record<string, number> = {};
+  let coverageSum = 0;
+  let coverageN = 0;
+  for (const r of rows) {
+    const v = r.verdict ?? 'UNKNOWN';
+    byVerdict[v] = (byVerdict[v] ?? 0) + 1;
+    if (typeof r.coverage === 'number' && Number.isFinite(r.coverage)) {
+      coverageSum += r.coverage;
+      coverageN++;
+    }
+  }
+  return {
+    total: rows.length,
+    byVerdict,
+    fake: (byVerdict.FAKE_LIQUIDITY ?? 0) + (byVerdict.NO_DEPTH ?? 0) + (byVerdict.DRAINED ?? 0),
+    consistent: byVerdict.CONSISTENT ?? 0,
+    coverageAvg: coverageN ? coverageSum / coverageN : 0,
+  };
 }
 
 function fmtUsd(n: number | null): string {
@@ -253,8 +303,10 @@ function shortTime(iso: string): string {
 }
 
 /** Build the offline, self-contained HTML dashboard. */
-export function buildHtml(rows: DashboardRow[], store: Store): string {
-  const survival = store.survival();
+export function buildHtml(
+  rows: DashboardRow[],
+  survival: ReturnType<typeof survivalFromRows>,
+): string {
   const total = survival.total;
   const fake = survival.fake;
   const consistent = survival.consistent;
@@ -298,6 +350,7 @@ export function buildHtml(rows: DashboardRow[], store: Store): string {
         <td class="num" data-sort="${escapeHtml(plainNumber(r.priceImpact))}">${escapeHtml(r.priceImpact === null ? '—' : impactText(r.priceImpact, 2))}</td>
         <td class="mono dim">${escapeHtml(shortTime(r.firstSeenIso))}</td>
         <td class="mono dim">${escapeHtml(shortTime(r.lastSeenIso))}</td>
+        <td class="mono dim"><a href="https://liqproof.liqproof.workers.dev/receipt/${escapeHtml(r.mint)}" target="_blank" rel="noopener">${escapeHtml(shortTime(r.measuredAt))}</a></td>
       </tr>`;
     })
     .join('\n');
@@ -436,10 +489,11 @@ export function buildHtml(rows: DashboardRow[], store: Store): string {
             <th data-type="num">price impact</th>
             <th data-type="text">first seen</th>
             <th data-type="text">last seen</th>
+            <th data-type="text">measured at</th>
           </tr>
         </thead>
         <tbody>
-          ${tableRows || '<tr><td colspan="11" class="empty">no tokens audited yet — run <code>liqproof scan</code></td></tr>'}
+          ${tableRows || '<tr><td colspan="12" class="empty">no tokens audited yet — run <code>liqproof scan</code></td></tr>'}
         </tbody>
       </table>
     </div>
@@ -449,6 +503,8 @@ export function buildHtml(rows: DashboardRow[], store: Store): string {
       <strong>price impact</strong> is the ratio the quote API reported for the route, recorded exactly as
       reported. <code>1.000 (the field's maximum)</code> is the largest value the field can carry; LIQPROOF
       never reads it as a verdict - every depth figure in this table is read from the chain.
+      <strong>measured at</strong> says when the row was read and links to the live receipt, where the number
+      is re-measured on demand - the market moves, so the live figure will differ from this snapshot.
     </p>
   </section>
 </main>
@@ -559,7 +615,261 @@ function verdictClass(verdict: string): string {
 export function buildDashboard(store: Store): DashboardResult {
   const rows = collectRows(store);
   return {
-    html: buildHtml(rows, store),
+    html: buildHtml(rows, survivalFromRows(rows)),
     csv: buildCsv(rows),
+  };
+}
+
+/**
+ * One row of the COMMITTED published dataset, as read back from the CSV.
+ *
+ * The published dataset is the artefact people analyse and the one the
+ * dashboard is built from. It has to be readable back without a store, so
+ * that `liqproof export --published` can rebuild it byte for byte from the
+ * repository alone.
+ */
+export interface PublishedCsvRow {
+  mint: string;
+  symbol: string;
+  verdict: string;
+  claimedUsd: number | null;
+  depositedUsd: number | null;
+  coverage: number | null;
+  selfDenominatedPct: number | null;
+  priceImpact: number | null;
+  firstSeenIso: string;
+  lastSeenIso: string;
+  impersonates: string;
+  impersonatesMint: string;
+  measuredAt: string;
+}
+
+/**
+ * Parse the published CSV back into rows.
+ *
+ * It accepts BOTH the ten-column snapshot and the twelve-column one, so a
+ * reader who has the older file still gets a usable answer. A malformed row
+ * is skipped and counted, never guessed at.
+ */
+export function parsePublishedCsv(csv: string): { rows: PublishedCsvRow[]; skipped: number } {
+  const lines = csv.split(/\r?\n/).filter((l) => l.trim().length > 0);
+  const rows: PublishedCsvRow[] = [];
+  let skipped = 0;
+  if (lines.length === 0) return { rows, skipped };
+
+  const header = splitCsvLine(lines[0]!).map((h) => h.trim());
+  const idx = (name: string) => header.indexOf(name);
+  const has = (name: string) => idx(name) >= 0;
+
+  for (let i = 1; i < lines.length; i++) {
+    const parts = splitCsvLine(lines[i]!);
+    const mint = (parts[idx('mint')] ?? '').trim();
+    if (!mint) {
+      skipped++;
+      continue;
+    }
+    const at = (name: string) => {
+      const i2 = idx(name);
+      return i2 >= 0 && i2 < parts.length ? parts[i2]!.trim() : '';
+    };
+    const numOrNull = (s: string): number | null => {
+      if (s === '') return null;
+      const n = Number(s);
+      return Number.isFinite(n) ? n : null;
+    };
+    const selfRaw = numOrNull(at('self_denominated_pct'));
+    rows.push({
+      mint,
+      symbol: at('symbol'),
+      verdict: at('verdict') || 'UNKNOWN',
+      claimedUsd: numOrNull(at('claimed_usd')),
+      depositedUsd: numOrNull(at('deposited_usd')),
+      coverage: numOrNull(at('coverage')),
+      // The CSV carries a PERCENTAGE; the row carries the fraction.
+      selfDenominatedPct: selfRaw === null ? null : selfRaw / 100,
+      priceImpact: numOrNull(at('price_impact')),
+      firstSeenIso: at('first_seen_iso'),
+      lastSeenIso: at('last_seen_iso'),
+      impersonates: at('impersonates'),
+      impersonatesMint: '',
+      // `measured_at` is the last column of the twelve-column file. When it
+      // is absent - the older ten-column snapshot - the measurement time is
+      // the last time the row was seen, which is the same fact.
+      measuredAt: has('measured_at') ? at('measured_at') : at('last_seen_iso'),
+    });
+  }
+  return { rows, skipped };
+}
+
+/** Split one CSV line, honouring RFC 4180 quoting. */
+function splitCsvLine(line: string): string[] {
+  const out: string[] = [];
+  let cur = '';
+  let inQuotes = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i]!;
+    if (inQuotes) {
+      if (ch === '"') {
+        if (line[i + 1] === '"') {
+          cur += '"';
+          i++;
+        } else {
+          inQuotes = false;
+        }
+      } else {
+        cur += ch;
+      }
+      continue;
+    }
+    if (ch === '"') {
+      inQuotes = true;
+      continue;
+    }
+    if (ch === ',') {
+      out.push(cur);
+      cur = '';
+      continue;
+    }
+    cur += ch;
+  }
+  out.push(cur);
+  return out;
+}
+
+/**
+ * The counterpart a mint is impersonating, read from the committed
+ * verification file or from a committed receipt.
+ *
+ * `data/verified-impersonators.json` is the re-verified set: every row in
+ * it was read from the chain and from the canonical index. It is committed,
+ * so the published dataset can name a counterpart WITHOUT the local store
+ * and WITHOUT a network call.
+ *
+ * The committed RECEIPTS under `out/` carry the same resolution for the
+ * mints they cover - the receipt is the thing that resolved the identity, so
+ * the receipt is where the answer belongs. They are read as well, because a
+ * row of the published dataset that names a counterfeit without saying which
+ * project it is counterfeit to is only half a receipt.
+ */
+export interface VerifiedCounterpart {
+  mint: string;
+  name: string;
+  symbol: string;
+  canonicalMint: string;
+}
+
+/** Read the counterpart map from the committed verification file. */
+export function parseVerifiedCounterparts(json: string): Map<string, VerifiedCounterpart> {
+  const out = new Map<string, VerifiedCounterpart>();
+  let parsed: any;
+  try {
+    parsed = JSON.parse(json);
+  } catch {
+    return out;
+  }
+  const list: any[] = Array.isArray(parsed)
+    ? parsed
+    : Array.isArray(parsed?.results)
+      ? parsed.results
+      : [];
+  for (const row of list) {
+    if (!row || typeof row.mint !== 'string' || !row.mint) continue;
+    const name = String(row.canonicalName ?? '').trim();
+    const symbol = String(row.canonicalSymbol ?? '').trim();
+    const canonicalMint = String(row.canonicalMint ?? '').trim();
+    if (!canonicalMint) continue;
+    out.set(row.mint, { mint: row.mint, name, symbol, canonicalMint });
+  }
+  return out;
+}
+
+/**
+ * Read the counterpart map from a committed receipt.
+ *
+ * A malformed receipt is skipped, never guessed at: the receipt is the
+ * evidence, and a receipt that cannot be read is no evidence.
+ */
+export function parseReceiptCounterpart(json: string): VerifiedCounterpart | null {
+  let parsed: any;
+  try {
+    parsed = JSON.parse(json);
+  } catch {
+    return null;
+  }
+  const mint = typeof parsed?.mint === 'string' ? parsed.mint : '';
+  const imp = parsed?.identity?.canonical?.impersonates;
+  if (!mint || !imp || typeof imp.mint !== 'string' || !imp.mint) return null;
+  return {
+    mint,
+    name: String(imp.name ?? '').trim(),
+    symbol: String(imp.symbol ?? '').trim(),
+    canonicalMint: imp.mint,
+  };
+}
+
+/**
+ * Build both dashboard artefacts from the COMMITTED published rows.
+ *
+ * This is the entry point used by `liqproof export --published`.
+ *
+ * ── WHY IT EXISTS ───────────────────────────────────────────────────────────
+ *
+ * The local store has drifted past the published snapshot: the market moved,
+ * the sweep ran again, and the store now holds newer numbers than the
+ * committed dataset. So a plain `liqproof export` on a contributor's machine
+ * produces a DIFFERENT dataset from the published one, and the published
+ * artefact cannot be reproduced from the repository alone.
+ *
+ * That is a reproducibility hole in the one file people analyse. This closes
+ * it: `--published` reads the committed dataset, the committed verification
+ * file and the committed receipts, adds the columns the code can now derive,
+ * and writes the result back. No store, no chain, no network - so the output
+ * is the same on every machine, every time.
+ */
+export function buildPublishedDashboard(
+  csv: string,
+  verifiedJson: string,
+  receipts: Array<{ mint: string; json: string }> = [],
+): { result: DashboardResult; rows: number; skipped: number; named: number } {
+  const { rows: parsed, skipped } = parsePublishedCsv(csv);
+  const counterparts = parseVerifiedCounterparts(verifiedJson);
+  for (const r of receipts) {
+    const c = parseReceiptCounterpart(r.json);
+    if (c && !counterparts.has(c.mint)) counterparts.set(c.mint, c);
+  }
+
+  const rows: DashboardRow[] = parsed.map((r) => {
+    const c = counterparts.get(r.mint);
+    let label = r.impersonates;
+    let mint = r.impersonatesMint;
+    if (c) {
+      label = c.name && c.symbol && c.name !== c.symbol ? `${c.name} (${c.symbol})` : c.name || c.symbol;
+      mint = c.canonicalMint;
+    }
+    return {
+      mint: r.mint,
+      symbol: r.symbol,
+      verdict: r.verdict,
+      claimedUsd: r.claimedUsd,
+      depositedUsd: r.depositedUsd,
+      coverage: r.coverage,
+      selfDenominatedPct: r.selfDenominatedPct,
+      priceImpact: r.priceImpact,
+      firstSeenIso: r.firstSeenIso,
+      lastSeenIso: r.lastSeenIso,
+      impersonates: label,
+      impersonatesMint: mint,
+      measuredAt: r.measuredAt,
+    };
+  });
+
+  return {
+    result: {
+      html: buildHtml(rows, survivalFromRows(rows)),
+      csv: buildCsv(rows),
+    },
+    rows: rows.length,
+    skipped,
+    named: rows.filter((r) => r.impersonates !== '').length,
   };
 }

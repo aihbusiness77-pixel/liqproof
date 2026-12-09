@@ -90,14 +90,16 @@ Submission page: https://superteam.fun/earn/listing/long-tail-analytics-data-and
 > took the money, and links to every piece of evidence.
 >
 > The headline: across the 16 impersonator mints LIQPROOF has verified on
-> chain, the aggregators publish **$35,798,963,104** of liquidity and the pool
-> vaults hold **$165.77**. One pool advertised **$1.91 billion** while its
+> chain, the aggregators publish **$35,151,053,033** of liquidity and the pool
+> vaults hold **$246.45**. One pool advertised **$1.91 billion** while its
 > vault held **$0.000001**, drained in a single transaction 27 minutes after
-> the pool was created. These figures were read on **2026-12-08**; the pools
-> keep trading, so the dollar amounts move between reads - the coverage
-> magnitudes and the verdicts do not. Regenerate them with
-> `node scripts/impersonator-mining.mjs` and
-> `node scripts/verify-impersonators.mjs --top=16`.
+> the pool was created. These figures were read on **2026-12-09** with each
+> pool's transaction history read, which is why five of the sixteen verdicts
+> are `DRAINED` - the verdict that names the transaction that took the money -
+> rather than `FAKE_LIQUIDITY`. The pools keep trading, so the dollar amounts
+> move between reads - the coverage magnitudes and the verdicts do not.
+> Regenerate them with `node scripts/impersonator-mining.mjs` and
+> `node scripts/verify-impersonators.mjs --top=16 --curve`.
 >
 > What makes it different: LIQPROOF is not a score, it is evidence. A score
 > cannot be checked; a receipt can - every number links to a transaction. And
@@ -116,7 +118,7 @@ Submission page: https://superteam.fun/earn/listing/long-tail-analytics-data-and
 > balances and transaction history directly from mainnet and publishes what
 > the market claimed against what is actually deposited, with the drain
 > transaction and the evidence links attached. 16 verified impersonators
-> advertise $35.8 billion and hold $165.77. Read-only, zero cost, zero
+> advertise $35.15 billion and hold $246.45. Read-only, zero cost, zero
 > dependencies. A labelled harness shows 4/4 traps caught and 0/12 false
 > positives, and CI blocks any accusation against a real token.
 
@@ -193,16 +195,17 @@ Submission page: https://superteam.fun/earn/listing/long-tail-analytics-data-and
 
 ## 7. The evidence (paste-ready numbers)
 
-**The 16 verified impersonators** (read **2026-12-08**; the dollar amounts move
-with the token price, the verdicts do not - regenerate with
-`node scripts/verify-impersonators.mjs --top=16`):
+**The 16 verified impersonators** — read **2026-12-09**, with each pool's
+transaction history read; the dollar amounts move with the token price, the
+verdicts do not. Regenerate with `node scripts/verify-impersonators.mjs --top=16 --curve`:
 
 | | |
 |---|---|
-| Advertised by aggregators | **$35,798,963,104** |
-| Actually deposited in the pool vaults | **$165.77** |
-| Overstatement | **215,950,297x** |
-| Verdicts | **16/16 FAKE_LIQUIDITY** |
+| Advertised by aggregators | **$35,151,053,033** |
+| Actually deposited in the pool vaults | **$246.45** |
+| Overstatement | **142,631,283x** |
+| Verdicts | **11 FAKE_LIQUIDITY + 5 DRAINED = 16/16 accusatory** |
+| DRAINED pools name the drain transaction | **5**, with the peak deposit each reached before it |
 
 **The cleanest single reproduction:**
 
@@ -226,7 +229,7 @@ with the token price, the verdicts do not - regenerate with
 | Name collisions | 191 |
 | Confirmed impersonations after the filters | **119** |
 | Ticker-only observations (never called fraud) | 72 |
-| Top 16 re-verified on-chain | **16/16 FAKE_LIQUIDITY** |
+| Top 16 re-verified on-chain | **16/16 accusatory** — 11 `FAKE_LIQUIDITY` + 5 `DRAINED` |
 
 **The control group - what an ordinary Solana pool actually looks like.**
 The 66 tokens above were selected by our own scanner, so we measured the same
@@ -366,7 +369,7 @@ in the order the form asks for them.
 > directly from mainnet and publishes what the market claimed against what is
 > actually deposited, with the drain transaction attached. Across the 16
 > impersonator mints verified on chain, the aggregators publish
-> $35,798,963,104 of liquidity and the pool vaults hold $165.77. One pool
+> $35,151,053,033 of liquidity and the pool vaults hold $246.45. One pool
 > advertised $1.91 billion while its vault held $0.000001, drained in a single
 > transaction 27 minutes after creation.
 >

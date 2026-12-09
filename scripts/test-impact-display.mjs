@@ -203,16 +203,30 @@ for (const name of receipts) {
 }
 
 // The dashboard's price impact column, cell by cell.
+//
+// The column count and the impact column's index are READ FROM THE HEADER
+// rather than hard-coded: the dashboard gained the `impersonates` and
+// `measured at` columns on 2026-12-09, and a test that pins a cell index
+// breaks every time the table gains a column. It should break when the
+// table LOSES one, not when it gains one.
 const html = readFileSync(join(outDir, 'index.html'), 'utf8');
+const headerMatch = html.match(/<thead>[\s\S]*?<\/thead>/);
+const headers = headerMatch ? (headerMatch[0].match(/<th[^>]*>([\s\S]*?)<\/th>/g) ?? []) : [];
+const headerLabels = headers.map((h) => h.replace(/<[^>]+>/g, '').trim());
+const impactAt = headerLabels.indexOf('price impact');
+const cellCount = headerLabels.length;
+
+check('the dashboard has a price impact column', impactAt >= 0, headerLabels.join(', '));
+
 const rows = html.match(/<tr>[\s\S]*?<\/tr>/g) ?? [];
 let maxCells = 0;
 let rawPercentCells = 0;
 let dataRows = 0;
 for (const row of rows) {
   const cells = row.match(/<td\b[\s\S]*?<\/td>/g) ?? [];
-  if (cells.length !== 10) continue;
+  if (cells.length !== cellCount) continue;
   dataRows++;
-  const text = cells[7].replace(/<[^>]+>/g, '');
+  const text = cells[impactAt].replace(/<[^>]+>/g, '');
   if (text === '100.00%') rawPercentCells++;
   if (text.includes('maximum')) maxCells++;
 }

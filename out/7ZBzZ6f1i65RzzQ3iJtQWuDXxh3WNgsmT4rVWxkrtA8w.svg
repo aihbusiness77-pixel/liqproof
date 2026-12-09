@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#0a0a0f"/>
+  <rect x="0" y="0" width="1200" height="8" fill="#ff3b5c"/>
+  <text x="64" y="86" font-family="ui-monospace,Menlo,monospace" font-size="26" fill="#8b8b9a" letter-spacing="4">LIQPROOF · ON-CHAIN RECEIPT</text>
+  <text x="64" y="150" font-family="ui-monospace,Menlo,monospace" font-size="42" font-weight="700" fill="#ff3b5c">DRAINED</text>
+  <text x="64" y="222" font-family="system-ui,sans-serif" font-size="40" font-weight="700" fill="#f4f4f6">USDT  </text>
+  <text x="64" y="264" font-family="ui-monospace,Menlo,monospace" font-size="20" fill="#8b8b9a">7ZBzZ6f1i65RzzQ3iJtQWuDXxh3WNgsmT4rVWxkrtA8w</text>
+
+  <line x1="64" y1="300" x2="1136" y2="300" stroke="#22222c" stroke-width="2"/>
+
+  <text x="64" y="352" font-family="ui-monospace,Menlo,monospace" font-size="19" fill="#8b8b9a">CLAIMED LIQUIDITY</text>
+  <text x="64" y="404" font-family="ui-monospace,Menlo,monospace" font-size="48" font-weight="700" fill="#f4f4f6">$5036.14M</text>
+
+  <text x="440" y="352" font-family="ui-monospace,Menlo,monospace" font-size="19" fill="#8b8b9a">ACTUALLY DEPOSITED</text>
+  <text x="440" y="404" font-family="ui-monospace,Menlo,monospace" font-size="48" font-weight="700" fill="#ff3b5c">$14.62</text>
+
+  <text x="880" y="352" font-family="ui-monospace,Menlo,monospace" font-size="19" fill="#8b8b9a">DIVERGENCE</text>
+  <text x="880" y="404" font-family="ui-monospace,Menlo,monospace" font-size="48" font-weight="700" fill="#ff3b5c">344.37M×</text>
+  <text x="880" y="436" font-family="ui-monospace,Menlo,monospace" font-size="19" fill="#8b8b9a"> overstated</text>
+
+  <line x1="64" y1="468" x2="1136" y2="468" stroke="#22222c" stroke-width="2"/>
+  <text x="64" y="510" font-family="system-ui,sans-serif" font-size="24" fill="#f4f4f6">Pool drained to $14.62 while still advertising $5.04B.</text>
+  <text x="64" y="546" font-family="system-ui,sans-serif" font-size="24" fill="#f4f4f6"></text>
+  <text x="64" y="596" font-family="ui-monospace,Menlo,monospace" font-size="18" fill="#8b8b9a">read-only · no paid API · reproducible on mainnet · 2026-12-09</text>
+</svg>
