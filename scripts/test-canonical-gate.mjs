@@ -179,6 +179,178 @@ console.log('EVERY COMBINATION IS DECIDED');
 // it gets the most careful tests in the file: the positive case, and six
 // different ways it must NOT fire.
 
+// ─────────────────────────────────────────────────────────────────────────────
+// THE AMBIGUOUS-TICKER BRANCH
+// ─────────────────────────────────────────────────────────────────────────────
+//
+// MEASURED on 2026-12-08, from this machine, against Jupiter's registry:
+//
+//   ELON   4 tokens carry the ticker, 2 of them VERIFIED - the genuine one
+//          cannot be told apart
+//   BCH    8 tokens carry the ticker, 0 verified
+//   DAI    2 tokens, 0 verified
+//   IFC   14 tokens, 0 verified
+//   OKXE   2 tokens, 0 verified
+//
+// The ambiguous case is the dangerous one. Jupiter says "two different
+// projects own this ticker" and CoinGecko's map says "this third mint owns
+// it". Both can be true only if one is wrong, and the tool cannot tell
+// which - so it must not name a counterpart.
+//
+// The rule:
+//   not ambiguous -> Jupiter's answer is used
+//   ambiguous + the index's counterpart IS a verified owner -> name it
+//   ambiguous + the index's counterpart is NOT -> CONFLICT, name nothing
+
+console.log('');
+console.log('THE AMBIGUOUS-TICKER BRANCH');
+console.log('-'.repeat(68));
+
+{
+  const { resolveAmbiguousTicker } = await import(
+    pathToFileURL(join(ROOT, 'dist', 'canonical.js')).href
+  );
+
+  const ownerA = {
+    mint: 'OwnerAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
+    name: 'Owner A',
+    symbol: 'ELON',
+    verified: true,
+    organicScore: null,
+    holderCount: 100,
+    liquidityUsd: 1000,
+  };
+  const ownerB = {
+    mint: 'OwnerBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB',
+    name: 'Owner B',
+    symbol: 'ELON',
+    verified: true,
+    organicScore: null,
+    holderCount: 100,
+    liquidityUsd: 1000,
+  };
+  const indexCounterpart = {
+    mint: 'OwnerAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
+    name: 'Owner A',
+    symbol: 'ELON',
+    source: 'coingecko-platform',
+    proof: 'p',
+    proofLabel: 'l',
+  };
+  const strangerCounterpart = {
+    mint: 'StrangerCCCCCCCCCCCCCCCCCCCCCCCCCCCCC',
+    name: 'Someone Else',
+    symbol: 'ELON',
+    source: 'coingecko-platform',
+    proof: 'p',
+    proofLabel: 'l',
+  };
+
+  // 1. Not ambiguous, one verified owner: Jupiter's answer is used.
+  {
+    const r = resolveAmbiguousTicker({
+      coinGeckoCounterpart: strangerCounterpart,
+      jupiterOwners: [ownerA],
+      jupiterAmbiguous: false,
+      ticker: 'ELON',
+    });
+    check(
+      'a single verified owner wins, even against the index',
+      r.counterpart?.mint === ownerA.mint && r.status === 'impersonator',
+      JSON.stringify(r.counterpart?.mint),
+    );
+    check('and there is no conflict', r.conflict === false);
+  }
+
+  // 2. Not ambiguous, no verified owner: the index's answer stands.
+  {
+    const r = resolveAmbiguousTicker({
+      coinGeckoCounterpart: indexCounterpart,
+      jupiterOwners: [],
+      jupiterAmbiguous: false,
+      ticker: 'BCH',
+    });
+    check(
+      'when Jupiter verifies nobody, the index is not contradicted',
+      r.counterpart?.mint === indexCounterpart.mint && r.status === 'impersonator',
+      JSON.stringify(r.counterpart?.mint),
+    );
+  }
+
+  // 3. Ambiguous, and the index's counterpart IS one of the verified owners.
+  {
+    const r = resolveAmbiguousTicker({
+      coinGeckoCounterpart: indexCounterpart,
+      jupiterOwners: [ownerA, ownerB],
+      jupiterAmbiguous: true,
+      ticker: 'ELON',
+    });
+    check(
+      'an ambiguous ticker that both sources agree on is named',
+      r.counterpart?.mint === ownerA.mint && r.status === 'impersonator',
+      JSON.stringify(r.counterpart?.mint),
+    );
+    check('and it is not a conflict', r.conflict === false);
+  }
+
+  // 4. THE CONFLICT CASE. The index names a mint Jupiter does not verify.
+  {
+    const r = resolveAmbiguousTicker({
+      coinGeckoCounterpart: strangerCounterpart,
+      jupiterOwners: [ownerA, ownerB],
+      jupiterAmbiguous: true,
+      ticker: 'ELON',
+    });
+    check(
+      'a conflict between the sources names NO counterpart',
+      r.counterpart === null && r.status === 'unresolved',
+      JSON.stringify(r.counterpart?.mint),
+    );
+    check('and it is reported as a conflict', r.conflict === true);
+    check(
+      'the reason says the sources disagree',
+      r.method.includes('disagree'),
+      r.method,
+    );
+  }
+
+  // 5. Ambiguous and the index names nobody either.
+  {
+    const r = resolveAmbiguousTicker({
+      coinGeckoCounterpart: null,
+      jupiterOwners: [ownerA, ownerB],
+      jupiterAmbiguous: true,
+      ticker: 'ELON',
+    });
+    check(
+      'an ambiguous ticker with no counterpart at all is unresolved',
+      r.counterpart === null && r.status === 'unresolved',
+      JSON.stringify(r.counterpart?.mint),
+    );
+    check('and it is not a conflict', r.conflict === false);
+  }
+
+  // 6. The receipt must actually use this rule, not just have it available.
+  {
+    const { readFileSync } = await import('node:fs');
+    const src = readFileSync(join(ROOT, 'src', 'receipt.ts'), 'utf8');
+    check(
+      'the receipt consults the ambiguity resolver',
+      /resolveAmbiguousTicker\(\{/.test(src),
+    );
+    check(
+      'the receipt falls back to the resolver when Jupiter names no owner',
+      /: ambiguity\.counterpart;/.test(src),
+    );
+    check(
+      'the receipt reports a conflict in its method string',
+      /ambiguity\.conflict\s*\?\s*ambiguity\.method/.test(
+        src.replace(/\s+/g, ' '),
+      ),
+    );
+  }
+}
+
 console.log('');
 console.log('THE VISUAL-SPOOFING BRANCH');
 console.log('-'.repeat(68));

@@ -44,6 +44,7 @@ import {
   resolveJupiterTicker,
   jupiterEntryToCanonical,
   accusationGate,
+  resolveAmbiguousTicker,
   type CanonicalEntry,
   type CanonicalResolution,
 } from './canonical.js';
@@ -1054,7 +1055,24 @@ export async function buildReceipt(
    * carries the project's own name ("Tether") where Jupiter's registry often
    * carries the ticker ("USDT"). The Jupiter confirmation is still recorded,
    * in `secondSource`.
+   *
+   * ── THE AMBIGUOUS CASE ─────────────────────────────────────────────────────
+   *
+   * When Jupiter cannot pick ONE verified owner of the ticker, the two
+   * sources are put through `resolveAmbiguousTicker`, and the answer can be
+   * "we disagree, so nothing is named". MEASURED on 2026-12-08: Jupiter
+   * verifies TWO tokens carrying the ticker ELON. If the canonical index
+   * names a third mint for that ticker, the two sources disagree about who
+   * owns it - and naming a counterpart then would be a false accusation
+   * built on a disagreement.
    */
+  const ambiguity = resolveAmbiguousTicker({
+    coinGeckoCounterpart: canonical.impersonates ?? null,
+    jupiterOwners: jupiter.owners,
+    jupiterAmbiguous: jupiter.ambiguous,
+    ticker: jupiter.ticker,
+  });
+
   const counterpartEntry: CanonicalEntry | null =
     tokenIsCanonical || jupiterSaysThisMintIsCanonical
       ? null
@@ -1062,7 +1080,7 @@ export async function buildReceipt(
         ? canonical.impersonates
         : jupiter.owner !== null
           ? jupiterEntryToCanonical(jupiter.owner)
-          : (canonical.impersonates ?? null);
+          : ambiguity.counterpart;
 
   /**
    * The FINAL identity resolution: what BOTH canonical sources together say
@@ -1107,7 +1125,9 @@ export async function buildReceipt(
         ? `${jupiter.method}; this mint is not that mint`
         : counterpartEntry !== null && jupiter.owner !== null
           ? `${canonical.method}; Jupiter's token registry agrees, and verifies ${jupiter.owner.name} (${jupiter.owner.mint}) as the owner of the ticker ${jupiter.ticker}`
-          : canonical.method;
+          : ambiguity.conflict
+            ? ambiguity.method
+            : canonical.method;
 
   /**
    * EVERY verdict that can read as an accusation goes through the SAME gate.

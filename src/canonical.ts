@@ -520,6 +520,153 @@ export function jupiterEntryToCanonical(entry: JupiterRegistryEntry): CanonicalE
 }
 
 /**
+ * What the two canonical sources say together about a ticker that Jupiter
+ * could not resolve to ONE owner.
+ *
+ * ── THE CASE ─────────────────────────────────────────────────────────────────
+ *
+ * MEASURED on 2026-12-08, from this machine:
+ *
+ *   ELON   Jupiter's registry lists 4 tokens with this ticker and verifies
+ *          2 of them, so the genuine one cannot be told apart
+ *   BCH    Jupiter's registry lists 8 tokens with this ticker and verifies
+ *          NONE of them
+ *   DAI    2 tokens, 0 verified
+ *   IFC    14 tokens, 0 verified
+ *   OKXE   2 tokens, 0 verified
+ *
+ * The first case is the dangerous one. Jupiter says "two different projects
+ * own this ticker" and CoinGecko's map says "this third mint owns it".
+ * Those two statements can both be true only if one of them is wrong, and
+ * the tool cannot tell which - so it must not name a counterpart.
+ *
+ * ── THE RULE ─────────────────────────────────────────────────────────────────
+ *
+ *   Jupiter is NOT ambiguous (0 or 1 verified owner)
+ *       -> Jupiter's answer is used. This is the existing rule and it is
+ *          measured: Jupiter's verified owner wins when the two sources name
+ *          different mints, because a token Jupiter itself verifies is a
+ *          stronger statement than a ticker collision in a name map.
+ *
+ *   Jupiter IS ambiguous (2+ verified owners)
+ *       -> Jupiter cannot pick, so CoinGecko's counterpart is considered:
+ *
+ *          · CoinGecko's counterpart IS one of Jupiter's verified owners
+ *            -> the two sources AGREE that it is a real owner of the ticker.
+ *               Name it. Confidence: confirmed - Jupiter verifies it.
+ *
+ *          · CoinGecko's counterpart is NOT one of Jupiter's verified owners
+ *            -> the sources CONFLICT about who owns the ticker. The
+ *               counterpart is NOT named and the identity stays UNRESOLVED.
+ *               A pool finding may still be reported; an identity finding
+ *               may not, because there is no counterpart to name.
+ *
+ * ── WHY THE CONFLICT CASE IS NOT NAMED ──────────────────────────────────────
+ *
+ * Naming a counterpart in the conflict case would mean saying "this mint
+ * impersonates X" when the second source says X does not own the ticker.
+ * That is exactly the false accusation this product must never produce, and
+ * it would be produced on the strength of a disagreement between two
+ * sources rather than on the strength of evidence.
+ *
+ * The cost is one missed finding. The benefit is that a receipt which names
+ * a counterpart can always be checked: open the proof, and you will find
+ * the named mint is a token the registry verifies for that ticker.
+ */
+export interface AmbiguousTickerInput {
+  /** the counterpart the CoinGecko-side index named, if any */
+  coinGeckoCounterpart: CanonicalEntry | null;
+  /** Jupiter's VERIFIED owners of the ticker */
+  jupiterOwners: JupiterRegistryEntry[];
+  /** true when more than one verified token claims the ticker */
+  jupiterAmbiguous: boolean;
+  /** the ticker under inspection, for the message */
+  ticker: string;
+}
+
+export interface AmbiguousTickerResolution {
+  /** the counterpart to name, or null when there is none to name */
+  counterpart: CanonicalEntry | null;
+  /** 'impersonator' when a counterpart was named, 'unresolved' otherwise */
+  status: 'impersonator' | 'unresolved';
+  /** true when the two sources disagreed about who owns the ticker */
+  conflict: boolean;
+  /** why, in plain words */
+  method: string;
+}
+
+export function resolveAmbiguousTicker(
+  input: AmbiguousTickerInput,
+): AmbiguousTickerResolution {
+  const { coinGeckoCounterpart, jupiterOwners, jupiterAmbiguous, ticker } = input;
+
+  // Not ambiguous: Jupiter's answer is used as it is.
+  if (!jupiterAmbiguous) {
+    const owner = jupiterOwners.length === 1 ? jupiterOwners[0]! : null;
+    if (owner) {
+      return {
+        counterpart: jupiterEntryToCanonical(owner),
+        status: 'impersonator',
+        conflict: false,
+        method: `Jupiter's token registry gives the ticker ${ticker} to ${owner.name} (${owner.mint}), verified`,
+      };
+    }
+    // Jupiter verifies nobody for this ticker. That is not a positive claim,
+    // so it does not contradict the index; the index's answer stands.
+    return {
+      counterpart: coinGeckoCounterpart,
+      status: coinGeckoCounterpart ? 'impersonator' : 'unresolved',
+      conflict: false,
+      method:
+        coinGeckoCounterpart
+          ? `Jupiter's token registry lists ${ticker} and verifies none of the tokens carrying it; ` +
+            `the canonical index names ${coinGeckoCounterpart.name} (${coinGeckoCounterpart.mint})`
+          : `Jupiter's token registry lists ${ticker} and verifies none of the tokens carrying it, ` +
+            `and the canonical index names no owner for it either`,
+    };
+  }
+
+  // Ambiguous: Jupiter cannot pick, so the index is consulted.
+  const names = jupiterOwners.map((o) => `${o.name} (${o.mint})`).join(', ');
+
+  if (!coinGeckoCounterpart) {
+    return {
+      counterpart: null,
+      status: 'unresolved',
+      conflict: false,
+      method:
+        `Jupiter's token registry gives the ticker ${ticker} to ${jupiterOwners.length} verified tokens ` +
+        `(${names}), so the genuine one cannot be told apart, and the canonical index names no owner either`,
+    };
+  }
+
+  const agrees = jupiterOwners.some((o) => o.mint === coinGeckoCounterpart.mint);
+  if (agrees) {
+    return {
+      counterpart: coinGeckoCounterpart,
+      status: 'impersonator',
+      conflict: false,
+      method:
+        `Jupiter's token registry gives the ticker ${ticker} to ${jupiterOwners.length} verified tokens ` +
+        `(${names}) and the canonical index names ${coinGeckoCounterpart.name} (${coinGeckoCounterpart.mint}); ` +
+        `the two sources agree that this mint is one of the verified owners`,
+    };
+  }
+
+  // The conflict case. Nothing is named.
+  return {
+    counterpart: null,
+    status: 'unresolved',
+    conflict: true,
+    method:
+      `Jupiter's token registry gives the ticker ${ticker} to ${jupiterOwners.length} verified tokens ` +
+      `(${names}), while the canonical index names ${coinGeckoCounterpart.name} ` +
+      `(${coinGeckoCounterpart.mint}), which Jupiter does not verify for this ticker; the two sources ` +
+      `disagree about who owns the ticker, so no counterpart is named and the identity stays unresolved`,
+  };
+}
+
+/**
  * The gate every accusation passes through.
  *
  * ── WHY IT IS A PURE FUNCTION ───────────────────────────────────────────────
