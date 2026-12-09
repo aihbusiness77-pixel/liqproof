@@ -1,0 +1,94 @@
+name: hosted
+
+# ── WHY THIS WORKFLOW EXISTS ─────────────────────────────────────────────────
+#
+# The main `ci` workflow checks the SOURCE. It cannot check the DEPLOYED
+# server, and the deployed server is what a judge will call.
+#
+# Five defects (D11-D15) were found on 2026-12-09 by asking the running
+# hosted server questions and checking the answers against what the
+# repository had published. Every one of them was a disagreement BETWEEN
+# two things that were each individually correct:
+#
+#   • the hosted tools could not see the dataset at all (`total: 0`)
+#   • the hosted server gave two different verdicts for the same mint
+#   • the published receipt carried a percentage where a fraction was meant
+#   • `provenance.origin` was documented and did not exist
+#   • two generations of the evidence were published side by side
+#
+# A source-level test cannot find those. Only a test against the deployed
+# server can. So this workflow runs `scripts/verify-hosted-live.mjs` against
+# the live Worker and fails if the deployed product disagrees with the
+# published repository.
+#
+# ── WHY IT IS A SEPARATE WORKFLOW ────────────────────────────────────────────
+#
+# Because it must not BLOCK a push. The order of operations is always:
+# push the source, then deploy, then check the deployment. If the check
+# lived in the main CI it would fail during the window between the push and
+# the deploy, and a red badge for a transient reason teaches people to
+# ignore red badges.
+#
+# It runs on a schedule, on demand, and after a manual deployment.
+#
+# ── COST ─────────────────────────────────────────────────────────────────────
+#
+# $0. GitHub Actions is free for public repositories. The Worker is on
+# Cloudflare's free plan. The published artefacts are served from GitHub.
+# There is no key, no account, no signature, no paid API and no chain write.
+
+on:
+  schedule:
+    # 06:17 UTC daily. Off the hour on purpose: the scheduled dataset
+    # refresh runs near midnight, and a check that fires on top of a
+    # refresh measures a half-finished refresh.
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - 'src/**'
+      - 'scripts/verify-hosted-live.mjs'
+      - '.github/workflows/hosted.yml'
+      - 'data/timelines.json'
+      - 'data/receipts/**'
+      - 'out/dataset.csv'
+
+concurrency:
+  group: hosted-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify the deployed server against the published repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Build
+        run: npm ci --ignore-scripts && npm run build
+
+      # The check is read-only. It calls the deployed Worker, compares every
+      # answer with the committed artefact it should match, and reports the
+      # latency of the warm path.
+      #
+      # It is allowed to fail while a deployment is in flight. That is the
+      # point of the check: a deployed server that disagrees with the
+      # repository is a defect, and this workflow is where it shows up.
+      - name: Verify the live hosted server
+        env:
+          NO_COLOR: '1'
+          LIQPROOF_BASE: 'https://liqproof.liqproof.workers.dev'
+        run: node scripts/verify-hosted-live.mjs

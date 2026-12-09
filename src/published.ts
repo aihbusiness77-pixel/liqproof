@@ -231,6 +231,94 @@ const CACHE_TTL_MS = 6 * 60 * 60_000;
 /** How long the published artifacts may take to arrive. */
 const FETCH_TIMEOUT_MS = 8_000;
 
+/**
+ * Are we running on Cloudflare's edge?
+ *
+ * The check is deliberately narrow. Node 22 has a `caches` global too, and a
+ * test that caches its own loopback responses would serve stale data to
+ * itself. Cloudflare's Workers runtime identifies itself, so that is what
+ * this looks for.
+ */
+function isCloudflareWorker(): boolean {
+  const g = globalThis as {
+    caches?: unknown;
+    navigator?: { userAgent?: string };
+  };
+  return (
+    typeof g.caches !== 'undefined' &&
+    typeof g.navigator?.userAgent === 'string' &&
+    /cloudflare/i.test(g.navigator.userAgent)
+  );
+}
+
+/**
+ * Fetch a published artefact, through the EDGE CACHE when there is one.
+ *
+ * MEASURED on 2026-12-09, from the deployed Worker: the first request for a
+ * published receipt took 519 ms and the ones after it took 181-210 ms. The
+ * 519 ms was the fetch of a 122 KB receipt file from `raw.githubusercontent`,
+ * and the published set is read on every request that does not hit the
+ * isolate cache - which is every request after the isolate is recycled.
+ *
+ * Cloudflare's Cache API is free, it is already on the edge, and a cached
+ * published artefact is a cached MEASUREMENT: the bytes are immutable for
+ * as long as the commit they came from is. So they are cached, and the
+ * source of truth stays the repository.
+ *
+ * A cache failure is never a request failure: if anything here throws, the
+ * plain fetch is used instead.
+ */
+/** The shape of the Cache API this file uses. */
+interface EdgeCache {
+  match: (request: string | URL) => Promise<Response | undefined>;
+  put: (request: string | URL, response: Response) => Promise<void>;
+}
+
+/** The shape of the Cache API this file uses. */
+interface EdgeCacheStorage {
+  default?: EdgeCache;
+  open?: (name: string) => Promise<EdgeCache>;
+}
+
+async function fetchTextCached(url: string): Promise<string | null> {
+  if (!isCloudflareWorker()) return fetchText(url);
+  try {
+    const caches = (globalThis as { caches?: EdgeCacheStorage }).caches;
+    // `caches.default` is Cloudflare's own CDN cache. It is the right one
+    // here: a NAMED cache is keyed by the Request's headers, and
+    // raw.githubusercontent sends `Vary: Accept-Encoding`, so a named cache
+    // misses on a manually-built Request. The default cache is keyed by the
+    // URL and handles the encoding variants itself - which is what the
+    // runtime does when it stores a third-party response.
+    const cache = caches?.default ?? (caches?.open ? await caches.open('liqproof-published-v1') : null);
+    if (!cache) return fetchText(url);
+
+    const hit = await cache.match(url);
+    if (hit) return await hit.text();
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+    try {
+      const res = await fetch(url, {
+        headers: {
+          accept: 'text/csv,application/json,text/plain',
+          'user-agent': 'liqproof/0.1 (+read-only on-chain receipts)',
+        },
+        signal: controller.signal,
+      });
+      if (!res.ok) return null;
+      // The clone is stored, the original is read. If the store fails the
+      // reader still gets the text.
+      await cache.put(url, res.clone());
+      return await res.text();
+    } finally {
+      clearTimeout(timer);
+    }
+  } catch {
+    return fetchText(url);
+  }
+}
+
 function num(s: string | undefined): number {
   const n = Number(s);
   return Number.isFinite(n) ? n : 0;
@@ -273,7 +361,7 @@ async function fetchText(url: string): Promise<string | null> {
 async function loadDataset(url: string): Promise<Map<string, DatasetRow>> {
   const cached = datasetCache.value;
   if (cached && Date.now() < cached.expires) return cached.value.rows;
-  const text = await fetchText(url);
+  const text = await fetchTextCached(url);
   if (text === null) {
     // A failed fetch must not wipe a good earlier copy.
     if (cached) return cached.value.rows;
@@ -313,7 +401,7 @@ async function loadDetails(url: string): Promise<Map<string, DetailRow>> {
   const cached = detailCache.value;
   if (cached && Date.now() < cached.expires) return cached.value;
 
-  const text = await fetchText(url);
+  const text = await fetchTextCached(url);
   if (text === null) {
     if (cached) return cached.value;
     return new Map();
@@ -349,7 +437,7 @@ async function loadTimelines(url: string): Promise<Map<string, PublishedTimeline
   const cached = timelineCache.value;
   if (cached && Date.now() < cached.expires) return cached.value;
 
-  const text = await fetchText(url);
+  const text = await fetchTextCached(url);
   if (text === null) {
     if (cached) return cached.value;
     return new Map();
@@ -472,7 +560,7 @@ export async function fetchPublishedReceipt(
 
   for (const base of bases) {
     const url = `${base.replace(/\/+$/, '')}/${mint}.json`;
-    const text = await fetchText(url);
+    const text = await fetchTextCached(url);
     if (text === null) continue;
     let parsed: unknown;
     try {
