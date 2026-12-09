@@ -239,12 +239,14 @@ seeded random draw of the remainder (`seed 20261209`), stratified by
 advertised-liquidity band. Read on **2026-12-08**; regenerate with
 `node scripts/control-sample.mjs` and `node scripts/measure-survival.mjs`.
 
+<!-- control-table:band:start -->
 | band | suspect cohort emptied | random control emptied |
 |---|---:|---:|
 | under $1M | 3 of 26 = **11.5%** | 12 of 82 = **14.6%** |
 | $1M - $10M | 0 of 15 = **0.0%** | 1 of 8 = **12.5%** |
 | $10M - $50M | 1 of 7 = **14.3%** | 1 of 7 = **14.3%** |
-| $50M and over | 6 of 6 = **100%** | *no control members* |
+| $50M and over | 6 of 6 = **100.0%** | *no control members* |
+<!-- control-table:band:end -->
 
 **The honest limit:** below $1M the tool does **not** discriminate. An
 ordinary random Solana pool is emptied slightly *more* often than one of our
@@ -254,11 +256,13 @@ suspects. We publish that because it is true.
 random control tokens was run through the same identity resolver. Read on
 **2026-12-08**; regenerate with `node scripts/control-sample.mjs`.
 
+<!-- control-table:identity:start -->
 | | suspect cohort | random control |
 |---|---:|---:|
-| classified as **impersonators** | **16 of 16** | **0 of 97** |
+| mints classified as **impersonators** | **16 of 16** | **0 of 97** |
 | classified as **canonical** (a real project) | 0 of 16 | 94 of 97 |
-| **unresolved** (no verdict - we would not name a counterpart) | 0 of 16 | 3 of 97 |
+| **unresolved** (no verdict, because we would not name a counterpart) | 0 of 16 | 3 of 97 |
+<!-- control-table:identity:end -->
 
 **The high band, where the money is.** The stratified draw cannot reach the
 $50M band - the feeds the population is built from cannot physically contain
@@ -268,12 +272,15 @@ filter, because the peer group for "does a $50M pool hold $50M" has to
 include the majors. Read on **2026-12-09**; regenerate with
 `node scripts/control-highband.mjs`.
 
+<!-- control-table:highband:start -->
 | peer group ($10M and over) | n | alive | emptied |
 |---|---:|---:|---:|
 | **canonical** tokens (a real project) | 4 | **4** | **0** |
-| **unresolved** tokens (no counterpart we would name) | 6 | 1 | **5** |
-| **$50M and over** | 2 | 0 | **2 = 100%** |
-| **$10M - $50M** | 7 | 4 | 3 = 42.9% |
+| **unresolved** tokens (no counterpart we would name) | 6 | **1** | **5 = 83.3%** |
+| **impersonators** | 0 | **0** | **0** |
+| **$50M and over** | 2 | 0 | **2 = 100.0%** |
+| **$10M - $50M** | 7 | 4 | **3 = 42.9%** |
+<!-- control-table:highband:end -->
 
 Two findings fall out of it: **every canonical token in the top band is
 funded (4 of 4)**, and **every $50M+ pool in the peer group is empty
