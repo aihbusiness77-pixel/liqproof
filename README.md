@@ -196,28 +196,28 @@ node dist/cli.js mcp
 
 A tool that flags everything is worthless. This one has **zero false positives** on a labelled set.
 
-> The dollar figures below are from the **2026-12-08** run of `scripts/falsifiability.mjs`. The token prices move, so the claim columns move with them — re-run the harness and you will get the same **verdicts**, the same **coverage magnitudes** and the same **PASS/FAIL**, with slightly different digits in the money columns. That is the point of measuring against a live chain: the verdict is stable, the badge is not.
+> The dollar figures below are from the **2026-12-09** run of `scripts/falsifiability.mjs`. The token prices move, so the claim columns move with them — re-run the harness and you will get the same **verdicts**, the same **coverage magnitudes** and the same **PASS/FAIL**, with slightly different digits in the money columns. That is the point of measuring against a live chain: the verdict is stable, the badge is not.
 
 <!-- falsifiability-table:start -->
 
 | case | verdict | claimed | deposited | coverage | self | oracle | result |
 |---|---|---|---|---|---|---|---|
-| TRAP BAT impostor #1 ($136M claim) | FAKE_LIQUIDITY | $137,465,987 | $27.25 | 0.000020% | 100.00% | max | **PASS** |
-| TRAP BAT impostor #2 ($1.09B claim) | FAKE_LIQUIDITY | $1,103,455,386 | $19.47 | 0.0000018% | 100.00% | max | **PASS** |
+| TRAP BAT impostor #1 ($136M claim) | FAKE_LIQUIDITY | $136,193,192 | $31.97 | 0.000023% | 100.00% | max | **PASS** |
+| TRAP BAT impostor #2 ($1.09B claim) | FAKE_LIQUIDITY | $1,099,765,358 | $24.38 | 0.0000022% | 100.00% | max | **PASS** |
 | TRAP Chiliz impostor ($48.9M claim) | FAKE_LIQUIDITY | $49,597,316 | $9.62 | 0.000019% | 100.00% | max | **PASS** |
-| SAFE CHILIZ (official, must not accuse) | UNBACKED_LIQUIDITY | $42,784 | $125.85 | 0.3% | 99.68% | 0.5% | **PASS** |
-| CLEAN JUP (bluechip) | CONSISTENT | $1,394,465 | $709,696.27 | 50.9% | 48.68% | 0.0% | **PASS** |
-| CLEAN BONK (bluechip) | CONSISTENT | $188,257 | $64,990.33 | 34.5% | 65.44% | 0.0% | **PASS** |
-| CLEAN PYTH (bluechip) | CONSISTENT | $249,544 | $137,917.30 | 55.3% | 44.75% | 0.0% | **PASS** |
-| CLEAN JTO (bluechip) | CONSISTENT | $478,637 | $148,217.78 | 31.0% | 69.09% | 0.0% | **PASS** |
-| CLEAN baton (real pump.fun) | CONSISTENT | $268,744 | $133,509.71 | 49.7% | 49.94% | 0.0% | **PASS** |
-| CLEAN BAT bridged (Wormhole) | CONSISTENT | $10,158 | $4,751.41 | 46.8% | 53.22% | 0.5% | **PASS** |
-| CLEAN YZY (96% self, tradable) | THIN | $38,210,310 | $1,535,130.53 | 4.0% | 95.89% | 1.9% | **PASS** |
-| CLEAN OUSD (quote impact max, pool funded) | CONSISTENT | $15,754,819 | $9,821,736.95 | 62.3% | 37.66% | max | **PASS** |
-| CLEAN GRASS (4% coverage, thin) | THIN | $217,860 | $13,855.89 | 6.4% | 93.67% | 0.0% | **PASS** |
-| CLEAN USDY (stablecoin, healthy) | CONSISTENT | $2,929,568 | $2,181,231.81 | 74.5% | 25.37% | 0.3% | **PASS** |
+| SAFE CHILIZ (official, must not accuse) | UNBACKED_LIQUIDITY | $42,227 | $125.85 | 0.3% | 99.68% | 0.5% | **PASS** |
+| CLEAN JUP (bluechip) | CONSISTENT | $1,381,085 | $662,267.58 | 48.0% | 52.05% | 0.0% | **PASS** |
+| CLEAN BONK (bluechip) | CONSISTENT | $185,941 | $55,860.60 | 30.0% | 69.77% | 0.0% | **PASS** |
+| CLEAN PYTH (bluechip) | CONSISTENT | $248,342 | $131,146.36 | 52.8% | 47.08% | 0.0% | **PASS** |
+| CLEAN JTO (bluechip) | CONSISTENT | $465,499 | $140,225.99 | 30.1% | 69.99% | 0.5% | **PASS** |
+| CLEAN baton (real pump.fun) | CONSISTENT | $279,745 | $137,827.57 | 49.3% | 50.64% | 0.9% | **PASS** |
+| CLEAN BAT bridged (Wormhole) | CONSISTENT | $9,983 | $4,747.89 | 47.6% | 52.17% | 0.4% | **PASS** |
+| CLEAN YZY (96% self, tradable) | THIN | $37,997,377 | $1,535,046.16 | 4.0% | 95.96% | 2.0% | **PASS** |
+| CLEAN OUSD (quote impact max, pool funded) | CONSISTENT | $15,782,532 | $10,219,431.79 | 64.8% | 35.12% | max | **PASS** |
+| CLEAN GRASS (4% coverage, thin) | THIN | $218,100 | $13,881.92 | 6.4% | 93.66% | 0.0% | **PASS** |
+| CLEAN USDY (stablecoin, healthy) | CONSISTENT | $2,932,164 | $2,246,836.00 | 76.6% | 23.08% | 0.3% | **PASS** |
 | TRAP fake "BCH " ($1.91B drained) | DRAINED | $1,755,811,751 | $0.000001 | 5.7e-14% | 100.00% | not reported | **PASS** |
-| CLEAN USDT (never accuse, base-side) | UNKNOWN | $3,107,052 | $0.00 | 0.0% | 0.00% | 0.0% | **PASS** |
+| CLEAN USDT (never accuse, base-side) | UNKNOWN | $3,079,804 | $0.00 | 0.0% | 0.00% | 0.0% | **PASS** |
 
 > **The `oracle` column** is the quote API's impact field, recorded exactly as reported. `max` means the field came back at the field's maximum; `not reported` means the quote reported no impact at all (the BCH case's $1 buy fails). Neither is ever a verdict on its own - every depth figure in this table is read from the chain, and the OUSD row is the proof: the field comes back at its maximum and the verdict is still **CONSISTENT**.
 

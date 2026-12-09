@@ -161,7 +161,7 @@ export interface Receipt {
       isCanonical: boolean;
       /** how we resolved it — printed verbatim so it can be audited */
       method: string;
-      confidence: 'confirmed' | 'symbol-only' | 'unresolved';
+      confidence: 'confirmed' | 'symbol-only' | 'visual' | 'unresolved';
       /** the canonical token this mint appears to impersonate */
       impersonates?: {
         mint: string;
@@ -911,12 +911,35 @@ export async function buildReceipt(
    * at), not merely a small balance. A pool that was born empty is
    * FAKE_LIQUIDITY; a pool that was robbed is DRAINED, and the receipt
    * should link the transaction that emptied it.
+   *
+   * AND IT REQUIRES THAT THE POOL WAS EVER FUNDED.
+   *
+   * MEASURED DEFECT, found on 2026-12-09. A pool advertising $16,600,032
+   * with $3.16 in its quote vault was reported as DRAINED - with the
+   * headline "Pool drained to $3.16 while still advertising $16.60M" - and
+   * its own timeline showed a peak deposit of $7.23. It was never funded.
+   * It was BORN EMPTY, which is FAKE_LIQUIDITY, and the receipt's headline
+   * was contradicted by the receipt's own evidence a few lines below it.
+   *
+   * The calibration is measured, not guessed. The native BAT pool - a
+   * genuine DRAINED - peaked at $20,520. The born-empty pool peaked at
+   * $7.23. The threshold below is the same $100 the survival study uses to
+   * call a pool "alive", so the two studies agree on what "the money was
+   * there" means: the pool held at least $100 at some point, and holds
+   * less than $100 now.
+   *
+   * A pool that was drained but whose peak we failed to capture falls
+   * through to FAKE_LIQUIDITY, which is still an accusation and still
+   * correct about the money. The failure mode is a weaker charge, never a
+   * stronger one.
    */
+  const MIN_DRAINED_PEAK_USD = 100;
   const soldOut =
     hasDepositEvidence &&
     depositedUsd < 100 &&
     claimedLiquidityUsd > 100_000 &&
-    !!curve?.drain;
+    !!curve?.drain &&
+    (peakDepositedUsd ?? 0) >= MIN_DRAINED_PEAK_USD;
 
   /**
    * FAKE_LIQUIDITY — the advertised liquidity is essentially not there.
@@ -1043,13 +1066,25 @@ export async function buildReceipt(
       ? 'impersonator'
       : 'unresolved';
 
-  const identityConfidence: 'confirmed' | 'symbol-only' | 'unresolved' = identityIsCanonical
-    ? 'confirmed'
-    : counterpartEntry !== null
-      ? counterpartEntry.source === 'jupiter-registry' || canonical.confidence === 'confirmed'
-        ? 'confirmed'
-        : 'symbol-only'
-      : 'unresolved';
+  /**
+   * How strong the identity evidence is.
+   *
+   * 'visual' is its own level and is NOT merged into 'confirmed': the
+   * receipt must say that the ticker was found in look-alike characters,
+   * because that is a materially different fact from "the name is
+   * registered to another project", and a reader deciding whether to act
+   * needs to know which one they are looking at.
+   */
+  const identityConfidence: 'confirmed' | 'symbol-only' | 'visual' | 'unresolved' =
+    identityIsCanonical
+      ? 'confirmed'
+      : counterpartEntry !== null
+        ? counterpartEntry.source === 'jupiter-registry' || canonical.confidence === 'confirmed'
+          ? 'confirmed'
+          : canonical.confidence === 'visual'
+            ? 'visual'
+            : 'symbol-only'
+        : 'unresolved';
 
   const identityMethod =
     identityIsCanonical && jupiterSaysThisMintIsCanonical
@@ -1144,10 +1179,18 @@ export async function buildReceipt(
   // on-chain money evidence plus a cited canonical mint.
   const flags: string[] = [];
   if (identityStatus === 'impersonator') {
-    // Two levels of impersonation evidence, and the receipt says which:
-    //   IMPERSONATION     — the NAME is already owned by a cited canonical mint
-    //   TICKER_COLLISION  — only the TICKER matched; real, but weaker
-    flags.push(identityConfidence === 'confirmed' ? 'IMPERSONATION' : 'TICKER_COLLISION');
+    // Three levels of impersonation evidence, and the receipt says which:
+    //   IMPERSONATION          — the NAME is already owned by a cited canonical mint
+    //   VISUAL_IMPERSONATION   — the TICKER is written in look-alike characters
+    //                             that render as a cited canonical mint's ticker
+    //   TICKER_COLLISION       — only the TICKER matched; real, but weaker
+    flags.push(
+      identityConfidence === 'confirmed'
+        ? 'IMPERSONATION'
+        : identityConfidence === 'visual'
+          ? 'VISUAL_IMPERSONATION'
+          : 'TICKER_COLLISION',
+    );
   }
   if (operator) flags.push('CREATOR_LINEAGE');
   if (selfDenominatedPct > 0.99) flags.push('SELF_DENOMINATED');

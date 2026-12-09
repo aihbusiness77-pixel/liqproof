@@ -92,7 +92,7 @@ interface DetailRow {
   confidence?: string;
   canonicalMethod?: string;
   canonicalStatus?: 'canonical' | 'impersonator' | 'unresolved';
-  canonicalConfidence?: 'confirmed' | 'symbol-only' | 'unresolved';
+  canonicalConfidence?: 'confirmed' | 'symbol-only' | 'visual' | 'unresolved';
   pool?: string;
   vaults?: Array<{
     address: string;
@@ -121,7 +121,7 @@ export interface PublishedEvidence {
     status: 'canonical' | 'impersonator' | 'unresolved';
     isCanonical: boolean;
     method: string;
-    confidence: 'confirmed' | 'symbol-only' | 'unresolved';
+    confidence: 'confirmed' | 'symbol-only' | 'visual' | 'unresolved';
     impersonates?: {
       mint: string;
       name: string;

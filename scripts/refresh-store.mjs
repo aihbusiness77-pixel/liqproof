@@ -34,12 +34,32 @@ let changed = 0;
 let errors = 0;
 
 for (const mint of mints) {
-  const before = store.getToken(mint)?.verdict ?? '—';
+  const previous = store.getToken(mint);
+  const before = previous?.verdict ?? '—';
   // A DRAINED verdict needs the transaction history to prove the money left.
   // The bulk refresh skips the curve for speed, so re-run the curve for any
   // token that was previously classified as drained — otherwise the refresh
   // would silently demote it to FAKE_LIQUIDITY and lose the drain proof.
-  const includeCurve = before === 'DRAINED';
+  //
+  // MEASURED DEFECT, found on 2026-12-09. That rule had a hole in it: a
+  // pool that was drained AFTER it was first measured could never be
+  // promoted to DRAINED, because the curve was only ever fetched for tokens
+  // that were ALREADY drained. The native BAT pool is the case in point —
+  // it was drained on 2026-12-07, after the snapshot that classified it as
+  // FAKE_LIQUIDITY, and the store still called it FAKE_LIQUIDITY while the
+  // CLI, which does fetch the curve, called it DRAINED and linked the
+  // transaction that took the money. Two verdicts for one mint, depending on
+  // which tool you asked.
+  //
+  // The fix fetches the curve for exactly the pools that could be DRAINED
+  // but are not yet: a big claim with an empty vault. That is a small set,
+  // it is the only set that can change the verdict, and it costs nothing for
+  // every other token.
+  const claimBefore = previous?.claimed_usd ?? 0;
+  const depositBefore = previous?.deposited_usd ?? 0;
+  const drainedCandidate =
+    claimBefore > 100_000 && depositBefore < 100 && before !== 'DRAINED';
+  const includeCurve = before === 'DRAINED' || drainedCandidate;
   try {
     const r = await buildReceipt(rpc, mint, { includeCurve });
     if (r.verdict !== before) {

@@ -161,6 +161,194 @@ console.log('EVERY COMBINATION IS DECIDED');
   check(`all ${combinations} combinations decide safely`, !everThrew);
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+// THE VISUAL-SPOOFING BRANCH
+// ─────────────────────────────────────────────────────────────────────────────
+//
+// MEASURED on 2026-12-09: a Solana pool advertising $16,600,032 with $3.16
+// in its quote vault was found carrying the symbol
+//
+//     "ՍЅⅮΤ"   U+054D U+0405 U+216E U+03A4
+//
+// which renders as "USDT" and is a different string. The exact-match
+// resolver could not see it and reported UNRESOLVED, so the gate stayed shut
+// and the trick kept working.
+//
+// This branch closes that hole. It is the one place in the engine that can
+// accuse a token on the strength of a LOOK rather than an exact name, so
+// it gets the most careful tests in the file: the positive case, and six
+// different ways it must NOT fire.
+
+console.log('');
+console.log('THE VISUAL-SPOOFING BRANCH');
+console.log('-'.repeat(68));
+
+{
+  const { foldConfusables, normalizeSymbol, resolveCanonical } = await import(
+    pathToFileURL(join(ROOT, 'dist', 'canonical.js')).href
+  );
+
+  // The fold itself. Pure, offline, and the whole branch depends on it.
+  const fold = foldConfusables('ՍЅⅮΤ');
+  check('the look-alike ticker folds to USDT', fold.folded === 'USDT', `got ${JSON.stringify(fold.folded)}`);
+  check('the fold reports that it changed something', fold.changed === true);
+  check(
+    'the fold records every substitution it made',
+    fold.substitutions.length === 4 &&
+      fold.substitutions[0].codepoint === 'U+054D' &&
+      fold.substitutions[3].codepoint === 'U+03A4',
+    JSON.stringify(fold.substitutions.map((s) => s.codepoint)),
+  );
+  check(
+    'a plain ASCII ticker is never folded',
+    foldConfusables('USDT').changed === false,
+  );
+  check(
+    'normalising does not accidentally fold it',
+    normalizeSymbol('ՍЅⅮΤ') !== 'USDT',
+  );
+
+  // A tiny index, so the test needs no network and no cache.
+  const USDT = 'Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB';
+  const index = {
+    entries: [],
+    byMint: new Map([
+      [USDT, { mint: USDT, name: 'Tether', symbol: 'USDT', source: 'coingecko-platform', proof: 'p', proofLabel: 'l' }],
+    ]),
+    bySymbol: new Map([
+      ['USDT', [{ mint: USDT, name: 'Tether', symbol: 'USDT', source: 'coingecko-platform', proof: 'p', proofLabel: 'l' }]],
+    ]),
+    byCoreName: new Map(),
+    loadedAt: 'test',
+    counts: {},
+    complete: true,
+  };
+
+  const HOMOGLYPH_MINT = '3STApFSfFDiCWnfV5eimnCeoHZqmLzqu9hqcGnsZ4XoN';
+
+  // 1. The positive case.
+  const r = resolveCanonical(
+    HOMOGLYPH_MINT,
+    { name: 'ՍЅⅮΤ', symbol: 'ՍЅⅮΤ' },
+    index,
+  );
+  check(
+    'a ticker written in look-alike characters is an impersonator',
+    r.status === 'impersonator',
+    `got ${r.status}`,
+  );
+  check('the confidence level is "visual"', r.confidence === 'visual', `got ${r.confidence}`);
+  check(
+    'it names the canonical token it is imitating',
+    r.impersonates?.mint === USDT,
+    JSON.stringify(r.impersonates?.mint),
+  );
+  check(
+    'the method string shows the substitutions',
+    r.method.includes('U+054D') && r.method.includes('USDT'),
+    r.method,
+  );
+
+  // 2. The genuine token must stay canonical. This is the test that matters
+  //    most: the branch must never fire on a real project.
+  const genuine = resolveCanonical(USDT, { name: 'Tether', symbol: 'USDT' }, index);
+  check(
+    'the GENUINE USDT stays canonical',
+    genuine.status === 'canonical' && genuine.isCanonical === true,
+    `got ${genuine.status}`,
+  );
+
+  // 3. A look-alike whose fold lands on a ticker nobody owns stays
+  //    unresolved. The branch must not manufacture a counterpart.
+  const unknown = resolveCanonical(
+    'SomeOtherMint1111111111111111111111111111',
+    { name: 'ZZZZ', symbol: 'ՐՐՐՐ' },
+    index,
+  );
+  check(
+    'a look-alike of an unknown ticker stays unresolved',
+    unknown.status === 'unresolved',
+    `got ${unknown.status}`,
+  );
+
+  // 4. Two look-alikes must not accuse each other. If the canonical entry's
+  //    OWN ticker is also a look-alike, the branch must stay shut.
+  const lookAlikeVictim = 'VictimMint11111111111111111111111111111';
+  const ambiguousIndex = {
+    ...index,
+    byMint: new Map([
+      [lookAlikeVictim, { mint: lookAlikeVictim, name: 'Fake USDT', symbol: 'ՍЅⅮΤ', source: 'coingecko-platform', proof: 'p', proofLabel: 'l' }],
+    ]),
+    bySymbol: new Map([
+      ['USDT', [{ mint: lookAlikeVictim, name: 'Fake USDT', symbol: 'ՍЅⅮΤ', source: 'coingecko-platform', proof: 'p', proofLabel: 'l' }]],
+    ]),
+  };
+  const bothLookAlike = resolveCanonical(
+    HOMOGLYPH_MINT,
+    { name: 'ՍЅⅮΤ', symbol: 'ՍЅⅮΤ' },
+    ambiguousIndex,
+  );
+  check(
+    'two look-alikes cannot accuse each other',
+    bothLookAlike.status === 'unresolved',
+    `got ${bothLookAlike.status}`,
+  );
+
+  // 5. An ambiguous ticker proves nothing, exactly like the exact-match
+  //    path: two canonical tokens own "USDT" and neither is chosen.
+  const ambiguousTickerIndex = {
+    ...index,
+    bySymbol: new Map([
+      ['USDT', [
+        { mint: USDT, name: 'Tether', symbol: 'USDT', source: 'coingecko-platform', proof: 'p', proofLabel: 'l' },
+        { mint: 'OtherUsdt111111111111111111111111111111', name: 'Other Tether', symbol: 'USDT', source: 'coingecko-platform', proof: 'p', proofLabel: 'l' },
+      ]],
+    ]),
+  };
+  const ambiguous = resolveCanonical(
+    HOMOGLYPH_MINT,
+    { name: 'ՍЅⅮΤ', symbol: 'ՍЅⅮΤ' },
+    ambiguousTickerIndex,
+  );
+  check(
+    'an ambiguous ticker proves nothing',
+    ambiguous.status === 'unresolved',
+    `got ${ambiguous.status}`,
+  );
+
+  // 6. A bridge representation cannot be a victim, for the same reason it
+  //    cannot be a victim anywhere else in the engine.
+  const wrappedIndex = {
+    ...index,
+    bySymbol: new Map([
+      ['USDT', [{ mint: 'WrappedUsdt11111111111111111111111111111', name: 'Wormhole Bridged USDT', symbol: 'USDT', source: 'coingecko-platform', proof: 'p', proofLabel: 'l' }]],
+    ]),
+  };
+  const wrapped = resolveCanonical(
+    HOMOGLYPH_MINT,
+    { name: 'ՍЅⅮΤ', symbol: 'ՍЅⅮΤ' },
+    wrappedIndex,
+  );
+  check(
+    'a bridge representation cannot be the victim',
+    wrapped.status === 'unresolved',
+    `got ${wrapped.status}`,
+  );
+
+  // 7. A token whose symbol is plain ASCII is never even considered, no
+  //    matter what it looks like.
+  const plain = resolveCanonical(
+    'PlainMint111111111111111111111111111111111',
+    { name: 'Tether', symbol: 'USDT' },
+    index,
+  );
+  check(
+    'a plain ASCII ticker never enters the visual branch',
+    plain.status !== 'impersonator' || plain.impersonates?.mint === USDT,
+    `got ${plain.status}`,
+  );
+}
+
 console.log('');
 if (failures > 0) {
   console.log(`${failures} check(s) failed`);

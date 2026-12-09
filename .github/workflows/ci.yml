@@ -154,6 +154,23 @@ jobs:
           NO_COLOR: '1'
         run: node scripts/test-canonical-gate.mjs
 
+      # DRAINED is the only verdict that names a TRANSACTION, and two measured
+      # defects made it wrong in both directions: a pool that was born empty
+      # was called DRAINED, and a pool drained AFTER it was first measured
+      # could never be promoted to DRAINED at all.
+      #
+      # The first is a rule in src/receipt.ts - DRAINED needs a peak deposit,
+      # so "the money was there" is a measurement and not an assumption. The
+      # second is a rule in scripts/refresh-store.mjs - the transaction
+      # history is fetched for every pool that could be DRAINED, not only for
+      # the ones that already are.
+      #
+      # Both are pinned here, offline, against the sources CI builds.
+      - name: DRAINED evidence test
+        env:
+          NO_COLOR: '1'
+        run: node scripts/test-drained-evidence.mjs
+
       # The README publishes the harness's numbers. A table typed by hand
       # drifts from the run that produced it, and a README that quotes a
       # measurement no run ever made is the worst kind of wrong. So the run

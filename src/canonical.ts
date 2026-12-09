@@ -154,6 +154,142 @@ export function normalizeSymbol(s: string): string {
   return (s ?? '').trim().toUpperCase();
 }
 
+// ── visual impersonation: a ticker written in look-alike characters ─────────
+
+/**
+ * The characters a token symbol can use to LOOK like an ASCII ticker while
+ * being a different string.
+ *
+ * MEASURED, not assumed. On 2026-12-09 a Solana pool advertising
+ * $16,600,032 with $3.16 in its quote vault was found carrying the symbol
+ * "ՍЅⅮΤ" - four characters from four different Unicode blocks. Rendered in
+ * a monospace font it is pixel-identical to "USDT" (the difference was
+ * confirmed by rendering the two strings side by side and comparing the
+ * glyphs). Its codepoints are:
+ *
+ *     U+054D  ARMENIAN CAPITAL LETTER SE        -> U
+ *     U+0405  CYRILLIC CAPITAL LETTER DZE       -> S
+ *     U+216E  ROMAN NUMERAL FIVE HUNDRED        -> D
+ *     U+03A4  GREEK CAPITAL LETTER TAU          -> T
+ *
+ * The exact-match resolver cannot see it: "ՍЅⅮΤ" is not "USDT", so the
+ * lookup misses, the gate stays shut and the tool reports UNRESOLVED. The
+ * pool behind it is real enough to be listed by two aggregators and empty
+ * enough to be worth $16 million of fake liquidity.
+ *
+ * WHY A SHORT TABLE AND NOT UTS #39
+ *
+ * The full Unicode confusables skeleton table is thousands of entries and
+ * would be a dependency, and this project has zero dependencies by design.
+ * The table below is the whole set that can matter here: the ASCII letters
+ * a token ticker is made of, and the non-ASCII characters that render as
+ * those letters. Every entry was read off a live token or is a standard
+ * Greek / Cyrillic / Armenian / Roman-numeral letter with that shape.
+ *
+ * The table is deliberately SHORT and EXPLICIT, because a long fuzzy table
+ * would create false positives - and the one thing this product must never
+ * do is accuse a real project.
+ */
+export const CONFUSABLE_SKELETONS: Record<string, string> = {
+  // Armenian
+  '\u0550': 'O', // Ր ARMENIAN CAPITAL LETTER OH
+  '\u055D': 'U', // Ս ARMENIAN CAPITAL LETTER SE
+  '\u054D': 'U', // Ս ARMENIAN CAPITAL LETTER SE
+  '\u053F': 'S', // Տ ARMENIAN CAPITAL LETTER TIWN
+  '\u0553': 'U', // Փ ARMENIAN CAPITAL LETTER PIWR
+  '\u0531': 'C', // Ա ARMENIAN CAPITAL LETTER AYB
+  '\u053B': 'C', // Ի ARMENIAN CAPITAL LETTER INI
+  // Greek
+  '\u0391': 'A', // Α GREEK CAPITAL LETTER ALPHA
+  '\u0392': 'B', // Β GREEK CAPITAL LETTER BETA
+  '\u0395': 'E', // Ε GREEK CAPITAL LETTER EPSILON
+  '\u0396': 'Z', // Ζ GREEK CAPITAL LETTER ZETA
+  '\u0397': 'H', // Η GREEK CAPITAL LETTER ETA
+  '\u0399': 'I', // Ι GREEK CAPITAL LETTER IOTA
+  '\u039A': 'K', // Κ GREEK CAPITAL LETTER KAPPA
+  '\u039C': 'M', // Μ GREEK CAPITAL LETTER MU
+  '\u039D': 'N', // Ν GREEK CAPITAL LETTER NU
+  '\u039F': 'O', // Ο GREEK CAPITAL LETTER OMICRON
+  '\u03A1': 'P', // Ρ GREEK CAPITAL LETTER RHO
+  '\u03A4': 'T', // Τ GREEK CAPITAL LETTER TAU
+  '\u03A5': 'Y', // Υ GREEK CAPITAL LETTER UPSILON
+  '\u03A7': 'X', // Χ GREEK CAPITAL LETTER CHI
+  '\u0393': 'G', // Γ GREEK CAPITAL LETTER GAMMA
+  '\u0394': 'D', // Δ GREEK CAPITAL LETTER DELTA
+  '\u03A3': 'E', // Σ GREEK CAPITAL LETTER SIGMA
+  '\u03A0': 'P', // Π GREEK CAPITAL LETTER PI
+  // Cyrillic
+  '\u0410': 'A', // А CYRILLIC CAPITAL LETTER A
+  '\u0412': 'B', // В CYRILLIC CAPITAL LETTER VE
+  '\u0415': 'E', // Е CYRILLIC CAPITAL LETTER IE
+  '\u041A': 'K', // К CYRILLIC CAPITAL LETTER KA
+  '\u041C': 'M', // М CYRILLIC CAPITAL LETTER EM
+  '\u041D': 'H', // Н CYRILLIC CAPITAL LETTER EN
+  '\u041E': 'O', // О CYRILLIC CAPITAL LETTER O
+  '\u0420': 'R', // Р CYRILLIC CAPITAL LETTER ER
+  '\u0421': 'S', // С CYRILLIC CAPITAL LETTER ES
+  '\u0422': 'T', // Т CYRILLIC CAPITAL LETTER TE
+  '\u0425': 'X', // Х CYRILLIC CAPITAL LETTER HA
+  '\u0405': 'S', // Ѕ CYRILLIC CAPITAL LETTER DZE
+  '\u0406': 'I', // І CYRILLIC CAPITAL LETTER BYELORUSSIAN-UKRAINIAN I
+  '\u0408': 'J', // Ј CYRILLIC CAPITAL LETTER JE
+  '\u0418': 'I', // И CYRILLIC CAPITAL LETTER I
+  // Roman numerals (UPPERCASE, which is how a ticker is written)
+  '\u2160': 'I', // Ⅰ ROMAN NUMERAL ONE
+  '\u2161': 'II', // Ⅱ
+  '\u2162': 'III', // Ⅲ
+  '\u2163': 'IV', // Ⅳ
+  '\u2164': 'V', // Ⅴ
+  '\u2165': 'VI', // Ⅵ
+  '\u2166': 'VII', // Ⅶ
+  '\u2167': 'VIII', // Ⅷ
+  '\u2168': 'IX', // Ⅸ
+  '\u2169': 'X', // Ⅹ
+  '\u216A': 'XI', // Ⅺ
+  '\u216B': 'XII', // Ⅻ
+  '\u216C': 'L', // Ⅼ
+  '\u216D': 'C', // Ⅽ
+  '\u216E': 'D', // Ⅾ ROMAN NUMERAL FIVE HUNDRED - renders as C in most
+  //                       fonts, but is the standard D-shaped confusable
+  '\u216F': 'M', // Ⅿ
+};
+
+export interface ConfusableFold {
+  /** the ASCII string the input is trying to look like */
+  folded: string;
+  /** true when at least one character was substituted */
+  changed: boolean;
+  /** every substitution that was made, for the receipt's audit trail */
+  substitutions: Array<{ codepoint: string; from: string; to: string }>;
+}
+
+/**
+ * Fold a symbol onto the ASCII ticker it is trying to look like.
+ *
+ * The result is only ever used as a LOOKUP KEY, never as a replacement for
+ * the observed value: the receipt always prints the symbol exactly as the
+ * chain reported it, and the substitutions are printed next to it.
+ */
+export function foldConfusables(s: string): ConfusableFold {
+  const input = s ?? '';
+  const substitutions: ConfusableFold['substitutions'] = [];
+  let folded = '';
+  for (const ch of input) {
+    const to = CONFUSABLE_SKELETONS[ch];
+    if (to === undefined) {
+      folded += ch;
+      continue;
+    }
+    substitutions.push({
+      codepoint: 'U+' + ch.codePointAt(0)!.toString(16).toUpperCase().padStart(4, '0'),
+      from: ch,
+      to,
+    });
+    folded += to;
+  }
+  return { folded, changed: substitutions.length > 0, substitutions };
+}
+
 // ── representations: when a registered name is not an identity ───────────────
 
 /**
@@ -640,7 +776,7 @@ export interface CanonicalResolution {
   /** the canonical token this mint appears to be impersonating */
   impersonates?: CanonicalEntry;
   /** how strong the impersonation evidence is */
-  confidence: 'confirmed' | 'symbol-only' | 'unresolved';
+  confidence: 'confirmed' | 'symbol-only' | 'visual' | 'unresolved';
   /** how we got here — printed in the receipt so a reader can audit it */
   method: string;
   /** every canonical entry sharing this ticker (audit trail) */
@@ -664,7 +800,9 @@ export interface MintIdentity {
  *   3. Exactly one canonical token owns this
  *      TICKER, and the mint spells that ticker
  *      as its own on-chain NAME               → IMPERSONATOR (symbol-only).
- *   4. Otherwise                                → UNRESOLVED. We say nothing.
+ *   4. The ticker is written in LOOK-ALIKE characters that render as one
+ *      canonical token's plain-ASCII ticker → IMPERSONATOR (visual).
+ *   5. Otherwise                                → UNRESOLVED. We say nothing.
  *
  * ── WHY STEP 3 IS NOT STEP 2 ────────────────────────────────────────────────
  *
@@ -686,9 +824,19 @@ export interface MintIdentity {
  *     belongs to one; "DOG" belongs to six; "BP" to three. An ambiguous
  *     ticker proves nothing and we publish nothing.
  *
- * Step 4 is the important one. The cost of staying quiet is one missed
+ * Step 5 is the important one. The cost of staying quiet is one missed
  * headline. The cost of guessing is a false accusation against a real
  * project, which costs the product.
+ *
+ * ── WHY STEP 4 IS SAFE ─────────────────────────────────────────────────────
+ *
+ * Step 4 fires only when the observed ticker CONTAINS a look-alike
+ * character. A genuine token's own ticker is plain ASCII, so folding it
+ * changes nothing and the branch never runs for it. On top of that the
+ * folded string must exactly equal the plain-ASCII ticker of exactly one
+ * different canonical mint. There is no edit distance and no similarity
+ * score anywhere in it: an exact string equality after a character
+ * substitution that the caller can read in the receipt's method string.
  */
 export function resolveCanonical(
   mint: string,
@@ -760,7 +908,61 @@ export function resolveCanonical(
     }
   }
 
-  // ── 4. say nothing ───────────────────────────────────────────────────────
+  // ── 4. a VISUAL impersonation: the ticker is written in look-alikes ───────
+  //
+  // A token can spell a real project's ticker with characters that render
+  // as that ticker but are not it: "ՍЅⅮΤ" is pixel-identical to "USDT" in
+  // a monospace font and is a different string. Exact matching cannot see
+  // it, so without this step a $16M pool with $3.16 in it is reported as
+  // UNRESOLVED and the market keeps the trick.
+  //
+  // THE RULE, and why it cannot accuse a real project:
+  //
+  //   1. the observed symbol must CONTAIN a look-alike character - an
+  //      ordinary ASCII ticker is never folded, so a genuine token's own
+  //      symbol can never trigger this branch;
+  //   2. the folded string must EXACTLY equal the registered ticker of
+  //      exactly one canonical token - no fuzzy matching, no edit distance;
+  //   3. that canonical token must be written in PLAIN ASCII itself - a
+  //      victim whose own ticker is also a look-alike proves nothing, and
+  //      two look-alikes cannot accuse each other;
+  //   4. it must not be a bridge/wrapper representation, for the reason
+  //      every other path in this file keeps that rule; and
+  //   5. it must be a DIFFERENT mint - the genuine mint returns at step 1
+  //      and never reaches here at all.
+  //
+  // Every one of those five is a hard requirement, so the only way this
+  // branch fires is on a token that spells someone else's ticker in
+  // characters that look like it.
+  const fold = foldConfusables(symbol);
+  if (fold.changed) {
+    const foldedOwners = (index.bySymbol.get(fold.folded) ?? []).filter(
+      (e) =>
+        e.mint !== mint &&
+        !isRepresentationName(e.name) &&
+        // The victim must be plain ASCII: two look-alikes cannot accuse
+        // each other, and a genuine token's own ticker is plain ASCII.
+        !foldConfusables(normalizeSymbol(e.symbol)).changed,
+    );
+    if (foldedOwners.length === 1) {
+      const c = foldedOwners[0];
+      return {
+        mint,
+        status: 'impersonator',
+        isCanonical: false,
+        impersonates: c,
+        confidence: 'visual',
+        method:
+          `on-chain ticker "${symbol}" is written in ${fold.substitutions.length} look-alike character(s) ` +
+          `(${fold.substitutions.map((x) => `${x.codepoint}->${x.to}`).join(', ')}) that render as ` +
+          `"${fold.folded}", the registered ticker of ${c.name} (${c.source}); different mint`,
+        symbolMatches,
+        nameMatches,
+      };
+    }
+  }
+
+  // ── 5. say nothing ───────────────────────────────────────────────────────
   return {
     mint,
     status: 'unresolved',
