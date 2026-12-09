@@ -228,6 +228,55 @@ with the token price, the verdicts do not - regenerate with
 | Ticker-only observations (never called fraud) | 72 |
 | Top 16 re-verified on-chain | **16/16 FAKE_LIQUIDITY** |
 
+**The control group - what an ordinary Solana pool actually looks like.**
+The 66 tokens above were selected by our own scanner, so we measured the same
+thing on a random control group: the same population, the same filters, the
+same engine, the same day, with only the ranking changed. The control is a
+seeded random draw of the remainder (`seed 20261209`), stratified by
+advertised-liquidity band. Read on **2026-12-08**; regenerate with
+`node scripts/control-sample.mjs` and `node scripts/measure-survival.mjs`.
+
+| band | suspect cohort emptied | random control emptied |
+|---|---:|---:|
+| under $1M | 3 of 26 = **11.5%** | 12 of 82 = **14.6%** |
+| $1M - $10M | 0 of 15 = **0.0%** | 1 of 8 = **12.5%** |
+| $10M - $50M | 1 of 7 = **14.3%** | 1 of 7 = **14.3%** |
+| $50M and over | 6 of 6 = **100%** | *no control members* |
+
+**The honest limit:** below $1M the tool does **not** discriminate. An
+ordinary random Solana pool is emptied slightly *more* often than one of our
+suspects. We publish that because it is true.
+
+**The identity base rate - this is what discriminates.** Every one of the 97
+random control tokens was run through the same identity resolver. Read on
+**2026-12-08**; regenerate with `node scripts/control-sample.mjs`.
+
+| | suspect cohort | random control |
+|---|---:|---:|
+| classified as **impersonators** | **16 of 16** | **0 of 97** |
+| classified as **canonical** (a real project) | 0 of 16 | 94 of 97 |
+| **unresolved** (no verdict - we would not name a counterpart) | 0 of 16 | 3 of 97 |
+
+**The high band, where the money is.** The stratified draw cannot reach the
+$50M band - the feeds the population is built from cannot physically contain
+a pool that large - so the peer group for the top band was measured
+separately: every reachable pool advertising $10M or more, no major-mint
+filter, because the peer group for "does a $50M pool hold $50M" has to
+include the majors. Read on **2026-12-09**; regenerate with
+`node scripts/control-highband.mjs`.
+
+| peer group ($10M and over) | n | alive | emptied |
+|---|---:|---:|---:|
+| **canonical** tokens (a real project) | 4 | **4** | **0** |
+| **unresolved** tokens (no counterpart we would name) | 6 | 1 | **5** |
+| **$50M and over** | 2 | 0 | **2 = 100%** |
+| **$10M - $50M** | 7 | 4 | 3 = 42.9% |
+
+Two findings fall out of it: **every canonical token in the top band is
+funded (4 of 4)**, and **every $50M+ pool in the peer group is empty
+(2 of 2 = 100%)**, which is exactly the suspect cohort's 6 of 6 = 100%. The
+emptiness is not an artefact of how we selected the suspects.
+
 ---
 
 ## 8. Pre-submission checklist

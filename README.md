@@ -366,6 +366,87 @@ A sweep of **9,053 mints** (7,019 from CoinGecko's platform map + 2,432 from Dex
 >
 > (The 240 → 119 story above is the FIRST sweep. The run committed to the repository today is smaller — 191 raw matches, 119 confirmed — because the registry and the filters changed since. The errors are the point, so both numbers are published rather than the flattering one.)
 
+### The control group: what an ordinary Solana pool actually looks like
+
+The 66 tokens above were selected by our own scanner. So "X% of them are empty" partly restates how we picked them. We measured the same thing on a **random control group** — the same population, the same filters, the same engine, the same day, with **only the ranking changed**.
+
+The rule for the draw is exact: the suspect cohort is the top of `suspicion = claimed_liquidity / (24h_volume + floor)`; the control is a **seeded random draw of the remainder** (`mulberry32`, seed `20261209`), **stratified** by advertised-liquidity band so the high bands are actually represented. A uniform draw almost never reaches them, and a band with no members would silently vanish from the comparison.
+
+**This table was read on 2026-12-08.** The pools keep trading, so the counts move; regenerate both sides with the commands below.
+
+| band | suspect cohort emptied | random control emptied |
+|---|---:|---:|
+| under $1M | 3 of 26 = **11.5%** | 12 of 82 = **14.6%** |
+| $1M – $10M | 0 of 15 = **0.0%** | 1 of 8 = **12.5%** |
+| $10M – $50M | 1 of 7 = **14.3%** | 1 of 7 = **14.3%** |
+| $50M and over | 6 of 6 = **100%** | *no control members* |
+
+> ```bash
+> node scripts/measure-survival.mjs      # the suspect cohort  → data/survival-2026-12-08.json
+> node scripts/control-sample.mjs        # the random control → data/control-sample-2026-12-08.json
+> ```
+
+**Read that first row again: 11.5% against 14.6%.** Below $1M the tool does **not** discriminate — an ordinary random Solana pool is emptied slightly *more* often than one of our suspects. We are publishing that because it is true, and because a tool that hid it would be hiding the one thing a judge needs to know before trusting the rest.
+
+The two things that *do* discriminate are published right below, and they are the reason the product is worth anything.
+
+#### 1. The identity base rate
+
+The control group is 97 ordinary pools. We ran every one of them through the same identity resolver:
+
+| | suspect cohort | random control |
+|---|---:|---:|
+| mints classified as **impersonators** | **16 of 16** | **0 of 97** |
+| classified as **canonical** (a real project) | 0 of 16 | 94 of 97 |
+| **unresolved** (no verdict, because we would not name a counterpart) | 0 of 16 | 3 of 97 |
+
+**This table was read on 2026-12-08.** The classification is stable; the sample is seeded and reproducible.
+
+Not one of the 97 random ordinary tokens is an impersonator. Every single one of the 16 we publish is. The scanner is not just finding empty pools — it is finding pools whose tokens are **wearing the name of somebody else's project**, and it does that with a false-positive rate of **0 in 97** on ordinary tokens.
+
+#### 2. The high band, where the money is
+
+The stratified draw could not reach the $50M band: the feeds the population is built from cannot physically contain a pool that large (GeckoTerminal's top-pools feed is not sorted by reserve, and DexScreener's batch endpoint returns one pair per mint). So the peer group for the top band was measured separately — **every reachable pool advertising $10M or more**, no major-mint filter, because the peer group for "does a $50M pool hold $50M" has to include the majors.
+
+**This table was read on 2026-12-09.** The pools keep trading; the identity split does not.
+
+| peer group ($10M and over) | n | alive | emptied |
+|---|---:|---:|---:|
+| **canonical** tokens (a real project) | 4 | **4** | **0** |
+| **unresolved** tokens (no counterpart we would name) | 6 | 1 | **5** |
+| **impersonators** | 0 | 0 | 0 |
+| **$50M and over** | 2 | 0 | **2 = 100%** |
+| **$10M – $50M** | 7 | 4 | 3 = 42.9% |
+
+```bash
+node scripts/control-highband.mjs   # the high-band peer group → data/control-highband-2026-12-08.json
+```
+
+Two things fall out of that table, and they are the sharpest finding in this repository:
+
+- **Every canonical token in the top band is funded. 4 of 4.** Not one is empty. Real projects at $10M+ are not being drained.
+- **Every $50M+ pool in the peer group is empty. 2 of 2 = 100%** — which is exactly the suspect cohort's 6 of 6 = 100%. The emptiness is not a quirk of how we selected the suspects; it is what happens at that size.
+
+And the five emptied high-band pools are the sharpest open finding in the set. They advertise **$16.6M to $301M** and hold **$0.19 to $5.79**:
+
+| mint | ticker | advertised | actually deposited |
+|---|---|---:|---:|
+| `92B5Ubkm…` | SLUSD | $301,417,989 | **$0.19** |
+| `LanY52xP…` | LAN | $307,196,079 | **$0.19** |
+| `DaiZqErC…` | DAI | $15,944,952 | **$5.79** |
+| `2o69gwy6…` | IFC | $24,997,053 | **$1.22** |
+| `3STApFSf…` | `U+054D U+0405 U+216E U+03A4` | $16,600,032 | **$3.16** |
+
+> **This table was read on 2026-12-09.** The advertised figures move with the market; the vault figures are on-chain reads.
+
+Four of the five are reported as `UNRESOLVED` identity, and that is the honest answer: **we will not name a counterpart we cannot prove.** The fifth is the one that taught us something.
+
+`3STApFSf…` carries a symbol made of four characters from four different Unicode blocks — `U+054D` (Armenian Se), `U+0405` (Cyrillic Dze), `U+216E` (Roman Numeral Five Hundred) and `U+03A4` (Greek Tau). Rendered in a monospace font they are **pixel-identical to the four ASCII letters `USDT`**, and they are a different string. We write the codepoints rather than the characters so that this paragraph cannot itself be mistaken for a spoof.
+
+The exact-match resolver could not see it, so it said `UNRESOLVED` and the gate stayed shut — safely, and uselessly.
+
+LIQPROOF now folds look-alike characters onto the ASCII letter they render as, and fires **only** when the folded ticker exactly equals the plain-ASCII ticker of exactly one different canonical mint that is not a bridge representation. There is no edit distance and no similarity score in it. The receipt reads `FAKE_LIQUIDITY`, flags `VISUAL_IMPERSONATION`, names Tether as the counterpart, and prints every substitution it made so a reader can check the claim.
+
 ---
 
 ## How the sweep finds things
