@@ -4,14 +4,14 @@
 //
 // The user asked for it directly, and the standing rule is that a secret must
 // never appear in a repository, in a commit, or in a chat message. The npm
-// publish token lives in C:\Users\artin\.npmrc and nowhere else. This
+// publish token lives in the user's own `.npmrc` and nowhere else. This
 // script proves that nothing else carries one.
 //
 // WHAT IT SCANS
 //
 //   1. the public repository, tracked files only (plus the untracked ones, so
 //      a secret that has not been committed yet is caught before it is);
-//   2. the sealed package, in full.
+//   2. the sealed package, in full, when it is pointed at.
 //
 // WHAT IT LOOKS FOR
 //
@@ -53,7 +53,10 @@ const argOf = (name) => {
 };
 
 const PUBLIC_ROOT = argOf('--root') ?? process.cwd();
-const SEALED_ROOT = argOf('--sealed') ?? 'C:/Users/artin/Desktop/liqproof-sealed';
+// The sealed package is OPTIONAL and is NOT named by default: a public
+// repository must not carry the local path of a private package, and a
+// default path would be exactly that. Pass --sealed to include it.
+const SEALED_ROOT = argOf('--sealed') ?? null;
 
 // Directories that never contain a findable secret and are large.
 const SKIP_DIRS = new Set([
@@ -241,7 +244,8 @@ console.log(`  scanning at ${new Date().toISOString()}`);
 console.log('');
 
 scanTree(PUBLIC_ROOT, 'the public repository');
-scanTree(SEALED_ROOT, 'the sealed package');
+// The sealed package is scanned only when the caller points at it.
+if (SEALED_ROOT) scanTree(SEALED_ROOT, 'the sealed package');
 
 // -- the special cases: a credential file must be gitignored ------------------
 console.log('');

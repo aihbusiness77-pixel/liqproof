@@ -20,14 +20,14 @@ rather than left to be noticed.
 | Due | What | How to renew |
 |---|---|---|
 | **2026-12-25** | The M8ven Trust Index badge in the README carries a verification token that is valid until this date. It is the line that proves the publisher and keeps the listing at "Verified Publisher". | Re-claim the listing at [m8ven.ai/mcp/aihbusiness77-pixel-liqproof-vu98q8](https://m8ven.ai/mcp/aihbusiness77-pixel-liqproof-vu98q8) and replace the badge line at the top of `README.md`. The token is the `v=` parameter of the badge URL. |
-| **2027-03-07** | The npm publish token `liqproof-publish-scoped`, scoped to the `liqproof` package with read and write access. | Generate a replacement at [npmjs.com/settings/access-tokens/new](https://www.npmjs.com/settings/access-tokens/new) and put it in `C:\Users\artin\.npmrc` (never in the repository, never in a command line). |
+| **2027-03-07** | The npm publish token `liqproof-publish-scoped`, scoped to the `liqproof` package with read and write access. | Generate a replacement at [npmjs.com/settings/access-tokens/new](https://www.npmjs.com/settings/access-tokens/new) and put it in your own `.npmrc` (never in the repository, never in a command line). |
 | **2026-12-15** | The Long Tail hackathon submission deadline. | Already submitted and confirmed received. Nothing to do. |
 
 ### npm access tokens: what is live, and what "revoke" means
 
 **Live: exactly one token.** `liqproof-publish-scoped` - scoped to the
 `liqproof` package, `package: write`, bypass 2FA, expires 2027-03-07. It
-lives in `C:\Users\artin\.npmrc` and nowhere else.
+lives in your own `.npmrc` and nowhere else.
 
 **Removed 2026-12-07:** `liqproof-publish` - the first token, which had
 `packages_all` (write access to every package on the account) and no scope.

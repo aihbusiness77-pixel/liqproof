@@ -333,8 +333,9 @@ emptiness is not an artefact of how we selected the suspects.
       name "LIQPROOF" and the repo URL.
 - [ ] **Upload the demo video to YouTube (unlisted), Loom or X** - the listing
       asks for one of those three, so the GitHub release asset is a fallback,
-      not the answer. File:
-      `C:\Users\artin\Desktop\bat\demo\liqproof-demo.mp4`
+      not the answer. File: `demo/liqproof-demo.mp4` in the repository, which
+      is the same file as the release asset
+      [liqproof-demo.mp4](https://github.com/aihbusiness77-pixel/liqproof/releases/download/v0.1.0/liqproof-demo.mp4).
 - [ ] Superteam Earn account, then "Submit Now" on the Analytics listing
 - [ ] The team's X names (the form asks for them) and a launch post tagging
       @coingecko_api and @superteam

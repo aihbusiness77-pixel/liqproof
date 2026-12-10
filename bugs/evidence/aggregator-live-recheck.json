@@ -1,7 +1,7 @@
 {
   "slug": "aggregator-live-recheck",
   "title": "Live re-verification of the published aggregator claims",
-  "generatedAt": "2026-12-10T02:15:18.751Z",
+  "generatedAt": "2026-12-10T05:58:47.644Z",
   "tool": {
     "name": "LIQPROOF",
     "version": "0.1.6",
@@ -66,12 +66,12 @@
         "quoteVaultUsd": 14.68188
       },
       "live": {
-        "readAt": "2026-12-10T02:15:18.751Z",
+        "readAt": "2026-12-10T05:58:47.644Z",
         "geckoTerminal": {
           "ok": true,
           "status": 200,
           "value": 5036142472.6724,
-          "fetchedAt": "2026-12-10T02:15:20.569Z",
+          "fetchedAt": "2026-12-10T05:58:49.449Z",
           "poolAddress": "286pzEkNXKjipszXtdjPm62qvDw74Dz8wCjPUEHPpwSF",
           "poolMatched": true
         },
@@ -113,39 +113,39 @@
         "quoteVaultUsd": 9.671043
       },
       "live": {
-        "readAt": "2026-12-10T02:15:18.751Z",
+        "readAt": "2026-12-10T05:58:47.644Z",
         "geckoTerminal": {
           "ok": true,
           "status": 200,
-          "value": 3286829316.6018,
-          "fetchedAt": "2026-12-10T02:15:24.727Z",
+          "value": 3313760334.3603,
+          "fetchedAt": "2026-12-10T05:58:53.468Z",
           "poolAddress": "BXsWsZe4VUquBNbL3q765Ya8quJyN8Ehqmeb8EJ1ctUp",
           "poolMatched": true
         },
         "dexscreener": {
           "ok": true,
           "status": 200,
-          "value": 3317522990.91,
-          "fetchedAt": "2026-12-10T02:15:26.163Z",
+          "value": 3317522995.53,
+          "fetchedAt": "2026-12-10T05:58:54.902Z",
           "pairAddress": "BXsWsZe4VUquBNbL3q765Ya8quJyN8Ehqmeb8EJ1ctUp",
           "pairMatched": true,
           "pairCount": 1
         },
-        "quoteVaultUsd": 9.671694,
-        "geckoTerminalRatio": 339840085.57361305,
-        "dexscreenerRatio": 343013642.7920486
+        "quoteVaultUsd": 12.018345,
+        "geckoTerminalRatio": 275725179.6616173,
+        "dexscreenerRatio": 276038256.14342076
       },
       "invariant": {
         "minRatio": 1000,
         "geckoTerminal": {
           "state": "holds",
           "holds": true,
-          "ratio": 339840085.57361305
+          "ratio": 275725179.6616173
         },
         "dexscreener": {
           "state": "holds",
           "holds": true,
-          "ratio": 343013642.7920486
+          "ratio": 276038256.14342076
         },
         "holds": true,
         "failed": false
@@ -161,12 +161,12 @@
         "quoteVaultUsd": 1.910433
       },
       "live": {
-        "readAt": "2026-12-10T02:15:18.751Z",
+        "readAt": "2026-12-10T05:58:47.644Z",
         "geckoTerminal": {
           "ok": true,
           "status": 200,
-          "value": 2750399344.3343,
-          "fetchedAt": "2026-12-10T02:15:28.348Z",
+          "value": 2784974977.8957,
+          "fetchedAt": "2026-12-10T05:58:57.113Z",
           "poolAddress": "4cTJdTayuxa81zCAzLCoTRvvVFmcs8Sj1MiFK1KTMDhf",
           "poolMatched": true
         },
@@ -174,26 +174,26 @@
           "ok": true,
           "status": 200,
           "value": 2790829656.71,
-          "fetchedAt": "2026-12-10T02:15:30.315Z",
+          "fetchedAt": "2026-12-10T05:58:58.530Z",
           "pairAddress": "4cTJdTayuxa81zCAzLCoTRvvVFmcs8Sj1MiFK1KTMDhf",
           "pairMatched": true,
           "pairCount": 1
         },
-        "quoteVaultUsd": 1.910433,
-        "geckoTerminalRatio": 1439673280.5255668,
-        "dexscreenerRatio": 1460836185.6762314
+        "quoteVaultUsd": 1.911084,
+        "geckoTerminalRatio": 1457275021.8701532,
+        "dexscreenerRatio": 1460338560.0580614
       },
       "invariant": {
         "minRatio": 1000,
         "geckoTerminal": {
           "state": "holds",
           "holds": true,
-          "ratio": 1439673280.5255668
+          "ratio": 1457275021.8701532
         },
         "dexscreener": {
           "state": "holds",
           "holds": true,
-          "ratio": 1460836185.6762314
+          "ratio": 1460338560.0580614
         },
         "holds": true,
         "failed": false
@@ -209,12 +209,12 @@
         "quoteVaultUsd": 8.46313
       },
       "live": {
-        "readAt": "2026-12-10T02:15:18.751Z",
+        "readAt": "2026-12-10T05:58:47.644Z",
         "geckoTerminal": {
           "ok": true,
           "status": 200,
-          "value": 2606077397.4775,
-          "fetchedAt": "2026-12-10T02:15:32.812Z",
+          "value": 2666011415.1135,
+          "fetchedAt": "2026-12-10T05:59:00.727Z",
           "poolAddress": "JDQE5EyDAzwTc5XkqND227da7sXnn4LaGqREhRb7gTNM",
           "poolMatched": true
         },
@@ -222,26 +222,26 @@
           "ok": true,
           "status": 200,
           "value": 2668263606.02,
-          "fetchedAt": "2026-12-10T02:15:34.662Z",
+          "fetchedAt": "2026-12-10T05:59:02.155Z",
           "pairAddress": "JDQE5EyDAzwTc5XkqND227da7sXnn4LaGqREhRb7gTNM",
           "pairMatched": true,
           "pairCount": 1
         },
-        "quoteVaultUsd": 8.46313,
-        "geckoTerminalRatio": 307933045.74991757,
-        "dexscreenerRatio": 315280942.86865497
+        "quoteVaultUsd": 8.463781,
+        "geckoTerminalRatio": 314990595.23320603,
+        "dexscreenerRatio": 315256692.7263359
       },
       "invariant": {
         "minRatio": 1000,
         "geckoTerminal": {
           "state": "holds",
           "holds": true,
-          "ratio": 307933045.74991757
+          "ratio": 314990595.23320603
         },
         "dexscreener": {
           "state": "holds",
           "holds": true,
-          "ratio": 315280942.86865497
+          "ratio": 315256692.7263359
         },
         "holds": true,
         "failed": false
@@ -257,39 +257,39 @@
         "quoteVaultUsd": 14.917753
       },
       "live": {
-        "readAt": "2026-12-10T02:15:18.751Z",
+        "readAt": "2026-12-10T05:58:47.644Z",
         "geckoTerminal": {
           "ok": true,
           "status": 200,
-          "value": 2518155757.5899,
-          "fetchedAt": "2026-12-10T02:15:37.083Z",
+          "value": 2545960857.8492,
+          "fetchedAt": "2026-12-10T05:59:04.351Z",
           "poolAddress": "3Wt1bEBuWVLDpmMh46KFdBMC7SwnHerNi5XuY3nqH5qy",
           "poolMatched": true
         },
         "dexscreener": {
           "ok": true,
           "status": 200,
-          "value": 2549840201.82,
-          "fetchedAt": "2026-12-10T02:15:38.605Z",
+          "value": 2549840206.44,
+          "fetchedAt": "2026-12-10T05:59:05.755Z",
           "pairAddress": "3Wt1bEBuWVLDpmMh46KFdBMC7SwnHerNi5XuY3nqH5qy",
           "pairMatched": true,
           "pairCount": 1
         },
-        "quoteVaultUsd": 14.918404,
-        "geckoTerminalRatio": 168795251.66297278,
-        "dexscreenerRatio": 170919101.119664
+        "quoteVaultUsd": 17.265055,
+        "geckoTerminalRatio": 147463234.71597394,
+        "dexscreenerRatio": 147687928.38713807
       },
       "invariant": {
         "minRatio": 1000,
         "geckoTerminal": {
           "state": "holds",
           "holds": true,
-          "ratio": 168795251.66297278
+          "ratio": 147463234.71597394
         },
         "dexscreener": {
           "state": "holds",
           "holds": true,
-          "ratio": 170919101.119664
+          "ratio": 147687928.38713807
         },
         "holds": true,
         "failed": false
@@ -305,12 +305,12 @@
         "quoteVaultUsd": 16.99407
       },
       "live": {
-        "readAt": "2026-12-10T02:15:18.751Z",
+        "readAt": "2026-12-10T05:58:47.644Z",
         "geckoTerminal": {
           "ok": true,
           "status": 200,
           "value": 2537104100.5949,
-          "fetchedAt": "2026-12-10T02:16:29.032Z",
+          "fetchedAt": "2026-12-10T05:59:07.959Z",
           "poolAddress": "9uRg3iYJ51qdg4oNPGUFXeqf1xJQuEHgbmfPjrb5hNQ1",
           "poolMatched": true
         },
@@ -322,8 +322,8 @@
           "value": null,
           "pairCount": 0
         },
-        "quoteVaultUsd": 16.99407,
-        "geckoTerminalRatio": 149293494.76581538,
+        "quoteVaultUsd": 17.000233,
+        "geckoTerminalRatio": 149239372.2247748,
         "dexscreenerRatio": null
       },
       "invariant": {
@@ -331,7 +331,7 @@
         "geckoTerminal": {
           "state": "holds",
           "holds": true,
-          "ratio": 149293494.76581538
+          "ratio": 149239372.2247748
         },
         "dexscreener": {
           "state": "not-listed",
@@ -352,12 +352,12 @@
         "quoteVaultUsd": 5.050829
       },
       "live": {
-        "readAt": "2026-12-10T02:15:18.751Z",
+        "readAt": "2026-12-10T05:58:47.644Z",
         "geckoTerminal": {
           "ok": true,
           "status": 200,
           "value": 2240764473.141,
-          "fetchedAt": "2026-12-10T02:16:33.092Z",
+          "fetchedAt": "2026-12-10T05:59:27.984Z",
           "poolAddress": "4oFFHmRVDDgZhvamMWQMZxStfuvDrGjgTd661uQx2UyP",
           "poolMatched": true
         },
@@ -399,12 +399,12 @@
         "quoteVaultUsd": 5.819305
       },
       "live": {
-        "readAt": "2026-12-10T02:15:18.751Z",
+        "readAt": "2026-12-10T05:58:47.644Z",
         "geckoTerminal": {
           "ok": true,
           "status": 200,
           "value": 2180286328.1771,
-          "fetchedAt": "2026-12-10T02:16:36.711Z",
+          "fetchedAt": "2026-12-10T05:59:48.305Z",
           "poolAddress": "6SmEcVmEtQydAP6xkkc9J4angMmQMfn1sGsbYrCLCRSi",
           "poolMatched": true
         },
@@ -446,12 +446,12 @@
         "quoteVaultUsd": 12.190016
       },
       "live": {
-        "readAt": "2026-12-10T02:15:18.751Z",
+        "readAt": "2026-12-10T05:58:47.644Z",
         "geckoTerminal": {
           "ok": true,
           "status": 200,
-          "value": 2025293233.9639,
-          "fetchedAt": "2026-12-10T02:16:40.378Z",
+          "value": 2071524858.08,
+          "fetchedAt": "2026-12-10T06:00:08.567Z",
           "poolAddress": "EXxDoqE28AHRrSa4ZrGqzeHJuLz96FaJUMLYKtZo1KZt",
           "poolMatched": true
         },
@@ -459,26 +459,26 @@
           "ok": true,
           "status": 200,
           "value": 2069709604.06,
-          "fetchedAt": "2026-12-10T02:16:41.790Z",
+          "fetchedAt": "2026-12-10T06:00:10.109Z",
           "pairAddress": "EXxDoqE28AHRrSa4ZrGqzeHJuLz96FaJUMLYKtZo1KZt",
           "pairMatched": true,
           "pairCount": 1
         },
-        "quoteVaultUsd": 12.190016,
-        "geckoTerminalRatio": 166143607.51978505,
-        "dexscreenerRatio": 169787275.42769426
+        "quoteVaultUsd": 12.190667,
+        "geckoTerminalRatio": 169927113.75677803,
+        "dexscreenerRatio": 169778208.5311657
       },
       "invariant": {
         "minRatio": 1000,
         "geckoTerminal": {
           "state": "holds",
           "holds": true,
-          "ratio": 166143607.51978505
+          "ratio": 169927113.75677803
         },
         "dexscreener": {
           "state": "holds",
           "holds": true,
-          "ratio": 169787275.42769426
+          "ratio": 169778208.5311657
         },
         "holds": true,
         "failed": false
@@ -494,39 +494,39 @@
         "quoteVaultUsd": 14.443315
       },
       "live": {
-        "readAt": "2026-12-10T02:15:18.751Z",
+        "readAt": "2026-12-10T05:58:47.644Z",
         "geckoTerminal": {
           "ok": true,
           "status": 200,
-          "value": 1690059833.5355,
-          "fetchedAt": "2026-12-10T02:17:00.369Z",
+          "value": 1708617327.3424,
+          "fetchedAt": "2026-12-10T06:00:28.908Z",
           "poolAddress": "8QxgksYE3fjVtTSaDQwYKPjBR7noxwEfDwpt7sSePQ2i",
           "poolMatched": true
         },
         "dexscreener": {
           "ok": true,
           "status": 200,
-          "value": 1709830949.58,
-          "fetchedAt": "2026-12-10T02:17:01.926Z",
+          "value": 1709830954.2,
+          "fetchedAt": "2026-12-10T06:00:30.455Z",
           "pairAddress": "8QxgksYE3fjVtTSaDQwYKPjBR7noxwEfDwpt7sSePQ2i",
           "pairMatched": true,
           "pairCount": 1
         },
-        "quoteVaultUsd": 14.443966,
-        "geckoTerminalRatio": 117008017.98726888,
-        "dexscreenerRatio": 118376832.89894202
+        "quoteVaultUsd": 16.790617,
+        "geckoTerminalRatio": 101760246.65099561,
+        "dexscreenerRatio": 101832526.71417613
       },
       "invariant": {
         "minRatio": 1000,
         "geckoTerminal": {
           "state": "holds",
           "holds": true,
-          "ratio": 117008017.98726888
+          "ratio": 101760246.65099561
         },
         "dexscreener": {
           "state": "holds",
           "holds": true,
-          "ratio": 118376832.89894202
+          "ratio": 101832526.71417613
         },
         "holds": true,
         "failed": false
@@ -542,12 +542,12 @@
         "quoteVaultUsd": 2.000757
       },
       "live": {
-        "readAt": "2026-12-10T02:15:18.751Z",
+        "readAt": "2026-12-10T05:58:47.644Z",
         "geckoTerminal": {
           "ok": true,
           "status": 200,
-          "value": 1431909119.5924,
-          "fetchedAt": "2026-12-10T02:17:04.248Z",
+          "value": 1451427569.2365,
+          "fetchedAt": "2026-12-10T06:00:32.815Z",
           "poolAddress": "2hE6qhUqencNL1KU5t88yxcaBm5TdMRLepAndR2YxpCv",
           "poolMatched": true
         },
@@ -555,26 +555,26 @@
           "ok": true,
           "status": 200,
           "value": 1456692802.28,
-          "fetchedAt": "2026-12-10T02:17:05.673Z",
+          "fetchedAt": "2026-12-10T06:00:34.243Z",
           "pairAddress": "2hE6qhUqencNL1KU5t88yxcaBm5TdMRLepAndR2YxpCv",
           "pairMatched": true,
           "pairCount": 1
         },
-        "quoteVaultUsd": 2.000757,
-        "geckoTerminalRatio": 715683673.5257705,
-        "dexscreenerRatio": 728070826.3322332
+        "quoteVaultUsd": 2.001408,
+        "geckoTerminalRatio": 725203241.5362085,
+        "dexscreenerRatio": 727834005.9997761
       },
       "invariant": {
         "minRatio": 1000,
         "geckoTerminal": {
           "state": "holds",
           "holds": true,
-          "ratio": 715683673.5257705
+          "ratio": 725203241.5362085
         },
         "dexscreener": {
           "state": "holds",
           "holds": true,
-          "ratio": 728070826.3322332
+          "ratio": 727834005.9997761
         },
         "holds": true,
         "failed": false
@@ -590,12 +590,12 @@
         "quoteVaultUsd": 2.555033
       },
       "live": {
-        "readAt": "2026-12-10T02:15:18.751Z",
+        "readAt": "2026-12-10T05:58:47.644Z",
         "geckoTerminal": {
           "ok": true,
           "status": 200,
-          "value": 1430672878.1584,
-          "fetchedAt": "2026-12-10T02:17:24.261Z",
+          "value": 1450668199.4982,
+          "fetchedAt": "2026-12-10T06:00:52.882Z",
           "poolAddress": "FwZ8dEjJJQz857VkpjkDcAQStd2XgziA5tuJ73JJJdrb",
           "poolMatched": true
         },
@@ -603,26 +603,26 @@
           "ok": true,
           "status": 200,
           "value": 1455964744.66,
-          "fetchedAt": "2026-12-10T02:17:25.802Z",
+          "fetchedAt": "2026-12-10T06:00:54.424Z",
           "pairAddress": "FwZ8dEjJJQz857VkpjkDcAQStd2XgziA5tuJ73JJJdrb",
           "pairMatched": true,
           "pairCount": 1
         },
-        "quoteVaultUsd": 2.555033,
-        "geckoTerminalRatio": 559943013.7138737,
-        "dexscreenerRatio": 569841855.138466
+        "quoteVaultUsd": 2.555684,
+        "geckoTerminalRatio": 567624244.4285756,
+        "dexscreenerRatio": 569696701.415355
       },
       "invariant": {
         "minRatio": 1000,
         "geckoTerminal": {
           "state": "holds",
           "holds": true,
-          "ratio": 559943013.7138737
+          "ratio": 567624244.4285756
         },
         "dexscreener": {
           "state": "holds",
           "holds": true,
-          "ratio": 569841855.138466
+          "ratio": 569696701.415355
         },
         "holds": true,
         "failed": false
@@ -638,12 +638,12 @@
         "quoteVaultUsd": 4.189278
       },
       "live": {
-        "readAt": "2026-12-10T02:15:18.751Z",
+        "readAt": "2026-12-10T05:58:47.644Z",
         "geckoTerminal": {
           "ok": true,
           "status": 200,
-          "value": 1387043648.2534,
-          "fetchedAt": "2026-12-10T02:17:28.138Z",
+          "value": 1412012373.0148,
+          "fetchedAt": "2026-12-10T06:00:56.753Z",
           "poolAddress": "BENuRSEviJuvZAiq4HsBtyjCsyc14gaSJRrKhKCiWLK6",
           "poolMatched": true
         },
@@ -651,26 +651,26 @@
           "ok": true,
           "status": 200,
           "value": 1415062549.64,
-          "fetchedAt": "2026-12-10T02:17:29.775Z",
+          "fetchedAt": "2026-12-10T06:00:58.166Z",
           "pairAddress": "BENuRSEviJuvZAiq4HsBtyjCsyc14gaSJRrKhKCiWLK6",
           "pairMatched": true,
           "pairCount": 1
         },
-        "quoteVaultUsd": 4.189278,
-        "geckoTerminalRatio": 331093722.65421396,
-        "dexscreenerRatio": 337781963.7751422
+        "quoteVaultUsd": 4.189929,
+        "geckoTerminalRatio": 337001503.6089633,
+        "dexscreenerRatio": 337729481.7263013
       },
       "invariant": {
         "minRatio": 1000,
         "geckoTerminal": {
           "state": "holds",
           "holds": true,
-          "ratio": 331093722.65421396
+          "ratio": 337001503.6089633
         },
         "dexscreener": {
           "state": "holds",
           "holds": true,
-          "ratio": 337781963.7751422
+          "ratio": 337729481.7263013
         },
         "holds": true,
         "failed": false
@@ -686,12 +686,12 @@
         "quoteVaultUsd": 9.343981
       },
       "live": {
-        "readAt": "2026-12-10T02:15:18.751Z",
+        "readAt": "2026-12-10T05:58:47.644Z",
         "geckoTerminal": {
           "ok": true,
           "status": 200,
-          "value": 1299581080.1765,
-          "fetchedAt": "2026-12-10T02:17:48.363Z",
+          "value": 1325222534.9015,
+          "fetchedAt": "2026-12-10T06:01:16.922Z",
           "poolAddress": "8jFTMuf1MKeiH1BU1WQVbjzuSDf13W5WwdDpZoYP58pv",
           "poolMatched": true
         },
@@ -699,26 +699,26 @@
           "ok": true,
           "status": 200,
           "value": 1327047839.14,
-          "fetchedAt": "2026-12-10T02:17:49.930Z",
+          "fetchedAt": "2026-12-10T06:01:18.479Z",
           "pairAddress": "8jFTMuf1MKeiH1BU1WQVbjzuSDf13W5WwdDpZoYP58pv",
           "pairMatched": true,
           "pairCount": 1
         },
-        "quoteVaultUsd": 9.343981,
-        "geckoTerminalRatio": 139082162.10804582,
-        "dexscreenerRatio": 142021675.6797772
+        "quoteVaultUsd": 9.344632,
+        "geckoTerminalRatio": 141816449.79722047,
+        "dexscreenerRatio": 142011781.64533392
       },
       "invariant": {
         "minRatio": 1000,
         "geckoTerminal": {
           "state": "holds",
           "holds": true,
-          "ratio": 139082162.10804582
+          "ratio": 141816449.79722047
         },
         "dexscreener": {
           "state": "holds",
           "holds": true,
-          "ratio": 142021675.6797772
+          "ratio": 142011781.64533392
         },
         "holds": true,
         "failed": false
@@ -734,39 +734,39 @@
         "quoteVaultUsd": 20.682869
       },
       "live": {
-        "readAt": "2026-12-10T02:15:18.751Z",
+        "readAt": "2026-12-10T05:58:47.644Z",
         "geckoTerminal": {
           "ok": true,
           "status": 200,
-          "value": 1219250999.4114,
-          "fetchedAt": "2026-12-10T02:18:08.853Z",
+          "value": 1243935675.2761,
+          "fetchedAt": "2026-12-10T06:01:20.941Z",
           "poolAddress": "RPJKwqJFq1Xqe5aXrnN6TEQChqFvUjy4t138Ebjqk2d",
           "poolMatched": true
         },
         "dexscreener": {
           "ok": true,
           "status": 200,
-          "value": 1249791619.36,
-          "fetchedAt": "2026-12-10T02:18:10.550Z",
+          "value": 1249791623.98,
+          "fetchedAt": "2026-12-10T06:01:22.375Z",
           "pairAddress": "RPJKwqJFq1Xqe5aXrnN6TEQChqFvUjy4t138Ebjqk2d",
           "pairMatched": true,
           "pairCount": 1
         },
-        "quoteVaultUsd": 20.682869,
-        "geckoTerminalRatio": 58949800.4078351,
-        "dexscreenerRatio": 60426414.69904392
+        "quoteVaultUsd": 23.02952,
+        "geckoTerminalRatio": 54014832.93078188,
+        "dexscreenerRatio": 54269113.03318523
       },
       "invariant": {
         "minRatio": 1000,
         "geckoTerminal": {
           "state": "holds",
           "holds": true,
-          "ratio": 58949800.4078351
+          "ratio": 54014832.93078188
         },
         "dexscreener": {
           "state": "holds",
           "holds": true,
-          "ratio": 60426414.69904392
+          "ratio": 54269113.03318523
         },
         "holds": true,
         "failed": false
@@ -782,12 +782,12 @@
         "quoteVaultUsd": 3.322538
       },
       "live": {
-        "readAt": "2026-12-10T02:15:18.751Z",
+        "readAt": "2026-12-10T05:58:47.644Z",
         "geckoTerminal": {
           "ok": true,
           "status": 200,
-          "value": 1206967912.378,
-          "fetchedAt": "2026-12-10T02:18:29.284Z",
+          "value": 1240220411.6469,
+          "fetchedAt": "2026-12-10T06:01:40.964Z",
           "poolAddress": "4PXFZYZzKsHwoTHNbXSWD1hWBSu4vBM8SPss4snFw5n6",
           "poolMatched": true
         },
@@ -795,26 +795,26 @@
           "ok": true,
           "status": 200,
           "value": 1237100091.87,
-          "fetchedAt": "2026-12-10T02:18:30.835Z",
+          "fetchedAt": "2026-12-10T06:01:42.521Z",
           "pairAddress": "4PXFZYZzKsHwoTHNbXSWD1hWBSu4vBM8SPss4snFw5n6",
           "pairMatched": true,
           "pairCount": 1
         },
-        "quoteVaultUsd": 3.322538,
-        "geckoTerminalRatio": 363266849.7329451,
-        "dexscreenerRatio": 372335874.5242341
+        "quoteVaultUsd": 3.323189,
+        "geckoTerminalRatio": 373201888.8022619,
+        "dexscreenerRatio": 372262935.3521572
       },
       "invariant": {
         "minRatio": 1000,
         "geckoTerminal": {
           "state": "holds",
           "holds": true,
-          "ratio": 363266849.7329451
+          "ratio": 373201888.8022619
         },
         "dexscreener": {
           "state": "holds",
           "holds": true,
-          "ratio": 372335874.5242341
+          "ratio": 372262935.3521572
         },
         "holds": true,
         "failed": false

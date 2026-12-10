@@ -190,11 +190,50 @@ step('tarball has no sealed material', () => {
   const raw = quiet('npm', ['pack', '--dry-run', '--json']);
   const json = JSON.parse(raw.slice(raw.indexOf('[')));
   const paths = json[0].files.map((f) => f.path);
-  const forbidden = paths.filter(
-    (p) =>
-      /sales-plan|OUTREACH-EMAILS|OPEN-REQUESTS|jupiter-price-impact|collect-jupiter/i.test(p),
-  );
-  if (forbidden.length) throw new Error(`sealed paths in the tarball: ${forbidden.join(', ')}`);
+
+  // ALLOWLIST, not denylist.
+  //
+  // MEASURED DEFECT, found on 2026-12-10: this check used a denylist of
+  // file-name fragments. A denylist only knows about the private files
+  // somebody remembered to list, so a private document that was added to
+  // the tree without being added to the list went straight into the
+  // published tarball. That is how a Jupiter report ended up one commit
+  // away from being public.
+  //
+  // An allowlist cannot have that failure: a file that is not on the list
+  // is refused, and the list is short enough to read.
+  const ALLOWED_ROOT_FILES = ['LICENSE', 'README.md', 'package.json', 'server.json'];
+  const ALLOWED_TOP_DIRS = ['bugs', 'data', 'dist', 'docs', 'out', 'scripts', 'src'];
+  // The public documents. Anything else under docs/ is private by
+  // default, which is the direction that fails safe.
+  const ALLOWED_DOCS = [
+    'docs/HACKATHON-SUBMISSION.md',
+    'docs/liqproof-plan.md',
+    'docs/llms.txt',
+    'docs/mcp-registry.md',
+    'docs/ROADMAP.md',
+    'docs/screenshots/01-dashboard.png',
+    'docs/screenshots/02-receipt-drained.png',
+    'docs/screenshots/03-receipt-impersonator.png',
+    'docs/screenshots/04-receipt-canonical.png',
+    'docs/x402-pricing.md',
+    'docs/zero-xyz.md',
+  ];
+
+  const refused = [];
+  for (const p of paths) {
+    if (ALLOWED_ROOT_FILES.includes(p)) continue;
+    const top = p.includes('/') ? p.split('/')[0] : '(root)';
+    if (!ALLOWED_TOP_DIRS.includes(top)) {
+      refused.push(`${p} (top-level "${top}" is not on the allowlist)`);
+      continue;
+    }
+    if (top === 'docs' && !ALLOWED_DOCS.includes(p)) {
+      refused.push(`${p} (not one of the public documents)`);
+    }
+  }
+  if (refused.length) throw new Error(`files in the tarball that are not on the allowlist:\n  ${refused.join('\n  ')}`);
+
   if (!paths.includes('LICENSE')) throw new Error('LICENSE is not in the tarball');
   return `${paths.length} files, ${(json[0].size / 1024).toFixed(0)} KB`;
 });

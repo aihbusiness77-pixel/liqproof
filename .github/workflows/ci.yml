@@ -536,6 +536,34 @@ jobs:
           NO_COLOR: '1'
         run: node scripts/mutation-proof-history-status.mjs
 
+      # The public repository must carry nothing private.
+      #
+      # MEASURED DEFECT, on 2026-12-10: the public repository contained a
+      # document that disclosed, in plain prose, the mechanism of an
+      # unreported security finding - the exact API field, the exact literal
+      # value it returned for two named tokens, and the fact that the price
+      # feed had no price for them. The same document carried the local
+      # absolute path of the private package, the name of the private report
+      # file, and the inbox the finding was going to be sent to.
+      #
+      # The finding had NOT been sent yet, and the report promises that it
+      # will not be disclosed publicly before the target has had the chance
+      # to respond. So the public repository was a broken promise waiting to
+      # happen.
+      #
+      # A rule that depends on a human reading two directories at once is
+      # not a rule, it is a hope. These are the rules, and CI runs them on
+      # every push.
+      - name: Confidentiality scan
+        env:
+          NO_COLOR: '1'
+        run: node scripts/scan-confidential.mjs
+
+      - name: Confidentiality scan mutation proof
+        env:
+          NO_COLOR: '1'
+        run: node scripts/mutation-proof-scan-confidential.mjs
+
   harness:
     name: falsifiability harness
     runs-on: ubuntu-latest
