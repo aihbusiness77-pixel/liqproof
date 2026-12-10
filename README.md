@@ -348,6 +348,156 @@ A verdict is a decision. A **flag** is a fact we found and refused to fold into 
 
 ---
 
+## Try to prove us wrong
+
+Everything above is a claim. This section is the invitation to attack it,
+written so that you can check it without trusting us. Three attacks would
+break this project, and each one has a concrete, observable success
+condition. If you achieve any of them, you are right and we are wrong.
+
+### 1. Make us accuse the real token
+
+**The claim.** Every accusatory row in the published dataset names an
+impersonator, and no genuine token has ever been accused.
+
+**You win if** you find a mint in `out/dataset.csv` whose verdict is
+`FAKE_LIQUIDITY`, `DRAINED`, `NO_DEPTH` or `UNBACKED_LIQUIDITY`, and that
+mint is the **genuine** token for the ticker it is publishing. The real
+Basic Attention mint is `EPeUFDgHRxs9xxEPVaL6kfGQvCon7jmAWKVUHuux1Tpz`. The
+real Bittensor mint is `taoC6xyv2v8tDLcev4uaGUgV4vdQsWJrGft2kcBRrBY`. If
+either of those addresses - or the genuine Tether, USDC, JitoSOL, BONK or
+JTO - appears on an accusatory row, then the accusation is a false
+accusation and the identity base rate collapses with it.
+
+**How to check.**
+
+```bash
+npx -y liqproof receipt <MINT>
+node scripts/assert-no-canonical-accusations.mjs
+node scripts/test-canonical-gate.mjs
+```
+
+**Why it is not easy.** An accusation needs two independent sources to
+agree that the mint is *not* canonical - CoinGecko's coin-to-mint map and
+Jupiter's token registry - and the gate fails **closed** if either one
+cannot be reached. It also needs a **named** counterpart: the tool cannot
+accuse "something that looks like Tether" without knowing what Tether is.
+
+**Where it is still open.** The gate is only as good as our indexes, and
+that is a hole in the *data*, not in the logic. Measured on 2026-12-08:
+CoinGecko's platform map carries 6,967 Solana mints but listed **Bittensor
+with no Solana platform at all**, so the real Bittensor mint was absent
+and "not in the index" was being read as "not canonical". Jupiter's
+registry closed that hole for this token; it does not close it for a token
+that neither source carries. There is a second, narrower hole of the same
+shape: the name comparison folds a table of Unicode confusables, and a
+homoglyph outside that table would not be caught. We found one - a mint
+whose on-chain name and symbol are `U+054D U+0405 U+216E U+03A4`,
+pixel-identical to `USDT` in a monospace terminal - and it is published in
+`out/`, so the hole is not hypothetical.
+
+### 2. Make a published number false
+
+**The claim.** Every published number is reproducible from the committed
+data, and says when it was true.
+
+**You win if** you find a figure in the README, the dataset, the receipt
+files, the three aggregator reports, or a hosted MCP answer that either
+cannot be reproduced from its own source, or is presented as current while
+being a stale snapshot.
+
+**How to check.**
+
+```bash
+npx -y liqproof export --published     # must be byte-identical to out/dataset.csv
+node scripts/test-published-surfaces.mjs
+node scripts/test-aggregator-reports.mjs
+node scripts/audit-claims.mjs
+curl -s "https://liqproof.liqproof.workers.dev/receipt/<MINT>"
+```
+
+The hosted answer must carry `measured_at` and `provenance.origin`. The
+origin must be `published-receipt` by default, and `live` only when
+`?fresh=1` was asked for. If a hosted answer says `live` when you did not
+ask for it, you have proved a bug.
+
+**Where it is still open.** The aggregator figures are **snapshots**.
+Between 2026-12-04 and 2026-12-10 the GeckoTerminal published total moved
+by +0.10% and the DexScreener total by **-22.73%**, because four pools
+were delisted while the real money fell by 11.82%. Any report that quotes
+a live aggregator figure without its date is wrong, and we found three
+such reports in our own repository before this section was written. The
+archive at `bugs/evidence/archive/` is what makes that drift computable
+rather than remembered.
+
+### 3. Make the green suite green over a broken repository
+
+**The claim.** A green test suite in this repository means something.
+
+**You win if** you can break this repository - a verdict in a receipt, a
+figure in a table, a caption in the demo video, a derived history status,
+a credential-shaped literal - and `npm test` still passes.
+
+**How to check.** Start by running the mutation proofs. Each one takes a
+copy of the tree, breaks one specific artefact, and asserts that the
+matching guardrail catches it.
+
+```bash
+npm test
+node scripts/mutation-proof-published-parsers.mjs
+node scripts/mutation-proof-published-surfaces.mjs
+node scripts/mutation-proof-aggregator-reports.mjs
+node scripts/mutation-proof-demo-captures.mjs
+node scripts/mutation-proof-history-status.mjs
+node scripts/mutation-proof-share-card.mjs
+node scripts/mutation-proof-scan-secrets.mjs
+```
+
+The strongest version of this attack is to find a mutation that **no** proof
+catches. That is a genuine contribution and we will merge it.
+
+**Where it is still open.** A mutation proof only covers the mutations
+somebody thought of. A green suite proves the listed defects are caught; it
+does not prove the list is complete.
+
+### Where we already know the tool does not work
+
+The attacks above are the ones we can imagine. These are the ones we have
+already measured in our own favour.
+
+- **Under $1M, the tool does not discriminate.** In the 2026-12-08 study,
+  the suspect cohort's emptied rate was 11.5% (3 of 26) and the random
+  control's was 14.6% (12 of 82). The cohort is *worse* than the control.
+  The tool says nothing useful at that size, and we publish the table
+  anyway.
+- **The cohort is self-selected.** The 16 were found by a scan that looks
+  for impersonation, so "16 of 16 are impersonators" is close to
+  definitional. What the control actually shows is the narrower claim: a
+  random ordinary token is not an impersonator (0 of 97).
+- **Four of the five emptied high-band pools are still `unresolved`.** We
+  can say the pools are emptied. We cannot say whose they are.
+- **Every dollar figure moves.** The verdicts are stable; the digits are a
+  reading, not a fact.
+
+### What happens if you succeed
+
+- We fix the **rule** in the engine, not just the row. A wrong row is
+  usually a wrong rule, and patching the row would hide the defect from
+  the next person.
+- We publish the correction **with its date**, and the old artefact stays in
+  the archive as it was. We do not rewrite history.
+- We say so in this README, with the measurement that broke it, even when
+  it makes the headline smaller.
+- We will not ask you to take anything down, and we will not publish your
+  finding before you have.
+
+Open an issue with the template in
+[`.github/ISSUE_TEMPLATE/`](https://github.com/aihbusiness77-pixel/liqproof/tree/main/.github/ISSUE_TEMPLATE),
+or email `aih.business77@gmail.com`. A wrong receipt about a pool you
+maintain gets fixed in the engine, not just in the row.
+
+---
+
 ## The impersonation grader
 
 Knowing a pool is empty is half of it. Knowing **which real project the token is standing in for** is the other half — and it is the half that turns a liquidity complaint into a report someone will act on.

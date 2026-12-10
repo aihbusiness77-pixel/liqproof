@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: A bug in the aggregator reports (GeckoTerminal / DexScreener)
+    url: https://github.com/aihbusiness77-pixel/liqproof/issues/new?labels=aggregator&title=Aggregator%20report%3A%20
+    about: The three public reports in bugs/ are rendered from committed evidence bundles. If a figure in one of them disagrees with its bundle, that is a bug in our renderer, not in your data.
+  - name: Anything else, including security
+    url: https://github.com/aihbusiness77-pixel/liqproof/issues/new?labels=other&title=Other%3A%20
+    about: Use this for anything that does not fit the two templates. For a security issue in the tool itself, email aih.business77@gmail.com instead of opening a public issue.
