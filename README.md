@@ -292,7 +292,7 @@ A tool that flags everything is worthless. This one has **zero false positives**
 
 The harness is `scripts/falsifiability.mjs` — run it yourself against mainnet and check the numbers.
 
-### The six rules that make the precision real
+### The seven rules that make the precision real
 
 **1. No evidence, no verdict.** If the pool's quote-side vault cannot be located, or its quote token cannot be priced, the verdict is `UNKNOWN` — never an accusation. We would rather publish nothing than ruin the credibility of every other receipt. This is why USDT above reads `UNKNOWN`: its biggest base-side pool runs on an AMM whose vault layout we have not verified, so we refuse to measure it.
 
@@ -313,6 +313,8 @@ where `base_value = live base balance × market price` and `quote_value = live q
 **5. The ratio alone never convicts.** `FAKE_LIQUIDITY` requires **both** a coverage under 0.5% **and** less than $1,000 of real depth. A ratio on its own would accuse YZY, a $37M pool that is 96% one-sided and perfectly tradable — we hit exactly that false positive and fixed it. The absolute floor is the part that means something: *there is no money.*
 
 **6. The quote oracle is a witness, not a judge.** We do not claim to know what the quote API's impact field measures; we record it exactly as reported and we never let it decide anything on its own. We hit both failure modes in our own tool while building it: a well-funded pool that read as untradeable, and an empty pool that read as fine. So `NO_DEPTH` requires the oracle **and** the on-chain depth to agree; one field is never a verdict on its own. *\* The OUSD row in the harness above comes back with the impact field at its maximum and is still CONSISTENT — that row is the proof the rule works.*
+
+**7. An empty signature list is not evidence of no history.** A public RPC endpoint that answers "no transactions" has told us about *itself*, not about the pool. So before an empty answer is allowed to mean "this pool has no history", a second, **independent** provider is asked. Two providers each saying empty is evidence (`empty-corroborated`); one saying empty with no second provider reachable is **unknown**, not empty (`empty-uncorroborated`); nobody answering is `unavailable`. We measured the behaviour rather than assuming it: the same public endpoint returned an empty array for the Bitcoin Cash impostor's pool on one run and three real signatures on another. Every published curve carries which of these happened, and where that answer came from.
 
 ### The verdicts
 
@@ -711,6 +713,20 @@ serve about **five calls a minute** and then refuse for sixty seconds
 `published-dataset` when it served a committed dataset row, `live` when it
 read the chain. The response header `x-liqproof-receipt-origin` says the
 same thing, and `x-liqproof-measured-at` carries the date.
+
+**Every published curve says whether its history was read.** An empty
+signature list is not evidence that a pool has no history, so the engine
+asks a second, independent provider before it is allowed to mean that
+(see [rule 7](#the-seven-rules-that-make-the-precision-real)). Each
+published curve carries a `historyStatus` — `read`, `empty-corroborated`,
+`empty-uncorroborated` or `unavailable` — and a `historyStatusSource` that
+says whether the receipt carried the status itself or whether it was
+**derived** from the receipt's own evidence. Fifteen of the nineteen
+published receipts predate the field, so their status is derived rather
+than re-measured; the derivation is the engine's own rule (every path that
+returns signatures sets `read`), and it is pinned by
+[`scripts/test-history-status.mjs`](https://github.com/aihbusiness77-pixel/liqproof/blob/main/scripts/test-history-status.mjs),
+which fails if a status ever disagrees with the evidence beside it.
 
 **Ask for a live measurement when you want one.** The published receipt is
 the default because the free endpoints are closed most of the time and a

@@ -5,6 +5,7 @@
   "maxTransactionsNote": "the largest number of transactions any published curve read; it is derived from the curves, not asserted",
   "method": "the historical liquidity curve is reconstructed from Solana transaction metadata: every transaction carries the token balances of the accounts it touched, so the vault balance at any historical slot is recovered by reading one transaction. The drain event is the transaction where the balance falls off the cliff.",
   "note": "these curves are dated measurements. The pools keep trading, so the CURRENT balances move; the curve itself does not. Each entry carries its own measuredAt. Every curve here is derived from the receipt file published beside it, so the curve and the receipt cannot disagree.",
+  "historyStatusNote": "each entry's historyStatus says whether the pool's transaction history was actually read. 'read' means a provider served the signatures. It is the same rule the engine uses: every path that returns signatures sets 'read', and the other three states are only reachable when no signature was obtained at all. Where the receipt carries the status itself, historyStatusSource says 'receipt'; where it is derived from the receipt's own evidence, it says 'derived'.",
   "count": 19,
   "timelines": {
     "29ezTKKQhPpNR4yHBFQTL8rEb84euCK8zoWrDEwYXp1i": {
@@ -140,7 +141,9 @@
         "unavailable": 10,
         "truncated": false,
         "strategy": "bisect",
-        "totalSignatures": 1000
+        "totalSignatures": 1000,
+        "historyStatus": "read",
+        "historyStatusSource": "derived"
       },
       "measuredAt": "2026-12-09T00:43:49.097Z"
     },
@@ -333,7 +336,9 @@
         "unavailable": 0,
         "truncated": false,
         "strategy": "full",
-        "totalSignatures": 24
+        "totalSignatures": 24,
+        "historyStatus": "read",
+        "historyStatusSource": "derived"
       },
       "measuredAt": "2026-12-09T00:44:17.192Z"
     },
@@ -438,7 +443,9 @@
         "unavailable": 15,
         "truncated": false,
         "strategy": "bisect",
-        "totalSignatures": 1000
+        "totalSignatures": 1000,
+        "historyStatus": "read",
+        "historyStatusSource": "derived"
       },
       "measuredAt": "2026-12-09T00:42:32.460Z"
     },
@@ -843,6 +850,7 @@
         "strategy": "full",
         "totalSignatures": 54,
         "historyStatus": "read",
+        "historyStatusSource": "receipt",
         "historyDetail": "54 signature(s) read"
       },
       "measuredAt": "2026-12-09T02:42:23.252Z"
@@ -935,6 +943,7 @@
         "strategy": "bisect",
         "totalSignatures": 215,
         "historyStatus": "read",
+        "historyStatusSource": "receipt",
         "historyDetail": "215 signature(s) read from https://api.mainnet-beta.solana.com after the first provider answered empty"
       },
       "measuredAt": "2026-12-09T02:00:27.285Z"
@@ -1218,7 +1227,9 @@
         "unavailable": 0,
         "truncated": false,
         "strategy": "full",
-        "totalSignatures": 36
+        "totalSignatures": 36,
+        "historyStatus": "read",
+        "historyStatusSource": "derived"
       },
       "measuredAt": "2026-12-09T00:43:22.290Z"
     },
@@ -1501,7 +1512,9 @@
         "unavailable": 0,
         "truncated": false,
         "strategy": "full",
-        "totalSignatures": 36
+        "totalSignatures": 36,
+        "historyStatus": "read",
+        "historyStatusSource": "derived"
       },
       "measuredAt": "2026-12-09T00:41:38.478Z"
     },
@@ -1554,7 +1567,9 @@
         "unavailable": 0,
         "truncated": false,
         "strategy": "full",
-        "totalSignatures": 4
+        "totalSignatures": 4,
+        "historyStatus": "read",
+        "historyStatusSource": "derived"
       },
       "measuredAt": "2026-12-09T00:42:42.152Z"
     },
@@ -1691,7 +1706,9 @@
         "unavailable": 10,
         "truncated": false,
         "strategy": "bisect",
-        "totalSignatures": 1000
+        "totalSignatures": 1000,
+        "historyStatus": "read",
+        "historyStatusSource": "derived"
       },
       "measuredAt": "2026-12-09T00:44:51.210Z"
     },
@@ -1884,7 +1901,9 @@
         "unavailable": 0,
         "truncated": false,
         "strategy": "full",
-        "totalSignatures": 24
+        "totalSignatures": 24,
+        "historyStatus": "read",
+        "historyStatusSource": "derived"
       },
       "measuredAt": "2026-12-09T00:41:56.782Z"
     },
@@ -2020,6 +2039,7 @@
         "strategy": "bisect",
         "totalSignatures": 1000,
         "historyStatus": "read",
+        "historyStatusSource": "receipt",
         "historyDetail": "1000 signature(s) read before the provider failed"
       },
       "measuredAt": "2026-12-09T02:00:01.655Z"
@@ -2199,7 +2219,9 @@
         "unavailable": 0,
         "truncated": false,
         "strategy": "full",
-        "totalSignatures": 22
+        "totalSignatures": 22,
+        "historyStatus": "read",
+        "historyStatusSource": "derived"
       },
       "measuredAt": "2026-12-09T00:44:02.575Z"
     },
@@ -2392,7 +2414,9 @@
         "unavailable": 0,
         "truncated": false,
         "strategy": "full",
-        "totalSignatures": 24
+        "totalSignatures": 24,
+        "historyStatus": "read",
+        "historyStatusSource": "derived"
       },
       "measuredAt": "2026-12-09T00:42:11.174Z"
     },
@@ -2469,6 +2493,7 @@
         "strategy": "full",
         "totalSignatures": 7,
         "historyStatus": "read",
+        "historyStatusSource": "receipt",
         "historyDetail": "7 signature(s) read"
       },
       "measuredAt": "2026-12-09T01:59:45.616Z"
@@ -2536,7 +2561,9 @@
         "unavailable": 0,
         "truncated": false,
         "strategy": "full",
-        "totalSignatures": 6
+        "totalSignatures": 6,
+        "historyStatus": "read",
+        "historyStatusSource": "derived"
       },
       "measuredAt": "2026-12-09T00:42:44.572Z"
     },
@@ -2729,7 +2756,9 @@
         "unavailable": 0,
         "truncated": false,
         "strategy": "full",
-        "totalSignatures": 24
+        "totalSignatures": 24,
+        "historyStatus": "read",
+        "historyStatusSource": "derived"
       },
       "measuredAt": "2026-12-09T00:43:01.606Z"
     },
@@ -2997,7 +3026,9 @@
         "unavailable": 0,
         "truncated": false,
         "strategy": "full",
-        "totalSignatures": 34
+        "totalSignatures": 34,
+        "historyStatus": "read",
+        "historyStatusSource": "derived"
       },
       "measuredAt": "2026-12-09T00:44:35.497Z"
     },
@@ -3176,7 +3207,9 @@
         "unavailable": 0,
         "truncated": false,
         "strategy": "full",
-        "totalSignatures": 22
+        "totalSignatures": 22,
+        "historyStatus": "read",
+        "historyStatusSource": "derived"
       },
       "measuredAt": "2026-12-09T00:43:34.478Z"
     },
@@ -3229,7 +3262,9 @@
         "unavailable": 0,
         "truncated": false,
         "strategy": "full",
-        "totalSignatures": 4
+        "totalSignatures": 4,
+        "historyStatus": "read",
+        "historyStatusSource": "derived"
       },
       "measuredAt": "2026-12-09T00:42:39.163Z"
     }

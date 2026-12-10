@@ -63,6 +63,7 @@
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { deriveHistoryStatus as derive } from './history-status.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -91,6 +92,13 @@ const NOTE =
   'itself does not. Each entry carries its own measuredAt. Every curve here is derived from the receipt ' +
   'file published beside it, so the curve and the receipt cannot disagree.';
 
+const HISTORY_NOTE =
+  "each entry's historyStatus says whether the pool's transaction history was actually read. 'read' means a " +
+  'provider served the signatures. It is the same rule the engine uses: every path that returns signatures ' +
+  "sets 'read', and the other three states are only reachable when no signature was obtained at all. Where " +
+  "the receipt carries the status itself, historyStatusSource says 'receipt'; where it is derived from the " +
+  "receipt's own evidence, it says 'derived'.";
+
 /** Read every published receipt, newest generation first. */
 function readReceipts() {
   const dir = join(ROOT, 'data', 'receipts');
@@ -118,10 +126,21 @@ function readReceipts() {
   return out;
 }
 
+/**
+ * The history status, DERIVED from the receipt's own evidence.
+ *
+ * The rule and the reason for it live in `scripts/history-status.mjs`, which
+ * the test imports too, so the builder and the test cannot drift apart.
+ */
+function deriveHistoryStatus(timeline) {
+  return derive(timeline);
+}
+
 /** One entry of `data/timelines.json`, derived from a receipt. */
 function entryFor(receipt) {
   const real = receipt.real ?? {};
   const timeline = receipt.timeline ?? {};
+  const history = deriveHistoryStatus(timeline);
   return {
     mint: receipt.mint,
     symbol: receipt.symbol ?? '',
@@ -143,7 +162,8 @@ function entryFor(receipt) {
       truncated: timeline.truncated === true,
       strategy: timeline.strategy ?? '',
       totalSignatures: timeline.totalSignatures ?? 0,
-      historyStatus: timeline.historyStatus,
+      historyStatus: history.status,
+      historyStatusSource: history.source,
       historyDetail: timeline.historyDetail,
     },
     measuredAt: receipt.generatedAt ?? '',
@@ -178,6 +198,7 @@ const out = {
     'the largest number of transactions any published curve read; it is derived from the curves, not asserted',
   method: METHOD,
   note: NOTE,
+  historyStatusNote: HISTORY_NOTE,
   count: Object.keys(timelines).length,
   timelines,
 };
@@ -190,8 +211,16 @@ writeFileSync(path, eol === '\r\n' ? text.replace(/\n/g, '\r\n') : text, 'utf8')
 const withPoints = Object.values(timelines).filter((t) => t.timeline.points.length > 0);
 const withDrain = Object.values(timelines).filter((t) => t.drainSignature);
 const withHistory = Object.values(timelines).filter((t) => t.timeline.historyStatus);
+const derivedHistory = Object.values(timelines).filter(
+  (t) => t.timeline.historyStatusSource === 'derived',
+);
+const carriedHistory = Object.values(timelines).filter(
+  (t) => t.timeline.historyStatusSource === 'receipt',
+);
 console.log(`built ${path}`);
 console.log(`  ${Object.keys(timelines).length} curves from ${receipts.size} published receipt(s)`);
 console.log(`  ${withPoints.length} carry at least one point`);
 console.log(`  ${withDrain.length} carry a linked drain transaction`);
-console.log(`  ${withHistory.length} carry a history status`);
+console.log(
+  `  ${withHistory.length} carry a history status (${carriedHistory.length} carried by the receipt, ${derivedHistory.length} derived from it)`,
+);

@@ -63,7 +63,18 @@ function scratchRoot() {
     join(ROOT, 'data', 'verified-impersonators.json'),
     join(dir, 'data', 'verified-impersonators.json'),
   );
-  cpSync(join(ROOT, 'scripts', 'build-timelines.mjs'), join(dir, 'scripts', 'build-timelines.mjs'));
+  // Copy the WHOLE scripts directory, not just the builder.
+  //
+  // MEASURED DEFECT, found on 2026-12-10: the builder gained an import of
+  // `scripts/history-status.mjs` (the shared rule both the builder and the
+  // test use, so they cannot drift). The scratch copy listed the builder by
+  // name, so the import had nothing to resolve and the builder died - and
+  // the mutation proof reported that failure as "the test did not catch the
+  // mutation", which is the worst possible way for it to fail: it looked
+  // like the guardrail was working when it was actually broken.
+  //
+  // Copying the directory means a new import cannot break the proof.
+  cpSync(join(ROOT, 'scripts'), join(dir, 'scripts'), { recursive: true });
   cpSync(join(ROOT, 'dist', 'csv.js'), join(dir, 'dist', 'csv.js'));
   return dir;
 }

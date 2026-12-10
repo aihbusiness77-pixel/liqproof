@@ -511,6 +511,31 @@ jobs:
           NO_COLOR: '1'
         run: node scripts/mutation-proof-demo-captures.mjs
 
+      # Every published curve must say whether its history was read.
+      #
+      # MEASURED GAP, on 2026-12-10: fifteen of the nineteen published
+      # receipts carried no historyStatus at all. They were published before
+      # the history-corroboration fix landed, so the field did not exist
+      # yet - but the receipts were still being served, and the hosted
+      # liquidity_timeline tool reports this field. A reader asking "did you
+      # read this pool's history?" got no answer for fifteen of the
+      # nineteen curves in the file.
+      #
+      # The fix was to DERIVE the status from the receipt's own evidence
+      # rather than re-measure fifteen pools six days before the deadline.
+      # That makes the derivation load-bearing, so it is pinned: the status
+      # must be consistent with the evidence beside it, and it must be the
+      # one the shared rule derives from the receipt it was built from.
+      - name: Published history status test
+        env:
+          NO_COLOR: '1'
+        run: node scripts/test-history-status.mjs
+
+      - name: Published history status mutation proof
+        env:
+          NO_COLOR: '1'
+        run: node scripts/mutation-proof-history-status.mjs
+
   harness:
     name: falsifiability harness
     runs-on: ubuntu-latest
