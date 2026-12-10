@@ -1,29 +1,29 @@
 # Evidence — GeckoTerminal `reserve_in_usd` vs the real quote-side balance
 
-Generated 2026-12-04T19:55:43.600Z by `node bugs/collect-gt-aggregate.mjs`.
+Generated 2026-12-10T00:46:02.307Z by `node bugs/collect-gt-aggregate.mjs`.
 
 Claim = GeckoTerminal `reserve_in_usd`. Truth = the SPL balance of the pool's quote vault, read over JSON-RPC.
 
-**Total GeckoTerminal reserve_in_usd: $35,119,224,543** · **Total actually deposited: $166** · overstatement **211,776,073×**
+**Total GeckoTerminal reserve_in_usd: $35,155,918,395** · **Total actually deposited: $146** · overstatement **240,404,983×**
 
 | mint | claims to be | pool | GeckoTerminal reserve_in_usd | real quote in vault | overstatement |
 |---|---|---|---:|---:|---:|
-| `7ZBzZ6f1i65RzzQ3iJtQWuDXxh3WNgsmT4rVWxkrtA8w` | Tether   | `286pzEkNXKjipszXtdjPm62qvDw74Dz8wCjPUEHPpwSF` | $5,612,529,177 | 14.68188 USDT | 382,275,919× |
-| `83kw8RbTvD3192wYPfb9D3msgV2ABoEnD4hEZrUDyyVh` | Aave | `BXsWsZe4VUquBNbL3q765Ya8quJyN8Ehqmeb8EJ1ctUp` | $3,289,486,355 | 20.252256 USDC | 162,425,675× |
-| `9SuoKpshLWiuDj1rgnLvMJGtPi1TrD4CYgRQgCpTuxF5` | PayPal USD | `4cTJdTayuxa81zCAzLCoTRvvVFmcs8Sj1MiFK1KTMDhf` | $2,721,306,631 | 1.895549 USDC | 1,435,629,800× |
-| `DQEV6m1mtJvk9197YQanUVP5xsgDRKpYRFXhvrSSp96h` | Aave | `JDQE5EyDAzwTc5XkqND227da7sXnn4LaGqREhRb7gTNM` | $2,600,930,606 | 8.347711 USDC | 311,574,108× |
-| `2Syibr4EcKieM4f717yzSLMS92iJZYL4mYhAW5anxRZK` | PancakeSwap | `3Wt1bEBuWVLDpmMh46KFdBMC7SwnHerNi5XuY3nqH5qy` | $2,518,002,984 | 18.492635 USDC | 136,162,477× |
-| `PAXpQGbDdyBYbq1chTzMQ1aD7pRvZzAZqNhKPrBZab5` | PAX Gold | `9uRg3iYJ51qdg4oNPGUFXeqf1xJQuEHgbmfPjrb5hNQ1` | $2,449,901,700 | 16.928603 USDC | 144,719,662× |
-| `8CWSgbfBwpsEjzesgfR9trwhymkQgnWxoXZNPnbfMrfn` | Aave | `4oFFHmRVDDgZhvamMWQMZxStfuvDrGjgTd661uQx2UyP` | $2,175,584,956 | 5.048702 USDC | 430,919,661× |
-| `F6edeQG8x2p5k1SWMRBoxpdLc5HvBj8Sv1n1DBbTnmR5` | Aave | `6SmEcVmEtQydAP6xkkc9J4angMmQMfn1sGsbYrCLCRSi` | $2,096,040,045 | 5.816875 USDC | 360,337,818× |
-| `FJkTpy5rTZYCAUn3FXDzz9hgJYHYwBsxGm5ee75rAZNC` | Raydium | `EXxDoqE28AHRrSa4ZrGqzeHJuLz96FaJUMLYKtZo1KZt` | $2,021,197,246 | 12.174597 USDC | 166,017,589× |
-| `7wcT8pY4Anv31b6QyPWFcXTmLVUcBkr2S7hNDqk4Qf9r` | Render | `8QxgksYE3fjVtTSaDQwYKPjBR7noxwEfDwpt7sSePQ2i` | $1,690,301,357 | 18.027418 USDC | 93,762,809× |
-| `HT21wEtwzU4V1YFpbi5Ew4g6KLaAgnhkqNUoTzo4KKwH` | Dash | `2hE6qhUqencNL1KU5t88yxcaBm5TdMRLepAndR2YxpCv` | $1,415,686,460 | 1.985873 USDC | 712,878,648× |
-| `29ezTKKQhPpNR4yHBFQTL8rEb84euCK8zoWrDEwYXp1i` | Dash | `FwZ8dEjJJQz857VkpjkDcAQStd2XgziA5tuJ73JJJdrb` | $1,416,024,619 | 2.540149 USDC | 557,457,306× |
-| `D5EDAYy1SLqu5zvCURdrBY1umpmDPzdwcAGEwckv4vsZ` | Dash | `BENuRSEviJuvZAiq4HsBtyjCsyc14gaSJRrKhKCiWLK6` | $1,375,544,111 | 4.174394 USDC | 329,519,473× |
-| `2Rc5zjfAxxiBD94jnHT3YfawULbigpvxSWJVNcbMYhGU` | Dash | `8jFTMuf1MKeiH1BU1WQVbjzuSDf13W5WwdDpZoYP58pv` | $1,296,021,916 | 9.329097 USDC | 138,922,547× |
-| `GMWrcQ185wqe7HNKg5m4qCtC3NQhAwS5fFMhbEgm8BiN` | Backpack | `RPJKwqJFq1Xqe5aXrnN6TEQChqFvUjy4t138Ebjqk2d` | $1,235,069,612 | 22.829023 USDC | 54,100,853× |
-| `8UyAe2kkna3XKoqWVsaJW1GZXnwRWB25WThYCY7xsSpN` | Dash | `4PXFZYZzKsHwoTHNbXSWD1hWBSu4vBM8SPss4snFw5n6` | $1,205,596,768 | 3.307119 USDC | 364,545,929× |
+| `7ZBzZ6f1i65RzzQ3iJtQWuDXxh3WNgsmT4rVWxkrtA8w` | Tether   | `286pzEkNXKjipszXtdjPm62qvDw74Dz8wCjPUEHPpwSF` | $5,036,142,473 | 14.68188 USDT | 343,017,548× |
+| `83kw8RbTvD3192wYPfb9D3msgV2ABoEnD4hEZrUDyyVh` | Aave | `BXsWsZe4VUquBNbL3q765Ya8quJyN8Ehqmeb8EJ1ctUp` | $3,303,142,530 | 9.671043 USDC | 341,549,772× |
+| `9SuoKpshLWiuDj1rgnLvMJGtPi1TrD4CYgRQgCpTuxF5` | PayPal USD | `4cTJdTayuxa81zCAzLCoTRvvVFmcs8Sj1MiFK1KTMDhf` | $2,795,331,422 | 1.910433 USDC | 1,463,192,597× |
+| `DQEV6m1mtJvk9197YQanUVP5xsgDRKpYRFXhvrSSp96h` | Aave | `JDQE5EyDAzwTc5XkqND227da7sXnn4LaGqREhRb7gTNM` | $2,648,467,259 | 8.46313 USDC | 312,941,815× |
+| `2Syibr4EcKieM4f717yzSLMS92iJZYL4mYhAW5anxRZK` | PancakeSwap | `3Wt1bEBuWVLDpmMh46KFdBMC7SwnHerNi5XuY3nqH5qy` | $2,549,429,001 | 14.917753 USDC | 170,898,995× |
+| `PAXpQGbDdyBYbq1chTzMQ1aD7pRvZzAZqNhKPrBZab5` | PAX Gold | `9uRg3iYJ51qdg4oNPGUFXeqf1xJQuEHgbmfPjrb5hNQ1` | $2,537,104,101 | 16.99407 USDC | 149,293,495× |
+| `8CWSgbfBwpsEjzesgfR9trwhymkQgnWxoXZNPnbfMrfn` | Aave | `4oFFHmRVDDgZhvamMWQMZxStfuvDrGjgTd661uQx2UyP` | $2,240,764,473 | 5.050829 USDC | 443,642,910× |
+| `F6edeQG8x2p5k1SWMRBoxpdLc5HvBj8Sv1n1DBbTnmR5` | Aave | `6SmEcVmEtQydAP6xkkc9J4angMmQMfn1sGsbYrCLCRSi` | $2,180,286,328 | 5.819305 USDC | 374,664,385× |
+| `FJkTpy5rTZYCAUn3FXDzz9hgJYHYwBsxGm5ee75rAZNC` | Raydium | `EXxDoqE28AHRrSa4ZrGqzeHJuLz96FaJUMLYKtZo1KZt` | $2,056,225,277 | 12.190016 USDC | 168,681,097× |
+| `7wcT8pY4Anv31b6QyPWFcXTmLVUcBkr2S7hNDqk4Qf9r` | Render | `8QxgksYE3fjVtTSaDQwYKPjBR7noxwEfDwpt7sSePQ2i` | $1,709,169,219 | 14.443315 USDC | 118,336,353× |
+| `HT21wEtwzU4V1YFpbi5Ew4g6KLaAgnhkqNUoTzo4KKwH` | Dash | `2hE6qhUqencNL1KU5t88yxcaBm5TdMRLepAndR2YxpCv` | $1,453,778,483 | 2.000757 USDC | 726,614,218× |
+| `29ezTKKQhPpNR4yHBFQTL8rEb84euCK8zoWrDEwYXp1i` | Dash | `FwZ8dEjJJQz857VkpjkDcAQStd2XgziA5tuJ73JJJdrb` | $1,452,523,361 | 2.555033 USDC | 568,494,951× |
+| `D5EDAYy1SLqu5zvCURdrBY1umpmDPzdwcAGEwckv4vsZ` | Dash | `BENuRSEviJuvZAiq4HsBtyjCsyc14gaSJRrKhKCiWLK6` | $1,408,227,787 | 4.189278 USDC | 336,150,474× |
+| `2Rc5zjfAxxiBD94jnHT3YfawULbigpvxSWJVNcbMYhGU` | Dash | `8jFTMuf1MKeiH1BU1WQVbjzuSDf13W5WwdDpZoYP58pv` | $1,319,429,415 | 9.343981 USDC | 141,206,346× |
+| `GMWrcQ185wqe7HNKg5m4qCtC3NQhAwS5fFMhbEgm8BiN` | Backpack | `RPJKwqJFq1Xqe5aXrnN6TEQChqFvUjy4t138Ebjqk2d` | $1,240,495,489 | 20.682869 USDC | 59,976,954× |
+| `8UyAe2kkna3XKoqWVsaJW1GZXnwRWB25WThYCY7xsSpN` | Dash | `4PXFZYZzKsHwoTHNbXSWD1hWBSu4vBM8SPss4snFw5n6` | $1,225,401,778 | 3.322538 USDC | 368,814,978× |
 
 ## Tether   — `7ZBzZ6f1i65RzzQ3iJtQWuDXxh3WNgsmT4rVWxkrtA8w`
 
@@ -31,7 +31,7 @@ Claim = GeckoTerminal `reserve_in_usd`. Truth = the SPL balance of the pool's qu
 - pool: `286pzEkNXKjipszXtdjPm62qvDw74Dz8wCjPUEHPpwSF`
 - GeckoTerminal: https://api.geckoterminal.com/api/v2/networks/solana/tokens/7ZBzZ6f1i65RzzQ3iJtQWuDXxh3WNgsmT4rVWxkrtA8w/pools
   - pools listed for this mint: **1**
-  - reserve_in_usd for this pool: **$5,612,529,177**
+  - reserve_in_usd for this pool: **$5,036,142,473**
 - token accounts owned by the pool:
   - `6bPGNNbjQNNLtHPm5nmz382oZ77ELhiS5JVBtVWRp4Xc` — 14.68188 of `Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB` (raw 14681880, 6 decimals)
   - `92j4xt5hCynvSaseKzVXWxHKVJdFFWXgZgvF9AEBTR5U` — 5,757,208,139.780421 of `7ZBzZ6f1i65RzzQ3iJtQWuDXxh3WNgsmT4rVWxkrtA8w` (raw 5757208139780421, 6 decimals)
@@ -43,11 +43,11 @@ Claim = GeckoTerminal `reserve_in_usd`. Truth = the SPL balance of the pool's qu
 - pool: `BXsWsZe4VUquBNbL3q765Ya8quJyN8Ehqmeb8EJ1ctUp`
 - GeckoTerminal: https://api.geckoterminal.com/api/v2/networks/solana/tokens/83kw8RbTvD3192wYPfb9D3msgV2ABoEnD4hEZrUDyyVh/pools
   - pools listed for this mint: **1**
-  - reserve_in_usd for this pool: **$3,289,486,355**
+  - reserve_in_usd for this pool: **$3,303,142,530**
 - token accounts owned by the pool:
-  - `BxFizcGrgUFM2dynMDNmwXAmMN9XoN85xN8zFF9JvfJE` — 20,997,992.12589 of `83kw8RbTvD3192wYPfb9D3msgV2ABoEnD4hEZrUDyyVh` (raw 20997992125890, 6 decimals)
-  - `EMbp2uRMJQxbk6HHFGSc2sQepy3rx3p4uUSPXjVYKZk8` — 20.252256 of `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v` (raw 20252256, 6 decimals)
-- real quote-side value in the vault: **$20**
+  - `BxFizcGrgUFM2dynMDNmwXAmMN9XoN85xN8zFF9JvfJE` — 20,997,992.04972 of `83kw8RbTvD3192wYPfb9D3msgV2ABoEnD4hEZrUDyyVh` (raw 20997992049720, 6 decimals)
+  - `EMbp2uRMJQxbk6HHFGSc2sQepy3rx3p4uUSPXjVYKZk8` — 9.671043 of `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v` (raw 9671043, 6 decimals)
+- real quote-side value in the vault: **$10**
 
 ## PayPal USD — `9SuoKpshLWiuDj1rgnLvMJGtPi1TrD4CYgRQgCpTuxF5`
 
@@ -55,10 +55,10 @@ Claim = GeckoTerminal `reserve_in_usd`. Truth = the SPL balance of the pool's qu
 - pool: `4cTJdTayuxa81zCAzLCoTRvvVFmcs8Sj1MiFK1KTMDhf`
 - GeckoTerminal: https://api.geckoterminal.com/api/v2/networks/solana/tokens/9SuoKpshLWiuDj1rgnLvMJGtPi1TrD4CYgRQgCpTuxF5/pools
   - pools listed for this mint: **1**
-  - reserve_in_usd for this pool: **$2,721,306,631**
+  - reserve_in_usd for this pool: **$2,795,331,422**
 - token accounts owned by the pool:
-  - `WwsZrsskuTdFKJd7FXbgfWXehMTYTbLDLY1FnYDKnaw` — 2,791,666,987.299322 of `9SuoKpshLWiuDj1rgnLvMJGtPi1TrD4CYgRQgCpTuxF5` (raw 2791666987299322, 6 decimals)
-  - `DYmpTmAAJzbhUs6A7fWfkoAgyfgxhXMFduzri4jVWw5k` — 1.895549 of `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v` (raw 1895549, 6 decimals)
+  - `WwsZrsskuTdFKJd7FXbgfWXehMTYTbLDLY1FnYDKnaw` — 2,791,666,987.313643 of `9SuoKpshLWiuDj1rgnLvMJGtPi1TrD4CYgRQgCpTuxF5` (raw 2791666987313643, 6 decimals)
+  - `DYmpTmAAJzbhUs6A7fWfkoAgyfgxhXMFduzri4jVWw5k` — 1.910433 of `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v` (raw 1910433, 6 decimals)
 - real quote-side value in the vault: **$2**
 
 ## Aave — `DQEV6m1mtJvk9197YQanUVP5xsgDRKpYRFXhvrSSp96h`
@@ -67,10 +67,10 @@ Claim = GeckoTerminal `reserve_in_usd`. Truth = the SPL balance of the pool's qu
 - pool: `JDQE5EyDAzwTc5XkqND227da7sXnn4LaGqREhRb7gTNM`
 - GeckoTerminal: https://api.geckoterminal.com/api/v2/networks/solana/tokens/DQEV6m1mtJvk9197YQanUVP5xsgDRKpYRFXhvrSSp96h/pools
   - pools listed for this mint: **1**
-  - reserve_in_usd for this pool: **$2,600,930,606**
+  - reserve_in_usd for this pool: **$2,648,467,259**
 - token accounts owned by the pool:
-  - `7MipjuLbwPRtcBRTtgDnqvdNi3C64sGTDQ6gjq7pP1G1` — 8.347711 of `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v` (raw 8347711, 6 decimals)
-  - `AGfVAk41y3R3CanqsNiZTTuiNansUiBpHTY9GMFcYycJ` — 20,997,963.053616 of `DQEV6m1mtJvk9197YQanUVP5xsgDRKpYRFXhvrSSp96h` (raw 20997963053616, 6 decimals)
+  - `7MipjuLbwPRtcBRTtgDnqvdNi3C64sGTDQ6gjq7pP1G1` — 8.46313 of `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v` (raw 8463130, 6 decimals)
+  - `AGfVAk41y3R3CanqsNiZTTuiNansUiBpHTY9GMFcYycJ` — 20,997,963.053036 of `DQEV6m1mtJvk9197YQanUVP5xsgDRKpYRFXhvrSSp96h` (raw 20997963053036, 6 decimals)
 - real quote-side value in the vault: **$8**
 
 ## PancakeSwap — `2Syibr4EcKieM4f717yzSLMS92iJZYL4mYhAW5anxRZK`
@@ -79,11 +79,11 @@ Claim = GeckoTerminal `reserve_in_usd`. Truth = the SPL balance of the pool's qu
 - pool: `3Wt1bEBuWVLDpmMh46KFdBMC7SwnHerNi5XuY3nqH5qy`
 - GeckoTerminal: https://api.geckoterminal.com/api/v2/networks/solana/tokens/2Syibr4EcKieM4f717yzSLMS92iJZYL4mYhAW5anxRZK/pools
   - pools listed for this mint: **1**
-  - reserve_in_usd for this pool: **$2,518,002,984**
+  - reserve_in_usd for this pool: **$2,549,429,001**
 - token accounts owned by the pool:
-  - `F7BnvNpAGH8tCuuYYZoQAoohEC9shB7YTPKTnjsAh4E4` — 999,877,501.142593 of `2Syibr4EcKieM4f717yzSLMS92iJZYL4mYhAW5anxRZK` (raw 999877501142593, 6 decimals)
-  - `HCVK29CdePpfbQNy3MLc32LcWk1C54JWQzQ1mSbBbLqL` — 18.492635 of `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v` (raw 18492635, 6 decimals)
-- real quote-side value in the vault: **$18**
+  - `F7BnvNpAGH8tCuuYYZoQAoohEC9shB7YTPKTnjsAh4E4` — 999,877,499.169178 of `2Syibr4EcKieM4f717yzSLMS92iJZYL4mYhAW5anxRZK` (raw 999877499169178, 6 decimals)
+  - `HCVK29CdePpfbQNy3MLc32LcWk1C54JWQzQ1mSbBbLqL` — 14.917753 of `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v` (raw 14917753, 6 decimals)
+- real quote-side value in the vault: **$15**
 
 ## PAX Gold — `PAXpQGbDdyBYbq1chTzMQ1aD7pRvZzAZqNhKPrBZab5`
 
@@ -91,9 +91,9 @@ Claim = GeckoTerminal `reserve_in_usd`. Truth = the SPL balance of the pool's qu
 - pool: `9uRg3iYJ51qdg4oNPGUFXeqf1xJQuEHgbmfPjrb5hNQ1`
 - GeckoTerminal: https://api.geckoterminal.com/api/v2/networks/solana/tokens/PAXpQGbDdyBYbq1chTzMQ1aD7pRvZzAZqNhKPrBZab5/pools
   - pools listed for this mint: **1**
-  - reserve_in_usd for this pool: **$2,449,901,700**
+  - reserve_in_usd for this pool: **$2,537,104,101**
 - token accounts owned by the pool:
-  - `91cFpHi5ZpXD4oMwaysCkV5erwSbEJHTLjfUq1UnH1c` — 16.928603 of `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v` (raw 16928603, 6 decimals)
+  - `91cFpHi5ZpXD4oMwaysCkV5erwSbEJHTLjfUq1UnH1c` — 16.99407 of `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v` (raw 16994070, 6 decimals)
   - `ofTEqMdhHpo6sUM17hqMiEbmPEsYahFqviBWuBcrcSf` — 500,000.004211 of `PAXpQGbDdyBYbq1chTzMQ1aD7pRvZzAZqNhKPrBZab5` (raw 500000004211, 6 decimals)
 - real quote-side value in the vault: **$17**
 
@@ -103,9 +103,9 @@ Claim = GeckoTerminal `reserve_in_usd`. Truth = the SPL balance of the pool's qu
 - pool: `4oFFHmRVDDgZhvamMWQMZxStfuvDrGjgTd661uQx2UyP`
 - GeckoTerminal: https://api.geckoterminal.com/api/v2/networks/solana/tokens/8CWSgbfBwpsEjzesgfR9trwhymkQgnWxoXZNPnbfMrfn/pools
   - pools listed for this mint: **1**
-  - reserve_in_usd for this pool: **$2,175,584,956**
+  - reserve_in_usd for this pool: **$2,240,764,473**
 - token accounts owned by the pool:
-  - `Ayf9U6k5i2qCj8h3Wxzqio7arAYzVdjUFzdDwQGwM7mw` — 5.048702 of `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v` (raw 5048702, 6 decimals)
+  - `Ayf9U6k5i2qCj8h3Wxzqio7arAYzVdjUFzdDwQGwM7mw` — 5.050829 of `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v` (raw 5050829, 6 decimals)
   - `GNUZbEGQM9KrwgLCvBR5hcVs9d5pyg2jV39TSHy1tT4j` — 15,998,804.025648 of `8CWSgbfBwpsEjzesgfR9trwhymkQgnWxoXZNPnbfMrfn` (raw 15998804025648, 6 decimals)
 - real quote-side value in the vault: **$5**
 
@@ -115,10 +115,10 @@ Claim = GeckoTerminal `reserve_in_usd`. Truth = the SPL balance of the pool's qu
 - pool: `6SmEcVmEtQydAP6xkkc9J4angMmQMfn1sGsbYrCLCRSi`
 - GeckoTerminal: https://api.geckoterminal.com/api/v2/networks/solana/tokens/F6edeQG8x2p5k1SWMRBoxpdLc5HvBj8Sv1n1DBbTnmR5/pools
   - pools listed for this mint: **1**
-  - reserve_in_usd for this pool: **$2,096,040,045**
+  - reserve_in_usd for this pool: **$2,180,286,328**
 - token accounts owned by the pool:
   - `8qQmWEtfjLdYmQFhpufewBXfmSB5Ec1sQhi64gyK84Xc` — 15,998,793.042115 of `F6edeQG8x2p5k1SWMRBoxpdLc5HvBj8Sv1n1DBbTnmR5` (raw 15998793042115, 6 decimals)
-  - `BD82v9k6vcD4hwiL9znyft6ycnR7mjCKffuDZp29u5Vx` — 5.816875 of `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v` (raw 5816875, 6 decimals)
+  - `BD82v9k6vcD4hwiL9znyft6ycnR7mjCKffuDZp29u5Vx` — 5.819305 of `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v` (raw 5819305, 6 decimals)
 - real quote-side value in the vault: **$6**
 
 ## Raydium — `FJkTpy5rTZYCAUn3FXDzz9hgJYHYwBsxGm5ee75rAZNC`
@@ -127,10 +127,10 @@ Claim = GeckoTerminal `reserve_in_usd`. Truth = the SPL balance of the pool's qu
 - pool: `EXxDoqE28AHRrSa4ZrGqzeHJuLz96FaJUMLYKtZo1KZt`
 - GeckoTerminal: https://api.geckoterminal.com/api/v2/networks/solana/tokens/FJkTpy5rTZYCAUn3FXDzz9hgJYHYwBsxGm5ee75rAZNC/pools
   - pools listed for this mint: **1**
-  - reserve_in_usd for this pool: **$2,021,197,246**
+  - reserve_in_usd for this pool: **$2,056,225,277**
 - token accounts owned by the pool:
-  - `s1mwNvUK8JvZ1b62KELF2t5MUHDkAdvP3U3rHjBdwtW` — 999,844,693.147723 of `FJkTpy5rTZYCAUn3FXDzz9hgJYHYwBsxGm5ee75rAZNC` (raw 999844693147723, 6 decimals)
-  - `24a1KZbBr6QKE7cHxSRazKcAfLGvVUHo2N2XwQgmgkFp` — 12.174597 of `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v` (raw 12174597, 6 decimals)
+  - `s1mwNvUK8JvZ1b62KELF2t5MUHDkAdvP3U3rHjBdwtW` — 999,844,693.154928 of `FJkTpy5rTZYCAUn3FXDzz9hgJYHYwBsxGm5ee75rAZNC` (raw 999844693154928, 6 decimals)
+  - `24a1KZbBr6QKE7cHxSRazKcAfLGvVUHo2N2XwQgmgkFp` — 12.190016 of `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v` (raw 12190016, 6 decimals)
 - real quote-side value in the vault: **$12**
 
 ## Render — `7wcT8pY4Anv31b6QyPWFcXTmLVUcBkr2S7hNDqk4Qf9r`
@@ -139,11 +139,11 @@ Claim = GeckoTerminal `reserve_in_usd`. Truth = the SPL balance of the pool's qu
 - pool: `8QxgksYE3fjVtTSaDQwYKPjBR7noxwEfDwpt7sSePQ2i`
 - GeckoTerminal: https://api.geckoterminal.com/api/v2/networks/solana/tokens/7wcT8pY4Anv31b6QyPWFcXTmLVUcBkr2S7hNDqk4Qf9r/pools
   - pools listed for this mint: **1**
-  - reserve_in_usd for this pool: **$1,690,301,357**
+  - reserve_in_usd for this pool: **$1,709,169,219**
 - token accounts owned by the pool:
-  - `9x7HeGL8eNdtB9MC3WryVjjjkJ3WZjHq6g2v6KSjYPSB` — 18.027418 of `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v` (raw 18027418, 6 decimals)
-  - `BCVRs1u397wj3VqVuqHQUpnEmBceqwwBEjhcBfELhtZn` — 999,821,344.174203 of `7wcT8pY4Anv31b6QyPWFcXTmLVUcBkr2S7hNDqk4Qf9r` (raw 999821344174203, 6 decimals)
-- real quote-side value in the vault: **$18**
+  - `9x7HeGL8eNdtB9MC3WryVjjjkJ3WZjHq6g2v6KSjYPSB` — 14.443315 of `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v` (raw 14443315, 6 decimals)
+  - `BCVRs1u397wj3VqVuqHQUpnEmBceqwwBEjhcBfELhtZn` — 999,821,341.239952 of `7wcT8pY4Anv31b6QyPWFcXTmLVUcBkr2S7hNDqk4Qf9r` (raw 999821341239952, 6 decimals)
+- real quote-side value in the vault: **$14**
 
 ## Dash — `HT21wEtwzU4V1YFpbi5Ew4g6KLaAgnhkqNUoTzo4KKwH`
 
@@ -151,10 +151,10 @@ Claim = GeckoTerminal `reserve_in_usd`. Truth = the SPL balance of the pool's qu
 - pool: `2hE6qhUqencNL1KU5t88yxcaBm5TdMRLepAndR2YxpCv`
 - GeckoTerminal: https://api.geckoterminal.com/api/v2/networks/solana/tokens/HT21wEtwzU4V1YFpbi5Ew4g6KLaAgnhkqNUoTzo4KKwH/pools
   - pools listed for this mint: **1**
-  - reserve_in_usd for this pool: **$1,415,686,460**
+  - reserve_in_usd for this pool: **$1,453,778,483**
 - token accounts owned by the pool:
-  - `88EKXon3c9cnzsNRLVyMw1f8kfJxDhZedjMRah72snHS` — 20,993,984.001159 of `HT21wEtwzU4V1YFpbi5Ew4g6KLaAgnhkqNUoTzo4KKwH` (raw 20993984001159, 6 decimals)
-  - `BbMasqQhQLnti8UrWsh4xhemRfjgXd96hZwAVdPVSqUr` — 1.985873 of `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v` (raw 1985873, 6 decimals)
+  - `88EKXon3c9cnzsNRLVyMw1f8kfJxDhZedjMRah72snHS` — 20,993,984.001442 of `HT21wEtwzU4V1YFpbi5Ew4g6KLaAgnhkqNUoTzo4KKwH` (raw 20993984001442, 6 decimals)
+  - `BbMasqQhQLnti8UrWsh4xhemRfjgXd96hZwAVdPVSqUr` — 2.000757 of `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v` (raw 2000757, 6 decimals)
 - real quote-side value in the vault: **$2**
 
 ## Dash — `29ezTKKQhPpNR4yHBFQTL8rEb84euCK8zoWrDEwYXp1i`
@@ -163,10 +163,10 @@ Claim = GeckoTerminal `reserve_in_usd`. Truth = the SPL balance of the pool's qu
 - pool: `FwZ8dEjJJQz857VkpjkDcAQStd2XgziA5tuJ73JJJdrb`
 - GeckoTerminal: https://api.geckoterminal.com/api/v2/networks/solana/tokens/29ezTKKQhPpNR4yHBFQTL8rEb84euCK8zoWrDEwYXp1i/pools
   - pools listed for this mint: **1**
-  - reserve_in_usd for this pool: **$1,416,024,619**
+  - reserve_in_usd for this pool: **$1,452,523,361**
 - token accounts owned by the pool:
-  - `DZB1cDHZitNwdLe22zR6y16V9hntfXEVRstdbexJCF4` — 2.540149 of `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v` (raw 2540149, 6 decimals)
-  - `FtxtjwUBtEgshE8T4UNARdzsXwvN43q9hzfmptdg6jJM` — 20,993,985.006689 of `29ezTKKQhPpNR4yHBFQTL8rEb84euCK8zoWrDEwYXp1i` (raw 20993985006689, 6 decimals)
+  - `DZB1cDHZitNwdLe22zR6y16V9hntfXEVRstdbexJCF4` — 2.555033 of `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v` (raw 2555033, 6 decimals)
+  - `FtxtjwUBtEgshE8T4UNARdzsXwvN43q9hzfmptdg6jJM` — 20,993,985.006972 of `29ezTKKQhPpNR4yHBFQTL8rEb84euCK8zoWrDEwYXp1i` (raw 20993985006972, 6 decimals)
 - real quote-side value in the vault: **$3**
 
 ## Dash — `D5EDAYy1SLqu5zvCURdrBY1umpmDPzdwcAGEwckv4vsZ`
@@ -175,10 +175,10 @@ Claim = GeckoTerminal `reserve_in_usd`. Truth = the SPL balance of the pool's qu
 - pool: `BENuRSEviJuvZAiq4HsBtyjCsyc14gaSJRrKhKCiWLK6`
 - GeckoTerminal: https://api.geckoterminal.com/api/v2/networks/solana/tokens/D5EDAYy1SLqu5zvCURdrBY1umpmDPzdwcAGEwckv4vsZ/pools
   - pools listed for this mint: **1**
-  - reserve_in_usd for this pool: **$1,375,544,111**
+  - reserve_in_usd for this pool: **$1,408,227,787**
 - token accounts owned by the pool:
-  - `4JKG5Bgg8dFuC4phs8cAAoRZPVPnUpZc2t7v5t9QW6nY` — 20,994,060.0167 of `D5EDAYy1SLqu5zvCURdrBY1umpmDPzdwcAGEwckv4vsZ` (raw 20994060016700, 6 decimals)
-  - `HNiAKwvszBPuo9GpEeL85Xvgyab8N6QZePTiqc2gjQub` — 4.174394 of `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v` (raw 4174394, 6 decimals)
+  - `4JKG5Bgg8dFuC4phs8cAAoRZPVPnUpZc2t7v5t9QW6nY` — 20,994,060.016982 of `D5EDAYy1SLqu5zvCURdrBY1umpmDPzdwcAGEwckv4vsZ` (raw 20994060016982, 6 decimals)
+  - `HNiAKwvszBPuo9GpEeL85Xvgyab8N6QZePTiqc2gjQub` — 4.189278 of `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v` (raw 4189278, 6 decimals)
 - real quote-side value in the vault: **$4**
 
 ## Dash — `2Rc5zjfAxxiBD94jnHT3YfawULbigpvxSWJVNcbMYhGU`
@@ -187,10 +187,10 @@ Claim = GeckoTerminal `reserve_in_usd`. Truth = the SPL balance of the pool's qu
 - pool: `8jFTMuf1MKeiH1BU1WQVbjzuSDf13W5WwdDpZoYP58pv`
 - GeckoTerminal: https://api.geckoterminal.com/api/v2/networks/solana/tokens/2Rc5zjfAxxiBD94jnHT3YfawULbigpvxSWJVNcbMYhGU/pools
   - pools listed for this mint: **1**
-  - reserve_in_usd for this pool: **$1,296,021,916**
+  - reserve_in_usd for this pool: **$1,319,429,415**
 - token accounts owned by the pool:
-  - `3DQCKn7wuyQqyog8dvzZ3n7U7zpTgZPHqYi2wxzBe8ce` — 20,993,637.135529 of `2Rc5zjfAxxiBD94jnHT3YfawULbigpvxSWJVNcbMYhGU` (raw 20993637135529, 6 decimals)
-  - `AJcqS14LAEkUdMG2U7WWP3mUxCFpZyXMUn8f9qzACUK1` — 9.329097 of `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v` (raw 9329097, 6 decimals)
+  - `3DQCKn7wuyQqyog8dvzZ3n7U7zpTgZPHqYi2wxzBe8ce` — 20,993,637.135839 of `2Rc5zjfAxxiBD94jnHT3YfawULbigpvxSWJVNcbMYhGU` (raw 20993637135839, 6 decimals)
+  - `AJcqS14LAEkUdMG2U7WWP3mUxCFpZyXMUn8f9qzACUK1` — 9.343981 of `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v` (raw 9343981, 6 decimals)
 - real quote-side value in the vault: **$9**
 
 ## Backpack — `GMWrcQ185wqe7HNKg5m4qCtC3NQhAwS5fFMhbEgm8BiN`
@@ -199,11 +199,11 @@ Claim = GeckoTerminal `reserve_in_usd`. Truth = the SPL balance of the pool's qu
 - pool: `RPJKwqJFq1Xqe5aXrnN6TEQChqFvUjy4t138Ebjqk2d`
 - GeckoTerminal: https://api.geckoterminal.com/api/v2/networks/solana/tokens/GMWrcQ185wqe7HNKg5m4qCtC3NQhAwS5fFMhbEgm8BiN/pools
   - pools listed for this mint: **1**
-  - reserve_in_usd for this pool: **$1,235,069,612**
+  - reserve_in_usd for this pool: **$1,240,495,489**
 - token accounts owned by the pool:
-  - `R6Zv4UtDvJvi4EK6ebFrTF6tbFjYwC7NsFZF7NQYDcF` — 999,787,999.526562 of `GMWrcQ185wqe7HNKg5m4qCtC3NQhAwS5fFMhbEgm8BiN` (raw 999787999526562, 6 decimals)
-  - `CHbWuprWcRjaiNcbfJJkmvnApcvViz1UCTVcP9wzYePf` — 22.829023 of `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v` (raw 22829023, 6 decimals)
-- real quote-side value in the vault: **$23**
+  - `R6Zv4UtDvJvi4EK6ebFrTF6tbFjYwC7NsFZF7NQYDcF` — 999,787,996.643647 of `GMWrcQ185wqe7HNKg5m4qCtC3NQhAwS5fFMhbEgm8BiN` (raw 999787996643647, 6 decimals)
+  - `CHbWuprWcRjaiNcbfJJkmvnApcvViz1UCTVcP9wzYePf` — 20.682869 of `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v` (raw 20682869, 6 decimals)
+- real quote-side value in the vault: **$21**
 
 ## Dash — `8UyAe2kkna3XKoqWVsaJW1GZXnwRWB25WThYCY7xsSpN`
 
@@ -211,8 +211,8 @@ Claim = GeckoTerminal `reserve_in_usd`. Truth = the SPL balance of the pool's qu
 - pool: `4PXFZYZzKsHwoTHNbXSWD1hWBSu4vBM8SPss4snFw5n6`
 - GeckoTerminal: https://api.geckoterminal.com/api/v2/networks/solana/tokens/8UyAe2kkna3XKoqWVsaJW1GZXnwRWB25WThYCY7xsSpN/pools
   - pools listed for this mint: **1**
-  - reserve_in_usd for this pool: **$1,205,596,768**
+  - reserve_in_usd for this pool: **$1,225,401,778**
 - token accounts owned by the pool:
-  - `2hQfmr7NX7XyEWuQpP5eL9pNBtqubDTP56MXiBqy97HY` — 20,995,940.042083 of `8UyAe2kkna3XKoqWVsaJW1GZXnwRWB25WThYCY7xsSpN` (raw 20995940042083, 6 decimals)
-  - `6AMNdCpGcWiq921NkGPgXFNu5sxFUnbFbA2RmA64gj9Q` — 3.307119 of `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v` (raw 3307119, 6 decimals)
+  - `2hQfmr7NX7XyEWuQpP5eL9pNBtqubDTP56MXiBqy97HY` — 20,995,940.042403 of `8UyAe2kkna3XKoqWVsaJW1GZXnwRWB25WThYCY7xsSpN` (raw 20995940042403, 6 decimals)
+  - `6AMNdCpGcWiq921NkGPgXFNu5sxFUnbFbA2RmA64gj9Q` — 3.322538 of `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v` (raw 3322538, 6 decimals)
 - real quote-side value in the vault: **$3**

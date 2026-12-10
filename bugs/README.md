@@ -2,13 +2,16 @@
 
 Three submission-ready reports, each with machine-readable evidence that anyone can regenerate with `node` and a network connection. Every number in every report comes out of a file in `bugs/evidence/` — none of them are typed by hand.
 
-> **Every figure in this package is a dated snapshot.** The bundles were
-> generated on **2026-12-08** and the verified aggregate was re-read on
-> **2026-12-09** with each pool's transaction history read, and the pools
-> they describe keep trading, so the dollar amounts move between reads — the
-> coverage magnitudes, the verdicts and the drain transactions do not. Every
-> bundle names the script that regenerates it, and every script is in this
-> directory.
+> **Every figure in this package is a dated snapshot.** The live bundles were
+> re-read on **2026-12-10** and the verified aggregate was re-read at the same
+> time with each pool's transaction history read, and the pools they describe
+> keep trading, so the dollar amounts move between reads - the coverage
+> magnitudes, the verdicts and the drain transactions do not. Every bundle
+> names the script that regenerates it, and every script is in this directory.
+> The **2026-12-04** generation is archived at
+> [`evidence/archive/2026-12-04/`](./evidence/archive/2026-12-04/), so the
+> drift between the two captures is a computable fact rather than a
+> recollection.
 
 | report | target | field | severity |
 |---|---|---|---|
@@ -17,6 +20,8 @@ Three submission-ready reports, each with machine-readable evidence that anyone 
 | [`coin-gecko-liquidity-report.md`](./coin-gecko-liquidity-report.md) | GeckoTerminal public API | `attributes.reserve_in_usd` | High |
 
 **The one number that matters.** Across the 16 mints LIQPROOF has verified on chain, the aggregators publish **$35,151,053,033** of liquidity and the pool vaults hold **$246.45**. That is a **142,631,283×** overstatement, and **all 16** verdicts are accusatory — 11 `FAKE_LIQUIDITY` and 5 `DRAINED`, the latter naming the transaction that took the money.
+
+**The number that does not move.** The dollar figures above are a dated measurement and they move. The **coverage ratio** does not: every one of the sixteen pools publishes at least **59,000,000×** what its own quote vault holds, against **1.73×** for the healthy OUSD control measured the same way. That separation - six orders of magnitude, with no threshold tuning - is the finding, and it held through every capture.
 
 **And the single cleanest reproduction of all.** One pool, `CEvMnd2b79GFzsxSvJntvBZyjwJvrEaXbEfUURkyHg4f`: created 08:58:05, drained in **one transaction** at 09:25:29 — **27.4 minutes** later — taking **$12,459.137633** of real USDT out of it and leaving **$0.000001**. GeckoTerminal still publishes **$1,913,975,762** for it. DexScreener publishes **$0.19** for the same pool address. See [`geckoterminal-stale-reserve-after-drain.md`](./geckoterminal-stale-reserve-after-drain.md).
 
@@ -43,18 +48,22 @@ Every bundle exists as a `.json` (machine-readable, all raw values) and a `.md` 
 - **Claim** — what an aggregator publishes (`liquidity.usd`, `reserve_in_usd`).
 - **Deposited** — the SPL balance of the pool's quote vault, read over Solana JSON-RPC with `getTokenAccountsByOwner`. This is the only number in the package that comes from the chain rather than from an API.
 - **Overstatement** — claim ÷ deposited.
-- **Coverage** — deposited ÷ claim. The healthy OUSD control measures **67.8%**; the affected pools measure between **0.00000007% and 0.000001%**.
+- **Coverage** — deposited ÷ claim. The healthy OUSD control measures **57.8%**; the affected pools measure between **0.00000007% and 0.000001%**.
 
 ### The three aggregates, and which one to quote
 
 <!-- liqproof:constants: the captured column carries the timestamp of each aggregate; the amounts are what they read then -->
+<!-- agg-table:aggregates:start -->
 | measurement | advertised | deposited | ratio | captured |
 |---|---:|---:|---:|---|
-| receipt engine (canonical; each row's `claimed` value is the aggregator claim observed when that on-chain receipt was minted) | $35,151,053,033 | $246.45 | **142,631,283×** | receipts minted 2026-12-09T01:38:47Z, each pool's transaction history read |
-| GeckoTerminal `reserve_in_usd`, live | $35,119,224,543.44 | $165.831881 | **211,776,073×** | 2026-12-04T19:55:43Z |
-| DexScreener `liquidity.usd`, live | $30,085,143,588.74 | $165.831881 | **181,419,540×** | 2026-12-04T19:54:51Z |
+| receipt engine (canonical; each row's `claimed` value is the aggregator claim observed when that on-chain receipt was minted) | $35,151,053,033 | $246.447009 | **142,631,283×** | receipts minted 2026-12-10T02:00:03.747Z, each pool's transaction history read |
+| GeckoTerminal `reserve_in_usd`, live | $35,155,918,395 | $146.236230 | **240,404,983×** | 2026-12-10T00:46:02.307Z |
+| DexScreener `liquidity.usd`, live | $23,247,656,656 | $146.236230 | **158,973,304×** | 2026-12-10T00:55:46.537Z |
+<!-- agg-table:aggregates:end -->
 
-The receipt-engine aggregate is the headline: every row was minted as an on-chain receipt, independent of either aggregator's live field. The live figures are lower because `reserve_in_usd` and `liquidity.usd` are a pool's own token count multiplied by a moving price, and because the receipts were minted 76 minutes earlier. The live side-by-side bundle (`aggregator-liquidity-claims.md`) takes the **highest** claim either aggregator makes for each pool, so every accusation can be made against the strongest claim on record. The magnitudes do not differ: all three sit between 142 million× and 212 million×.
+The receipt-engine aggregate is the headline: every row was minted as an on-chain receipt, independent of either aggregator's live field. The live figures are lower because `reserve_in_usd` and `liquidity.usd` are a pool's own token count multiplied by a moving price, and because the receipts were minted later. The live side-by-side bundle (`aggregator-liquidity-claims.md`) takes the **highest** claim either aggregator makes for each pool, so every accusation can be made against the strongest claim on record. The magnitudes do not differ: all three sit between 142 million× and 241 million×.
+
+**The drift is archived, so it is a fact and not a memory.** The 2026-12-04 generation of every bundle is kept at [`evidence/archive/2026-12-04/`](./evidence/archive/2026-12-04/). Between that capture and the current one, **DexScreener removed four of the sixteen pairs** and the published total fell by 22.7%, while two of the quote vaults were drained - so the overstatement on the pools that remain got **larger**, not smaller. The tables in this package are rendered from the committed bundles by `scripts/render-aggregator-reports.mjs`, and `scripts/test-aggregator-reports.mjs` fails if a document and its data ever disagree.
 
 ---
 
@@ -68,6 +77,14 @@ node bugs\collect-ds-aggregate.mjs     # -> evidence/verified-ds-liquidity-usd.{
 node bugs\collect-gt-aggregate.mjs     # -> evidence/verified-gt-reserve-in-usd.{json,md}
 node bugs\collect-raw-rpc.mjs          # -> evidence/raw-rpc-transcript.{json,md}
 
+# freeze a dated generation, so the drift stays computable
+node bugs\archive-evidence.mjs --date 2026-12-04
+
+# re-render the reports' tables from the bundles, and prove they agree
+node scripts\render-aggregator-reports.mjs --write
+node scripts\render-aggregator-cases.mjs  --write
+node scripts\test-aggregator-reports.mjs
+
 # the receipt bundles in the core repo, and their headline fix-up
 node scripts\bundle-evidence.mjs       # -> evidence/bat-native-pool-drained.*, evidence/chz-impersonator-pool-drained.*
 node bugs\fix-bundle-titles.mjs        # rewrites those two headlines from their own measured values
@@ -77,6 +94,7 @@ node scripts\bundle-stale-claim.mjs    # -> evidence/gt-stale-reserve-after-drai
 node scripts\verify-raw.mjs            # raw RPC + DexScreener, no LIQPROOF liquidity code
 node scripts\verify-raw2.mjs           # second raw-RPC pass (see "Withdrawals" below)
 node scripts\falsifiability.mjs        # precision / recall harness over a labelled set
+node bugs\verify-aggregator-live.mjs   # re-read both aggregators NOW, check the invariant
 ```
 
 All of these are read-only: public GET endpoints plus `getAccountInfo`, `getTokenAccountsByOwner` and `getTransaction` over Solana mainnet JSON-RPC. No key, no account, no signature, no paid API, no chain mutation.
@@ -84,7 +102,7 @@ All of these are read-only: public GET endpoints plus `getAccountInfo`, `getToke
 **Two practical notes.**
 
 - GeckoTerminal's free tier is rate limited. Both collectors retry on HTTP 429 with backoff, because a throttled response still parses as JSON but carries no `data` — recording that as "the token has no pools" would be a false reading. The first run of each collector takes a few minutes.
-- `reserve_in_usd` and `liquidity.usd` are **live** fields: the pool's own price moves, so the published figure moves. Re-running produces the same magnitudes, not the same digits. Every bundle carries its own `generatedAt`, and the reports quote the value with the timestamp it was captured.
+- `reserve_in_usd` and `liquidity.usd` are **live** fields: the pool's own price moves, so the published figure moves. Re-running produces the same magnitudes, not the same digits. Every bundle carries its own `generatedAt`, and the reports quote the value with the timestamp it was captured. The reports' tables are **rendered** from the bundles, not typed, and a CI test fails if a report and its data ever disagree — so a drifting figure cannot survive in a document.
 
 ### The falsifiability harness
 
@@ -115,7 +133,7 @@ These reports are about **aggregator data quality**. They are not accusations ag
 **Withdrawn — the Chiliz false positive.** An earlier draft of this work treated the official Chiliz mint `6eftxVbSAunVEoxUWdGhPdxg5UdsJ8Wkwy5w5YFuxouw` as a copycat. **It is the canonical mint.** CoinGecko maps `chiliz` → that mint, the mint's own on-chain metadata agrees (8 decimals, supply `1586681828870023`, active mint and freeze authority), and the token is priced live. The error was ours and it has been removed:
 
 - the stale evidence bundle describing that mint as a copycat has been deleted;
-- the official mint now appears only as a **POOL-level control** in the evidence bundles — the Meteora pool `2QMi9jiqxuQABCLXS5AzpuG3Cp46xG8shUDr5JDGSpRc` publishes $38,908.80 (DexScreener) / $36,674.27 (GeckoTerminal) against $128.645749 USDC in its quote vault, which is a fact about **that pool's** liquidity and not about the token;
+- the official mint now appears only as a **POOL-level control** in the evidence bundles — the Meteora pool `2QMi9jiqxuQABCLXS5AzpuG3Cp46xG8shUDr5JDGSpRc` publishes $42,227 (GeckoTerminal) against $125.910552 USDC in its quote vault, which is a fact about **that pool's** liquidity and not about the token;
 - the genuine Chiliz impostor (`9vDguocExRQTPMjvULQCKCyti4ZycqzAQmcBjg8AsHdy`, a different mint, on-chain name "Chiliz") is kept as a separate, clearly-labelled case in `evidence/chz-impersonator-pool-drained.*`.
 
 The `scripts/falsifiability.mjs` harness keeps that mint in its **must-not-accuse** set with an explicit expected verdict, so the mistake cannot be reintroduced silently.

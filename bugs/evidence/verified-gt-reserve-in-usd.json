@@ -1,7 +1,7 @@
 {
   "slug": "verified-gt-reserve-in-usd",
   "title": "GeckoTerminal reserve_in_usd vs the real quote-side balance, for every verified mint",
-  "generatedAt": "2026-12-04T19:55:43.600Z",
+  "generatedAt": "2026-12-10T00:46:02.307Z",
   "tool": {
     "name": "LIQPROOF",
     "version": "0.1.0",
@@ -16,10 +16,10 @@
   "usdtMint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
   "totals": {
     "tokens": 16,
-    "geckoTerminalReserveInUsd": 35119224543.4434,
-    "realDepositedUsd": 165.831881,
-    "overstatement": 211776073.04257372,
-    "coverage": 4.721968755171733e-9
+    "geckoTerminalReserveInUsd": 35155918394.73779,
+    "realDepositedUsd": 146.23623,
+    "overstatement": 240404983.05199602,
+    "coverage": 4.1596475551578515e-9
   },
   "rows": [
     {
@@ -32,13 +32,13 @@
       "pool": "286pzEkNXKjipszXtdjPm62qvDw74Dz8wCjPUEHPpwSF",
       "geckoTerminal": {
         "endpoint": "https://api.geckoterminal.com/api/v2/networks/solana/tokens/7ZBzZ6f1i65RzzQ3iJtQWuDXxh3WNgsmT4rVWxkrtA8w/pools",
-        "fetchedAt": "2026-12-04T19:50:38.814Z",
+        "fetchedAt": "2026-12-10T00:42:55.272Z",
         "httpStatus": 200,
         "poolsReturned": 1,
         "poolListed": true,
         "poolName": "USDT / USDT",
         "dex": "raydium-clmm",
-        "reserveInUsd": 5612529176.6956,
+        "reserveInUsd": 5036142472.6724,
         "baseTokenPriceUsd": 0.9960830352,
         "volume24hUsd": 0,
         "quoteToken": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB"
@@ -78,10 +78,10 @@
         "quoteSymbol": "USDT",
         "realQuoteUsd": 14.68188
       },
-      "ratio": 382275919.4800393,
-      "coverage": 2.615911568168278e-9,
-      "receiptVerdict": "FAKE_LIQUIDITY",
-      "receiptDeposited": 14.62437216443117
+      "ratio": 343017547.6623158,
+      "coverage": 2.9153027500052324e-9,
+      "receiptVerdict": "DRAINED",
+      "receiptDeposited": 14.624372163967307
     },
     {
       "mint": "83kw8RbTvD3192wYPfb9D3msgV2ABoEnD4hEZrUDyyVh",
@@ -93,15 +93,15 @@
       "pool": "BXsWsZe4VUquBNbL3q765Ya8quJyN8Ehqmeb8EJ1ctUp",
       "geckoTerminal": {
         "endpoint": "https://api.geckoterminal.com/api/v2/networks/solana/tokens/83kw8RbTvD3192wYPfb9D3msgV2ABoEnD4hEZrUDyyVh/pools",
-        "fetchedAt": "2026-12-04T19:51:06.105Z",
+        "fetchedAt": "2026-12-10T00:42:59.551Z",
         "httpStatus": 200,
         "poolsReturned": 1,
         "poolListed": true,
         "poolName": "AAVE / USDC",
         "dex": "raydium-clmm",
-        "reserveInUsd": 3289486355.0507,
-        "baseTokenPriceUsd": 157.9647419554,
-        "volume24hUsd": 167248.855580549,
+        "reserveInUsd": 3303142530.2256,
+        "baseTokenPriceUsd": 157.8626198709,
+        "volume24hUsd": 115892.319825899,
         "quoteToken": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
       },
       "onChain": {
@@ -109,40 +109,40 @@
           {
             "address": "BxFizcGrgUFM2dynMDNmwXAmMN9XoN85xN8zFF9JvfJE",
             "mint": "83kw8RbTvD3192wYPfb9D3msgV2ABoEnD4hEZrUDyyVh",
-            "uiAmount": 20997992.12589,
+            "uiAmount": 20997992.04972,
             "decimals": 6,
-            "amountRaw": "20997992125890"
+            "amountRaw": "20997992049720"
           },
           {
             "address": "EMbp2uRMJQxbk6HHFGSc2sQepy3rx3p4uUSPXjVYKZk8",
             "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
-            "uiAmount": 20.252256,
+            "uiAmount": 9.671043,
             "decimals": 6,
-            "amountRaw": "20252256"
+            "amountRaw": "9671043"
           }
         ],
         "baseVault": {
           "address": "BxFizcGrgUFM2dynMDNmwXAmMN9XoN85xN8zFF9JvfJE",
           "mint": "83kw8RbTvD3192wYPfb9D3msgV2ABoEnD4hEZrUDyyVh",
-          "uiAmount": 20997992.12589,
+          "uiAmount": 20997992.04972,
           "decimals": 6,
-          "amountRaw": "20997992125890"
+          "amountRaw": "20997992049720"
         },
         "quoteVault": {
           "address": "EMbp2uRMJQxbk6HHFGSc2sQepy3rx3p4uUSPXjVYKZk8",
           "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
-          "uiAmount": 20.252256,
+          "uiAmount": 9.671043,
           "decimals": 6,
-          "amountRaw": "20252256"
+          "amountRaw": "9671043"
         },
         "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
         "quoteSymbol": "USDC",
-        "realQuoteUsd": 20.252256
+        "realQuoteUsd": 9.671043
       },
-      "ratio": 162425675.19641763,
-      "coverage": 6.1566621089351975e-9,
-      "receiptVerdict": "FAKE_LIQUIDITY",
-      "receiptDeposited": 20.252256
+      "ratio": 341549771.85248786,
+      "coverage": 2.9278309705090083e-9,
+      "receiptVerdict": "DRAINED",
+      "receiptDeposited": 24.974144
     },
     {
       "mint": "9SuoKpshLWiuDj1rgnLvMJGtPi1TrD4CYgRQgCpTuxF5",
@@ -154,15 +154,15 @@
       "pool": "4cTJdTayuxa81zCAzLCoTRvvVFmcs8Sj1MiFK1KTMDhf",
       "geckoTerminal": {
         "endpoint": "https://api.geckoterminal.com/api/v2/networks/solana/tokens/9SuoKpshLWiuDj1rgnLvMJGtPi1TrD4CYgRQgCpTuxF5/pools",
-        "fetchedAt": "2026-12-04T19:51:10.606Z",
+        "fetchedAt": "2026-12-10T00:43:03.900Z",
         "httpStatus": 200,
         "poolsReturned": 1,
         "poolListed": true,
         "poolName": "PYUSD / USDC",
         "dex": "raydium-clmm",
-        "reserveInUsd": 2721306630.912,
-        "baseTokenPriceUsd": 0.9972715664,
-        "volume24hUsd": 54.0354896179,
+        "reserveInUsd": 2795331422.4128,
+        "baseTokenPriceUsd": 1.0014449194,
+        "volume24hUsd": 65.1928993499,
         "quoteToken": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
       },
       "onChain": {
@@ -170,40 +170,40 @@
           {
             "address": "WwsZrsskuTdFKJd7FXbgfWXehMTYTbLDLY1FnYDKnaw",
             "mint": "9SuoKpshLWiuDj1rgnLvMJGtPi1TrD4CYgRQgCpTuxF5",
-            "uiAmount": 2791666987.299322,
+            "uiAmount": 2791666987.313643,
             "decimals": 6,
-            "amountRaw": "2791666987299322"
+            "amountRaw": "2791666987313643"
           },
           {
             "address": "DYmpTmAAJzbhUs6A7fWfkoAgyfgxhXMFduzri4jVWw5k",
             "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
-            "uiAmount": 1.895549,
+            "uiAmount": 1.910433,
             "decimals": 6,
-            "amountRaw": "1895549"
+            "amountRaw": "1910433"
           }
         ],
         "baseVault": {
           "address": "WwsZrsskuTdFKJd7FXbgfWXehMTYTbLDLY1FnYDKnaw",
           "mint": "9SuoKpshLWiuDj1rgnLvMJGtPi1TrD4CYgRQgCpTuxF5",
-          "uiAmount": 2791666987.299322,
+          "uiAmount": 2791666987.313643,
           "decimals": 6,
-          "amountRaw": "2791666987299322"
+          "amountRaw": "2791666987313643"
         },
         "quoteVault": {
           "address": "DYmpTmAAJzbhUs6A7fWfkoAgyfgxhXMFduzri4jVWw5k",
           "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
-          "uiAmount": 1.895549,
+          "uiAmount": 1.910433,
           "decimals": 6,
-          "amountRaw": "1895549"
+          "amountRaw": "1910433"
         },
         "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
         "quoteSymbol": "USDC",
-        "realQuoteUsd": 1.895549
+        "realQuoteUsd": 1.910433
       },
-      "ratio": 1435629799.5525308,
-      "coverage": 6.965584026687718e-10,
+      "ratio": 1463192596.8682492,
+      "coverage": 6.834370281399418e-10,
       "receiptVerdict": "FAKE_LIQUIDITY",
-      "receiptDeposited": 1.895549
+      "receiptDeposited": 1.907642
     },
     {
       "mint": "DQEV6m1mtJvk9197YQanUVP5xsgDRKpYRFXhvrSSp96h",
@@ -215,15 +215,15 @@
       "pool": "JDQE5EyDAzwTc5XkqND227da7sXnn4LaGqREhRb7gTNM",
       "geckoTerminal": {
         "endpoint": "https://api.geckoterminal.com/api/v2/networks/solana/tokens/DQEV6m1mtJvk9197YQanUVP5xsgDRKpYRFXhvrSSp96h/pools",
-        "fetchedAt": "2026-12-04T19:51:35.983Z",
+        "fetchedAt": "2026-12-10T00:43:08.326Z",
         "httpStatus": 200,
         "poolsReturned": 1,
         "poolListed": true,
         "poolName": "AAVE / USDC",
         "dex": "raydium-clmm",
-        "reserveInUsd": 2600930606.3602,
-        "baseTokenPriceUsd": 126.899734662,
-        "volume24hUsd": 53.9640338551,
+        "reserveInUsd": 2648467258.6361,
+        "baseTokenPriceUsd": 126.8890961893,
+        "volume24hUsd": 65.2242265263,
         "quoteToken": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
       },
       "onChain": {
@@ -231,40 +231,40 @@
           {
             "address": "7MipjuLbwPRtcBRTtgDnqvdNi3C64sGTDQ6gjq7pP1G1",
             "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
-            "uiAmount": 8.347711,
+            "uiAmount": 8.46313,
             "decimals": 6,
-            "amountRaw": "8347711"
+            "amountRaw": "8463130"
           },
           {
             "address": "AGfVAk41y3R3CanqsNiZTTuiNansUiBpHTY9GMFcYycJ",
             "mint": "DQEV6m1mtJvk9197YQanUVP5xsgDRKpYRFXhvrSSp96h",
-            "uiAmount": 20997963.053616,
+            "uiAmount": 20997963.053036,
             "decimals": 6,
-            "amountRaw": "20997963053616"
+            "amountRaw": "20997963053036"
           }
         ],
         "baseVault": {
           "address": "AGfVAk41y3R3CanqsNiZTTuiNansUiBpHTY9GMFcYycJ",
           "mint": "DQEV6m1mtJvk9197YQanUVP5xsgDRKpYRFXhvrSSp96h",
-          "uiAmount": 20997963.053616,
+          "uiAmount": 20997963.053036,
           "decimals": 6,
-          "amountRaw": "20997963053616"
+          "amountRaw": "20997963053036"
         },
         "quoteVault": {
           "address": "7MipjuLbwPRtcBRTtgDnqvdNi3C64sGTDQ6gjq7pP1G1",
           "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
-          "uiAmount": 8.347711,
+          "uiAmount": 8.46313,
           "decimals": 6,
-          "amountRaw": "8347711"
+          "amountRaw": "8463130"
         },
         "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
         "quoteSymbol": "USDC",
-        "realQuoteUsd": 8.347711
+        "realQuoteUsd": 8.46313
       },
-      "ratio": 311574107.72368616,
-      "coverage": 3.2095093116236472e-9,
+      "ratio": 312941814.5102462,
+      "coverage": 3.195482206700308e-9,
       "receiptVerdict": "FAKE_LIQUIDITY",
-      "receiptDeposited": 8.347711
+      "receiptDeposited": 8.459804
     },
     {
       "mint": "2Syibr4EcKieM4f717yzSLMS92iJZYL4mYhAW5anxRZK",
@@ -276,15 +276,15 @@
       "pool": "3Wt1bEBuWVLDpmMh46KFdBMC7SwnHerNi5XuY3nqH5qy",
       "geckoTerminal": {
         "endpoint": "https://api.geckoterminal.com/api/v2/networks/solana/tokens/2Syibr4EcKieM4f717yzSLMS92iJZYL4mYhAW5anxRZK/pools",
-        "fetchedAt": "2026-12-04T19:52:01.702Z",
+        "fetchedAt": "2026-12-10T00:43:12.757Z",
         "httpStatus": 200,
         "poolsReturned": 1,
         "poolListed": true,
         "poolName": "CAKE / USDC",
         "dex": "raydium-clmm",
-        "reserveInUsd": 2518002984.462,
-        "baseTokenPriceUsd": 2.5459786473,
-        "volume24hUsd": 167251.515521175,
+        "reserveInUsd": 2549429000.6787,
+        "baseTokenPriceUsd": 2.5592169725,
+        "volume24hUsd": 116058.313085019,
         "quoteToken": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
       },
       "onChain": {
@@ -292,40 +292,40 @@
           {
             "address": "F7BnvNpAGH8tCuuYYZoQAoohEC9shB7YTPKTnjsAh4E4",
             "mint": "2Syibr4EcKieM4f717yzSLMS92iJZYL4mYhAW5anxRZK",
-            "uiAmount": 999877501.142593,
+            "uiAmount": 999877499.169178,
             "decimals": 6,
-            "amountRaw": "999877501142593"
+            "amountRaw": "999877499169178"
           },
           {
             "address": "HCVK29CdePpfbQNy3MLc32LcWk1C54JWQzQ1mSbBbLqL",
             "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
-            "uiAmount": 18.492635,
+            "uiAmount": 14.917753,
             "decimals": 6,
-            "amountRaw": "18492635"
+            "amountRaw": "14917753"
           }
         ],
         "baseVault": {
           "address": "F7BnvNpAGH8tCuuYYZoQAoohEC9shB7YTPKTnjsAh4E4",
           "mint": "2Syibr4EcKieM4f717yzSLMS92iJZYL4mYhAW5anxRZK",
-          "uiAmount": 999877501.142593,
+          "uiAmount": 999877499.169178,
           "decimals": 6,
-          "amountRaw": "999877501142593"
+          "amountRaw": "999877499169178"
         },
         "quoteVault": {
           "address": "HCVK29CdePpfbQNy3MLc32LcWk1C54JWQzQ1mSbBbLqL",
           "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
-          "uiAmount": 18.492635,
+          "uiAmount": 14.917753,
           "decimals": 6,
-          "amountRaw": "18492635"
+          "amountRaw": "14917753"
         },
         "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
         "quoteSymbol": "USDC",
-        "realQuoteUsd": 18.492635
+        "realQuoteUsd": 14.917753
       },
-      "ratio": 136162476.81641906,
-      "coverage": 7.344167228598882e-9,
-      "receiptVerdict": "FAKE_LIQUIDITY",
-      "receiptDeposited": 18.492635
+      "ratio": 170898995.35665324,
+      "coverage": 5.85140947091629e-9,
+      "receiptVerdict": "DRAINED",
+      "receiptDeposited": 49.754265
     },
     {
       "mint": "PAXpQGbDdyBYbq1chTzMQ1aD7pRvZzAZqNhKPrBZab5",
@@ -337,15 +337,15 @@
       "pool": "9uRg3iYJ51qdg4oNPGUFXeqf1xJQuEHgbmfPjrb5hNQ1",
       "geckoTerminal": {
         "endpoint": "https://api.geckoterminal.com/api/v2/networks/solana/tokens/PAXpQGbDdyBYbq1chTzMQ1aD7pRvZzAZqNhKPrBZab5/pools",
-        "fetchedAt": "2026-12-04T19:52:07.405Z",
+        "fetchedAt": "2026-12-10T00:43:17.125Z",
         "httpStatus": 200,
         "poolsReturned": 1,
         "poolListed": true,
         "poolName": "PAXG / USDC",
         "dex": "raydium-clmm",
-        "reserveInUsd": 2449901699.9117,
-        "baseTokenPriceUsd": 4831.6722780717,
-        "volume24hUsd": 0.6149875809,
+        "reserveInUsd": 2537104100.5949,
+        "baseTokenPriceUsd": 4870.5908760492,
+        "volume24hUsd": 0,
         "quoteToken": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
       },
       "onChain": {
@@ -353,9 +353,9 @@
           {
             "address": "91cFpHi5ZpXD4oMwaysCkV5erwSbEJHTLjfUq1UnH1c",
             "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
-            "uiAmount": 16.928603,
+            "uiAmount": 16.99407,
             "decimals": 6,
-            "amountRaw": "16928603"
+            "amountRaw": "16994070"
           },
           {
             "address": "ofTEqMdhHpo6sUM17hqMiEbmPEsYahFqviBWuBcrcSf",
@@ -375,18 +375,18 @@
         "quoteVault": {
           "address": "91cFpHi5ZpXD4oMwaysCkV5erwSbEJHTLjfUq1UnH1c",
           "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
-          "uiAmount": 16.928603,
+          "uiAmount": 16.99407,
           "decimals": 6,
-          "amountRaw": "16928603"
+          "amountRaw": "16994070"
         },
         "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
         "quoteSymbol": "USDC",
-        "realQuoteUsd": 16.928603
+        "realQuoteUsd": 16.99407
       },
-      "ratio": 144719661.74123758,
-      "coverage": 6.909911120356439e-9,
+      "ratio": 149293494.76581538,
+      "coverage": 6.698215495381223e-9,
       "receiptVerdict": "FAKE_LIQUIDITY",
-      "receiptDeposited": 16.928603
+      "receiptDeposited": 16.99407
     },
     {
       "mint": "8CWSgbfBwpsEjzesgfR9trwhymkQgnWxoXZNPnbfMrfn",
@@ -398,15 +398,15 @@
       "pool": "4oFFHmRVDDgZhvamMWQMZxStfuvDrGjgTd661uQx2UyP",
       "geckoTerminal": {
         "endpoint": "https://api.geckoterminal.com/api/v2/networks/solana/tokens/8CWSgbfBwpsEjzesgfR9trwhymkQgnWxoXZNPnbfMrfn/pools",
-        "fetchedAt": "2026-12-04T19:52:33.009Z",
+        "fetchedAt": "2026-12-10T00:43:41.803Z",
         "httpStatus": 200,
         "poolsReturned": 1,
         "poolListed": true,
         "poolName": "AAVE / USDC",
         "dex": "raydium-clmm",
-        "reserveInUsd": 2175584956.3066,
-        "baseTokenPriceUsd": 139.5128754104,
-        "volume24hUsd": 0.9434368704,
+        "reserveInUsd": 2240764473.141,
+        "baseTokenPriceUsd": 139.5407897111,
+        "volume24hUsd": 0,
         "quoteToken": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
       },
       "onChain": {
@@ -414,9 +414,9 @@
           {
             "address": "Ayf9U6k5i2qCj8h3Wxzqio7arAYzVdjUFzdDwQGwM7mw",
             "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
-            "uiAmount": 5.048702,
+            "uiAmount": 5.050829,
             "decimals": 6,
-            "amountRaw": "5048702"
+            "amountRaw": "5050829"
           },
           {
             "address": "GNUZbEGQM9KrwgLCvBR5hcVs9d5pyg2jV39TSHy1tT4j",
@@ -436,18 +436,18 @@
         "quoteVault": {
           "address": "Ayf9U6k5i2qCj8h3Wxzqio7arAYzVdjUFzdDwQGwM7mw",
           "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
-          "uiAmount": 5.048702,
+          "uiAmount": 5.050829,
           "decimals": 6,
-          "amountRaw": "5048702"
+          "amountRaw": "5050829"
         },
         "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
         "quoteSymbol": "USDC",
-        "realQuoteUsd": 5.048702
+        "realQuoteUsd": 5.050829
       },
-      "ratio": 430919661.39150226,
-      "coverage": 2.320618179200398e-9,
+      "ratio": 443642909.5384143,
+      "coverage": 2.254065101683794e-9,
       "receiptVerdict": "FAKE_LIQUIDITY",
-      "receiptDeposited": 5.048702
+      "receiptDeposited": 5.050637
     },
     {
       "mint": "F6edeQG8x2p5k1SWMRBoxpdLc5HvBj8Sv1n1DBbTnmR5",
@@ -459,15 +459,15 @@
       "pool": "6SmEcVmEtQydAP6xkkc9J4angMmQMfn1sGsbYrCLCRSi",
       "geckoTerminal": {
         "endpoint": "https://api.geckoterminal.com/api/v2/networks/solana/tokens/F6edeQG8x2p5k1SWMRBoxpdLc5HvBj8Sv1n1DBbTnmR5/pools",
-        "fetchedAt": "2026-12-04T19:53:40.856Z",
+        "fetchedAt": "2026-12-10T00:44:06.337Z",
         "httpStatus": 200,
         "poolsReturned": 1,
         "poolListed": true,
         "poolName": "AAVE / USDC",
         "dex": "raydium-clmm",
-        "reserveInUsd": 2096040045.1581,
-        "baseTokenPriceUsd": 131.352327333,
-        "volume24hUsd": 0.9443540541,
+        "reserveInUsd": 2180286328.1771,
+        "baseTokenPriceUsd": 131.0123086637,
+        "volume24hUsd": 0,
         "quoteToken": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
       },
       "onChain": {
@@ -482,9 +482,9 @@
           {
             "address": "BD82v9k6vcD4hwiL9znyft6ycnR7mjCKffuDZp29u5Vx",
             "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
-            "uiAmount": 5.816875,
+            "uiAmount": 5.819305,
             "decimals": 6,
-            "amountRaw": "5816875"
+            "amountRaw": "5819305"
           }
         ],
         "baseVault": {
@@ -497,18 +497,18 @@
         "quoteVault": {
           "address": "BD82v9k6vcD4hwiL9znyft6ycnR7mjCKffuDZp29u5Vx",
           "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
-          "uiAmount": 5.816875,
+          "uiAmount": 5.819305,
           "decimals": 6,
-          "amountRaw": "5816875"
+          "amountRaw": "5819305"
         },
         "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
         "quoteSymbol": "USDC",
-        "realQuoteUsd": 5.816875
+        "realQuoteUsd": 5.819305
       },
-      "ratio": 360337818.01364136,
-      "coverage": 2.7751736010183168e-9,
+      "ratio": 374664384.86676675,
+      "coverage": 2.6690554010240575e-9,
       "receiptVerdict": "FAKE_LIQUIDITY",
-      "receiptDeposited": 5.816605
+      "receiptDeposited": 5.819305
     },
     {
       "mint": "FJkTpy5rTZYCAUn3FXDzz9hgJYHYwBsxGm5ee75rAZNC",
@@ -520,15 +520,15 @@
       "pool": "EXxDoqE28AHRrSa4ZrGqzeHJuLz96FaJUMLYKtZo1KZt",
       "geckoTerminal": {
         "endpoint": "https://api.geckoterminal.com/api/v2/networks/solana/tokens/FJkTpy5rTZYCAUn3FXDzz9hgJYHYwBsxGm5ee75rAZNC/pools",
-        "fetchedAt": "2026-12-04T19:53:46.560Z",
+        "fetchedAt": "2026-12-10T00:44:30.728Z",
         "httpStatus": 200,
         "poolsReturned": 1,
         "poolListed": true,
         "poolName": "RAY / USDC",
         "dex": "raydium-clmm",
-        "reserveInUsd": 2021197245.9547,
-        "baseTokenPriceUsd": 2.0745190741,
-        "volume24hUsd": 54.5640203526,
+        "reserveInUsd": 2056225276.5775,
+        "baseTokenPriceUsd": 2.0669463632,
+        "volume24hUsd": 65.1713338665,
         "quoteToken": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
       },
       "onChain": {
@@ -536,40 +536,40 @@
           {
             "address": "s1mwNvUK8JvZ1b62KELF2t5MUHDkAdvP3U3rHjBdwtW",
             "mint": "FJkTpy5rTZYCAUn3FXDzz9hgJYHYwBsxGm5ee75rAZNC",
-            "uiAmount": 999844693.147723,
+            "uiAmount": 999844693.154928,
             "decimals": 6,
-            "amountRaw": "999844693147723"
+            "amountRaw": "999844693154928"
           },
           {
             "address": "24a1KZbBr6QKE7cHxSRazKcAfLGvVUHo2N2XwQgmgkFp",
             "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
-            "uiAmount": 12.174597,
+            "uiAmount": 12.190016,
             "decimals": 6,
-            "amountRaw": "12174597"
+            "amountRaw": "12190016"
           }
         ],
         "baseVault": {
           "address": "s1mwNvUK8JvZ1b62KELF2t5MUHDkAdvP3U3rHjBdwtW",
           "mint": "FJkTpy5rTZYCAUn3FXDzz9hgJYHYwBsxGm5ee75rAZNC",
-          "uiAmount": 999844693.147723,
+          "uiAmount": 999844693.154928,
           "decimals": 6,
-          "amountRaw": "999844693147723"
+          "amountRaw": "999844693154928"
         },
         "quoteVault": {
           "address": "24a1KZbBr6QKE7cHxSRazKcAfLGvVUHo2N2XwQgmgkFp",
           "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
-          "uiAmount": 12.174597,
+          "uiAmount": 12.190016,
           "decimals": 6,
-          "amountRaw": "12174597"
+          "amountRaw": "12190016"
         },
         "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
         "quoteSymbol": "USDC",
-        "realQuoteUsd": 12.174597
+        "realQuoteUsd": 12.190016
       },
-      "ratio": 166017589.4080683,
-      "coverage": 6.0234581381736474e-9,
+      "ratio": 168681097.43067607,
+      "coverage": 5.928346538123374e-9,
       "receiptVerdict": "FAKE_LIQUIDITY",
-      "receiptDeposited": 12.174597
+      "receiptDeposited": 12.18669
     },
     {
       "mint": "7wcT8pY4Anv31b6QyPWFcXTmLVUcBkr2S7hNDqk4Qf9r",
@@ -581,15 +581,15 @@
       "pool": "8QxgksYE3fjVtTSaDQwYKPjBR7noxwEfDwpt7sSePQ2i",
       "geckoTerminal": {
         "endpoint": "https://api.geckoterminal.com/api/v2/networks/solana/tokens/7wcT8pY4Anv31b6QyPWFcXTmLVUcBkr2S7hNDqk4Qf9r/pools",
-        "fetchedAt": "2026-12-04T19:54:11.428Z",
+        "fetchedAt": "2026-12-10T00:44:35.128Z",
         "httpStatus": 200,
         "poolsReturned": 1,
         "poolListed": true,
         "poolName": "RENDER / USDC",
         "dex": "raydium-clmm",
-        "reserveInUsd": 1690301356.6407,
-        "baseTokenPriceUsd": 1.7074798915,
-        "volume24hUsd": 167371.999187887,
+        "reserveInUsd": 1709169219.3522,
+        "baseTokenPriceUsd": 1.7072347418,
+        "volume24hUsd": 115918.631119605,
         "quoteToken": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
       },
       "onChain": {
@@ -597,40 +597,40 @@
           {
             "address": "9x7HeGL8eNdtB9MC3WryVjjjkJ3WZjHq6g2v6KSjYPSB",
             "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
-            "uiAmount": 18.027418,
+            "uiAmount": 14.443315,
             "decimals": 6,
-            "amountRaw": "18027418"
+            "amountRaw": "14443315"
           },
           {
             "address": "BCVRs1u397wj3VqVuqHQUpnEmBceqwwBEjhcBfELhtZn",
             "mint": "7wcT8pY4Anv31b6QyPWFcXTmLVUcBkr2S7hNDqk4Qf9r",
-            "uiAmount": 999821344.174203,
+            "uiAmount": 999821341.239952,
             "decimals": 6,
-            "amountRaw": "999821344174203"
+            "amountRaw": "999821341239952"
           }
         ],
         "baseVault": {
           "address": "BCVRs1u397wj3VqVuqHQUpnEmBceqwwBEjhcBfELhtZn",
           "mint": "7wcT8pY4Anv31b6QyPWFcXTmLVUcBkr2S7hNDqk4Qf9r",
-          "uiAmount": 999821344.174203,
+          "uiAmount": 999821341.239952,
           "decimals": 6,
-          "amountRaw": "999821344174203"
+          "amountRaw": "999821341239952"
         },
         "quoteVault": {
           "address": "9x7HeGL8eNdtB9MC3WryVjjjkJ3WZjHq6g2v6KSjYPSB",
           "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
-          "uiAmount": 18.027418,
+          "uiAmount": 14.443315,
           "decimals": 6,
-          "amountRaw": "18027418"
+          "amountRaw": "14443315"
         },
         "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
         "quoteSymbol": "USDC",
-        "realQuoteUsd": 18.027418
+        "realQuoteUsd": 14.443315
       },
-      "ratio": 93762809.32969436,
-      "coverage": 1.0665209448703063e-8,
-      "receiptVerdict": "FAKE_LIQUIDITY",
-      "receiptDeposited": 18.027418
+      "ratio": 118336352.793815,
+      "coverage": 8.450488597889814e-9,
+      "receiptVerdict": "DRAINED",
+      "receiptDeposited": 49.293772
     },
     {
       "mint": "HT21wEtwzU4V1YFpbi5Ew4g6KLaAgnhkqNUoTzo4KKwH",
@@ -642,15 +642,15 @@
       "pool": "2hE6qhUqencNL1KU5t88yxcaBm5TdMRLepAndR2YxpCv",
       "geckoTerminal": {
         "endpoint": "https://api.geckoterminal.com/api/v2/networks/solana/tokens/HT21wEtwzU4V1YFpbi5Ew4g6KLaAgnhkqNUoTzo4KKwH/pools",
-        "fetchedAt": "2026-12-04T19:54:15.515Z",
+        "fetchedAt": "2026-12-10T00:44:59.802Z",
         "httpStatus": 200,
         "poolsReturned": 1,
         "poolListed": true,
         "poolName": "DASH / USDC",
         "dex": "raydium-clmm",
-        "reserveInUsd": 1415686459.7062,
-        "baseTokenPriceUsd": 69.3994053447,
-        "volume24hUsd": 54.0003070226,
+        "reserveInUsd": 1453778483.0817,
+        "baseTokenPriceUsd": 69.5664471938,
+        "volume24hUsd": 65.17470631,
         "quoteToken": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
       },
       "onChain": {
@@ -658,40 +658,40 @@
           {
             "address": "88EKXon3c9cnzsNRLVyMw1f8kfJxDhZedjMRah72snHS",
             "mint": "HT21wEtwzU4V1YFpbi5Ew4g6KLaAgnhkqNUoTzo4KKwH",
-            "uiAmount": 20993984.001159,
+            "uiAmount": 20993984.001442,
             "decimals": 6,
-            "amountRaw": "20993984001159"
+            "amountRaw": "20993984001442"
           },
           {
             "address": "BbMasqQhQLnti8UrWsh4xhemRfjgXd96hZwAVdPVSqUr",
             "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
-            "uiAmount": 1.985873,
+            "uiAmount": 2.000757,
             "decimals": 6,
-            "amountRaw": "1985873"
+            "amountRaw": "2000757"
           }
         ],
         "baseVault": {
           "address": "88EKXon3c9cnzsNRLVyMw1f8kfJxDhZedjMRah72snHS",
           "mint": "HT21wEtwzU4V1YFpbi5Ew4g6KLaAgnhkqNUoTzo4KKwH",
-          "uiAmount": 20993984.001159,
+          "uiAmount": 20993984.001442,
           "decimals": 6,
-          "amountRaw": "20993984001159"
+          "amountRaw": "20993984001442"
         },
         "quoteVault": {
           "address": "BbMasqQhQLnti8UrWsh4xhemRfjgXd96hZwAVdPVSqUr",
           "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
-          "uiAmount": 1.985873,
+          "uiAmount": 2.000757,
           "decimals": 6,
-          "amountRaw": "1985873"
+          "amountRaw": "2000757"
         },
         "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
         "quoteSymbol": "USDC",
-        "realQuoteUsd": 1.985873
+        "realQuoteUsd": 2.000757
       },
-      "ratio": 712878648.1845515,
-      "coverage": 1.4027632929484485e-9,
+      "ratio": 726614218.0593146,
+      "coverage": 1.3762461222832397e-9,
       "receiptVerdict": "FAKE_LIQUIDITY",
-      "receiptDeposited": 1.985873
+      "receiptDeposited": 1.997966
     },
     {
       "mint": "29ezTKKQhPpNR4yHBFQTL8rEb84euCK8zoWrDEwYXp1i",
@@ -703,15 +703,15 @@
       "pool": "FwZ8dEjJJQz857VkpjkDcAQStd2XgziA5tuJ73JJJdrb",
       "geckoTerminal": {
         "endpoint": "https://api.geckoterminal.com/api/v2/networks/solana/tokens/29ezTKKQhPpNR4yHBFQTL8rEb84euCK8zoWrDEwYXp1i/pools",
-        "fetchedAt": "2026-12-04T19:54:42.327Z",
+        "fetchedAt": "2026-12-10T00:45:04.297Z",
         "httpStatus": 200,
         "poolsReturned": 1,
         "poolListed": true,
         "poolName": "DASH / USDC",
         "dex": "raydium-clmm",
-        "reserveInUsd": 1416024619.4053,
-        "baseTokenPriceUsd": 69.1494640993,
-        "volume24hUsd": 54.0003769452,
+        "reserveInUsd": 1452523360.6916,
+        "baseTokenPriceUsd": 69.5283224948,
+        "volume24hUsd": 65.1600485118,
         "quoteToken": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
       },
       "onChain": {
@@ -719,40 +719,40 @@
           {
             "address": "DZB1cDHZitNwdLe22zR6y16V9hntfXEVRstdbexJCF4",
             "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
-            "uiAmount": 2.540149,
+            "uiAmount": 2.555033,
             "decimals": 6,
-            "amountRaw": "2540149"
+            "amountRaw": "2555033"
           },
           {
             "address": "FtxtjwUBtEgshE8T4UNARdzsXwvN43q9hzfmptdg6jJM",
             "mint": "29ezTKKQhPpNR4yHBFQTL8rEb84euCK8zoWrDEwYXp1i",
-            "uiAmount": 20993985.006689,
+            "uiAmount": 20993985.006972,
             "decimals": 6,
-            "amountRaw": "20993985006689"
+            "amountRaw": "20993985006972"
           }
         ],
         "baseVault": {
           "address": "FtxtjwUBtEgshE8T4UNARdzsXwvN43q9hzfmptdg6jJM",
           "mint": "29ezTKKQhPpNR4yHBFQTL8rEb84euCK8zoWrDEwYXp1i",
-          "uiAmount": 20993985.006689,
+          "uiAmount": 20993985.006972,
           "decimals": 6,
-          "amountRaw": "20993985006689"
+          "amountRaw": "20993985006972"
         },
         "quoteVault": {
           "address": "DZB1cDHZitNwdLe22zR6y16V9hntfXEVRstdbexJCF4",
           "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
-          "uiAmount": 2.540149,
+          "uiAmount": 2.555033,
           "decimals": 6,
-          "amountRaw": "2540149"
+          "amountRaw": "2555033"
         },
         "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
         "quoteSymbol": "USDC",
-        "realQuoteUsd": 2.540149
+        "realQuoteUsd": 2.555033
       },
-      "ratio": 557457306.4041913,
-      "coverage": 1.7938593476339475e-9,
+      "ratio": 568494951.2165205,
+      "coverage": 1.759030573376427e-9,
       "receiptVerdict": "FAKE_LIQUIDITY",
-      "receiptDeposited": 2.540149
+      "receiptDeposited": 2.552242
     },
     {
       "mint": "D5EDAYy1SLqu5zvCURdrBY1umpmDPzdwcAGEwckv4vsZ",
@@ -764,15 +764,15 @@
       "pool": "BENuRSEviJuvZAiq4HsBtyjCsyc14gaSJRrKhKCiWLK6",
       "geckoTerminal": {
         "endpoint": "https://api.geckoterminal.com/api/v2/networks/solana/tokens/D5EDAYy1SLqu5zvCURdrBY1umpmDPzdwcAGEwckv4vsZ/pools",
-        "fetchedAt": "2026-12-04T19:54:48.366Z",
+        "fetchedAt": "2026-12-10T00:45:08.688Z",
         "httpStatus": 200,
         "poolsReturned": 1,
         "poolListed": true,
         "poolName": "DASH / USDC",
         "dex": "raydium-clmm",
-        "reserveInUsd": 1375544110.7529,
-        "baseTokenPriceUsd": 67.0232585763,
-        "volume24hUsd": 53.9814697202,
+        "reserveInUsd": 1408227787.1797,
+        "baseTokenPriceUsd": 67.5289831633,
+        "volume24hUsd": 54.7001185907,
         "quoteToken": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
       },
       "onChain": {
@@ -780,40 +780,40 @@
           {
             "address": "4JKG5Bgg8dFuC4phs8cAAoRZPVPnUpZc2t7v5t9QW6nY",
             "mint": "D5EDAYy1SLqu5zvCURdrBY1umpmDPzdwcAGEwckv4vsZ",
-            "uiAmount": 20994060.0167,
+            "uiAmount": 20994060.016982,
             "decimals": 6,
-            "amountRaw": "20994060016700"
+            "amountRaw": "20994060016982"
           },
           {
             "address": "HNiAKwvszBPuo9GpEeL85Xvgyab8N6QZePTiqc2gjQub",
             "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
-            "uiAmount": 4.174394,
+            "uiAmount": 4.189278,
             "decimals": 6,
-            "amountRaw": "4174394"
+            "amountRaw": "4189278"
           }
         ],
         "baseVault": {
           "address": "4JKG5Bgg8dFuC4phs8cAAoRZPVPnUpZc2t7v5t9QW6nY",
           "mint": "D5EDAYy1SLqu5zvCURdrBY1umpmDPzdwcAGEwckv4vsZ",
-          "uiAmount": 20994060.0167,
+          "uiAmount": 20994060.016982,
           "decimals": 6,
-          "amountRaw": "20994060016700"
+          "amountRaw": "20994060016982"
         },
         "quoteVault": {
           "address": "HNiAKwvszBPuo9GpEeL85Xvgyab8N6QZePTiqc2gjQub",
           "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
-          "uiAmount": 4.174394,
+          "uiAmount": 4.189278,
           "decimals": 6,
-          "amountRaw": "4174394"
+          "amountRaw": "4189278"
         },
         "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
         "quoteSymbol": "USDC",
-        "realQuoteUsd": 4.174394
+        "realQuoteUsd": 4.189278
       },
-      "ratio": 329519472.94694746,
-      "coverage": 3.03472201826749e-9,
+      "ratio": 336150474.4205803,
+      "coverage": 2.9748582140890663e-9,
       "receiptVerdict": "FAKE_LIQUIDITY",
-      "receiptDeposited": 4.174394
+      "receiptDeposited": 4.186487
     },
     {
       "mint": "2Rc5zjfAxxiBD94jnHT3YfawULbigpvxSWJVNcbMYhGU",
@@ -825,15 +825,15 @@
       "pool": "8jFTMuf1MKeiH1BU1WQVbjzuSDf13W5WwdDpZoYP58pv",
       "geckoTerminal": {
         "endpoint": "https://api.geckoterminal.com/api/v2/networks/solana/tokens/2Rc5zjfAxxiBD94jnHT3YfawULbigpvxSWJVNcbMYhGU/pools",
-        "fetchedAt": "2026-12-04T19:54:52.803Z",
+        "fetchedAt": "2026-12-10T00:45:33.417Z",
         "httpStatus": 200,
         "poolsReturned": 1,
         "poolListed": true,
         "poolName": "DASH / USDC",
         "dex": "raydium-clmm",
-        "reserveInUsd": 1296021916.2427,
-        "baseTokenPriceUsd": 63.1980064268,
-        "volume24hUsd": 53.9140170413,
+        "reserveInUsd": 1319429414.5697,
+        "baseTokenPriceUsd": 63.261827451,
+        "volume24hUsd": 54.7436988972,
         "quoteToken": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
       },
       "onChain": {
@@ -841,40 +841,40 @@
           {
             "address": "3DQCKn7wuyQqyog8dvzZ3n7U7zpTgZPHqYi2wxzBe8ce",
             "mint": "2Rc5zjfAxxiBD94jnHT3YfawULbigpvxSWJVNcbMYhGU",
-            "uiAmount": 20993637.135529,
+            "uiAmount": 20993637.135839,
             "decimals": 6,
-            "amountRaw": "20993637135529"
+            "amountRaw": "20993637135839"
           },
           {
             "address": "AJcqS14LAEkUdMG2U7WWP3mUxCFpZyXMUn8f9qzACUK1",
             "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
-            "uiAmount": 9.329097,
+            "uiAmount": 9.343981,
             "decimals": 6,
-            "amountRaw": "9329097"
+            "amountRaw": "9343981"
           }
         ],
         "baseVault": {
           "address": "3DQCKn7wuyQqyog8dvzZ3n7U7zpTgZPHqYi2wxzBe8ce",
           "mint": "2Rc5zjfAxxiBD94jnHT3YfawULbigpvxSWJVNcbMYhGU",
-          "uiAmount": 20993637.135529,
+          "uiAmount": 20993637.135839,
           "decimals": 6,
-          "amountRaw": "20993637135529"
+          "amountRaw": "20993637135839"
         },
         "quoteVault": {
           "address": "AJcqS14LAEkUdMG2U7WWP3mUxCFpZyXMUn8f9qzACUK1",
           "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
-          "uiAmount": 9.329097,
+          "uiAmount": 9.343981,
           "decimals": 6,
-          "amountRaw": "9329097"
+          "amountRaw": "9343981"
         },
         "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
         "quoteSymbol": "USDC",
-        "realQuoteUsd": 9.329097
+        "realQuoteUsd": 9.343981
       },
-      "ratio": 138922546.97777286,
-      "coverage": 7.198255587410131e-9,
+      "ratio": 141206346.049901,
+      "coverage": 7.0818346906774946e-9,
       "receiptVerdict": "FAKE_LIQUIDITY",
-      "receiptDeposited": 9.329097
+      "receiptDeposited": 9.34119
     },
     {
       "mint": "GMWrcQ185wqe7HNKg5m4qCtC3NQhAwS5fFMhbEgm8BiN",
@@ -886,15 +886,15 @@
       "pool": "RPJKwqJFq1Xqe5aXrnN6TEQChqFvUjy4t138Ebjqk2d",
       "geckoTerminal": {
         "endpoint": "https://api.geckoterminal.com/api/v2/networks/solana/tokens/GMWrcQ185wqe7HNKg5m4qCtC3NQhAwS5fFMhbEgm8BiN/pools",
-        "fetchedAt": "2026-12-04T19:55:18.075Z",
+        "fetchedAt": "2026-12-10T00:45:37.787Z",
         "httpStatus": 200,
         "poolsReturned": 1,
         "poolListed": true,
         "poolName": "BP / USDC",
         "dex": "raydium-clmm",
-        "reserveInUsd": 1235069611.5315,
-        "baseTokenPriceUsd": 1.248114568,
-        "volume24hUsd": 167489.827103194,
+        "reserveInUsd": 1240495488.9547,
+        "baseTokenPriceUsd": 1.2499164224,
+        "volume24hUsd": 116054.351903467,
         "quoteToken": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
       },
       "onChain": {
@@ -902,40 +902,40 @@
           {
             "address": "R6Zv4UtDvJvi4EK6ebFrTF6tbFjYwC7NsFZF7NQYDcF",
             "mint": "GMWrcQ185wqe7HNKg5m4qCtC3NQhAwS5fFMhbEgm8BiN",
-            "uiAmount": 999787999.526562,
+            "uiAmount": 999787996.643647,
             "decimals": 6,
-            "amountRaw": "999787999526562"
+            "amountRaw": "999787996643647"
           },
           {
             "address": "CHbWuprWcRjaiNcbfJJkmvnApcvViz1UCTVcP9wzYePf",
             "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
-            "uiAmount": 22.829023,
+            "uiAmount": 20.682869,
             "decimals": 6,
-            "amountRaw": "22829023"
+            "amountRaw": "20682869"
           }
         ],
         "baseVault": {
           "address": "R6Zv4UtDvJvi4EK6ebFrTF6tbFjYwC7NsFZF7NQYDcF",
           "mint": "GMWrcQ185wqe7HNKg5m4qCtC3NQhAwS5fFMhbEgm8BiN",
-          "uiAmount": 999787999.526562,
+          "uiAmount": 999787996.643647,
           "decimals": 6,
-          "amountRaw": "999787999526562"
+          "amountRaw": "999787996643647"
         },
         "quoteVault": {
           "address": "CHbWuprWcRjaiNcbfJJkmvnApcvViz1UCTVcP9wzYePf",
           "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
-          "uiAmount": 22.829023,
+          "uiAmount": 20.682869,
           "decimals": 6,
-          "amountRaw": "22829023"
+          "amountRaw": "20682869"
         },
         "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
         "quoteSymbol": "USDC",
-        "realQuoteUsd": 22.829023
+        "realQuoteUsd": 20.682869
       },
-      "ratio": 54100852.740456745,
-      "coverage": 1.8483997004583214e-8,
-      "receiptVerdict": "FAKE_LIQUIDITY",
-      "receiptDeposited": 22.829006
+      "ratio": 59976954.307195,
+      "coverage": 1.6673070707760785e-8,
+      "receiptVerdict": "DRAINED",
+      "receiptDeposited": 35.985211
     },
     {
       "mint": "8UyAe2kkna3XKoqWVsaJW1GZXnwRWB25WThYCY7xsSpN",
@@ -947,15 +947,15 @@
       "pool": "4PXFZYZzKsHwoTHNbXSWD1hWBSu4vBM8SPss4snFw5n6",
       "geckoTerminal": {
         "endpoint": "https://api.geckoterminal.com/api/v2/networks/solana/tokens/8UyAe2kkna3XKoqWVsaJW1GZXnwRWB25WThYCY7xsSpN/pools",
-        "fetchedAt": "2026-12-04T19:55:43.599Z",
+        "fetchedAt": "2026-12-10T00:46:02.305Z",
         "httpStatus": 200,
         "poolsReturned": 1,
         "poolListed": true,
         "poolName": "DASH / USDC",
         "dex": "raydium-clmm",
-        "reserveInUsd": 1205596768.3525,
-        "baseTokenPriceUsd": 58.8487229294,
-        "volume24hUsd": 53.9755371488,
+        "reserveInUsd": 1225401777.7921,
+        "baseTokenPriceUsd": 58.8978692365,
+        "volume24hUsd": 65.2518099756,
         "quoteToken": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
       },
       "onChain": {
@@ -963,40 +963,40 @@
           {
             "address": "2hQfmr7NX7XyEWuQpP5eL9pNBtqubDTP56MXiBqy97HY",
             "mint": "8UyAe2kkna3XKoqWVsaJW1GZXnwRWB25WThYCY7xsSpN",
-            "uiAmount": 20995940.042083,
+            "uiAmount": 20995940.042403,
             "decimals": 6,
-            "amountRaw": "20995940042083"
+            "amountRaw": "20995940042403"
           },
           {
             "address": "6AMNdCpGcWiq921NkGPgXFNu5sxFUnbFbA2RmA64gj9Q",
             "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
-            "uiAmount": 3.307119,
+            "uiAmount": 3.322538,
             "decimals": 6,
-            "amountRaw": "3307119"
+            "amountRaw": "3322538"
           }
         ],
         "baseVault": {
           "address": "2hQfmr7NX7XyEWuQpP5eL9pNBtqubDTP56MXiBqy97HY",
           "mint": "8UyAe2kkna3XKoqWVsaJW1GZXnwRWB25WThYCY7xsSpN",
-          "uiAmount": 20995940.042083,
+          "uiAmount": 20995940.042403,
           "decimals": 6,
-          "amountRaw": "20995940042083"
+          "amountRaw": "20995940042403"
         },
         "quoteVault": {
           "address": "6AMNdCpGcWiq921NkGPgXFNu5sxFUnbFbA2RmA64gj9Q",
           "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
-          "uiAmount": 3.307119,
+          "uiAmount": 3.322538,
           "decimals": 6,
-          "amountRaw": "3307119"
+          "amountRaw": "3322538"
         },
         "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
         "quoteSymbol": "USDC",
-        "realQuoteUsd": 3.307119
+        "realQuoteUsd": 3.322538
       },
-      "ratio": 364545929.0556221,
-      "coverage": 2.7431385740352647e-9,
+      "ratio": 368814977.52383864,
+      "coverage": 2.7113866327062713e-9,
       "receiptVerdict": "FAKE_LIQUIDITY",
-      "receiptDeposited": 3.307119
+      "receiptDeposited": 3.319212
     }
   ]
 }

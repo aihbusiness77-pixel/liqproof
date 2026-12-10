@@ -1,6 +1,6 @@
 # Evidence — 16 verified name collisions, advertised vs deposited
 
-Generated 2026-12-09T02:03:13.696Z. Source: `data/verified-impersonators.json`.
+Generated 2026-12-10T02:00:03.747Z. Source: `data/verified-impersonators.json`.
 
 **Total advertised: $35,151,053,033** · **Total deposited: $246** · overstatement **142,631,283×**
 

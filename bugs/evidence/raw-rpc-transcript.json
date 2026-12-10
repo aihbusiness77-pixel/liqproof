@@ -1,7 +1,7 @@
 {
   "slug": "raw-rpc-transcript",
   "title": "Verbatim JSON-RPC responses for the three headline pools",
-  "generatedAt": "2026-12-04T19:54:51.547Z",
+  "generatedAt": "2026-12-10T01:07:47.688Z",
   "tool": {
     "name": "LIQPROOF",
     "version": "0.1.0",
@@ -14,7 +14,7 @@
     {
       "slug": "tether-impostor-pool-286pz",
       "title": "Tether impostor — pool 286pz… (Raydium CLMM)",
-      "generatedAt": "2026-12-04T19:54:51.547Z",
+      "generatedAt": "2026-12-10T01:07:47.688Z",
       "mint": "7ZBzZ6f1i65RzzQ3iJtQWuDXxh3WNgsmT4rVWxkrtA8w",
       "pool": "286pzEkNXKjipszXtdjPm62qvDw74Dz8wCjPUEHPpwSF",
       "canonical": {
@@ -43,8 +43,8 @@
             "jsonrpc": "2.0",
             "result": {
               "context": {
-                "slot": 477498677,
-                "apiVersion": "4.3.0-beta.2"
+                "slot": 479609072,
+                "apiVersion": "4.4.2"
               },
               "value": [
                 {
@@ -127,8 +127,8 @@
             "jsonrpc": "2.0",
             "result": {
               "context": {
-                "apiVersion": "4.4.2",
-                "slot": 477498684
+                "apiVersion": "4.5.0-rc.1",
+                "slot": 479609078
               },
               "value": {
                 "data": {
@@ -172,8 +172,8 @@
             "jsonrpc": "2.0",
             "result": {
               "context": {
-                "apiVersion": "4.4.2",
-                "slot": 477498690
+                "apiVersion": "4.5.0-rc.1",
+                "slot": 479609084
               },
               "value": {
                 "data": {
@@ -183,7 +183,7 @@
                       "freezeAuthority": "Q6XprfkF8RQQKoQVG33xT88H7wi8Uk1B1CC7YAs69Gi",
                       "isInitialized": true,
                       "mintAuthority": "Q6XprfkF8RQQKoQVG33xT88H7wi8Uk1B1CC7YAs69Gi",
-                      "supply": "3839902951227143"
+                      "supply": "3839902555631039"
                     },
                     "type": "mint"
                   },
@@ -191,7 +191,7 @@
                   "space": 82
                 },
                 "executable": false,
-                "lamports": 214139453931,
+                "lamports": 214252205894,
                 "owner": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
                 "rentEpoch": 18446744073709552000,
                 "space": 82
@@ -212,7 +212,7 @@
     {
       "slug": "aave-impostor-pool-bxsws",
       "title": "Aave impostor — pool BXsWs… (Raydium CLMM)",
-      "generatedAt": "2026-12-04T19:54:51.547Z",
+      "generatedAt": "2026-12-10T01:07:47.688Z",
       "mint": "83kw8RbTvD3192wYPfb9D3msgV2ABoEnD4hEZrUDyyVh",
       "pool": "BXsWsZe4VUquBNbL3q765Ya8quJyN8Ehqmeb8EJ1ctUp",
       "canonical": {
@@ -241,8 +241,8 @@
             "jsonrpc": "2.0",
             "result": {
               "context": {
-                "slot": 477498695,
-                "apiVersion": "4.3.0-beta.2"
+                "slot": 479609089,
+                "apiVersion": "4.4.2"
               },
               "value": [
                 {
@@ -258,10 +258,10 @@
                           "owner": "BXsWsZe4VUquBNbL3q765Ya8quJyN8Ehqmeb8EJ1ctUp",
                           "state": "initialized",
                           "tokenAmount": {
-                            "amount": "20997992125890",
+                            "amount": "20997992049726",
                             "decimals": 6,
-                            "uiAmount": 20997992.12589,
-                            "uiAmountString": "20997992.12589"
+                            "uiAmount": 20997992.049726,
+                            "uiAmountString": "20997992.049726"
                           }
                         },
                         "type": "account"
@@ -287,10 +287,10 @@
                           "owner": "BXsWsZe4VUquBNbL3q765Ya8quJyN8Ehqmeb8EJ1ctUp",
                           "state": "initialized",
                           "tokenAmount": {
-                            "amount": "20252256",
+                            "amount": "9671694",
                             "decimals": 6,
-                            "uiAmount": 20.252256,
-                            "uiAmountString": "20.252256"
+                            "uiAmount": 9.671694,
+                            "uiAmountString": "9.671694"
                           }
                         },
                         "type": "account"
@@ -325,8 +325,8 @@
             "jsonrpc": "2.0",
             "result": {
               "context": {
-                "apiVersion": "4.4.2",
-                "slot": 477498702
+                "apiVersion": "4.5.0-rc.1",
+                "slot": 479609096
               },
               "value": {
                 "data": {
@@ -370,8 +370,8 @@
             "jsonrpc": "2.0",
             "result": {
               "context": {
-                "apiVersion": "4.4.2",
-                "slot": 477498710
+                "apiVersion": "4.5.0-rc.1",
+                "slot": 479609102
               },
               "value": {
                 "data": {
@@ -381,7 +381,7 @@
                       "freezeAuthority": null,
                       "isInitialized": true,
                       "mintAuthority": "2qMmvHtRyRHSnhHPBUE5j9B77i4ryF8s6cN2iMyfZuNY",
-                      "supply": "426425626834"
+                      "supply": "417706864703"
                     },
                     "type": "mint"
                   },
@@ -401,16 +401,16 @@
       },
       "summary": {
         "tokenAccountsInPool": 2,
-        "usdcInPool": 20.252256,
-        "quoteInPool": 20.252256,
+        "usdcInPool": 9.671694,
+        "quoteInPool": 9.671694,
         "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
-        "baseInPool": 20997992.12589
+        "baseInPool": 20997992.049726
       }
     },
     {
       "slug": "paypal-usd-impostor-pool-4ctjd",
       "title": "PayPal USD impostor — pool 4cTJd… (Raydium CLMM)",
-      "generatedAt": "2026-12-04T19:54:51.547Z",
+      "generatedAt": "2026-12-10T01:07:47.688Z",
       "mint": "9SuoKpshLWiuDj1rgnLvMJGtPi1TrD4CYgRQgCpTuxF5",
       "pool": "4cTJdTayuxa81zCAzLCoTRvvVFmcs8Sj1MiFK1KTMDhf",
       "canonical": {
@@ -439,8 +439,8 @@
             "jsonrpc": "2.0",
             "result": {
               "context": {
-                "slot": 477498715,
-                "apiVersion": "4.3.0-beta.2"
+                "slot": 479609107,
+                "apiVersion": "4.4.2"
               },
               "value": [
                 {
@@ -456,10 +456,10 @@
                           "owner": "4cTJdTayuxa81zCAzLCoTRvvVFmcs8Sj1MiFK1KTMDhf",
                           "state": "initialized",
                           "tokenAmount": {
-                            "amount": "2791666987299322",
+                            "amount": "2791666987313643",
                             "decimals": 6,
-                            "uiAmount": 2791666987.299322,
-                            "uiAmountString": "2791666987.299322"
+                            "uiAmount": 2791666987.313643,
+                            "uiAmountString": "2791666987.313643"
                           }
                         },
                         "type": "account"
@@ -485,10 +485,10 @@
                           "owner": "4cTJdTayuxa81zCAzLCoTRvvVFmcs8Sj1MiFK1KTMDhf",
                           "state": "initialized",
                           "tokenAmount": {
-                            "amount": "1895549",
+                            "amount": "1910433",
                             "decimals": 6,
-                            "uiAmount": 1.895549,
-                            "uiAmountString": "1.895549"
+                            "uiAmount": 1.910433,
+                            "uiAmountString": "1.910433"
                           }
                         },
                         "type": "account"
@@ -523,8 +523,8 @@
             "jsonrpc": "2.0",
             "result": {
               "context": {
-                "apiVersion": "4.4.2",
-                "slot": 477498722
+                "apiVersion": "4.5.0-rc.1",
+                "slot": 479609111
               },
               "value": {
                 "data": {
@@ -568,8 +568,8 @@
             "jsonrpc": "2.0",
             "result": {
               "context": {
-                "apiVersion": "4.4.2",
-                "slot": 477498728
+                "apiVersion": "4.5.0-rc.1",
+                "slot": 479609117
               },
               "value": {
                 "data": {
@@ -653,7 +653,7 @@
                       "freezeAuthority": "2apBGMsS6ti9RyF5TwQTDswXBWskiJP2LD4cUEDqYJjk",
                       "isInitialized": true,
                       "mintAuthority": "DRXA1H9SjZPyPCEeuAWpfwk8GqVW6dZsKFAtdfpFwApX",
-                      "supply": "700105768630384"
+                      "supply": "695788488133422"
                     },
                     "type": "mint"
                   },
@@ -673,10 +673,10 @@
       },
       "summary": {
         "tokenAccountsInPool": 2,
-        "usdcInPool": 1.895549,
-        "quoteInPool": 1.895549,
+        "usdcInPool": 1.910433,
+        "quoteInPool": 1.910433,
         "quoteMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
-        "baseInPool": 2791666987.299322
+        "baseInPool": 2791666987.313643
       }
     }
   ]

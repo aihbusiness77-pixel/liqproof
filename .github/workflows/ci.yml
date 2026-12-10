@@ -421,6 +421,70 @@ jobs:
           NO_COLOR: '1'
         run: node scripts/audit-claims.mjs
 
+      # A secret in a repository is a defect even when nobody has noticed it
+      # yet. The npm publish token lives in the author's own ~/.npmrc and
+      # nowhere else.
+      #
+      # The scanner walks both the public repository and the sealed package,
+      # and fails on any credential-SHAPED string: an `npm_` token, a GitHub
+      # PAT, an AWS key id, a PEM private key header, a JWT, or a long
+      # literal assigned to a secret-looking name. It also fails if a
+      # `.npmrc` or `.env` is present and not gitignored.
+      #
+      # It is mutation-proven: a synthetic credential in a copy of the tree
+      # makes it fail, and a placeholder must NOT be flagged.
+      - name: Secret scan
+        env:
+          NO_COLOR: '1'
+        run: node scripts/scan-secrets.mjs
+
+      - name: Secret scan mutation proof
+        env:
+          NO_COLOR: '1'
+        run: node scripts/mutation-proof-scan-secrets.mjs
+
+      # The three public aggregator reports quote live figures, and live
+      # figures move.
+      #
+      # MEASURED DEFECT, on 2026-12-10: between the 2026-12-04 capture and
+      # the 2026-12-10 one, four of the sixteen DexScreener-listed pools were
+      # delisted, the published total fell 22.7%, and the report still said
+      # "Mints with a DexScreener pair | 15 of 16" in the present tense.
+      #
+      # So the reports' tables and case sections are RENDERED from the
+      # committed bundles, the 2026-12-04 generation is ARCHIVED so the drift
+      # is computable, and this test fails if a document and its data ever
+      # disagree.
+      #
+      # It is mutation-proven: six different kinds of drift in a copy of the
+      # reports make it fail, one at a time.
+      - name: Aggregator report drift test
+        env:
+          NO_COLOR: '1'
+        run: node scripts/test-aggregator-reports.mjs
+
+      - name: Aggregator report drift mutation proof
+        env:
+          NO_COLOR: '1'
+        run: node scripts/mutation-proof-aggregator-reports.mjs
+
+      # The live aggregator verifier must never report a FALSE FAILURE.
+      #
+      # MEASURED DEFECT, on 2026-12-10: the first version of the live
+      # verifier reported 10 of 16 pools as failing the invariant. Every one
+      # of the ten was a false failure - nine were GeckoTerminal rate limits
+      # (HTTP 429, i.e. no answer at all) and four were pools DexScreener no
+      # longer lists. It also printed $0 against $0 in the aggregate because
+      # it read the bundle's totals under key names the bundle does not have.
+      #
+      # Treating "I could not read this" as "this is bad" is the same class
+      # of bug as accusing a real token, so the verdict logic is a pure
+      # function and this pins it offline.
+      - name: Live aggregator verdict test
+        env:
+          NO_COLOR: '1'
+        run: node scripts/test-aggregator-live-verdict.mjs
+
   harness:
     name: falsifiability harness
     runs-on: ubuntu-latest

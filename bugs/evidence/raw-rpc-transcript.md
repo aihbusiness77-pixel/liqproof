@@ -1,6 +1,6 @@
 # Evidence — verbatim JSON-RPC transcript
 
-Generated 2026-12-04T19:54:51.547Z by `node bugs/collect-raw-rpc.mjs`.
+Generated 2026-12-10T01:07:47.688Z by `node bugs/collect-raw-rpc.mjs`.
 
 Endpoint: `https://api.mainnet-beta.solana.com` · Token program: `TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA`
 
@@ -37,8 +37,8 @@ Endpoint: `https://api.mainnet-beta.solana.com` · Token program: `TokenkegQfeZy
   "jsonrpc": "2.0",
   "result": {
     "context": {
-      "slot": 477498677,
-      "apiVersion": "4.3.0-beta.2"
+      "slot": 479609072,
+      "apiVersion": "4.4.2"
     },
     "value": [
       {
@@ -110,7 +110,7 @@ Endpoint: `https://api.mainnet-beta.solana.com` · Token program: `TokenkegQfeZy
 - impostor mint: `83kw8RbTvD3192wYPfb9D3msgV2ABoEnD4hEZrUDyyVh`
 - pool: `BXsWsZe4VUquBNbL3q765Ya8quJyN8Ehqmeb8EJ1ctUp`
 - canonical mint: `AavE1kKKnesPw4MuRJmJ9jZs9QzEE8CPxQ3ViczUDfc1` (Aave (AAVE))
-- token accounts in the pool: **2** · USDC in pool: **20.252256** · quote leg: **20.252256** `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v` · base leg: **20997992.12589**
+- token accounts in the pool: **2** · USDC in pool: **9.671694** · quote leg: **9.671694** `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v` · base leg: **20997992.049726**
 
 ### `getTokenAccountsByOwner` — request
 
@@ -138,8 +138,8 @@ Endpoint: `https://api.mainnet-beta.solana.com` · Token program: `TokenkegQfeZy
   "jsonrpc": "2.0",
   "result": {
     "context": {
-      "slot": 477498695,
-      "apiVersion": "4.3.0-beta.2"
+      "slot": 479609089,
+      "apiVersion": "4.4.2"
     },
     "value": [
       {
@@ -155,10 +155,10 @@ Endpoint: `https://api.mainnet-beta.solana.com` · Token program: `TokenkegQfeZy
                 "owner": "BXsWsZe4VUquBNbL3q765Ya8quJyN8Ehqmeb8EJ1ctUp",
                 "state": "initialized",
                 "tokenAmount": {
-                  "amount": "20997992125890",
+                  "amount": "20997992049726",
                   "decimals": 6,
-                  "uiAmount": 20997992.12589,
-                  "uiAmountString": "20997992.12589"
+                  "uiAmount": 20997992.049726,
+                  "uiAmountString": "20997992.049726"
                 }
               },
               "type": "account"
@@ -184,10 +184,10 @@ Endpoint: `https://api.mainnet-beta.solana.com` · Token program: `TokenkegQfeZy
                 "owner": "BXsWsZe4VUquBNbL3q765Ya8quJyN8Ehqmeb8EJ1ctUp",
                 "state": "initialized",
                 "tokenAmount": {
-                  "amount": "20252256",
+                  "amount": "9671694",
                   "decimals": 6,
-                  "uiAmount": 20.252256,
-                  "uiAmountString": "20.252256"
+                  "uiAmount": 9.671694,
+                  "uiAmountString": "9.671694"
                 }
               },
               "type": "account"
@@ -211,7 +211,7 @@ Endpoint: `https://api.mainnet-beta.solana.com` · Token program: `TokenkegQfeZy
 - impostor mint: `9SuoKpshLWiuDj1rgnLvMJGtPi1TrD4CYgRQgCpTuxF5`
 - pool: `4cTJdTayuxa81zCAzLCoTRvvVFmcs8Sj1MiFK1KTMDhf`
 - canonical mint: `2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo` (PayPal USD (PYUSD))
-- token accounts in the pool: **2** · USDC in pool: **1.895549** · quote leg: **1.895549** `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v` · base leg: **2791666987.299322**
+- token accounts in the pool: **2** · USDC in pool: **1.910433** · quote leg: **1.910433** `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v` · base leg: **2791666987.313643**
 
 ### `getTokenAccountsByOwner` — request
 
@@ -239,8 +239,8 @@ Endpoint: `https://api.mainnet-beta.solana.com` · Token program: `TokenkegQfeZy
   "jsonrpc": "2.0",
   "result": {
     "context": {
-      "slot": 477498715,
-      "apiVersion": "4.3.0-beta.2"
+      "slot": 479609107,
+      "apiVersion": "4.4.2"
     },
     "value": [
       {
@@ -256,10 +256,10 @@ Endpoint: `https://api.mainnet-beta.solana.com` · Token program: `TokenkegQfeZy
                 "owner": "4cTJdTayuxa81zCAzLCoTRvvVFmcs8Sj1MiFK1KTMDhf",
                 "state": "initialized",
                 "tokenAmount": {
-                  "amount": "2791666987299322",
+                  "amount": "2791666987313643",
                   "decimals": 6,
-                  "uiAmount": 2791666987.299322,
-                  "uiAmountString": "2791666987.299322"
+                  "uiAmount": 2791666987.313643,
+                  "uiAmountString": "2791666987.313643"
                 }
               },
               "type": "account"
@@ -285,10 +285,10 @@ Endpoint: `https://api.mainnet-beta.solana.com` · Token program: `TokenkegQfeZy
                 "owner": "4cTJdTayuxa81zCAzLCoTRvvVFmcs8Sj1MiFK1KTMDhf",
                 "state": "initialized",
                 "tokenAmount": {
-                  "amount": "1895549",
+                  "amount": "1910433",
                   "decimals": 6,
-                  "uiAmount": 1.895549,
-                  "uiAmountString": "1.895549"
+                  "uiAmount": 1.910433,
+                  "uiAmountString": "1.910433"
                 }
               },
               "type": "account"
