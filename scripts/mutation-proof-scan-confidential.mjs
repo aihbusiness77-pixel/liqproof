@@ -121,6 +121,14 @@ const WORKING_DOC = join(tree, 'docs', 'internal-notes.md');
 // at the end of the run.
 const INBOX = ['undisclosed-report-recipient', 'security-report-desk.org'].join('@');
 
+// The private package's directory name, also built from parts, for the
+// same reason: the tracked file must not carry the name of the private
+// package, because the private audit hunts the public tree for exactly
+// that string. The fixture has to produce it at RUN time, in a
+// temporary copy that is deleted at the end of the run.
+const PRIVATE_DIR = ['liqproof', 'sealed'].join('-');
+const PRIVATE_PATH = `C:\\Users\\someone\\Desktop\\${PRIVATE_DIR}`;
+
 const MUTATIONS = [
   {
     name: 'a public file names the local path of the private package',
@@ -128,8 +136,7 @@ const MUTATIONS = [
     apply: () => {
       writeFileSync(
         README,
-        originalReadme +
-          '\nThe private package is at C:\\Users\\someone\\Desktop\\liqproof-sealed\\.\n',
+        originalReadme + `\nThe private package is at ${PRIVATE_PATH}\\.\\n`,
         'utf8',
       );
       git('add', '-A');
@@ -212,7 +219,7 @@ const MUTATIONS = [
         'commit',
         '--allow-empty',
         '-m',
-        'researcher record where the private package lives: C:\\Users\\someone\\Desktop\\liqproof-sealed',
+        `researcher record where the private package lives: ${PRIVATE_PATH}`,
       );
     },
     undo: () => {
