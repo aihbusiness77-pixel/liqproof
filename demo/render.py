@@ -130,10 +130,15 @@ def wrap_caption(text: str, width: int) -> list[str]:
     return lines
 
 
-def wrap_spans(spans, max_chars: int):
-    """Soft-wrap one terminal line into display lines that fit the width."""
+def wrap_spans(spans, max_chars: int, src=None):
+    """Soft-wrap one terminal line into display lines that fit the width.
+
+    Every display line keeps the CAPTURE line number it came from, so the
+    emphasis in storyboard.json can be written in the capture's own
+    numbering and still land on the right text after wrapping.
+    """
     if not spans:
-        return [[]]
+        return [([], src)]
     out = []
     cur = []
     used = 0
@@ -141,7 +146,7 @@ def wrap_spans(spans, max_chars: int):
         while text:
             room = max_chars - used
             if room <= 0:
-                out.append(cur)
+                out.append((cur, src))
                 cur = []
                 used = 0
                 room = max_chars
@@ -149,8 +154,8 @@ def wrap_spans(spans, max_chars: int):
             cur.append((chunk, colour, bold))
             used += len(chunk)
     if cur:
-        out.append(cur)
-    return out or [[]]
+        out.append((cur, src))
+    return out or [([], src)]
 
 
 def build_scene_lines(scene) -> list[list[tuple[str, tuple, bool]]]:
@@ -158,6 +163,12 @@ def build_scene_lines(scene) -> list[list[tuple[str, tuple, bool]]]:
 
     Blank lines are dropped so the block numbers in storyboard.json count
     the lines a reader actually sees.
+
+    Each display line carries the CAPTURE line it came from, so a scene can
+    say "emphasise the verdict line" in terms of the capture's own
+    numbering. A long capture line wraps into several display lines, and
+    without this the emphasis indices would silently drift onto the wrong
+    text every time a line wrapped differently.
     """
     raws = scene["raw"]
     if isinstance(raws, str):
@@ -169,14 +180,14 @@ def build_scene_lines(scene) -> list[list[tuple[str, tuple, bool]]]:
                 raw_lines.append(spans)
     blocks = scene.get("blocks")
     if not blocks:
-        picked = raw_lines
+        picked = [(spans, i + 1) for i, spans in enumerate(raw_lines)]
     else:
         picked = []
         prev_end = None
         for start, end in blocks:
             if prev_end is not None and start > prev_end + 1:
-                picked.append([("  ...", DIM, False)])
-            picked.extend(raw_lines[start - 1 : end])
+                picked.append(([("  ...", DIM, False)], None))
+            picked.extend((spans, i + 1) for i, spans in enumerate(raw_lines[start - 1 : end], start - 1))
             prev_end = end
     return picked
 
@@ -196,8 +207,8 @@ def fit_scene(scene_lines, body_height, fixed_size=None):
         max_chars = max(20, int(BODY_W / advance))
         line_h = int(size * 1.42)
         wrapped = []
-        for spans in scene_lines:
-            wrapped.extend(wrap_spans(spans, max_chars))
+        for spans, src in scene_lines:
+            wrapped.extend(wrap_spans(spans, max_chars, src))
         if best is None:
             best = (mono, mono_b, wrapped, line_h)
         if len(wrapped) * line_h <= body_height:
@@ -234,7 +245,13 @@ def render_terminal(scene, out_dir: pathlib.Path, frames: int, sans, sans_b):
     mono, mono_b, wrapped, line_h = fit_scene(
         scene_lines, body_height, fixed_size=scene.get("size", DEFAULT_SIZE)
     )
-    emphasis = set(scene.get("emphasis", []))
+    # The emphasis is given in CAPTURE line numbers. It is translated into
+    # display line numbers here, because a capture line that wraps becomes
+    # several display lines and all of them belong to it.
+    emphasis_capture = set(scene.get("emphasis", []))
+    emphasis = {
+        i + 1 for i, (_spans, src) in enumerate(wrapped) if src in emphasis_capture
+    }
 
     # -- the static layers -------------------------------------------------------
     page = Image.new("RGB", (W, H), BG)
@@ -244,7 +261,7 @@ def render_terminal(scene, out_dir: pathlib.Path, frames: int, sans, sans_b):
     bd = ImageDraw.Draw(body)
 
     reveal_frames = max(1, int(frames * 0.70))
-    lengths = [sum(len(t) for t, _, _ in spans) for spans in wrapped]
+    lengths = [sum(len(t) for t, _, _ in spans) for spans, _src in wrapped]
     total_chars = sum(lengths)
     if total_chars:
         line_frames = [max(1, round(reveal_frames * n / total_chars)) for n in lengths]
@@ -278,7 +295,7 @@ def render_terminal(scene, out_dir: pathlib.Path, frames: int, sans, sans_b):
             if stamped + 1 in emphasis:
                 bd.rectangle([0, y - 4, W, y + line_h - 2], fill=BAND)
                 bd.rectangle([0, y - 4, 6, y + line_h - 2], fill=ACCENT)
-            stamp_line(bd, wrapped[stamped], X0, y, mono, mono_b)
+            stamp_line(bd, wrapped[stamped][0], X0, y, mono, mono_b)
             stamped += 1
 
         img = page.copy()
@@ -310,7 +327,7 @@ def render_terminal(scene, out_dir: pathlib.Path, frames: int, sans, sans_b):
             if li + 1 in emphasis:
                 d.rectangle([0, y - 4, W, y + line_h - 2], fill=BAND)
                 d.rectangle([0, y - 4, 6, y + line_h - 2], fill=ACCENT)
-            x = stamp_line(d, wrapped[li], X0, y, mono, mono_b, limit=chars)
+            x = stamp_line(d, wrapped[li][0], X0, y, mono, mono_b, limit=chars)
             if f < reveal_frames:
                 d.rectangle([x, y + 4, x + 12, y + line_h - 6], fill=CURSOR)
 

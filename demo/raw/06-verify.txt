@@ -1,6 +1,8 @@
 
 [1m  LIQPROOF VERIFY[0m[90m  ·  read-only + zero-cost assertions[0m
 [90m  ────────────────────────────────────────────────────────[0m
-  [32mOK  [0m no transaction-signing path in 20 source files
+  [32mOK  [0m no transaction-signing path in 22 source files
   [32mOK  [0m no paid SDK dependency (package.json deps = {})
+  [32mOK  [0m Node 22.14.0 (local cache available)
+  [32mOK  [0m MCP tools: 4 tools, all read-only with all 4 behaviour hints declared
 

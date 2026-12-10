@@ -1,15 +1,15 @@
 > initialize
-  server liqproof v0.1.0 - protocol 2024-11-05
+  server liqproof v0.1.6 - protocol 2024-11-05
 > tools/list
   verify_token         Verify a Solana token's liquidity against on-chain vault balances.
-  liquidity_timeline   Reconstruct the historical liquidity curve of a token's pool from on-chain transaction metadata.
+  liquidity_timeline   The historical liquidity curve of a token's pool, reconstructed from on-chain transaction metadata: timestamped deposit/withdrawal events, the peak deposit ever held, and the drain transaction when the money left.
   find_fake_liquidity  Sweep Solana pools that advertise liquidity and return the ones whose claim is not actually deposited on-chain, ranked by how badly the claim overstates the deposit..
   survival_stats       Aggregate statistics from the local LIQPROOF store: how many audited tokens were fake vs consistent, average deposit coverage, and the verdict breakdown..
 > tools/call verify_token { mint: BTNiaZb6... }
-  LIQPROOF BAT (BTNiaZb6…uPyp) — FAKE_LIQUIDITY: claimed $136.10M vs deposited $34.92, coverage 0.0000%, self-denominated 100.00%, buy price impact 1.000 (the field's maximum). This mint is NOT the canonical Basic Attention (EPeUFDgHRxs9xxEPVaL6kfGQvCon7jmAWKVUHuux1Tpz).
-  verdict            FAKE_LIQUIDITY
-  headline           Market claims $136.10M for "Basic Attention Token". The pool holds $34.92. This mint is not Basic Attention.
-  claimed            $136,104,334.39
-  deposited          $34.92
+  LIQPROOF BAT (BTNiaZb6…uPyp) — DRAINED: claimed $136.10M vs deposited $16.67, coverage 0.0000%, self-denominated 100.00%, buy price impact 1.000 (the field's maximum). This mint is NOT the canonical Basic Attention (EPeUFDgHRxs9xxEPVaL6kfGQvCon7jmAWKVUHuux1Tpz).
+  verdict            DRAINED
+  headline           Pool drained to $16.67 while still advertising $136.10M.
+  claimed            $136,104,296.92
+  deposited          $16.67
   coverage           0.0000%
-  canonical          impersonator (on-chain name "Basic Attention Token" is the registered name of Basic Attention (coingecko-platform); different mint)
+  canonical          impersonator (on-chain name "Basic Attention Token" is the registered name of Basic Attention (coingecko-platform); different mint; Jupiter's token registry agrees, and verifies Basic Attention Token (Portal) (EPeUFDgHRxs9xxEPVaL6kfGQvCon7jmAWKVUHuux1Tpz) as the owner of the ticker BAT)

@@ -1,6 +1,3 @@
-(node:13300) ExperimentalWarning: SQLite is an experimental feature and might change at any time
-(Use `node --trace-warnings ...` to show where the warning was created)
-(node:13300) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 [90m  auditing ENGkoidj2jNs73A7GZuseVmnkRg6EVF9tDtViwPz8o85 …[0m
 
 [1m  LIQPROOF[0m[90m  ·  on-chain liquidity receipt[0m
@@ -11,15 +8,15 @@
 
   [1mVERDICT[0m  [31m[1mDRAINED[0m[0m
 
-  [1mPool drained to $0.0000 while still advertising $1.68B.[0m
-  [90mclaimed $1.68B vs deposited $0.0000 · coverage 5.92e-14% · 100.00% of the claim is the token itself · 1689.43T× overstated · peak ever deposited $12.38K · buy price impact not reported · CREATOR_LINEAGE + SELF_DENOMINATED + STALE_CLAIM_AFTER_DRAIN[0m
+  [1mPool drained to $0.0000 while still advertising $1.76B.[0m
+  [90mclaimed $1.76B vs deposited $0.0000 · coverage 5.66e-14% · 100.00% of the claim is the token itself · 1767.36T× overstated · peak ever deposited $12.38K · buy price impact not reported · CREATOR_LINEAGE + SELF_DENOMINATED + STALE_CLAIM_AFTER_DRAIN[0m
 
 [90m  ────────────────────────────────────────────────────────────────[0m
 
   [1mCLAIMED[0m (aggregators)
-    liquidity        $1678.39M
+    liquidity        $1755.81M
     price            $194.82056174
-      [90mgeckoterminal  [0m    $1678.39M  [90mCEvMnd2b79GF…[0m
+      [90mgeckoterminal  [0m    $1755.81M  [90mCEvMnd2b79GF…[0m
 
   [1mAUDITED POOL[0m  [90mCEvMnd2b79GFzsxSvJntvBZyjwJvrEaXbEfUURkyHg4f[0m  [90m(raydium-clmm)[0m
     [90mbase-side pool (1/1 candidate pools) — the mint IS this pool's base token[0m
@@ -27,9 +24,9 @@
   [1mREAL[0m (read from the chain)
     deposited        $9.93e-7
     tokens held      0.001018
-    coverage         [1m5.92e-14%[0m [90m(deposited / claimed)[0m
+    coverage         [1m5.66e-14%[0m [90m(deposited / claimed)[0m
     [31mself-denominated[0m  [1m100.00%[0m [90mof the claim is the token itself[0m
-    divergence       [31m[1m1689.43T× overstated[0m[0m
+    divergence       [31m[1m1767.36T× overstated[0m[0m
     peak ever        $12.38K  [90m2026-12-04T09:24:52.000Z[0m
     [31mdrain[0m            [90m2026-12-04T09:25:29.000Z[0m
       [90mtx[0m 4b2SgzpTcPaTNguxWMFH6aUAD14NJq78muypWbf46Rk3Rre6aHAAs37cqUgZQHpLhC7E45iTuLyvCU49LfMEhUMj
@@ -60,6 +57,6 @@
     [90mflags[0m           CREATOR_LINEAGE  SELF_DENOMINATED  STALE_CLAIM_AFTER_DRAIN
 
 [90m  ────────────────────────────────────────────────────────────────[0m
-[90m  generated 2026-12-05T23:09:16.146Z[0m
+[90m  generated 2026-12-10T02:35:23.340Z[0m
 [90m  LIQPROOF reports on-chain measurements only. It does not issue investment advice or legal conclusions. Values are derived from public chain state at the stated slot and may differ from the state at the time of reading.[0m
 

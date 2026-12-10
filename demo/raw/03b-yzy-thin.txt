@@ -1,6 +1,3 @@
-(node:11912) ExperimentalWarning: SQLite is an experimental feature and might change at any time
-(Use `node --trace-warnings ...` to show where the warning was created)
-(node:11912) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 [90m  auditing DrZ26cKJDksVRWib3DVVsjo9eeXccc7hKhDJviiYEEZY …[0m
 
 [1m  LIQPROOF[0m[90m  ·  on-chain liquidity receipt[0m
@@ -11,30 +8,30 @@
 
   [1mVERDICT[0m  [33m[1mTHIN[0m[0m
 
-  [1mOnly 4.09% of the claimed $37.58M is actually deposited.[0m
-  [90mclaimed $37.58M vs deposited $1.54M · coverage 4.09% · canonical token — pool finding only, never an accusation · 95.89% of the claim is the token itself · 24.48× overstated · buy price impact 2% · CREATOR_LINEAGE + CANONICAL[0m
+  [1mOnly 4.08% of the claimed $37.62M is actually deposited.[0m
+  [90mclaimed $37.62M vs deposited $1.54M · coverage 4.08% · canonical token — pool finding only, never an accusation · 95.89% of the claim is the token itself · 24.51× overstated · buy price impact 2% · CREATOR_LINEAGE + CANONICAL[0m
 
 [90m  ────────────────────────────────────────────────────────────────[0m
 
   [1mCLAIMED[0m (aggregators)
-    liquidity        $37.58M
+    liquidity        $37.62M
     price            $0.2882
-      [90mgeckoterminal  [0m      $37.58M  [90mDQ9weJhfiU4i…[0m
+      [90mgeckoterminal  [0m      $37.62M  [90mDQ9weJhfiU4i…[0m
       [90mdexscreener    [0m      $37.26M  [90mDQ9weJhfiU4i…[0m
 
   [1mAUDITED POOL[0m  [90mDQ9weJhfiU4iL5LUoeshDrm5KxDHCMiSbnnKJz7buMcf[0m  [90m(meteora)[0m
-    [90mbase-side pool (15/20 candidate pools) — the mint IS this pool's base token[0m
+    [90mbase-side pool (14/20 candidate pools) — the mint IS this pool's base token[0m
 
   [1mREAL[0m (read from the chain)
     deposited        $1.54M
     tokens held      1.239e+8
-    coverage         [1m4.09%[0m [90m(deposited / claimed)[0m
+    coverage         [1m4.08%[0m [90m(deposited / claimed)[0m
     [31mself-denominated[0m  [1m95.89%[0m [90mof the claim is the token itself[0m
-    divergence       [31m[1m24.48× overstated[0m[0m
+    divergence       [31m[1m24.51× overstated[0m[0m
 
   [1mEXECUTION ORACLE[0m (Jupiter live route)
-    $1 buy           3.4093 tokens  [90mimpact[0m [1m1.73%[0m
-    executable price $0.2933187
+    $1 buy           3.4001 tokens  [90mimpact[0m [1m1.98%[0m
+    executable price $0.29411324
     sol→token        [32mroutes[0m
     token→sol        [32mroutes[0m
 
@@ -44,11 +41,11 @@
     on-chain name    "YZY"  [90mYZY[0m
     metadata PDA     2Ppaye935SsiHnnNtjt7VFdExuf1RCFD9n2f2XhJ8qpf
     [32mcanonical[0m        this IS the registered token
-      [90mmint is the canonical YZY (coingecko-platform)[0m
+      [90mmint is the canonical YZY (coingecko-platform); Jupiter's token registry also gives the ticker YZY to this mint, verified[0m
     [90mcreator[0m         7jMmrEqfdkqzME6XuyUzAdGEfbzmxZzxRX67q8zEgVSX  [90m(shared with 18 other tokens — lineage, not evidence)[0m
     [90mflags[0m           CREATOR_LINEAGE  CANONICAL
 
 [90m  ────────────────────────────────────────────────────────────────[0m
-[90m  generated 2026-12-05T23:10:04.953Z[0m
+[90m  generated 2026-12-10T02:35:46.803Z[0m
 [90m  LIQPROOF reports on-chain measurements only. It does not issue investment advice or legal conclusions. Values are derived from public chain state at the stated slot and may differ from the state at the time of reading.[0m
 

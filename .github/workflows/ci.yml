@@ -485,6 +485,32 @@ jobs:
           NO_COLOR: '1'
         run: node scripts/test-aggregator-live-verdict.mjs
 
+      # The demo video is the artefact a judge takes away, and it is made of
+      # numbers.
+      #
+      # MEASURED DEFECT, on 2026-12-10: the published video was rendered on
+      # 2026-12-06 and said the BAT impostor was FAKE_LIQUIDITY with $34.92
+      # deposited. The committed receipt says DRAINED, because the pool had
+      # been drained. The video's caption also said the Bitcoin Cash impostor
+      # advertised "$1.68B" when the receipt said $1.7558B, and "a 7,007-entry
+      # canonical index" when the index has 6,947 entries. Nothing noticed,
+      # because the captions were hand-typed and nothing checked them against
+      # the captures they sit next to.
+      #
+      # So the test now asserts that every figure, every verdict word and
+      # every date in a caption is ON SCREEN in that scene, that the verdict
+      # on screen is the committed receipt's verdict, and that no scene
+      # quotes a figure that has been retired.
+      - name: Demo capture guardrail
+        env:
+          NO_COLOR: '1'
+        run: node scripts/test-demo-captures.mjs
+
+      - name: Demo capture guardrail mutation proof
+        env:
+          NO_COLOR: '1'
+        run: node scripts/mutation-proof-demo-captures.mjs
+
   harness:
     name: falsifiability harness
     runs-on: ubuntu-latest

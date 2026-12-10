@@ -1,6 +1,6 @@
 {
  "fps": 30,
- "total": 176.406,
+ "total": 176.001,
  "scenes": [
   {
    "id": "01-title",
@@ -11,54 +11,54 @@
   {
    "id": "02-hero-receipt",
    "start": 15.108,
-   "duration": 23.471,
-   "voice": 22.921
+   "duration": 23.975,
+   "voice": 23.425
   },
   {
    "id": "03-timeline",
-   "start": 38.578,
-   "duration": 21.441,
-   "voice": 20.891
+   "start": 39.083,
+   "duration": 20.126,
+   "voice": 19.576
   },
   {
    "id": "04-control-jup",
-   "start": 60.019,
-   "duration": 19.126,
-   "voice": 18.576
+   "start": 59.209,
+   "duration": 18.037,
+   "voice": 17.487
   },
   {
    "id": "05-control-chz",
-   "start": 79.145,
+   "start": 77.245,
    "duration": 16.267,
    "voice": 15.717
   },
   {
    "id": "06-scan",
-   "start": 95.412,
-   "duration": 16.782,
-   "voice": 16.232
+   "start": 93.512,
+   "duration": 17.557,
+   "voice": 17.007
   },
   {
    "id": "07-export-verify",
-   "start": 112.194,
-   "duration": 17.422,
-   "voice": 16.872
+   "start": 111.069,
+   "duration": 17.377,
+   "voice": 16.827
   },
   {
    "id": "08-safety",
-   "start": 129.615,
-   "duration": 18.216,
-   "voice": 17.666
+   "start": 128.446,
+   "duration": 19.276,
+   "voice": 18.726
   },
   {
    "id": "09-mcp",
-   "start": 147.832,
-   "duration": 18.977,
-   "voice": 18.427
+   "start": 147.721,
+   "duration": 18.682,
+   "voice": 18.132
   },
   {
    "id": "10-close",
-   "start": 166.808,
+   "start": 166.403,
    "duration": 9.598,
    "voice": 9.048
   }

@@ -133,9 +133,25 @@ actual terminal output of the actual command, not a mock-up. The capture
 scripts, the storyboard and the raw output are in [`demo/`](https://github.com/aihbusiness77-pixel/liqproof/tree/main/demo),
 and the renderer is [`demo/render.py`](https://github.com/aihbusiness77-pixel/liqproof/blob/main/demo/render.py).
 
+**The captures are dated and the date is on screen.** The current video was
+rendered from captures taken on **2026-12-10**; every receipt in it prints
+the exact timestamp it was generated, and every scene's window title carries
+the capture date. That matters because a liquidity figure is a live reading:
+the vault balances and the aggregators' published numbers move, so a video
+without a date would be quoting an unanchored number.
+
+**The video cannot quote a number the capture does not contain.**
+[`scripts/test-demo-captures.mjs`](https://github.com/aihbusiness77-pixel/liqproof/blob/main/scripts/test-demo-captures.mjs)
+asserts that every figure, every verdict word and every date in a caption is
+**on screen** in that scene; that the verdict on screen is the committed
+receipt's verdict; and that no scene quotes a figure that has been retired.
+It is mutation-proven by
+[`scripts/mutation-proof-demo-captures.mjs`](https://github.com/aihbusiness77-pixel/liqproof/blob/main/scripts/mutation-proof-demo-captures.mjs),
+and it runs in CI.
+
 | | |
 |---|---|
-| Video | **[Watch on YouTube](https://www.youtube.com/watch?v=TzWXsyfWm1U)** - 2:56, 1920x1080, 30fps, with narration |
+| Video | **[Watch on YouTube](https://www.youtube.com/watch?v=TzWXsyfWm1U)** - 2:56, 1920x1080, 30fps, with narration, captured 2026-12-10 |
 | Direct download | [liqproof-demo.mp4](https://github.com/aihbusiness77-pixel/liqproof/releases/download/v0.1.0/liqproof-demo.mp4) - same file, on the GitHub release |
 | Release | https://github.com/aihbusiness77-pixel/liqproof/releases/tag/v0.1.0 |
 | Storyboard | [`demo/storyboard.json`](https://github.com/aihbusiness77-pixel/liqproof/blob/main/demo/storyboard.json) |

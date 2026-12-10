@@ -8,16 +8,28 @@ from __future__ import annotations
 
 import json
 import pathlib
+import sys
 
 import render
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
+# The captures carry box-drawing characters and em dashes. The Windows
+# console defaults to cp1252, which cannot print them, and the preview
+# would die on the first terminal line. UTF-8 with replacement is the
+# honest fallback: the preview is for a human to read, not a machine to
+# parse.
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+
 
 def main():
     story = json.loads((ROOT / "demo" / "storyboard.json").read_text(encoding="utf-8"))
-    story = story["scenes"] if isinstance(story, dict) else story
-    for scene in story["scenes"]:
+    # The storyboard is either an object with a "scenes" key or a bare list
+    # of scenes. Unwrap it ONCE - indexing the unwrapped list a second time
+    # is the bug this line used to have.
+    scenes = story["scenes"] if isinstance(story, dict) else story
+    for scene in scenes:
         if scene["type"] == "card":
             print("=" * 78)
             print(f"{scene['id']}  [card]")
@@ -34,9 +46,15 @@ def main():
         print(f"{scene['id']}  raw={scene['raw']}")
         print("=" * 78)
         lines = render.build_scene_lines(scene)
-        for i, spans in enumerate(lines, 1):
+        emphasis = set(scene.get("emphasis", []))
+        for i, (spans, src) in enumerate(lines, 1):
             plain = "".join(t for t, _, _ in spans)
-            print(f"{i:>3} | {plain}")
+            mark = ">>" if src in emphasis else "  "
+            # The source is the CAPTURE line number, which is what the
+            # storyboard's emphasis list uses. Showing it here means a
+            # human can check the emphasis without counting by hand.
+            tag = "" if src is None else f" (capture line {src})"
+            print(f"{mark}{i:>3} | {plain}{tag}")
         print()
 
 

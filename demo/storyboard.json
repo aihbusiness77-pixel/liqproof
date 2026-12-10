@@ -1,5 +1,6 @@
 {
   "title": "LIQPROOF demo - hackathon submission",
+  "captured": "2026-12-10",
   "scenes": [
     {
       "id": "01-title",
@@ -19,45 +20,45 @@
       "id": "02-hero-receipt",
       "type": "terminal",
       "raw": "01-bch-drained",
-      "window": "liqproof receipt ENGkoidj... (Bitcoin Cash impostor)",
+      "window": "liqproof receipt ENGkoidj... (Bitcoin Cash impostor) - read 2026-12-10",
       "badge": "REAL OUTPUT",
-      "blocks": [[1, 9], [10, 25]],
+      "blocks": [[1, 9], [10, 25], [47, 47]],
       "size": 21,
       "emphasis": [6, 7, 8],
-      "caption": "A pool advertising $1.68B holds $9.93e-7. LIQPROOF reads the vault, then names the drain transaction.",
-      "voice": "A token advertises one point six eight billion dollars of liquidity. LIQPROOF reads the vault on chain. The pool holds nine point nine three times ten to the minus seven dollars. Overstated by one thousand six hundred and eighty nine trillion. And it was drained, thirty seven seconds after the peak, with the signature attached."
+      "caption": "A pool advertising $1.76B holds $9.93e-7. LIQPROOF reads the vault, then names the drain transaction.",
+      "voice": "A token advertises one point seven six billion dollars of liquidity. LIQPROOF reads the vault on chain. The pool holds nine point nine three times ten to the minus seven dollars. Overstated by one thousand seven hundred and sixty seven trillion. And it was drained, thirty seven seconds after the peak, with the signature attached."
     },
     {
       "id": "03-timeline",
       "type": "terminal",
       "raw": "02-bat-timeline",
-      "window": "liqproof timeline BTNiaZb6... (Basic Attention impostor)",
+      "window": "liqproof timeline BTNiaZb6... (Basic Attention impostor) - read 2026-12-10",
       "badge": "REAL OUTPUT",
-      "blocks": [[1, 5], [26, 41]],
+      "blocks": [[1, 5], [11, 16], [18, 24]],
       "size": 21,
-      "emphasis": [16, 17, 18, 19, 20],
+      "emphasis": [14, 18, 19, 20, 21, 22],
       "caption": "The drain event, rebuilt from on-chain transaction metadata: timestamp, slot, delta, signature.",
-      "voice": "LIQPROOF rebuilds the liquidity timeline from transaction metadata. Twenty eight transactions scanned, two thousand eight hundred and fifty four signatures. The drain event is recorded with its exact timestamp, its slot, its delta and its signature. The evidence is reproducible, not a screenshot."
+      "voice": "LIQPROOF rebuilds the liquidity timeline from transaction metadata. Twenty six transactions scanned, one thousand signatures. The drain event is recorded with its exact timestamp, its slot, its delta and its signature. The evidence is reproducible, not a screenshot."
     },
     {
       "id": "04-control-jup",
       "type": "terminal",
       "raw": "03a-jup-clean",
-      "window": "liqproof receipt JUPyiwrY... (canonical Jupiter)",
+      "window": "liqproof receipt JUPyiwrY... (canonical Jupiter) - read 2026-12-10",
       "badge": "CONTROL",
-      "blocks": [[1, 9], [16, 25], [27, 33]],
+      "blocks": [[1, 9], [16, 19], [22, 25], [28, 33], [35, 35]],
       "size": 20,
-      "emphasis": [6, 7, 8],
-      "caption": "The same engine clears the real Jupiter token: CONSISTENT, routes work, $662K on-chain.",
-      "voice": "Now the control. This is the real Jupiter token, and the same engine clears it. Consistent. One million three hundred twenty thousand claimed, six hundred sixty two thousand verified on chain. A scanner that never passes the truth is worthless."
+      "emphasis": [6, 7, 8, 17, 24, 25],
+      "caption": "The same engine clears the real Jupiter token: CONSISTENT, routes work, $715.57K on-chain.",
+      "voice": "Now the control. This is the real Jupiter token, and the same engine clears it. Consistent. One point four two million claimed, seven hundred fifteen thousand verified on chain. A scanner that never passes the truth is worthless."
     },
     {
       "id": "05-control-chz",
       "type": "terminal",
       "raw": "03c-chz-canonical",
-      "window": "liqproof receipt 6eftxVbS... (canonical Chiliz)",
+      "window": "liqproof receipt 6eftxVbS... (canonical Chiliz) - read 2026-12-10",
       "badge": "CONTROL",
-      "blocks": [[1, 9], [15, 22], [29, 35]],
+      "blocks": [[1, 9], [16, 21], [29, 36]],
       "size": 21,
       "emphasis": [6, 7, 8],
       "caption": "CHZ is the canonical Chiliz mint, so the verdict is UNBACKED_LIQUIDITY - a finding about the pool, never an accusation.",
@@ -67,49 +68,49 @@
       "id": "06-scan",
       "type": "terminal",
       "raw": "04-scan",
-      "window": "liqproof scan --feed=universe --limit=12",
+      "window": "liqproof scan --feed=universe --limit=12 - read 2026-12-10",
       "badge": "REAL OUTPUT",
       "blocks": [[1, 15]],
       "size": 22,
-      "emphasis": [14],
+      "emphasis": [1, 14],
       "caption": "One command mines the top of the whole Solana market - no curated list, no paywall, no API key.",
-      "voice": "One command mines the top of the entire Solana market. One hundred thirty two coins, one hundred four pools, ranked by how badly the claim overstates the deposit. No curated list, no paywall, no API key."
+      "voice": "One command mines the top of the entire Solana market. One hundred thirty four coins, one hundred four pools, and the twelve whose claim sits farthest above their own trading volume. No curated list, no paywall, no API key."
     },
     {
       "id": "07-export-verify",
       "type": "terminal",
       "raw": ["05-export", "06-verify"],
-      "window": "liqproof export   +   liqproof verify",
+      "window": "liqproof export --published + liqproof verify - read 2026-12-10",
       "badge": "CI ASSERTS",
-      "blocks": [[1, 4], [5, 8]],
+      "blocks": [[1, 4], [5, 10]],
       "size": 24,
       "emphasis": [7, 8],
-      "caption": "The export writes the dataset and the dashboard. Verify asserts read-only and zero-cost on every build.",
-      "voice": "Export writes a CSV dataset and a self contained dashboard. Verify is the assertion suite: no transaction signing path anywhere in the source, and no paid dependency. Both run in CI, so a false accusation can never ship."
+      "caption": "The export rebuilds the dataset and the dashboard from the committed rows. Verify asserts read-only and zero-cost on every build.",
+      "voice": "Export rebuilds the CSV dataset and dashboard from the committed rows. Verify is the assertion suite: no transaction signing path in the source, and no paid dependency. Both run in CI, so a false accusation can never ship."
     },
     {
       "id": "08-safety",
       "type": "terminal",
       "raw": "07-safety",
-      "window": "assert-no-canonical-accusations.mjs  (CI step)",
+      "window": "assert-no-canonical-accusations.mjs (CI step) - read 2026-12-10",
       "badge": "FALSE ACCUSATIONS IMPOSSIBLE",
-      "blocks": [[1, 14]],
+      "blocks": [[1, 13]],
       "size": 24,
-      "emphasis": [13, 14],
-      "caption": "Every accusatory row is re-checked against a 7,007-entry canonical index. One real token in that list fails the build.",
-      "voice": "And the safety assertion is the part that matters for a security tool. Every accusatory row in the published dataset is re-checked against a canonical index of seven thousand and seven mints, on every CI run. If one of them were the real token, the build fails."
+      "emphasis": [12, 13],
+      "caption": "Every accusatory row is re-checked against a 6,947-entry canonical index. One real token in that list fails the build.",
+      "voice": "And the safety assertion is the part that matters for a security tool. Every accusatory row in the published dataset is re-checked against a canonical index of six thousand nine hundred and forty seven mints, on every CI run. If one of them were the real token, the build fails."
     },
     {
       "id": "09-mcp",
       "type": "terminal",
       "raw": "08-mcp-transcript",
-      "window": "liqproof mcp  (JSON-RPC over stdio)",
+      "window": "liqproof mcp (JSON-RPC over stdio) - read 2026-12-10",
       "badge": "AGENT READY",
-      "blocks": [[1, 12]],
+      "blocks": [[1, 15]],
       "size": 22,
-      "emphasis": [9, 10],
-      "caption": "The same engine is an MCP server: four tools, one JSON-RPC call, an agent gets the same receipt.",
-      "voice": "The same engine is available as an MCP server. Four tools: verify a token, rebuild a timeline, sweep for fake liquidity, aggregate statistics. An agent calls it over JSON-RPC and gets the same receipt, with the proof attached."
+      "emphasis": [9, 10, 11, 12, 13, 14, 15],
+      "caption": "The same engine is an MCP server: four tools, one JSON-RPC call, and the agent gets the receipt with its proof attached.",
+      "voice": "The same engine is available as an MCP server. Four tools: verify a token, rebuild a timeline, sweep for fake liquidity, aggregate statistics. An agent calls it over JSON-RPC and gets the receipt, with the proof attached."
     },
     {
       "id": "10-close",

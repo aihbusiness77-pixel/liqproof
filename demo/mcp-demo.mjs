@@ -35,7 +35,19 @@ const requests = [
     jsonrpc: '2.0',
     id: 3,
     method: 'tools/call',
-    params: { name: 'verify_token', arguments: { mint: MINT } },
+    params: {
+      name: 'verify_token',
+      // MEASURED, 2026-12-10.
+      //
+      // `include_curve` is on, and it has to be. Without the transaction
+      // history the engine cannot see that the pool was DRAINED - it can
+      // only see that the money is not there now, which it reports as
+      // FAKE_LIQUIDITY. With the history it reports DRAINED and names the
+      // drain transaction, which is what the committed receipt says and
+      // what the timeline scene in this same video shows. Two scenes of one
+      // video must not give two verdicts for one mint.
+      arguments: { mint: MINT, include_curve: true },
+    },
   },
 ];
 

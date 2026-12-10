@@ -42,8 +42,21 @@ const SCENES = [
     cmd: ['node', 'dist/cli.js', 'scan', '--feed=universe', '--limit=12'],
   },
   {
+    // MEASURED DEFECT, found on 2026-12-10.
+    //
+    // This scene used to run `liqproof export` - the store path. The local
+    // store has DRIFTED past the published snapshot, so that command writes
+    // a DIFFERENT dataset over `out/dataset.csv` and `out/index.html`. The
+    // published artefact is the file people analyse and the file the
+    // dashboards and the reports are built from, so a demo capture must
+    // never overwrite it.
+    //
+    // `--published` is the reproducible path: it rebuilds the dataset and
+    // the dashboard from the COMMITTED rows, with no store, no chain and no
+    // network. It is byte-identical to what is committed, and it is the
+    // command a judge should run.
     name: '05-export',
-    cmd: ['node', 'dist/cli.js', 'export'],
+    cmd: ['node', 'dist/cli.js', 'export', '--published'],
   },
   {
     name: '06-verify',
