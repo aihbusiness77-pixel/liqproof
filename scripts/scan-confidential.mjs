@@ -40,6 +40,11 @@
 //   4. NO WORKING-DOCUMENT NAMES. A tracked file may not be named like
 //      something that is not a product artefact.
 //
+//   5. THE COMMIT MESSAGES. A commit message is part of the public
+//      surface - it is pushed, rendered, indexed and emailed - so it is
+//      scanned for the same two things a file is scanned for: a local
+//      absolute path, and an email address other than the project's own.
+//
 // WHAT IT DOES NOT DO
 //
 // It cannot know whether a sentence in a public document is a disclosure.
@@ -286,6 +291,89 @@ check(
   'the public tree contains no directory that tracks a private package',
   sealedHits.length === 0,
   sealedHits.join(', '),
+);
+
+// -- 6 and 7. the COMMIT MESSAGES ---------------------------------------------
+//
+// MEASURED DEFECT, found on 2026-12-10.
+//
+// The first version of this scan read the working tree only. It found a
+// leak in a FILE and it passed, and one commit later the same information
+// was written into a COMMIT MESSAGE - where no file-level scan can see
+// it, and where GitHub renders it at the top of every commit page.
+//
+// A commit message is part of the public surface. It is pushed, it is
+// rendered, it is emailed, and it is indexed. It has to be scanned like
+// any other file.
+//
+// The rules applied here are the ones that can be stated without knowing
+// what is in the private package: no local absolute path, and no email
+// address other than the project's own.
+//
+// The "no working-document names" rule is deliberately NOT applied to
+// commit messages. A file NAME that sounds like a working document is a
+// smell; the same word inside a sentence that explains what changed is
+// normal prose. Applying it to prose would produce noise, and noise is
+// how a scanner gets switched off.
+
+/** Every commit message in the repository, with its SHA. */
+function commitMessages() {
+  try {
+    const out = execFileSync(
+      'git',
+      ['log', '--all', '--format=%H%x1f%B%x1e'],
+      { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 },
+    );
+    return out
+      .split('\x1e')
+      .map((s) => s.trim())
+      .filter(Boolean)
+      .map((s) => {
+        const i = s.indexOf('\x1f');
+        return { sha: s.slice(0, i), message: s.slice(i + 1) };
+      });
+  } catch {
+    return [];
+  }
+}
+
+const commits = commitMessages();
+check(
+  `the commit messages are readable (${commits.length} commit(s))`,
+  commits.length > 0,
+  'git log returned nothing',
+);
+
+const msgPathHits = [];
+const msgEmailHits = [];
+for (const c of commits) {
+  const lines = c.message.split(/\r?\n/);
+  for (let i = 0; i < lines.length; i++) {
+    LOCAL_PATH_RE.lastIndex = 0;
+    const pm = LOCAL_PATH_RE.exec(lines[i]);
+    if (pm) msgPathHits.push(`${c.sha.slice(0, 8)}:${i + 1}  ${pm[0].slice(0, 80)}`);
+
+    EMAIL_RE.lastIndex = 0;
+    let em;
+    while ((em = EMAIL_RE.exec(lines[i])) !== null) {
+      const addr = em[0].toLowerCase();
+      if (PUBLIC_EMAILS.includes(addr)) continue;
+      if (addr.endsWith('@users.noreply.github.com')) continue;
+      const domain = addr.split('@')[1] ?? '';
+      if (RESERVED_EMAIL_DOMAINS.includes(domain)) continue;
+      msgEmailHits.push(`${addr}  <- ${c.sha.slice(0, 8)}`);
+    }
+  }
+}
+check(
+  'no commit message carries a local absolute path',
+  msgPathHits.length === 0,
+  msgPathHits.slice(0, 5).join(' | '),
+);
+check(
+  'no commit message names an email address other than the project\'s own',
+  msgEmailHits.length === 0,
+  [...new Set(msgEmailHits)].slice(0, 5).join(' | '),
 );
 
 console.log('');

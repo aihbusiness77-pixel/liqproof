@@ -1,6 +1,6 @@
 # Evidence - live re-verification of the published aggregator claims
 
-Generated 2026-12-10T05:58:47.644Z by `node bugs/verify-aggregator-live.mjs`.
+Generated 2026-12-10T07:41:23.836Z by `node bugs/verify-aggregator-live.mjs`.
 
 This does NOT replace the published bundles. It re-reads both aggregators and the chain
 and checks the invariant that the finding rests on, while recording how far the dated
@@ -23,21 +23,21 @@ failure.
 | mint | token | GeckoTerminal now | DexScreener now | vault now | GT ratio | DS ratio | GT holds? | DS holds? |
 |---|---|---:|---:|---:|---:|---:|:---:|:---:|
 | `7ZBzZ6f1…` | Tether   | $5,036,142,473 | not listed | $15 | 343,017,548x | - | yes | not listed |
-| `83kw8RbT…` | Aave | $3,313,760,334 | $3,317,522,996 | $12 | 275,725,180x | 276,038,256x | yes | yes |
-| `9SuoKpsh…` | PayPal USD | $2,784,974,978 | $2,790,829,657 | $2 | 1,457,275,022x | 1,460,338,560x | yes | yes |
-| `DQEV6m1m…` | Aave | $2,666,011,415 | $2,668,263,606 | $8 | 314,990,595x | 315,256,693x | yes | yes |
-| `2Syibr4E…` | PancakeSwap | $2,545,960,858 | $2,549,840,206 | $17 | 147,463,235x | 147,687,928x | yes | yes |
+| `83kw8RbT…` | Aave | $3,312,821,514 | $3,317,522,996 | $12 | 275,647,064x | 276,038,256x | yes | yes |
+| `9SuoKpsh…` | PayPal USD | $2,779,786,713 | $2,790,829,657 | $2 | 1,454,560,193x | 1,460,338,560x | yes | yes |
+| `DQEV6m1m…` | Aave | $2,660,571,721 | $2,668,263,606 | $8 | 314,347,893x | 315,256,693x | yes | yes |
+| `2Syibr4E…` | PancakeSwap | $2,545,239,562 | $2,549,840,206 | $17 | 147,421,457x | 147,687,928x | yes | yes |
 | `PAXpQGbD…` | PAX Gold | $2,537,104,101 | not listed | $17 | 149,239,372x | - | yes | not listed |
-| `8CWSgbfB…` | Aave | $2,240,764,473 | not listed | $5 | 443,642,910x | - | yes | not listed |
+| `8CWSgbfB…` | Aave | $2,240,764,473 | $2,233,370,235 | $5 | 443,626,046x | 442,162,136x | yes | yes |
 | `F6edeQG8…` | Aave | $2,180,286,328 | not listed | $6 | 374,652,217x | - | yes | not listed |
-| `FJkTpy5r…` | Raydium | $2,071,524,858 | $2,069,709,604 | $12 | 169,927,114x | 169,778,209x | yes | yes |
-| `7wcT8pY4…` | Render | $1,708,617,327 | $1,709,830,954 | $17 | 101,760,247x | 101,832,527x | yes | yes |
-| `HT21wEtw…` | Dash | $1,451,427,569 | $1,456,692,802 | $2 | 725,203,242x | 727,834,006x | yes | yes |
-| `29ezTKKQ…` | Dash | $1,450,668,199 | $1,455,964,745 | $3 | 567,624,244x | 569,696,701x | yes | yes |
-| `D5EDAYy1…` | Dash | $1,412,012,373 | $1,415,062,550 | $4 | 337,001,504x | 337,729,482x | yes | yes |
-| `2Rc5zjfA…` | Dash | $1,325,222,535 | $1,327,047,839 | $9 | 141,816,450x | 142,011,782x | yes | yes |
-| `GMWrcQ18…` | Backpack | $1,243,935,675 | $1,249,791,624 | $23 | 54,014,833x | 54,269,113x | yes | yes |
-| `8UyAe2kk…` | Dash | $1,240,220,412 | $1,237,100,092 | $3 | 373,201,889x | 372,262,935x | yes | yes |
+| `FJkTpy5r…` | Raydium | $2,067,638,417 | $2,069,709,604 | $12 | 169,608,309x | 169,778,209x | yes | yes |
+| `7wcT8pY4…` | Render | $1,708,133,259 | $1,709,830,954 | $17 | 101,731,417x | 101,832,527x | yes | yes |
+| `HT21wEtw…` | Dash | $1,449,664,559 | $1,456,692,802 | $2 | 724,322,356x | 727,834,006x | yes | yes |
+| `29ezTKKQ…` | Dash | $1,448,906,111 | $1,455,964,745 | $3 | 566,934,766x | 569,696,701x | yes | yes |
+| `D5EDAYy1…` | Dash | $1,407,344,543 | $1,415,062,550 | $4 | 335,887,444x | 337,729,482x | yes | yes |
+| `2Rc5zjfA…` | Dash | $1,321,166,817 | $1,327,047,839 | $9 | 141,382,434x | 142,011,782x | yes | yes |
+| `GMWrcQ18…` | Backpack | $1,252,229,857 | $1,249,791,624 | $23 | 54,373,450x | 54,267,579x | yes | yes |
+| `8UyAe2kk…` | Dash | $1,237,893,602 | $1,237,100,092 | $3 | 372,501,715x | 372,262,935x | yes | yes |
 
 **GeckoTerminal: 16 rows hold it, 0 failed it, 0 could not be read, 0 are not listed.**
-**DexScreener: 12 rows hold it, 0 failed it, 0 could not be read, 4 are not listed.**
+**DexScreener: 13 rows hold it, 0 failed it, 0 could not be read, 3 are not listed.**
