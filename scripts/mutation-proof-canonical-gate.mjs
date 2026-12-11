@@ -139,7 +139,12 @@ for (const m of MUTATIONS) {
     writeFileSync(join(scratch, 'tsconfig.json'), JSON.stringify(scratchTsconfig, null, 2), 'utf8');
 
     const path = join(scratch, 'src', 'canonical.ts');
-    const source = readFileSync(path, 'utf8');
+    // Line endings are not content. Git restores CRLF on Windows and LF on
+    // Linux, and a multi-line pattern written with \n stops matching after a
+    // checkout that writes CRLF - which is exactly how this proof failed on
+    // 2026-12-12 while passing in CI. Normalising before the search makes the
+    // proof behave the same on both.
+    const source = readFileSync(path, 'utf8').replace(/\r\n/g, '\n');
     if (!source.includes(m.find)) {
       check(`${m.name} - the mutation applies`, false, `the pattern was not found: ${m.find.slice(0, 80)}`);
       continue;

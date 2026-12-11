@@ -161,7 +161,10 @@ for (const m of MUTATIONS) {
     );
 
     const path = join(scratch, 'src', 'verdicts.ts');
-    const source = readFileSync(path, 'utf8');
+    // Line endings are not content (git writes CRLF on Windows, LF on
+    // Linux): normalise before searching, or a multi-line pattern stops
+    // matching after a checkout.
+    const source = readFileSync(path, 'utf8').replace(/\r\n/g, '\n');
     if (!source.includes(m.find)) {
       check(`${m.name} - the mutation applies`, false, `the pattern was not found: ${m.find}`);
       continue;

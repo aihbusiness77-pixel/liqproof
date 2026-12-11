@@ -75,9 +75,15 @@ const { buildSurvivalChart, renderChartSvg } = await import(
   );
 
   const freshSvg = renderChartSvg(fresh);
+  // Line endings are not content: git restores CRLF on Windows and LF on
+  // Linux, while the renderer always joins with LF. Comparing the bytes
+  // would fail on Windows for a reason that has nothing to do with the
+  // chart - MEASURED, 2026-12-12: the check failed after a rebase rewrote
+  // the working tree to CRLF, while CI (Linux) stayed green.
+  const normalizeEol = (s) => s.replace(/\r\n/g, '\n');
   check(
     'the committed SVG is the renderer output, byte for byte',
-    freshSvg === committedSvg,
+    normalizeEol(freshSvg) === normalizeEol(committedSvg),
     'run `node scripts/build-survival-chart.mjs` and commit the result',
   );
 }
