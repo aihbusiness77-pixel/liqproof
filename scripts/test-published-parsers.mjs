@@ -48,8 +48,8 @@ import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { dispatchTool } from '../dist/mcp.js';
-import { fetchPublishedEvidence, publishedReceipt } from '../dist/published.js';
-import { parsePublishedCsv } from '../dist/csv.js';
+import { fetchPublishedEvidence, fetchPublishedReceipt, publishedReceipt } from '../dist/published.js';
+import { parsePublishedCsv, splitCsvLine, splitCsvRecords } from '../dist/csv.js';
 import { buildPublishedDashboard } from '../dist/dashboard.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -96,7 +96,124 @@ if (IS_COMMITTED) {
   );
 }
 
-/** The RAW value of one cell, read by header name from the CSV text. */
+// ── A MALFORMED MEASUREMENT IS SKIPPED, NEVER REPAIRED ───────────────────────
+//
+// MEASURED DEFECT, found in the 2026-12-12 continuation audit.
+//
+// The shared parser used to turn every missing or malformed money field into
+// ZERO. Zero is not a neutral fallback in this product: it is the statement
+// "the pool holds no money". A corrupt `deposited_usd` cell could therefore
+// turn a funded pool into an empty one. The dashboard rendered the same cell
+// as an em dash, while the hosted receipt rendered it as zero - two public
+// surfaces disagreeing about one committed row.
+//
+// A measurement row is now all-or-nothing. These cases drive the real parser
+// and prove that it skips the bad row and counts it.
+console.log('\nA MALFORMED MEASUREMENT IS SKIPPED, NEVER REPAIRED');
+console.log('-'.repeat(64));
+
+/** One synthetic CSV line, using the committed header by name. */
+function syntheticLine(overrides = {}) {
+  const values = {
+    mint: 'SyntheticMint1111111111111111111111111111111',
+    symbol: 'TEST',
+    verdict: 'CONSISTENT',
+    claimed_usd: '1000',
+    deposited_usd: '500',
+    coverage: '0.5',
+    self_denominated_pct: '50',
+    price_impact: '',
+    first_seen_iso: '2026-12-12T00:00:00.000Z',
+    last_seen_iso: '2026-12-12T00:00:00.000Z',
+    impersonates: '',
+    measured_at: '2026-12-12T00:00:00.000Z',
+    ...overrides,
+  };
+  return headerNames.map((name) => values[name] ?? '').join(',');
+}
+
+{
+  const valid = syntheticLine({ mint: 'ValidMint11111111111111111111111111111111111' });
+  const badClaim = syntheticLine({ mint: 'BadClaim11111111111111111111111111111111111', claimed_usd: 'not-a-number' });
+  const badDeposit = syntheticLine({ mint: 'BadDeposit111111111111111111111111111111111', deposited_usd: '' });
+  const badShare = syntheticLine({ mint: 'BadShare11111111111111111111111111111111111', self_denominated_pct: '101' });
+  const badImpact = syntheticLine({ mint: 'BadImpact1111111111111111111111111111111111', price_impact: 'not-a-number' });
+
+  const parsed = parsePublishedCsv(
+    [headerNames.join(','), valid, badClaim, badDeposit, badShare, badImpact].join('\n'),
+  );
+
+  check(
+    'the one valid row is kept',
+    parsed.rows.length === 1 && parsed.rows[0]?.mint.startsWith('ValidMint'),
+    `${parsed.rows.length} rows`,
+  );
+  check(
+    'the four malformed rows are counted',
+    parsed.skipped === 4,
+    `${parsed.skipped} skipped`,
+  );
+  check(
+    'a malformed claim is never repaired to zero',
+    !parsed.rows.some((r) => r.mint.startsWith('BadClaim')),
+  );
+  check(
+    'a missing deposit is never repaired to zero',
+    !parsed.rows.some((r) => r.mint.startsWith('BadDeposit')),
+  );
+  check(
+    'an impossible self-denominated share is rejected',
+    !parsed.rows.some((r) => r.mint.startsWith('BadShare')),
+  );
+  check(
+    'a malformed PRESENT impact is rejected, while an absent one is allowed',
+    !parsed.rows.some((r) => r.mint.startsWith('BadImpact')) &&
+      parsed.rows[0]?.priceImpact === null,
+  );
+}
+
+// ── a quoted newline is CONTENT, not a row break ─────────────────────────────
+//
+// MEASURED DEFECT, found by the 2026-12-12 adversarial review: the parser
+// split the file on newlines before unquoting, so a token whose on-chain
+// symbol contained a newline forged a second dataset row. The symbol comes
+// from the chain and is attacker-controlled.
+{
+  const header =
+    'mint,symbol,verdict,claimed_usd,deposited_usd,coverage,self_denominated_pct,price_impact,first_seen_iso,last_seen_iso,impersonates,measured_at';
+  const rowA =
+    'AAA,"EVIL\nBBB,FAKE,FAKE_LIQUIDITY",CONSISTENT,1000,10,0.01,50,,2026-01-01,2026-01-01,,2026-01-01T00:00:00Z';
+  const rowC =
+    'CCC,USDC,CONSISTENT,1000,10,0.01,50,,2026-01-01,2026-01-01,,2026-01-01T00:00:00Z';
+  const text = [header, rowA, rowC].join('\n');
+
+  check(
+    'the record splitter keeps a quoted newline inside its record',
+    splitCsvRecords(text).length === 3,
+    `${splitCsvRecords(text).length} records`,
+  );
+  const parsed = parsePublishedCsv(text);
+  check('a quoted newline does not forge a row', parsed.rows.length === 2, `${parsed.rows.length} rows`);
+  check(
+    'the newline stays inside the symbol',
+    parsed.rows[0]?.symbol === 'EVIL\nBBB,FAKE,FAKE_LIQUIDITY',
+    JSON.stringify(parsed.rows[0]?.symbol),
+  );
+  check(
+    'the injected mint never becomes a row',
+    !parsed.rows.some((r) => r.mint === 'BBB'),
+    parsed.rows.map((r) => r.mint).join(','),
+  );
+  check(
+    'the row after it is still read',
+    parsed.rows[1]?.mint === 'CCC',
+    parsed.rows[1]?.mint,
+  );
+}
+
+/**
+ * The RAW value of one cell, read by header name from the CSV text.
+ */
 function rawCell(text, mint, column) {
   const ls = text.split(/\r?\n/).filter((l) => l.trim());
   const h = ls[0].split(',').map((x) => x.trim());
@@ -117,12 +234,40 @@ check('the committed dataset has an accusatory row', Boolean(accusatory), String
 
 // ── a local server for the hosted code to read ───────────────────────────────
 
+// A second source with ONE corrupt measurement. It exercises the count that
+// travels with every published receipt, and it proves that the count belongs
+// to this source rather than to the largest malformed file the process has
+// happened to read.
+const csvLines = csv.split(/\r?\n/).filter((l) => l.trim());
+const corruptParts = splitCsvLine(csvLines[1]);
+const claimedColumn = headerNames.indexOf('claimed_usd');
+corruptParts[claimedColumn] = 'not-a-number';
+const malformedCsv = [csvLines[0], corruptParts.join(','), ...csvLines.slice(2)].join('\n');
+
 const server = createServer((req, res) => {
+  if (req.url && req.url.includes('malformed') && req.url.includes('dataset.csv')) {
+    res.writeHead(200, { 'content-type': 'text/csv' });
+    res.end(malformedCsv);
+    return;
+  }
   if (req.url && req.url.includes('dataset.csv')) {
     res.writeHead(200, { 'content-type': 'text/csv' });
     res.end(csv);
     return;
   }
+  // The receipt-file gate: one file that accuses the canonical token, one
+  // with an unknown verdict, one that is legitimate.
+  const receiptFile = (r) => {
+    if (req.url && req.url.startsWith(r.base)) {
+      res.writeHead(200, { 'content-type': 'application/json' });
+      res.end(JSON.stringify(r.body));
+      return true;
+    }
+    return false;
+  };
+  if (receiptFile(RECEIPT_BAD)) return;
+  if (receiptFile(RECEIPT_UNKNOWN)) return;
+  if (receiptFile(RECEIPT_GOOD)) return;
   res.writeHead(404);
   res.end('not found');
 });
@@ -130,6 +275,51 @@ const server = createServer((req, res) => {
 await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
 const port = server.address().port;
 const datasetUrl = `http://127.0.0.1:${port}/out/dataset.csv`;
+const malformedDatasetUrl = `http://127.0.0.1:${port}/malformed/dataset.csv`;
+// Keep the detail lookup on the loopback server too. The detail file is not
+// what this test is measuring, and the test must not depend on the public
+// GitHub URL being reachable.
+const detailUrl = `http://127.0.0.1:${port}/data/details.json`;
+
+// ── the receipt-file gate ───────────────────────────────────────────────────
+//
+// MEASURED DEFECT, found by the 2026-12-12 adversarial review: the receipt
+// file path - the default answer of the hosted server - was served before
+// any accusation gate ran. These three files are the exact cases.
+const RECEIPT_BAD = {
+  base: '/receipts-bad/',
+  mint: 'GateBad111111111111111111111111111111111111',
+  body: {
+    mint: 'GateBad111111111111111111111111111111111111',
+    verdict: 'FAKE_LIQUIDITY',
+    generatedAt: '2026-12-09T00:00:00.000Z',
+    identity: {
+      canonical: {
+        status: 'canonical',
+        impersonates: { name: 'Tether', symbol: 'USDT', mint: 'Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB' },
+      },
+    },
+  },
+};
+const RECEIPT_UNKNOWN = {
+  base: '/receipts-unknown/',
+  mint: 'GateUnknown1111111111111111111111111111111111',
+  body: {
+    mint: 'GateUnknown1111111111111111111111111111111111',
+    verdict: 'TOTALLY_FAKE',
+    generatedAt: '2026-12-09T00:00:00.000Z',
+  },
+};
+const RECEIPT_GOOD = {
+  base: '/receipts-good/',
+  mint: 'GateGood1111111111111111111111111111111111111',
+  body: {
+    mint: 'GateGood1111111111111111111111111111111111111',
+    verdict: 'DRAINED',
+    generatedAt: '2026-12-09T00:00:00.000Z',
+    identity: { canonical: { status: 'impersonator' } },
+  },
+};
 
 try {
   // ── D11: the hosted tools must SEE the rows ───────────────────────────────
@@ -213,8 +403,35 @@ try {
     csvPct ? `${csvPct.selfDenominatedPct}` : 'no row',
   );
 
-  const evidence = await fetchPublishedEvidence(accusatory.mint, { datasetUrl });
+  const evidence = await fetchPublishedEvidence(accusatory.mint, { datasetUrl, detailUrl });
   check('the published fallback covers the accusatory mint', Boolean(evidence), String(accusatory.mint));
+
+  // ── THE MALFORMED COUNT BELONGS TO ONE SOURCE ──────────────────────────────
+  //
+  // MEASURED DEFECT, found in the 2026-12-12 continuation audit: the
+  // accessor returned the LARGEST malformed count seen in any cached
+  // dataset. Once a corrupt source had been read, every later receipt -
+  // including one from a clean source - said that rows had been skipped.
+  // The count is a property of the file, so it must be looked up by the
+  // exact source URL.
+  {
+    const malformedEvidence = await fetchPublishedEvidence(accusatory.mint, {
+      datasetUrl: malformedDatasetUrl,
+      detailUrl,
+    });
+    check(
+      'the corrupt source reports its own malformed row',
+      malformedEvidence?.malformedRowsSkipped === 1,
+      `${malformedEvidence?.malformedRowsSkipped} skipped`,
+    );
+
+    const cleanEvidenceAgain = await fetchPublishedEvidence(accusatory.mint, { datasetUrl, detailUrl });
+    check(
+      'a clean source is not charged for another source\'s malformed rows',
+      cleanEvidenceAgain?.malformedRowsSkipped === 0,
+      `${cleanEvidenceAgain?.malformedRowsSkipped} skipped`,
+    );
+  }
 
   const receipt = publishedReceipt(evidence);
 
@@ -361,8 +578,83 @@ try {
     receipt.measured_at !== receipt.generatedAt || receipt.generatedAt.startsWith(receipt.measured_at.slice(0, 10)),
     `${receipt.measured_at} vs ${receipt.generatedAt}`,
   );
+
+  // ── the receipt-file gate ─────────────────────────────────────────────────
+  console.log('\nA PUBLISHED RECEIPT FILE IS GATED TOO');
+  console.log('-'.repeat(64));
+
+  const base = (r) => `http://127.0.0.1:${port}${r.base}`;
+  const bad = await fetchPublishedReceipt(RECEIPT_BAD.mint, {
+    receiptsBaseUrl: base(RECEIPT_BAD),
+    outBaseUrl: `${base(RECEIPT_BAD)}second`,
+  });
+  check(
+    'a receipt file that accuses the canonical token is NOT served',
+    bad === null,
+    bad ? `served ${bad.verdict}` : '',
+  );
+
+  const unknown = await fetchPublishedReceipt(RECEIPT_UNKNOWN.mint, {
+    receiptsBaseUrl: base(RECEIPT_UNKNOWN),
+    outBaseUrl: `${base(RECEIPT_UNKNOWN)}second`,
+  });
+  check('a receipt file with an unknown verdict is NOT served', unknown === null, unknown?.verdict);
+
+  const good = await fetchPublishedReceipt(RECEIPT_GOOD.mint, {
+    receiptsBaseUrl: base(RECEIPT_GOOD),
+    outBaseUrl: `${base(RECEIPT_GOOD)}second`,
+  });
+  check(
+    'a receipt file that passes its gate IS served',
+    good !== null && good.verdict === 'DRAINED',
+    good?.verdict,
+  );
 } finally {
   await new Promise((resolve) => server.close(resolve));
+}
+
+// ── the CSV is a spreadsheet input, so it must not carry a formula ─────────
+//
+// A token's on-chain symbol is attacker-controlled text, and it lands in a
+// published CSV that a judge opens in Excel. A symbol like
+// `=HYPERLINK("http://evil","click")` is a live formula there (CSV formula
+// injection, CWE-1236). The writer neutralises it with the spreadsheet
+// convention - a leading apostrophe - and only for TEXT, because a negative
+// number legitimately starts with "-".
+{
+  const { csvField } = await import('../dist/dashboard.js');
+  const exact = [
+    ['a text cell that looks like a formula is neutralised', '=1+1', "'=1+1"],
+    ['a text cell starting with + is neutralised', '+1+1', "'+1+1"],
+    ['a text cell starting with @ is neutralised', '@SUM(A1)', "'@SUM(A1)"],
+    ['a text cell starting with a tab is neutralised', '\tcmd', "'\tcmd"],
+    ['a text cell starting with a newline is neutralised', '\n=1+1', '"\'\n=1+1"'],
+    ['a text cell starting with a carriage return is neutralised', '\r=1+1', '"\'\r=1+1"'],
+    [
+      'a formula with a comma is quoted AND neutralised, as ONE quoted field',
+      '=A1,B1',
+      '"\'=A1,B1"',
+    ],
+    [
+      'a formula with quotes is escaped AND neutralised',
+      '=HYPERLINK("x","y")',
+      '"\'=HYPERLINK(""x"",""y"")"',
+    ],
+    ['a negative NUMBER is not touched', -12.5, '-12.5'],
+    ['an ordinary text cell is not touched', 'USDC', 'USDC'],
+    ['a field with a comma is still quoted', 'a,b', '"a,b"'],
+    ['a field with a quote is still escaped', 'a"b', '"a""b"'],
+  ];
+  for (const [name, input, expected] of exact) {
+    check(name, csvField(input) === expected, `${JSON.stringify(csvField(input))} != ${JSON.stringify(expected)}`);
+  }
+
+  // And the output must still parse: the apostrophe is INSIDE the quotes.
+  check(
+    'a neutralised field round-trips through the parser',
+    splitCsvLine(csvField('=A1,B1'))[0] === "'=A1,B1",
+    JSON.stringify(splitCsvLine(csvField('=A1,B1'))),
+  );
 }
 
 console.log('');

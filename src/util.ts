@@ -360,6 +360,19 @@ export function ratio(n: number): string {
 }
 
 // ── tiny ANSI palette (disabled when NO_COLOR is set) ────────────────────────
+
+/**
+ * A Solana address: base58, 32 to 44 characters.
+ *
+ * One rule, used by every surface that accepts an address from a caller.
+ * MEASURED DEFECT, found by the 2026-12-12 adversarial review: the MCP tools
+ * passed the mint argument straight into RPC calls, aggregator URLs and a
+ * `${base}/${mint}.json` fetch without checking it was an address at all.
+ */
+export const SOLANA_ADDRESS_RE = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
+export function isSolanaAddress(value: unknown): boolean {
+  return typeof value === 'string' && SOLANA_ADDRESS_RE.test(value);
+}
 //
 // FORCE_COLOR=1 forces the colours on even when stdout is not a TTY (piping
 // to a file, a CI log, a screen recording). It is the de-facto convention

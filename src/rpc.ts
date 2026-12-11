@@ -263,6 +263,12 @@ export class RpcPool {
    */
   private async acquire(endpoint: string, method: string, n: number): Promise<boolean> {
     const b = this.bucket(endpoint, method);
+    // A chunk can ask for more calls than the whole window allows. Without
+    // this clamp the loop below can never take a slot, the stamp list stays
+    // EMPTY, and the wait computed from `stamps[0]` is NaN - which is `false`
+    // for every comparison and `0` for setTimeout, so `batch()` spins forever.
+    // MEASURED DEFECT, found by the 2026-12-12 adversarial review.
+    if (n > b.limit) n = b.limit;
     for (;;) {
       const now = Date.now();
 
@@ -281,7 +287,11 @@ export class RpcPool {
         return true;
       }
 
-      const waitMs = this.windowMs - (now - b.stamps[0]!) + 30;
+      // When the list is empty nothing can be pruned, so wait one short step
+      // and re-check rather than computing a wait from a stamp that is not
+      // there.
+      const oldest = b.stamps[0];
+      const waitMs = oldest === undefined ? 40 : this.windowMs - (now - oldest) + 30;
       if (waitMs > this.maxWaitMs) return false;
       this.onEvent?.({ kind: 'throttle', method, endpoint, waitMs });
       await sleep(Math.max(40, waitMs));
@@ -405,6 +415,12 @@ export class RpcPool {
         'user-agent': 'liqproof/0.1 (+read-only on-chain receipts)',
       },
       body: JSON.stringify(body),
+      // MEASURED DEFECT, found by the 2026-12-12 adversarial review: the
+      // timeout was documented and stored, and never applied. A server that
+      // accepts the connection and never answers hung the caller forever -
+      // the Worker's deadline rejected the outer promise, but the socket and
+      // the pending fetch stayed alive, and the CLI has no deadline at all.
+      signal: AbortSignal.timeout(this.timeoutMs),
     });
     this.stats.requests++;
     const text = await res.text();

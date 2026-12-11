@@ -153,8 +153,24 @@ export const FAKE_MIN_CLAIM_USD = 10_000;
 /** THIN's coverage ceiling: under 10% of the claim is real money. */
 export const THIN_MAX_COVERAGE = 0.1;
 
-/** THIN's absolute claim floor. */
-export const THIN_MIN_CLAIM_USD = 10_000;
+/**
+ * THIN has no minimum dollar claim.
+ *
+ * MEASURED DEFECT, found in the 2026-12-12 continuation audit. The old
+ * floor was $10,000, so a positive claim below that floor could not be
+ * THIN. Three published rows fell through the gap and were called
+ * CONSISTENT even though their deposits were effectively zero:
+ *
+ *   $27.82 claimed  ->  $0.000000063 deposited  (0.000000226% coverage)
+ *   $1,393.27       ->  $0.023 deposited        (0.00168% coverage)
+ *   $1,420.30       ->  $2.75 deposited         (0.194% coverage)
+ *
+ * That contradicted the published definition of CONSISTENT ("the claim is
+ * backed") and gave a reader false reassurance. A claim is a claim at every
+ * size: if less than 10% of it is real money, it is THIN. The floor is zero,
+ * which means the predicate requires a positive claim and nothing more.
+ */
+export const THIN_MIN_CLAIM_USD = 0;
 
 /** NO_ROUTE's deposit floor: the money IS there. */
 export const NO_ROUTE_MIN_DEPOSIT_USD = 10_000;
@@ -318,8 +334,12 @@ export function fake(x: VerdictInputs): boolean {
  * Less than 10% of the advertised value is real money. This is NOT proof of
  * wrongdoing: a constant-product AMM naturally becomes one-sided when the
  * price moves, and we measured a perfectly tradable pool at 4%. We publish
- * it because a trader needs to know: "the headline number is mostly
- * inventory, and here is how much is actually cash."
+ * it because a trader needs to know: "the headline number is mostly not
+ * cash, and here is how much is actually there."
+ *
+ * The rule applies to every positive claim. There used to be a $10,000
+ * claim floor, which let three small claims with almost no deposit be
+ * published as CONSISTENT. See `THIN_MIN_CLAIM_USD`.
  */
 export function thin(x: VerdictInputs): boolean {
   return x.hasDepositEvidence && x.coverage < THIN_MAX_COVERAGE && x.claimedLiquidityUsd > THIN_MIN_CLAIM_USD;

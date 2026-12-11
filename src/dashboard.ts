@@ -109,11 +109,30 @@ export function plainNumber(n: number | null | undefined): string {
 }
 
 /** RFC 4180 CSV escaping: quote when needed, double the inner quotes. */
+/**
+ * One CSV field.
+ *
+ * RFC-4180 quoting comes first: a field that contains a quote, a comma or a
+ * newline is wrapped in quotes and its own quotes are doubled.
+ *
+ * Then the spreadsheet guard. A TEXT field beginning with `=`, `+`, `-`, `@`,
+ * a tab or a line break is a FORMULA to Excel, LibreOffice and Google Sheets - so a token
+ * whose on-chain symbol is `=HYPERLINK(...)` becomes a live formula when a
+ * judge opens the dataset. That is CSV formula injection (CWE-1236), and the
+ * fix is the spreadsheet convention: a leading apostrophe, which the
+ * spreadsheet hides and every parser can strip.
+ *
+ * Only TEXT fields are guarded. A number can legitimately be negative, and
+ * prefixing `-12.5` would turn a number into a string.
+ */
 export function csvField(value: string | number | null | undefined): string {
   if (value === null || value === undefined) return '';
-  const s = String(value);
-  if (/[",\n\r]/.test(s)) return `"${s.replace(/"/g, '""')}"`;
-  return s;
+  let s = String(value);
+  // The apostrophe goes on BEFORE the quoting: a field must be either fully
+  // quoted or not at all, and `'"=A1,B1"` (apostrophe outside the quotes) is
+  // malformed CSV that a parser would split at the comma.
+  if (typeof value === 'string' && /^[=+\-@\t\r\n]/.test(s)) s = `'${s}`;
+  return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 
 function isoFromEpoch(seconds: number | null | undefined): string {

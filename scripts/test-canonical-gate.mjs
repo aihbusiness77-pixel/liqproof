@@ -28,9 +28,11 @@ import { fileURLToPath } from 'node:url';
 import { pathToFileURL } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const { accusationGate } = await import(
-  pathToFileURL(join(ROOT, 'dist', 'canonical.js')).href
-);
+const {
+  accusationGate,
+  parseJupiterRegistryMatches,
+  parseCoinGeckoCanonicalEntries,
+} = await import(pathToFileURL(join(ROOT, 'dist', 'canonical.js')).href);
 
 let failures = 0;
 function check(name, ok, detail) {
@@ -128,7 +130,39 @@ console.log('THE REASON NEVER CLAIMS MORE THAN WAS CHECKED');
 {
   const g = accusationGate({ ...open, jupiterState: 'ambiguous' });
   check('an ambiguous registry does not shut the gate when the index agrees', g.canAccuse === true);
-  check('and the reason describes the agreement', g.reason.includes('agree'));
+  // The reason must say only what was checked. The old sentence said "the two
+  // sources agree that this mint is one of the verified owners" - nothing had
+  // checked that, and in the ambiguous case it can be false.
+  check(
+    'and the reason says only what was checked: the index names one of the owners',
+    g.reason.includes('counterpart') && !g.reason.includes('this mint is one of'),
+    g.reason,
+  );
+}
+{
+  // MEASURED DEFECT, found by the 2026-12-12 adversarial review: when the
+  // registry gives a ticker to several verified tokens, the gate could not
+  // tell whether the audited mint was one of them - and accused anyway. A
+  // mint Jupiter itself verifies is never accused.
+  const g = accusationGate({
+    ...open,
+    jupiterState: 'ambiguous',
+    jupiterVerifiesThisMint: true,
+  });
+  check('a mint Jupiter verifies among several owners is never accused', g.canAccuse === false);
+  check('the reason names the registry', g.reason.includes('Jupiter'));
+}
+{
+  // The same defect in the default: a caller that forgets `jupiterAvailable`
+  // must get a CLOSED gate, not a reason that says the registry was consulted.
+  const { jupiterAvailable, ...withoutAvailable } = open;
+  const g = accusationGate(withoutAvailable);
+  check('a caller that does not state availability gets a closed gate', g.canAccuse === false);
+  check(
+    'and the reason says the registry could not be consulted',
+    g.reason.includes('could not be consulted'),
+    g.reason,
+  );
 }
 {
   // The state must never be able to OVERRIDE the booleans: an unavailable
@@ -263,6 +297,94 @@ console.log('EVERY COMBINATION IS DECIDED');
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
+// A SUCCESSFUL HTTP RESPONSE IS NOT NECESSARILY AN ANSWER
+// ─────────────────────────────────────────────────────────────────────────────
+//
+// MEASURED DEFECT, found by the 2026-12-12 adversarial review.
+//
+// Jupiter can answer HTTP 200 with an error object. The old reader treated
+// any object without `results` as an empty token list, so a rate-limit body
+// became "the registry verifies nobody" and opened the accusation gate.
+//
+// CoinGecko can likewise answer HTTP 200 with `[]`. The old reader marked
+// that tiny index COMPLETE, so every real token looked non-canonical.
+//
+// Both parsers are pure and are driven here with the exact bad shapes.
+console.log('');
+console.log('A SUCCESSFUL HTTP RESPONSE IS NOT NECESSARILY AN ANSWER');
+console.log('-'.repeat(68));
+
+{
+  let jupiterThrew = false;
+  try {
+    parseJupiterRegistryMatches({ error: 'rate limit' }, 'ELON');
+  } catch {
+    jupiterThrew = true;
+  }
+  check('a Jupiter error body is a failed read, not an empty answer', jupiterThrew);
+
+  const jupiterMatches = parseJupiterRegistryMatches(
+    {
+      results: [
+        {
+          id: 'JupiterMint111111111111111111111111111111111',
+          name: 'Verified ELON',
+          symbol: 'ELON',
+          isVerified: true,
+        },
+        {
+          id: 'OtherMint11111111111111111111111111111111111',
+          name: 'Different ticker',
+          symbol: 'DOGE',
+          isVerified: true,
+        },
+      ],
+    },
+    'ELON',
+  );
+  check(
+    'a real Jupiter answer is read and filtered by ticker',
+    jupiterMatches.length === 1 && jupiterMatches[0]?.verified === true,
+    JSON.stringify(jupiterMatches),
+  );
+
+  check(
+    'an empty Jupiter result list is still a real answer',
+    parseJupiterRegistryMatches({ results: [] }, 'ELON').length === 0,
+  );
+
+  let emptyCoinListThrew = false;
+  try {
+    parseCoinGeckoCanonicalEntries([]);
+  } catch {
+    emptyCoinListThrew = true;
+  }
+  check('an empty CoinGecko coin list is a failed read', emptyCoinListThrew);
+
+  let malformedCoinListThrew = false;
+  try {
+    parseCoinGeckoCanonicalEntries({ error: 'rate limit' });
+  } catch {
+    malformedCoinListThrew = true;
+  }
+  check('a malformed CoinGecko coin list is a failed read', malformedCoinListThrew);
+
+  const coinEntries = parseCoinGeckoCanonicalEntries([
+    {
+      id: 'real-token',
+      name: 'Real Token',
+      symbol: 'REAL',
+      platforms: { solana: 'RealMint11111111111111111111111111111111111' },
+    },
+  ]);
+  check(
+    'a real CoinGecko coin list is read',
+    coinEntries.length === 1 && coinEntries[0]?.mint.startsWith('RealMint'),
+    JSON.stringify(coinEntries),
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
 // THE VISUAL-SPOOFING BRANCH
 // ─────────────────────────────────────────────────────────────────────────────
 //
@@ -392,6 +514,16 @@ console.log('-'.repeat(68));
       JSON.stringify(r.counterpart?.mint),
     );
     check('and it is not a conflict', r.conflict === false);
+    check(
+      'the reason says the COUNTERPART is a verified owner',
+      r.method.includes("counterpart is one of Jupiter's verified owners"),
+      r.method,
+    );
+    check(
+      'the reason does not claim the audited mint is a verified owner',
+      !r.method.includes('this mint is one of the verified owners'),
+      r.method,
+    );
   }
 
   // 4. THE CONFLICT CASE. The index names a mint Jupiter does not verify.

@@ -118,6 +118,46 @@ const MUTATIONS = [
     replace: "input.jupiterState ?? 'named-an-owner'",
     expect: /does NOT claim the two sources agreed|agree/i,
   },
+  {
+    name: 'a mint verified among several ambiguous owners is no longer protected',
+    find: 'input.jupiterSaysThisMintIsCanonical || input.jupiterVerifiesThisMint',
+    replace: 'input.jupiterSaysThisMintIsCanonical',
+    expect: /several owners|never accused/i,
+  },
+  {
+    name: 'a caller that forgets registry availability gets an open gate again',
+    find: 'input.jupiterAvailable !== true',
+    replace: 'input.jupiterAvailable === false',
+    expect: /does not state availability|could not be consulted/i,
+  },
+  {
+    name: 'a Jupiter error body is read as an empty registry again',
+    find:
+      "const rows = Array.isArray(raw)\n    ? raw\n    : Array.isArray((raw as { results?: unknown } | null)?.results)\n      ? (raw as { results: unknown[] }).results\n      : null;",
+    replace: 'const rows: any[] = Array.isArray(raw) ? raw : [];',
+    expect: /Jupiter error body|failed read/i,
+  },
+  {
+    name: 'an empty CoinGecko coin list is accepted as the whole market again',
+    find: 'if (!Array.isArray(list) || list.length === 0) {',
+    replace: 'if (false) {',
+    expect: /empty CoinGecko|failed read/i,
+  },
+  {
+    name: 'the ambiguous gate reason claims the audited mint is a verified owner again',
+    find:
+      'return "Jupiter\'s registry gives the ticker to several verified tokens and the canonical index names one of them as the counterpart; the pool was audited base-side";',
+    replace:
+      'return "Jupiter\'s registry gives the ticker to several verified tokens and the canonical index names one of them, so the two sources agree that this mint is one of the verified owners, and the pool was audited base-side";',
+    expect: /only what was checked|this mint is one of/i,
+  },
+  {
+    name: 'the ambiguous resolver claims the audited mint is a verified owner again',
+    find:
+      "`the two sources agree that the canonical index's counterpart is one of Jupiter's verified owners`",
+    replace: "`the two sources agree that this mint is one of the verified owners`",
+    expect: /does not claim the audited mint|COUNTERPART/i,
+  },
 ];
 
 for (const m of MUTATIONS) {

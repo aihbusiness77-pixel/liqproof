@@ -33,7 +33,7 @@
 //
 // Read-only, no account, no key, no signature, no paid API, no chain write.
 
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { tmpdir } from 'node:os';
@@ -91,6 +91,52 @@ function runTest(path) {
       code: typeof e.status === 'number' ? e.status : 1,
       output: `${e.stdout ?? ''}${e.stderr ?? ''}`,
     };
+  }
+}
+
+/**
+ * Run the real test against one mutated COMPILED reader.
+ *
+ * The committed build is never touched. The scratch tree receives the whole
+ * compiled project and the committed dataset, one compiled file is changed,
+ * and the real behavioural test is run there.
+ */
+function runSourceMutation(name, relativeFile, find, replace, expect) {
+  const dir = mkdtempSync(join(tmpdir(), 'liqproof-parser-mutation-'));
+  try {
+    cpSync(join(ROOT, 'dist'), join(dir, 'dist'), { recursive: true });
+    cpSync(join(ROOT, 'scripts'), join(dir, 'scripts'), { recursive: true });
+    mkdirSync(join(dir, 'out'), { recursive: true });
+    cpSync(join(ROOT, 'out', 'dataset.csv'), join(dir, 'out', 'dataset.csv'));
+
+    const path = join(dir, relativeFile);
+    const source = readFileSync(path, 'utf8').replace(/\r\n/g, '\n');
+    if (!source.includes(find)) {
+      check(`${name} - the mutation applies`, false, `the pattern was not found in ${relativeFile}`);
+      return;
+    }
+    writeFileSync(path, source.replace(find, replace), 'utf8');
+
+    let code = 0;
+    let output = '';
+    try {
+      output = execFileSync('node', [join(dir, 'scripts', 'test-published-parsers.mjs')], {
+        cwd: dir,
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'pipe'],
+      });
+    } catch (e) {
+      code = typeof e.status === 'number' ? e.status : 1;
+      output = `${e.stdout ?? ''}${e.stderr ?? ''}`;
+    }
+
+    check(
+      `${name} - the real test CATCHES it`,
+      code !== 0 && expect.test(output),
+      `exit ${code}; output tail: ${output.slice(-400)}`,
+    );
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
   }
 }
 
@@ -160,6 +206,62 @@ console.log('-'.repeat(64));
 {
   const run = runTest(join(ROOT, 'out', 'dataset.csv'));
   check('the committed dataset passes the real test', run.code === 0, run.output.slice(-300));
+}
+
+// ── the malformed-measurement rules are guarded by the real test ──────────────
+//
+// MEASURED DEFECT, found in the 2026-12-12 continuation audit: the parser
+// turned missing or malformed required money fields into zero. These
+// mutations put that defect back - one hole at a time - and require the real
+// behavioural test to catch it.
+{
+  runSourceMutation(
+    'a malformed required money field is admitted again',
+    join('dist', 'csv.js'),
+    'if (claimedUsd === null ||',
+    'if (false ||',
+    /one valid row|four malformed rows|malformed claim/i,
+  );
+
+  runSourceMutation(
+    'an invalid number is repaired to zero again',
+    join('dist', 'csv.js'),
+    'return Number.isFinite(n) ? n : null;',
+    'return Number.isFinite(n) ? n : 0;',
+    /one valid row|four malformed rows|malformed claim/i,
+  );
+
+  runSourceMutation(
+    'the malformed count leaks across dataset sources again',
+    join('dist', 'published.js'),
+    'return datasetCache.get(datasetUrl)?.value.malformed ?? 0;',
+    'let total = 0; for (const entry of datasetCache.values()) total = Math.max(total, entry.value.malformed); return total;',
+    /clean source is not charged/i,
+  );
+
+  runSourceMutation(
+    'a spreadsheet formula in attacker-controlled text is emitted again',
+    join('dist', 'dashboard.js'),
+    "if (typeof value === 'string' && /^[=+\\-@\\t\\r\\n]/.test(s))",
+    'if (false)',
+    /formula is neutralised|formula with/i,
+  );
+
+  runSourceMutation(
+    'an unknown verdict in a published receipt file is served again',
+    join('dist', 'published.js'),
+    'if (!CSV_VERDICTS.includes(verdict))\n            continue;',
+    'if (false)\n            continue;',
+    /unknown verdict is NOT served/i,
+  );
+
+  runSourceMutation(
+    'a published receipt file bypasses the accusation gate again',
+    join('dist', 'published.js'),
+    'if (gate.servedVerdict !== verdict)\n            continue;',
+    'if (false)\n            continue;',
+    /canonical token is NOT served/i,
+  );
 }
 
 // ── 1. the columns are REORDERED ─────────────────────────────────────────────

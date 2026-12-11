@@ -83,6 +83,14 @@ let datasetHits = 0;
 const server = createServer((req, res) => {
   const url = new URL(req.url, 'http://127.0.0.1');
   const path = decodeURIComponent(url.pathname);
+  // The facilitator stub: it says every payment is valid. The point of the
+  // replay test is that the SERVER remembers what it already spent, not
+  // that the facilitator does.
+  if (path === '/facilitator/verify') {
+    res.writeHead(200, { 'content-type': 'application/json' });
+    res.end(JSON.stringify({ isValid: true }));
+    return;
+  }
   const send = (file, type) => {
     if (!existsSync(file)) {
       res.writeHead(404);
@@ -355,6 +363,45 @@ try {
     typeof verifyBody.provenance?.measuredAt === 'string' &&
       Number.isFinite(Date.parse(verifyBody.provenance.measuredAt)),
     String(verifyBody.provenance?.measuredAt),
+  );
+
+  // ── a verified payment is spent once ─────────────────────────────────────
+  //
+  // MEASURED DEFECT, found by the 2026-12-12 adversarial review: x402's
+  // /verify is stateless, so the same payment header bought unlimited
+  // receipts. A separate env is used so the checks above are untouched.
+  console.log('');
+  console.log('A VERIFIED PAYMENT IS SPENT ONCE');
+  console.log('-'.repeat(68));
+
+  const paidEnv = {
+    ...env,
+    PAY_TO: '8oApra2ycYtmuC9DDhwX3YFti5GY21H8GndF2FnRgHhe',
+    X402_FACILITATOR: `${base}/facilitator`,
+  };
+  const paymentHeader = Buffer.from(
+    JSON.stringify({ x402Version: 2, scheme: 'exact', payload: { transaction: 'not-a-real-tx' } }),
+  ).toString('base64');
+  const paidRequest = () =>
+    new Request(`${base}/receipt/${MINT}`, {
+      headers: { 'payment-signature': paymentHeader },
+    });
+
+  const firstPaid = await handleRequest(paidRequest(), paidEnv);
+  check('the first use of the payment is served', firstPaid.status === 200, `status ${firstPaid.status}`);
+  check(
+    'and it is labelled paid',
+    firstPaid.headers.get('x-liqproof-access') === 'paid',
+    firstPaid.headers.get('x-liqproof-access'),
+  );
+
+  const replay = await handleRequest(paidRequest(), paidEnv);
+  const replayText = await replay.text();
+  check('the SAME payment replayed is refused', replay.status === 402, `status ${replay.status}`);
+  check(
+    'and the reason says it was already used',
+    replayText.includes('already been used'),
+    replayText.slice(0, 160),
   );
 } finally {
   await new Promise((resolve) => server.close(resolve));

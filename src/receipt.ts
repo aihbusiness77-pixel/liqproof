@@ -706,6 +706,10 @@ export async function buildReceipt(
     const realBaseTokens = baseVault?.uiAmount ?? 0;
     const coverage = claimedLiquidityUsd > 0 ? realQuoteUsd / claimedLiquidityUsd : 0;
     const divergenceRatio = realQuoteUsd > 0 ? claimedLiquidityUsd / realQuoteUsd : Infinity;
+    // NOTE: when nothing is deposited the ratio is Infinity, and JSON has no
+    // Infinity - a serialised receipt carries `null` there. Every consumer
+    // must therefore treat a non-finite value OR null as "unbounded", never
+    // as zero.
 
     // How much of the claimed liquidity is the token itself valued at its own
     // price? (aggregator formula: reserve_in_usd = base_tokens × price + quote_usd)
@@ -849,6 +853,7 @@ export async function buildReceipt(
   const heldTokens = snapshots.reduce((s, p) => s + p.realBaseTokens, 0);
   const coverage = claimedLiquidityUsd > 0 ? depositedUsd / claimedLiquidityUsd : 0;
   const divergenceRatio = depositedUsd > 0 ? claimedLiquidityUsd / depositedUsd : Infinity;
+  // Infinity serialises as `null` in JSON - see the note in the pool loop above.
   const selfDenominatedPct = snapshots.length
     ? snapshots.reduce((s, p) => s + p.selfDenominatedPct, 0) / snapshots.length
     : 0;
@@ -1020,6 +1025,15 @@ export async function buildReceipt(
    */
   const jupiter = await resolveJupiterTicker(identitySymbol);
   const jupiterSaysThisMintIsCanonical = jupiter.owner?.mint === mint;
+  /**
+   * Is the audited mint one of the tokens Jupiter itself verifies for this
+   * ticker?
+   *
+   * Only possible when the registry gives the ticker to more than one token.
+   * If it is, this mint must never be accused, and no counterpart may be
+   * named for it - see `jupiterVerifiesThisMint` in the gate's input.
+   */
+  const jupiterVerifiesThisMint = jupiter.owners.some((o) => o.mint === mint);
   const jupiterAvailable = jupiter.available;
 
   /**
@@ -1032,7 +1046,7 @@ export async function buildReceipt(
    */
   const jupiterState: JupiterSourceState = !jupiter.available
     ? 'unavailable'
-    : jupiterSaysThisMintIsCanonical
+    : jupiterSaysThisMintIsCanonical || jupiterVerifiesThisMint
       ? 'names-this-mint'
       : jupiter.ambiguous
         ? 'ambiguous'
@@ -1073,7 +1087,7 @@ export async function buildReceipt(
   });
 
   const counterpartEntry: CanonicalEntry | null =
-    tokenIsCanonical || jupiterSaysThisMintIsCanonical
+    tokenIsCanonical || jupiterSaysThisMintIsCanonical || jupiterVerifiesThisMint
       ? null
       : canonical.impersonates && jupiter.owner && canonical.impersonates.mint === jupiter.owner.mint
         ? canonical.impersonates
@@ -1182,6 +1196,7 @@ export async function buildReceipt(
     tokenIsCanonical,
     jupiterAvailable,
     jupiterSaysThisMintIsCanonical,
+    jupiterVerifiesThisMint,
     jupiterState,
     orientation,
     hasCounterpart: counterpartEntry !== null,
@@ -1198,7 +1213,10 @@ export async function buildReceipt(
    * of wrongdoing: a constant-product AMM naturally becomes one-sided when
    * the price moves, and we measured a perfectly tradable pool at 4%.
    * We publish it because a trader needs to know: "the headline number is
-   * mostly inventory, and here is how much is actually cash."
+   * mostly not cash, and here is how much is actually there."
+   *
+   * The rule applies to every positive claim. A $27.82 claim with no
+   * deposit is not backed either, and must not be published as CONSISTENT.
    */
   const thin = thinPredicate(verdictInputs);
 

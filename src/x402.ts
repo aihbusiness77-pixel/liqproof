@@ -581,15 +581,39 @@ export async function verifyPayment(
       }
 
       const ok = parsed.isValid === true || parsed.success === true;
-      const amount =
-        firstString(parsed, ['amount', 'settledAmount', 'paidAmount']) ??
-        (ok ? opts.requirement.amount : null);
+      // The facilitator's own numbers are used when it reports them, and
+      // NOTHING is invented when it does not: the old code filled in the
+      // REQUIRED amount when the answer had none, which made an unverified
+      // amount look verified. MEASURED DEFECT, found by the 2026-12-12
+      // adversarial review.
+      const amount = firstString(parsed, ['amount', 'settledAmount', 'paidAmount']);
+      const payTo = firstString(parsed, ['payTo', 'recipient', 'to', 'merchant']);
+      const asset = firstString(parsed, ['asset', 'mint', 'currency']);
+
+      // A facilitator's `isValid` is not the whole answer: the payment must
+      // be AT LEAST the price, TO the address, IN the token. Each check is
+      // made only when the facilitator reports the field - an absent field
+      // is not evidence of a wrong value, and it is not evidence of a right
+      // one either, so it is recorded as unchecked.
+      const problems: string[] = [];
+      const atomic = (s: string) => /^\d+$/.test(s);
+      if (ok && amount !== null && !atomic(amount)) {
+        problems.push(`the verified amount is not an integer amount: ${amount}`);
+      } else if (ok && amount !== null && atomic(opts.requirement.amount) && BigInt(amount) < BigInt(opts.requirement.amount)) {
+        problems.push(`the verified amount ${amount} is below the required ${opts.requirement.amount}`);
+      }
+      if (ok && payTo !== null && payTo !== opts.requirement.payTo) {
+        problems.push(`the verified payee ${payTo} is not the required ${opts.requirement.payTo}`);
+      }
+      if (ok && asset !== null && asset !== opts.requirement.asset) {
+        problems.push(`the verified asset ${asset} is not the required ${opts.requirement.asset}`);
+      }
       return {
-        ok,
+        ok: ok && problems.length === 0,
         amount,
         payer: firstString(parsed, ['payer', 'from', 'payerAddress']),
-        reason: ok ? null : firstString(parsed, ['invalidReason', 'errorReason', 'reason']),
-        message: ok ? null : firstString(parsed, ['invalidMessage', 'errorMessage', 'message']),
+        reason: ok && problems.length === 0 ? null : (problems.join('; ') || firstString(parsed, ['invalidReason', 'errorReason', 'reason'])),
+        message: ok && problems.length === 0 ? null : firstString(parsed, ['invalidMessage', 'errorMessage', 'message']),
         facilitator: base,
       };
     } catch (err) {

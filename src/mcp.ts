@@ -35,7 +35,7 @@ import {
   type PoolReport,
 } from './sources.js';
 import { Store } from './store.js';
-import { impactText } from './util.js';
+import { impactText, isSolanaAddress } from './util.js';
 
 export const PROTOCOL_VERSION = '2024-11-05';
 export const SERVER_NAME = 'liqproof';
@@ -403,6 +403,11 @@ async function toolVerifyToken(
 ): Promise<string> {
   const mint = argString(args, 'mint');
   if (!mint) throw new Error('mint is required (Solana SPL mint address)');
+  // An address is checked before it reaches an RPC call, an aggregator URL or
+  // a `${base}/${mint}.json` fetch.
+  if (!isSolanaAddress(mint)) {
+    throw new Error(`mint is not a Solana SPL mint address: ${mint.slice(0, 64)}`);
+  }
   const includeCurve = argBool(args, 'include_curve', false) && !runtime.hosted;
   // `fresh: true` asks the chain now, even when a published receipt exists.
   // On the hosted server the default is the PUBLISHED receipt, which is the
@@ -457,6 +462,9 @@ async function toolLiquidityTimeline(
 ): Promise<string> {
   const mint = argString(args, 'mint');
   if (!mint) throw new Error('mint is required (Solana SPL mint address)');
+  if (!isSolanaAddress(mint)) {
+    throw new Error(`mint is not a Solana SPL mint address: ${mint.slice(0, 64)}`);
+  }
   const maxTransactions = clamp(Math.round(argNumber(args, 'max_transactions', 200)), 10, 1000);
 
   if (runtime.hosted) {
@@ -1045,12 +1053,12 @@ async function fetchPublishedDataset(
     mint: row.mint,
     symbol: row.symbol,
     verdict: row.verdict,
-    claimedUsd: row.claimedUsd ?? 0,
-    depositedUsd: row.depositedUsd ?? 0,
-    coverage: row.coverage ?? 0,
+    claimedUsd: row.claimedUsd,
+    depositedUsd: row.depositedUsd,
+    coverage: row.coverage,
     // A FRACTION. The CSV column is a percentage and the conversion
     // happens once, in `src/csv.ts`. Defect D13.
-    selfDenominatedPct: row.selfDenominatedPct ?? 0,
+    selfDenominatedPct: row.selfDenominatedPct,
     firstSeen: row.firstSeenIso,
     lastSeen: row.lastSeenIso,
     measuredAt: row.measuredAt || row.lastSeenIso || row.firstSeenIso,

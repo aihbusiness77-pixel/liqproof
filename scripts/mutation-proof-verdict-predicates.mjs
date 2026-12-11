@@ -120,6 +120,12 @@ const MUTATIONS = [
     expect: /FAKE|depth/i,
   },
   {
+    name: 'the old $10,000 THIN claim floor comes back',
+    find: 'export const THIN_MIN_CLAIM_USD = 0;',
+    replace: 'export const THIN_MIN_CLAIM_USD = 10_000;',
+    expect: /small claim|THIN fires|free pass/i,
+  },
+  {
     name: 'the gate no longer downgrades an accusation',
     find: "if (accusation) return 'UNBACKED_LIQUIDITY';",
     replace: '',

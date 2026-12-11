@@ -79,6 +79,7 @@ import {
   MemoryUsageStore,
   normalizeNetwork,
   parsePaymentHeader,
+  utcDay,
   verifyPayment,
   X402_VERSION,
   type FacilitatorVerifyResult,
@@ -476,14 +477,16 @@ function formatCoverage(n: number | null | undefined): string {
 /**
  * Identify the client for the purpose of the daily free tier.
  *
- * Cloudflare puts the real client address in `CF-Connecting-IP`; the local
- * Node server has neither, so the user agent stands in. Either way the key
- * is opaque and nobody has to trust a header we did not ask for.
+ * Cloudflare puts the real client address in `CF-Connecting-IP`, and that is
+ * the ONLY address header trusted: `x-forwarded-for` is set by the client
+ * unless a proxy we control overwrites it, so trusting it is the same as
+ * letting the client choose its own quota key. MEASURED DEFECT, found by the
+ * 2026-12-12 adversarial review. The local Node server has no address
+ * header, so the user agent stands in - and neither the address nor the key
+ * can be used to get more than the daily free tier.
  */
 function clientKey(request: Request): string {
-  const forwarded = request.headers.get('x-forwarded-for');
-  const ip =
-    request.headers.get('cf-connecting-ip') ?? (forwarded ? forwarded.split(',')[0]?.trim() : null);
+  const ip = request.headers.get('cf-connecting-ip');
   if (ip) return ip;
   const agent = request.headers.get('user-agent');
   if (agent) return 'ua-' + hash32(agent);
@@ -491,6 +494,37 @@ function clientKey(request: Request): string {
 }
 
 // ── receipt loading ──────────────────────────────────────────────────────────
+
+/**
+ * A verified payment is spent ONCE.
+ *
+ * x402's `/verify` is stateless by design: the facilitator answers "this
+ * payment is valid", and nothing records that it was already used. Without
+ * this, one verified payment buys unlimited receipts - MEASURED DEFECT,
+ * found by the 2026-12-12 adversarial review.
+ *
+ * The key is the UTC day plus a SHA-256 of the exact header: it cannot collide
+ * with another payment, and it expires with the day it was spent in (the same
+ * day the free tier uses). The record is written BEFORE the answer is served,
+ * so a replay loses even if the first answer failed afterwards.
+ *
+ * LIMIT: the store is a plain key-value store with no compare-and-swap, so two
+ * requests carrying the same payment AT THE SAME INSTANT could both pass. That
+ * window is milliseconds and needs a real payment; it is stated rather than
+ * hidden.
+ */
+async function consumePayment(env: WorkerEnv, request: Request): Promise<boolean> {
+  const raw =
+    request.headers.get(HEADER_PAYMENT_SIGNATURE) ?? request.headers.get(HEADER_PAYMENT_LEGACY);
+  if (!raw) return true; // no header: nothing to spend, the gate already said no
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw));
+  const hex = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
+  const store = usageStore(env);
+  const key = `paid:${utcDay()}:${hex}`;
+  if (await store.get(key)) return false;
+  await store.set(key, '1');
+  return true;
+}
 
 /** Where a receipt came from. Surfaced as a response header. */
 export type ReceiptOrigin =
@@ -909,13 +943,29 @@ async function receiptRoute(
   const canCharge = config.payTo !== null;
 
   const payment = canCharge
-    ? await checkPayment(request, url, config, mint)
+    ? await withDeadline(
+        checkPayment(request, url, config, mint),
+        // A payment header is attacker-supplied, and the facilitator behind it
+        // is a third party. Without this deadline any request carrying a
+        // header could hold a request open for the facilitator ladder's full
+        // timeout before the free tier is even consulted. MEASURED DEFECT,
+        // found by the 2026-12-12 adversarial review.
+        20_000,
+        'the payment could not be verified in time',
+      ).catch(() => ({ present: true, ok: false, reason: 'the payment could not be verified in time', result: null }))
     : { present: false, ok: false, reason: null, result: null };
 
   const client = clientKey(request);
   const tier = new FreeTier(usageStore(env), config.freeTier);
 
   if (payment.ok) {
+    // A verified payment is spent once: the facilitator's /verify is
+    // stateless, so the record is kept here.
+    if (!(await consumePayment(env, request))) {
+      return challengeResponse(
+        challengeFor(url, config, mint, 'this payment has already been used', `${url.origin}/receipt/${mint}`),
+      );
+    }
     return serveReceipt(mint, format, config, env, {
       access: 'paid',
       freeTier: null,
@@ -1107,6 +1157,23 @@ async function mcpRoute(request: Request, url: URL, env: WorkerEnv): Promise<Res
       400,
     );
   }
+  // A batch is bounded. Without a limit one request could carry thousands of
+  // tool calls, each of them doing chain work - a cheap way to exhaust the
+  // isolate. MEASURED DEFECT, found by the 2026-12-12 adversarial review.
+  const MAX_BATCH_MESSAGES = 20;
+  if (messages.length > MAX_BATCH_MESSAGES) {
+    return json(
+      {
+        jsonrpc: '2.0',
+        id: null,
+        error: {
+          code: -32600,
+          message: `batch too large: ${messages.length} messages, the limit is ${MAX_BATCH_MESSAGES}`,
+        },
+      },
+      400,
+    );
+  }
 
   const hosted = isHosted(env);
   const runtime: McpRuntime = {
@@ -1138,21 +1205,41 @@ async function mcpRoute(request: Request, url: URL, env: WorkerEnv): Promise<Res
   // ── the gate ──────────────────────────────────────────────────────────────
   //
   // A tool call is metered like a receipt. The handshake is not.
-  const toolCall = messages.find((m) => m.method === 'tools/call');
+  //
+  // EVERY tool call in the batch is metered, not only the first one.
+  // MEASURED DEFECT, found by the 2026-12-12 adversarial review: the gate
+  // looked at `messages.find(...)`, so a batch of forty tool calls cost one
+  // unit. A batch is one request, so one PAYMENT covers it - but the free
+  // allowance is per tool call, and it is consumed per tool call.
+  const toolCalls = messages.filter((m) => m.method === 'tools/call');
   let access: AccessInfo = { access: 'free', freeTier: null, payer: null };
-  // The state of the allowance for this request, kept so it can be handed
-  // back if the tool call fails for OUR reasons.
-  let allowance: FreeTierState | null = null;
+  // The allowance consumed by this request, kept so it can be handed back if
+  // the tool call fails for OUR reasons.
+  let allowance: FreeTierState[] = [];
 
-  if (toolCall) {
+  if (toolCalls.length > 0) {
     const config = resolveConfig(env);
     const canCharge = config.payTo !== null;
-    const mint = mcpToolMint(toolCall);
+    const firstMint = mcpToolMint(toolCalls[0]!);
     const payment = canCharge
-      ? await checkPayment(request, url, config, mint)
+      ? await withDeadline(
+          checkPayment(request, url, config, firstMint),
+          20_000,
+          'the payment could not be verified in time',
+        ).catch(() => ({
+          present: true,
+          ok: false,
+          reason: 'the payment could not be verified in time',
+          result: null,
+        }))
       : { present: false, ok: false, reason: null, result: null };
 
     if (payment.ok) {
+      if (!(await consumePayment(env, request))) {
+        return challengeResponse(
+          challengeFor(url, config, firstMint, 'this payment has already been used', `${url.origin}/mcp`),
+        );
+      }
       access = { access: 'paid', freeTier: null, payer: payment.result?.payer ?? null };
     } else {
       const client = clientKey(request);
@@ -1161,14 +1248,25 @@ async function mcpRoute(request: Request, url: URL, env: WorkerEnv): Promise<Res
       // mint it is about: asking for the same tool on the same mint again
       // returns the same answer and does not consume another unit. See
       // `FreeTier.consume`.
-      const state = await tier.consume(client, `mcp:${mcpToolName(toolCall)}:${mint}`);
-      allowance = state;
-      if (state.allowed) {
-        access = { access: 'free', freeTier: state, payer: null };
+      let denied: FreeTierState | null = null;
+      for (const call of toolCalls) {
+        const mint = mcpToolMint(call);
+        const state = await tier.consume(client, `mcp:${mcpToolName(call)}:${mint}`);
+        if (!state.allowed) {
+          denied = state;
+          break;
+        }
+        allowance.push(state);
+      }
+      if (denied === null) {
+        access = { access: 'free', freeTier: allowance[0] ?? null, payer: null };
       } else {
+        // Nothing was served, so nothing is charged.
+        for (const state of allowance) await tier.refund(client, state);
+        allowance = [];
         if (payment.present && payment.reason) {
           return challengeResponse(
-            challengeFor(url, config, mint, payment.reason, `${url.origin}/mcp`),
+            challengeFor(url, config, firstMint, payment.reason, `${url.origin}/mcp`),
           );
         }
         if (!canCharge) {
@@ -1180,7 +1278,7 @@ async function mcpRoute(request: Request, url: URL, env: WorkerEnv): Promise<Res
             503,
           );
         }
-        return challengeResponse(challengeFor(url, config, mint, undefined, `${url.origin}/mcp`));
+        return challengeResponse(challengeFor(url, config, firstMint, undefined, `${url.origin}/mcp`));
       }
     }
   }
@@ -1202,12 +1300,12 @@ async function mcpRoute(request: Request, url: URL, env: WorkerEnv): Promise<Res
       if (res) responses.push(res);
     }
   } catch (err) {
-    if (allowance) {
-      // The tool failed for our reasons, not the client's: give the
-      // allowance back.
+    // The tool failed for our reasons, not the client's: give the
+    // allowance back - every unit this request consumed.
+    if (allowance.length) {
       const client = clientKey(request);
       const tier = new FreeTier(usageStore(env), resolveConfig(env).freeTier);
-      await tier.refund(client, allowance);
+      for (const state of allowance) await tier.refund(client, state);
     }
     return json(
       {

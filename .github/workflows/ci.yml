@@ -278,6 +278,28 @@ jobs:
           NO_COLOR: '1'
         run: node scripts/test-published-parsers.mjs
 
+      # The renderers put CHAIN-DERIVED text into Markdown and SVG. A token's
+      # on-chain name is attacker-controlled, so a forged table row or a live
+      # <script> in a saved receipt is an attack on the reader.
+      - name: Render injection test
+        env:
+          NO_COLOR: '1'
+        run: node scripts/test-render-injection.mjs
+
+      # Two defects no happy-path test could see: a batch that spins forever,
+      # and an HTTP timeout that was stored and never applied. Loopback only.
+      - name: RPC pool guard test
+        env:
+          NO_COLOR: '1'
+        run: node scripts/test-rpc-guards.mjs
+
+      # A facilitator is a third party: its "valid" is checked against the
+      # price, the payee and the token before it is believed.
+      - name: x402 verify test
+        env:
+          NO_COLOR: '1'
+        run: node scripts/test-x402-verify.mjs
+
       # The published evidence lives in five surfaces: the dataset, the
       # receipts beside it, the receipt set, the curves and the verified
       # cohort.

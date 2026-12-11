@@ -192,13 +192,12 @@ export function normalizeSymbol(s: string): string {
  */
 export const CONFUSABLE_SKELETONS: Record<string, string> = {
   // Armenian
-  '\u0550': 'O', // Ր ARMENIAN CAPITAL LETTER OH
-  '\u055D': 'U', // Ս ARMENIAN CAPITAL LETTER SE
-  '\u054D': 'U', // Ս ARMENIAN CAPITAL LETTER SE
-  '\u053F': 'S', // Տ ARMENIAN CAPITAL LETTER TIWN
-  '\u0553': 'U', // Փ ARMENIAN CAPITAL LETTER PIWR
-  '\u0531': 'C', // Ա ARMENIAN CAPITAL LETTER AYB
-  '\u053B': 'C', // Ի ARMENIAN CAPITAL LETTER INI
+  '\u0550': 'O', // ARMENIAN CAPITAL LETTER REH
+  '\u054D': 'U', // ARMENIAN CAPITAL LETTER SEH
+  '\u053F': 'S', // ARMENIAN CAPITAL LETTER KEN
+  '\u0553': 'U', // ARMENIAN CAPITAL LETTER PIWR
+  '\u0531': 'C', // ARMENIAN CAPITAL LETTER AYB
+  '\u053B': 'C', // ARMENIAN CAPITAL LETTER INI
   // Greek
   '\u0391': 'A', // Α GREEK CAPITAL LETTER ALPHA
   '\u0392': 'B', // Β GREEK CAPITAL LETTER BETA
@@ -375,6 +374,53 @@ const jupiterCache = new DiskCache<JupiterTickerResolution>(6 * 60 * 60_000, '.l
 const JUPITER_SEARCH = 'https://lite-api.jup.ag/tokens/v2/search';
 
 /**
+ * Read one Jupiter registry response.
+ *
+ * An HTTP 200 is not automatically an answer. Jupiter can return an error
+ * object with a success status, and that object has no token rows. Treating
+ * it as "the registry verified nobody" would make a source that never spoke
+ * look like a source that spoke against the accusation.
+ *
+ * So the response shape is checked BEFORE it is interpreted. An unexpected
+ * shape throws, and the caller turns that into `available: false`, which
+ * closes the accusation gate.
+ */
+export function parseJupiterRegistryMatches(
+  raw: unknown,
+  ticker: string,
+): JupiterRegistryEntry[] {
+  const rows = Array.isArray(raw)
+    ? raw
+    : Array.isArray((raw as { results?: unknown } | null)?.results)
+      ? (raw as { results: unknown[] }).results
+      : null;
+  if (!rows) {
+    throw new Error(
+      `Jupiter's registry returned an unexpected shape (${typeof raw}: ${JSON.stringify(raw)?.slice(0, 120)})`,
+    );
+  }
+
+  const sym = normalizeSymbol(ticker);
+  const matches: JupiterRegistryEntry[] = [];
+  for (const r of rows as any[]) {
+    const mint = String(r?.id ?? r?.address ?? '');
+    const rowSymbol = normalizeSymbol(String(r?.symbol ?? ''));
+    if (!mint || rowSymbol !== sym) continue;
+    const tags: string[] = Array.isArray(r?.tags) ? r.tags.map((t: unknown) => String(t)) : [];
+    matches.push({
+      mint,
+      name: String(r?.name ?? ''),
+      symbol: rowSymbol,
+      verified: r?.isVerified === true || tags.includes('verified'),
+      organicScore: typeof r?.organicScore === 'number' ? r.organicScore : null,
+      holderCount: typeof r?.holderCount === 'number' ? r.holderCount : null,
+      liquidityUsd: typeof r?.liquidity === 'number' ? r.liquidity : null,
+    });
+  }
+  return matches;
+}
+
+/**
  * Ask Jupiter's registry who owns a ticker.
  *
  * ── WHY A SECOND SOURCE IS NEEDED ───────────────────────────────────────────
@@ -442,24 +488,12 @@ export async function resolveJupiterTicker(
       retries: 2,
       timeoutMs: 15_000,
     });
-    const rows: any[] = Array.isArray(raw) ? raw : (raw?.results ?? []);
-
-    const matches: JupiterRegistryEntry[] = [];
-    for (const r of rows) {
-      const mint = String(r?.id ?? r?.address ?? '');
-      const rowSymbol = normalizeSymbol(String(r?.symbol ?? ''));
-      if (!mint || rowSymbol !== sym) continue;
-      const tags: string[] = Array.isArray(r?.tags) ? r.tags.map((t: unknown) => String(t)) : [];
-      matches.push({
-        mint,
-        name: String(r?.name ?? ''),
-        symbol: rowSymbol,
-        verified: r?.isVerified === true || tags.includes('verified'),
-        organicScore: typeof r?.organicScore === 'number' ? r.organicScore : null,
-        holderCount: typeof r?.holderCount === 'number' ? r.holderCount : null,
-        liquidityUsd: typeof r?.liquidity === 'number' ? r.liquidity : null,
-      });
-    }
+    // An HTTP 200 with an error body is NOT an answer. `{"error": "rate
+    // limit"}` has no `results`, and reading it as "the registry verified
+    // nobody" would OPEN the gate on a source that never spoke -
+    // MEASURED DEFECT, found by the 2026-12-12 adversarial review. An
+    // unexpected shape is a failed read, and the catch below fails closed.
+    const matches = parseJupiterRegistryMatches(raw, sym);
 
     const owners = matches.filter((m) => m.verified);
     const owner = owners.length === 1 ? owners[0]! : null;
@@ -649,7 +683,7 @@ export function resolveAmbiguousTicker(
       method:
         `Jupiter's token registry gives the ticker ${ticker} to ${jupiterOwners.length} verified tokens ` +
         `(${names}) and the canonical index names ${coinGeckoCounterpart.name} (${coinGeckoCounterpart.mint}); ` +
-        `the two sources agree that this mint is one of the verified owners`,
+        `the two sources agree that the canonical index's counterpart is one of Jupiter's verified owners`,
     };
   }
 
@@ -758,6 +792,18 @@ export interface AccusationGateInput {
   /** Jupiter's registry gives this ticker to a verified token that IS this mint */
   jupiterSaysThisMintIsCanonical: boolean;
   /**
+   * Jupiter's registry verifies this mint as an owner of the ticker, but the
+   * registry gave the ticker to more than one token and this is one of them.
+   *
+   * MEASURED DEFECT, found by the 2026-12-12 adversarial review. In the
+   * ambiguous case `jupiter.owner` is null, so the gate could not tell
+   * whether the audited mint was one of the verified owners - it accused,
+   * and the reason said the index "names one of them as the counterpart",
+   * which a reader takes as "this mint is not one of them". Nothing had
+   * checked that. A mint Jupiter itself verifies must never be accused.
+   */
+  jupiterVerifiesThisMint?: boolean;
+  /**
    * What the registry actually said, when the caller knows it.
    *
    * Optional, and derived from the two booleans above when it is absent, so
@@ -804,7 +850,7 @@ function openReason(jupiterState: JupiterSourceState): string {
     case 'named-an-owner':
       return 'both canonical sources agree this mint is not the genuine token, and the pool was audited base-side';
     case 'ambiguous':
-      return "Jupiter's registry gives the ticker to several verified tokens and the canonical index names one of them, so the two sources agree that this mint is one of the verified owners, and the pool was audited base-side";
+      return "Jupiter's registry gives the ticker to several verified tokens and the canonical index names one of them as the counterpart; the pool was audited base-side";
     case 'no-verified-owner':
       return "the canonical index names a different token for this name, Jupiter's registry verifies nobody for the ticker and therefore does not contradict the index, and the pool was audited base-side";
     case 'did-not-name-this-mint':
@@ -819,11 +865,16 @@ export function accusationGate(input: AccusationGateInput): AccusationGateResult
 
   // The second source's exact state. It is derived from the booleans when
   // the caller does not state it, and the derivation is the CONSERVATIVE
-  // one: an unavailable registry is unavailable whatever else is said.
+  // one: only an explicit `jupiterAvailable: true` counts as available.
+  //
+  // MEASURED DEFECT, found by the 2026-12-12 adversarial review: the check
+  // was `=== false`, so a caller that simply FORGOT the field got an open
+  // gate whose reason said the registry "was consulted". A gate whose
+  // safety depends on a caller remembering one field is not a gate.
   const jupiterState: JupiterSourceState =
-    input.jupiterAvailable === false
+    input.jupiterAvailable !== true
       ? 'unavailable'
-      : input.jupiterSaysThisMintIsCanonical
+      : input.jupiterSaysThisMintIsCanonical || input.jupiterVerifiesThisMint
         ? 'names-this-mint'
         : (input.jupiterState ?? 'did-not-name-this-mint');
 
@@ -944,6 +995,35 @@ function readCachedIndex(value: CachedCanonicalIndex | CanonicalEntry[]): Canoni
 }
 
 /**
+ * Read CoinGecko's complete coin list into canonical entries.
+ *
+ * An empty list is not a small market. It is a failed read, and treating it
+ * as the whole market makes every real Solana token look non-canonical.
+ * The caller therefore receives either a non-empty list or an exception.
+ */
+export function parseCoinGeckoCanonicalEntries(list: unknown): CanonicalEntry[] {
+  if (!Array.isArray(list) || list.length === 0) {
+    throw new Error('CoinGecko returned no coin list');
+  }
+
+  const entries: CanonicalEntry[] = [];
+  for (const c of list as any[]) {
+    const mint = c?.platforms?.solana;
+    if (!mint || typeof mint !== 'string') continue;
+    entries.push({
+      mint,
+      name: String(c.name ?? ''),
+      symbol: normalizeSymbol(String(c.symbol ?? '')),
+      source: 'coingecko-platform',
+      proof: `https://www.coingecko.com/en/coins/${c.id}`,
+      proofLabel: `CoinGecko — ${c.name} (${c.symbol})`,
+      coinId: String(c.id ?? ''),
+    });
+  }
+  return entries;
+}
+
+/**
  * Build the canonical index.
  *
  * CoinGecko's `/coins/list?include_platform=true` returns every coin with
@@ -967,20 +1047,15 @@ export async function loadCanonicalIndex(): Promise<CanonicalIndex> {
       timeoutMs: 60_000,
       headers: cg.headers,
     });
-    for (const c of list ?? []) {
-      const mint = c?.platforms?.solana;
-      if (!mint || typeof mint !== 'string') continue;
-      if (seen.has(mint)) continue;
-      seen.add(mint);
-      entries.push({
-        mint,
-        name: String(c.name ?? ''),
-        symbol: normalizeSymbol(String(c.symbol ?? '')),
-        source: 'coingecko-platform',
-        proof: `https://www.coingecko.com/en/coins/${c.id}`,
-        proofLabel: `CoinGecko — ${c.name} (${c.symbol})`,
-        coinId: String(c.id ?? ''),
-      });
+    // An empty or malformed answer is not the whole market. Without this
+    // check a 200 with `[]` produced an index of 1 entry marked COMPLETE,
+    // and every real token then looked non-canonical - MEASURED DEFECT,
+    // found by the 2026-12-12 adversarial review. Throwing here keeps
+    // `complete` false and the gate closed.
+    for (const entry of parseCoinGeckoCanonicalEntries(list)) {
+      if (seen.has(entry.mint)) continue;
+      seen.add(entry.mint);
+      entries.push(entry);
     }
     // The whole list was read: this index covers the market.
     complete = true;

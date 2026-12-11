@@ -118,6 +118,32 @@ const verified = existsSync(verifiedPath) ? readFileSync(verifiedPath, 'utf8') :
     'every measured_at parses as a timestamp',
     rows.every((r) => Number.isFinite(Date.parse(r.measuredAt))),
   );
+
+  // A CONSISTENT row says the claim is backed. Three rows with positive
+  // claims and almost no deposit used to carry that label because THIN had
+  // a $10,000 claim floor; the floor made the definition false for every
+  // smaller claim. The published dataset must not contain that shape.
+  const falselyClean = rows.filter((r) => r.verdict === 'CONSISTENT' && r.coverage < 0.1);
+  check(
+    'no CONSISTENT row has less than 10% real backing',
+    falselyClean.length === 0,
+    falselyClean.map((r) => `${r.mint}=${r.coverage}`).join(', '),
+  );
+  const smallUnbacked = rows.filter(
+    (r) =>
+      r.claimedUsd > 0 &&
+      r.claimedUsd <= 10_000 &&
+      r.coverage < 0.1 &&
+      r.verdict !== 'UNKNOWN',
+  );
+  check(
+    'every measured positive small claim with less than 10% backing is THIN',
+    smallUnbacked.every((r) => r.verdict === 'THIN'),
+    smallUnbacked
+      .filter((r) => r.verdict !== 'THIN')
+      .map((r) => `${r.mint}=${r.verdict}`)
+      .join(', '),
+  );
 }
 
 // ── 4: the accusatory rows name their counterpart ──────────────────────────

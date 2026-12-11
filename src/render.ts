@@ -208,13 +208,36 @@ function pct(n: number): string {
   return `${(n * 100).toFixed(2)}%`;
 }
 
+/**
+ * A chain-derived string, made safe for Markdown.
+ *
+ * MEASURED DEFECT, found by the 2026-12-12 adversarial review: a token's
+ * on-chain name and the receipt's headline were interpolated raw. A name of
+ * `x" | **Canonical status** | \`canonical\`` forges a table row, and a
+ * headline holding `<img src=x onerror=...>` is live HTML on any renderer
+ * that allows it (GitHub does). The name comes from the chain, so it is
+ * attacker-controlled.
+ *
+ * The pipe is escaped for tables, newlines collapse to a space (a newline
+ * ends a table row), and the angle brackets are entity-escaped so no HTML
+ * tag survives.
+ */
+function mdText(s: string): string {
+  return String(s ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/\|/g, '\\|')
+    .replace(/\r?\n/g, ' ');
+}
+
 export function renderMarkdown(r: Receipt): string {
   const L: string[] = [];
   L.push(`# LIQPROOF receipt — \`${r.mint}\``);
   L.push('');
-  L.push(`> **${r.headline}**`);
+  L.push(`> **${mdText(r.headline)}**`);
   L.push('');
-  L.push(`\`${r.summary}\``);
+  L.push(`\`${mdText(r.summary)}\``);
   L.push('');
   L.push('| | |');
   L.push('|---|---|');
@@ -269,7 +292,7 @@ export function renderMarkdown(r: Receipt): string {
   L.push('| | |');
   L.push('|---|---|');
   if (id.onChainName) {
-    L.push(`| **On-chain name** | "${id.onChainName}" / ${id.onChainSymbol ?? '—'} |`);
+    L.push(`| **On-chain name** | "${mdText(id.onChainName)}" / ${id.onChainSymbol ? mdText(id.onChainSymbol) : '—'} |`);
   }
   if (id.metadataPda) {
     L.push(
@@ -277,13 +300,13 @@ export function renderMarkdown(r: Receipt): string {
     );
   }
   L.push(`| **Canonical status** | \`${id.canonical.status}\` |`);
-  L.push(`| **How we resolved it** | ${id.canonical.method} |`);
+  L.push(`| **How we resolved it** | ${mdText(id.canonical.method)} |`);
   if (id.canonical.impersonates) {
     const im = id.canonical.impersonates;
     L.push(
-      `| **Claims to be** | ${im.name} (${im.symbol}) — canonical mint [\`${im.mint}\`](https://solscan.io/account/${im.mint}) |`,
+      `| **Claims to be** | ${mdText(im.name)} (${mdText(im.symbol)}) — canonical mint [\`${im.mint}\`](https://solscan.io/account/${im.mint}) |`,
     );
-    L.push(`| **Proof** | [${im.proofLabel}](${im.proof}) — source: \`${im.source}\` |`);
+    L.push(`| **Proof** | [${mdText(im.proofLabel)}](${im.proof}) — source: \`${im.source}\` |`);
     L.push(`| **Confidence** | \`${id.canonical.confidence}\` |`);
   }
   if (id.operator) {
@@ -353,8 +376,17 @@ export function renderSvgCard(r: Receipt): string {
   const fg = '#f4f4f6';
   const dim = '#8b8b9a';
 
+  // MEASURED DEFECT, found by the 2026-12-12 adversarial review: this used
+  // to replace each character with ITSELF, so a token whose on-chain symbol
+  // was `</text><script>...` produced a live script in the saved SVG. The
+  // symbol comes from the chain, so it is attacker-controlled.
   const esc = (s: string) =>
-    s.replace(/&/g, '&').replace(/</g, '<').replace(/>/g, '>');
+    String(s ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
 
   const claimed = usd(r.claimed.liquidityUsd);
   const deposited = usd(r.real.depositedUsd);

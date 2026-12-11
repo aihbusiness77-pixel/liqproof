@@ -93,6 +93,77 @@ check(
   V.decideVerdict({ inputs: healthy, canAccuse: true, canAccuseToken: true }) === 'CONSISTENT',
 );
 
+// ── A SMALL CLAIM IS NOT A FREE PASS FOR CONSISTENT ──────────────────────────
+//
+// MEASURED DEFECT, found in the 2026-12-12 continuation audit.
+//
+// THIN used to require a claim above $10,000. Below that floor, a positive
+// claim with almost no deposit fell through every predicate and was called
+// CONSISTENT. Three rows in the published dataset did exactly that:
+//
+//   $27.82 claimed  ->  $0.000000063 deposited
+//   $1,393.27       ->  $0.023 deposited
+//   $1,420.30       ->  $2.75 deposited
+//
+// CONSISTENT is documented as "the claim is backed", so this was false
+// reassurance. The size of a claim does not change whether it is backed.
+console.log('');
+console.log('A SMALL CLAIM IS NOT A FREE PASS FOR CONSISTENT');
+console.log('-'.repeat(68));
+
+const SMALL_UNBACKED = [
+  {
+    label: 'the $27.82 claim with $0.000000063 deposited',
+    claim: 27.8195,
+    deposit: 6.292000000000001e-8,
+  },
+  {
+    label: 'the $1,393.27 claim with $0.023 deposited',
+    claim: 1393.2685,
+    deposit: 0.02337616424,
+  },
+  {
+    label: 'the $1,420.30 claim with $2.75 deposited',
+    claim: 1420.3027,
+    deposit: 2.75165254936,
+  },
+];
+for (const c of SMALL_UNBACKED) {
+  const inputs = {
+    ...healthy,
+    depositedUsd: c.deposit,
+    claimedLiquidityUsd: c.claim,
+    coverage: c.deposit / c.claim,
+  };
+  check(`THIN fires for ${c.label}`, V.thin(inputs) === true);
+  check(
+    `and the verdict is THIN for ${c.label}`,
+    V.decideVerdict({ inputs, canAccuse: true, canAccuseToken: true }) === 'THIN',
+  );
+}
+
+check(
+  'a small claim with adequate backing is still CONSISTENT',
+  V.decideVerdict({
+    inputs: {
+      ...healthy,
+      depositedUsd: 500,
+      claimedLiquidityUsd: 1000,
+      coverage: 0.5,
+    },
+    canAccuse: true,
+    canAccuseToken: true,
+  }) === 'CONSISTENT',
+);
+check(
+  'exactly 10% coverage is not THIN',
+  V.thin({ ...healthy, depositedUsd: 100, claimedLiquidityUsd: 1000, coverage: 0.1 }) === false,
+);
+check(
+  'a zero claim is not THIN, because there is no positive claim to back',
+  V.thin({ ...healthy, depositedUsd: 0, claimedLiquidityUsd: 0, coverage: 0 }) === false,
+);
+
 // ── DRAINED ─────────────────────────────────────────────────────────────────
 
 console.log('');
@@ -394,6 +465,7 @@ check('the FAKE coverage ceiling is 0.5%', V.FAKE_MAX_COVERAGE === 0.005);
 check('the FAKE deposit floor is $1,000', V.FAKE_MAX_DEPOSIT_USD === 1_000);
 check('the FAKE claim floor is $10,000', V.FAKE_MIN_CLAIM_USD === 10_000);
 check('the THIN coverage ceiling is 10%', V.THIN_MAX_COVERAGE === 0.1);
+check('THIN has no minimum dollar claim', V.THIN_MIN_CLAIM_USD === 0);
 check('the NO_ROUTE deposit floor is $10,000', V.NO_ROUTE_MIN_DEPOSIT_USD === 10_000);
 
 // ── every published receipt keeps its verdict ───────────────────────────────

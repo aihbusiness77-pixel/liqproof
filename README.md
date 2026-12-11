@@ -342,8 +342,8 @@ where `base_value = live base balance × market price` and `quote_value = live q
 | `NO_DEPTH` | the quote API's impact field came back at its worst **and** the pool is empty | the quote's `priceImpactPct` field at or above 0.95 **and** depth < $10,000, claim > $100K |
 | `DRAINED` | the money was there and a transaction took it | depth < $100 **and** a drain event we can link |
 | `NO_ROUTE` | the money is there, but no router can reach it | quote fails **and** depth ≥ $10,000 |
-| `THIN` | a fact, not an accusation | coverage < 10%, claim > $10K |
-| `CONSISTENT` | the claim is backed | — |
+| `THIN` | a fact, not an accusation | coverage < 10% for any positive claim |
+| `CONSISTENT` | the claim has at least 10% real backing | coverage ≥ 10% |
 | `UNKNOWN` | we could not read the evidence | — |
 
 ### The flags on the receipt
@@ -780,7 +780,7 @@ LIQPROOF's entire product is a **receipt for a liquidity claim**. The market pub
 
 That framing matters, because it is the difference between a tool and an accusation. LIQPROOF does not claim that CoinGecko or GeckoTerminal is wrong, and it does not claim anything about their developers or their business. It takes a **published number**, checks it against the chain, and publishes the receipt either way — including when the number turns out to be right. Three of the four bug reports in `bugs/` are addressed to a public data field, and they say in their own "what this does not claim" sections that they are about an aggregate, not about a company or a person.
 
-The same is true of the tokens. LIQPROOF refuses to accuse a canonical token, and it says *why* it refuses: a name collision is not an identity, a shared creator wallet is a lineage rather than a crime, and a ticker is not a name. The published dataset holds 45 `CONSISTENT` verdicts and 9 `UNKNOWN` ones beside 12 measured findings - 4 `UNBACKED_LIQUIDITY`, 4 `DRAINED`, 1 `FAKE_LIQUIDITY` and 3 `THIN`.
+The same is true of the tokens. LIQPROOF refuses to accuse a canonical token, and it says *why* it refuses: a name collision is not an identity, a shared creator wallet is a lineage rather than a crime, and a ticker is not a name. The published dataset holds 42 `CONSISTENT` verdicts and 9 `UNKNOWN` ones beside 15 measured findings - 4 `UNBACKED_LIQUIDITY`, 4 `DRAINED`, 1 `FAKE_LIQUIDITY` and 6 `THIN`.
 
 | CoinGecko product | Endpoint LIQPROOF calls | What it is used for |
 |---|---|---|
@@ -850,7 +850,7 @@ Solana is not a payment rail in LIQPROOF. It is the **source of truth**.
 | up to 30 mints, receipt each | **$5.00** |
 | a CSV snapshot of the whole audited dataset | **$25.00** |
 
-**Who that is for.** Whoever has to answer "can I trust this pool?" and cannot afford a false liquidity badge: a wallet's swap screen, a portfolio tracker, a treasury desk, an agent that is about to move a user's money. The customer is buying a **decision**, not a data feed — and the decision is the whole product, because LIQPROOF also says *no*. Of the 66 tokens in the published dataset, **45 come back CONSISTENT** and **9 come back UNKNOWN** because the chain could not be read. The customer pays for the 12 that carry a measured finding - 4 `UNBACKED_LIQUIDITY`, 4 `DRAINED`, 1 `FAKE_LIQUIDITY` and 3 `THIN` - and for the 9 refusals and the 45 clean results that stop it from crying wolf.
+**Who that is for.** Whoever has to answer "can I trust this pool?" and cannot afford a false liquidity badge: a wallet's swap screen, a portfolio tracker, a treasury desk, an agent that is about to move a user's money. The customer is buying a **decision**, not a data feed — and the decision is the whole product, because LIQPROOF also says *no*. Of the 66 tokens in the published dataset, **42 come back CONSISTENT** and **9 come back UNKNOWN** because the chain could not be read. The customer pays for the 15 that carry a measured finding - 4 `UNBACKED_LIQUIDITY`, 4 `DRAINED`, 1 `FAKE_LIQUIDITY` and 6 `THIN` - and for the 9 refusals and the 42 clean results that stop it from crying wolf.
 
 **What is not sold, to anyone.** No telemetry, no analytics script, no ad network, no resale of the dataset, and no contact list. The receipts are public; the paid tier is paid for compute and freshness. The full ladder is in [`docs/x402-pricing.md`](docs/x402-pricing.md).
 

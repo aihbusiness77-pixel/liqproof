@@ -412,19 +412,23 @@ async function loadDataset(url: string): Promise<Map<string, DatasetRow>> {
 
   const { rows: parsed, skipped } = parsePublishedCsv(text);
   const rows = new Map<string, DatasetRow>();
+  let malformed = skipped;
   for (const row of parsed) {
     const verdict = row.verdict as Verdict;
-    if (!row.mint || !CSV_VERDICTS.includes(verdict)) continue;
+    if (!row.mint || !CSV_VERDICTS.includes(verdict)) {
+      malformed++;
+      continue;
+    }
     rows.set(row.mint, {
       mint: row.mint,
       symbol: row.symbol,
       verdict,
-      claimedUsd: row.claimedUsd ?? 0,
-      depositedUsd: row.depositedUsd ?? 0,
-      coverage: row.coverage ?? 0,
+      claimedUsd: row.claimedUsd,
+      depositedUsd: row.depositedUsd,
+      coverage: row.coverage,
       // A FRACTION, because the CSV column is a percentage and every
       // consumer of this number wants a fraction. See defect D13.
-      selfDenominatedPct: row.selfDenominatedPct ?? 0,
+      selfDenominatedPct: row.selfDenominatedPct,
       firstSeen: row.firstSeenIso,
       lastSeen: row.lastSeenIso,
       // `measured_at` is the row's own date. The old code fell back to
@@ -435,12 +439,12 @@ async function loadDataset(url: string): Promise<Map<string, DatasetRow>> {
     });
   }
 
-  datasetCache.set(url, { value: { rows, malformed: skipped }, expires: Date.now() + CACHE_TTL_MS });
+  datasetCache.set(url, { value: { rows, malformed }, expires: Date.now() + CACHE_TTL_MS });
   return rows;
 }
 
 /**
- * How many rows of the published dataset could not be read.
+ * How many rows of ONE published dataset could not be read.
  *
  * MEASURED DEFECT, found on 2026-12-10: the loader parsed the CSV, counted
  * the rows it had to skip, and then threw the count away - it always stored
@@ -448,11 +452,15 @@ async function loadDataset(url: string): Promise<Map<string, DatasetRow>> {
  * the hosted path with no number and no limitation, while the MCP reader
  * (which has its own loader) reported the same file honestly. The count is
  * part of the artefact now, and it travels with the answer.
+ *
+ * The count belongs to the DATASET, not to the process. The old accessor
+ * returned the largest count seen in any cached dataset, so after one
+ * malformed source had been read, every later receipt - including receipts
+ * from a clean source - said that rows had been skipped. The number now
+ * comes from the cache entry for the exact source URL.
  */
-export function publishedDatasetMalformed(): number {
-  let total = 0;
-  for (const entry of datasetCache.values()) total = Math.max(total, entry.value.malformed);
-  return total;
+export function publishedDatasetMalformed(datasetUrl: string): number {
+  return datasetCache.get(datasetUrl)?.value.malformed ?? 0;
 }
 
 /** The re-verified detail rows, parsed. */
@@ -644,6 +652,33 @@ export async function fetchPublishedReceipt(
     // A receipt that is not about this mint is not this mint's receipt.
     if (receipt.mint !== mint) continue;
     if (typeof receipt.verdict !== 'string') continue;
+    // An unknown verdict is not a verdict.
+    const verdict = receipt.verdict as Verdict;
+    if (!CSV_VERDICTS.includes(verdict)) continue;
+
+    /**
+     * The accusation gate applies to the RECEIPT FILE too.
+     *
+     * MEASURED DEFECT, found by the 2026-12-12 adversarial review: the
+     * dataset path applied `publishedAccusationGate`, but the receipt-file
+     * path - the one the hosted server serves BY DEFAULT - returned the
+     * committed file before anything checked it. A committed file is
+     * exactly the thing that can drift, which is the project's own
+     * rationale for gating the dataset.
+     *
+     * A file that fails its own gate is NOT served: the caller falls
+     * through to the dataset path, which applies the same gate and
+     * regenerates the text, or to a live build. Serving it with the verdict
+     * patched but the headline left alone would put a contradiction inside
+     * one artefact - the exact thing this product exists to prevent.
+     */
+    const canonicalStatus = receipt.identity?.canonical?.status ?? 'unresolved';
+    const hasNamedCounterpart = Boolean(
+      receipt.identity?.canonical?.impersonates?.name ||
+        receipt.identity?.canonical?.impersonates?.mint,
+    );
+    const gate = publishedAccusationGate({ verdict, canonicalStatus, hasNamedCounterpart });
+    if (gate.servedVerdict !== verdict) continue;
 
     const measuredAt = receipt.measured_at ?? receipt.generatedAt ?? '';
     const normalised: Receipt = {
@@ -714,7 +749,7 @@ export async function fetchPublishedEvidence(
         confidence: 'unresolved',
       };
 
-  const malformed = publishedDatasetMalformed();
+  const malformed = publishedDatasetMalformed(datasetUrl);
 
   return {
     mint: row.mint,
@@ -883,6 +918,8 @@ export function publishedReceipt(evidence: PublishedEvidence): Receipt {
     servedVerdict === verdict ? flags : flags.filter((f) => !/IMPERSONATION|VISUAL_IMPERSONATION/.test(f));
 
   const divergenceRatio = depositedUsd > 0 ? claimedUsd / depositedUsd : Infinity;
+  // Infinity serialises as `null` in JSON, so a consumer must treat a
+  // non-finite value OR null as "unbounded", never as zero.
 
   const headline = `${symbol || mint} — ${servedVerdict}: $${claimedUsd.toFixed(2)} advertised, $${depositedUsd.toFixed(2)} actually deposited.`;
 
