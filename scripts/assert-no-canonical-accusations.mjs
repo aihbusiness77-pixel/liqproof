@@ -102,7 +102,7 @@ function splitCsv(line) {
 // ERR_UNSUPPORTED_ESM_URL_SCHEME. (The project hit this exact trap before
 // in scripts/check-wallet.mjs.)
 const { RpcPool } = await import(pathToFileURL(join(ROOT, 'dist', 'rpc.js')).href);
-const { loadCanonicalIndex, resolveCanonical } = await import(
+const { loadCanonicalIndex, resolveCanonical, resolveJupiterTicker } = await import(
   pathToFileURL(join(ROOT, 'dist', 'canonical.js')).href
 );
 const { tokenMetadata } = await import(
@@ -136,8 +136,35 @@ try {
   process.exit(1);
 }
 
+// ── THE INDEX MUST BE COMPLETE ───────────────────────────────────────────────
+//
+// MEASURED DEFECT, found on 2026-12-10. `loadCanonicalIndex` catches a
+// network failure INTERNALLY and returns a PARTIAL index (the first-party
+// tier only) instead of throwing. The old assertion caught only a thrown
+// error, so it ran happily against a partial map - and with a partial map a
+// real project's canonical mint is simply MISSING, which is exactly how the
+// Bittensor hole was exploited in the first place.
+//
+// A partial index cannot support the assertion, so the assertion refuses to
+// run on one. It fails CLOSED, like every other guard in this project.
+if (!index.complete) {
+  console.error('  FAIL  the canonical index is PARTIAL.');
+  console.error('        Only part of the market map could be read, so a real');
+  console.error("        project's canonical mint could be missing from it - which");
+  console.error('        is how a real token gets accused. This assertion cannot');
+  console.error('        run on a partial index and will not pretend to have run.');
+  process.exit(1);
+}
+if (!index.entries.length) {
+  console.error('  FAIL  the canonical index is EMPTY.');
+  process.exit(1);
+}
+console.log('  index completeness    complete (the whole market map was read)');
+
 const violations = [];
 const checked = [];
+/** Rows whose second source could not be consulted at all. */
+const unreachable = [];
 
 for (const row of accusatory) {
   const mint = (row.mint ?? '').trim();
@@ -157,10 +184,63 @@ for (const row of accusatory) {
   }
 
   const resolution = resolveCanonical(mint, { name, symbol }, index);
-  checked.push({ mint, symbol, verdict: row.verdict, status: resolution.status });
+
+  // ── THE SECOND SOURCE MUST ALSO BE CONSULTED ───────────────────────────────
+  //
+  // MEASURED DEFECT, found on 2026-12-10. This assertion re-derived the
+  // canonical answer from the index alone. The ENGINE, since the Bittensor
+  // incident, requires BOTH sources - and the reason is exactly that the
+  // index alone can be wrong: CoinGecko's Solana platform map did not carry
+  // Bittensor, so the real Bittensor mint was absent from the index and
+  // "not in the index" was read as "not canonical".
+  //
+  // An assertion that checks one source while the engine requires two can
+  // pass on a dataset the engine would refuse to produce. It has to ask
+  // Jupiter's registry too, and it has to fail CLOSED when that source
+  // cannot be reached: an unreachable source is not a source that said
+  // yes, so the assertion cannot declare the row safe.
+  const jupiter = await resolveJupiterTicker(symbol);
+  const jupiterNamesThisMint = jupiter.owner?.mint === mint;
+
+  checked.push({
+    mint,
+    symbol,
+    verdict: row.verdict,
+    status: resolution.status,
+    jupiter: jupiter.available
+      ? jupiterNamesThisMint
+        ? 'names-this-mint'
+        : jupiter.owner
+          ? 'names-an-owner'
+          : jupiter.ambiguous
+            ? 'ambiguous'
+            : 'no-verified-owner'
+      : 'unavailable',
+  });
+
+  if (!jupiter.available) {
+    unreachable.push({ mint, symbol, verdict: row.verdict, name, method: jupiter.method });
+  }
 
   if (resolution.status === 'canonical' || resolution.isCanonical) {
-    violations.push({ mint, symbol, verdict: row.verdict, name, method: resolution.method });
+    violations.push({
+      mint,
+      symbol,
+      verdict: row.verdict,
+      name,
+      method: `${resolution.method} (canonical index)`,
+    });
+    continue;
+  }
+
+  if (jupiterNamesThisMint) {
+    violations.push({
+      mint,
+      symbol,
+      verdict: row.verdict,
+      name,
+      method: `${jupiter.method} (Jupiter's token registry)`,
+    });
   }
 }
 
@@ -168,7 +248,7 @@ console.log('');
 for (const c of checked) {
   const mark = c.status === 'canonical' ? 'VIOLATION' : 'ok';
   console.log(
-    `  ${mark.padEnd(10)} ${c.mint.slice(0, 44).padEnd(44)} ${c.verdict.padEnd(18)} canonical=${c.status}`,
+    `  ${mark.padEnd(10)} ${c.mint.slice(0, 44).padEnd(44)} ${c.verdict.padEnd(18)} canonical=${c.status} · jupiter=${c.jupiter}`,
   );
 }
 
@@ -187,7 +267,27 @@ if (violations.length > 0) {
   process.exit(1);
 }
 
-console.log(`  PASS  ${checked.length} accusatory rows re-checked against the chain and the`);
-console.log('        canonical index — none of them is a canonical token.');
+// ── THE SECOND SOURCE MUST HAVE ANSWERED ─────────────────────────────────────
+//
+// The engine refuses to accuse when Jupiter's registry cannot be reached.
+// This assertion refuses to PASS in the same situation, for the same
+// reason: it cannot declare a row safe on the strength of one source when
+// the rule requires two. It says exactly what it could not check.
+if (unreachable.length > 0) {
+  console.error(`  FAIL  the second canonical source could not be consulted for ${unreachable.length} row(s):`);
+  for (const u of unreachable) {
+    console.error(`        ${u.mint} (${u.symbol}) → ${u.verdict} · ${u.method}`);
+  }
+  console.error('');
+  console.error("  The engine requires BOTH canonical sources for an accusation. This");
+  console.error('  assertion cannot declare a row safe on one source alone, so it fails');
+  console.error('  rather than pretending the check was complete. Re-run it when the');
+  console.error("  registry is reachable.");
+  process.exit(1);
+}
+
+console.log(`  PASS  ${checked.length} accusatory rows re-checked against the chain, the`);
+console.log('        canonical index and Jupiter\'s token registry — none of them is a');
+console.log('        canonical token, and every second-source lookup answered.');
 console.log('');
 process.exit(0);

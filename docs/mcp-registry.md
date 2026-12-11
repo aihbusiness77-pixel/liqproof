@@ -243,7 +243,7 @@ The entry is live.
 | version | `0.1.4` |
 | status | `active` |
 | transport | `stdio` (npm) + `streamable-http` (hosted Worker) |
-| package | `liqproof@0.1.4` on npm |
+| package | `liqproof@0.1.4` on npm (the registry entry's pinned version - npm's latest is `0.1.6`) |
 | remote | `https://liqproof.liqproof.workers.dev/mcp` |
 | payment | `x402` v2, Solana, USDC, free tier 100/day |
 

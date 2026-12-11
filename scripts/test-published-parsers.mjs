@@ -50,6 +50,7 @@ import { fileURLToPath } from 'node:url';
 import { dispatchTool } from '../dist/mcp.js';
 import { fetchPublishedEvidence, publishedReceipt } from '../dist/published.js';
 import { parsePublishedCsv } from '../dist/csv.js';
+import { buildPublishedDashboard } from '../dist/dashboard.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -252,6 +253,88 @@ try {
     'the hosted sweep carries a FRACTION for selfDenominatedPct',
     finding && finding.selfDenominatedPct >= 0 && finding.selfDenominatedPct <= 1,
     finding ? String(finding.selfDenominatedPct) : 'no finding',
+  );
+
+  // ── THE DASHBOARD CONSUMER READS IT THE SAME WAY ──────────────────────────
+  //
+  // MEASURED GAP, found in the 2026-12-10 audit. The hosted MCP tools and
+  // the published fallback share `src/csv.ts`, and they were tested. The
+  // DASHBOARD - the HTML artefact people actually open - has its own
+  // consumer, and it was not covered by the mutation proof: a dashboard
+  // that read the columns by POSITION would still render sixty-six rows,
+  // just with the wrong numbers in them, and the mutation proof would not
+  // have noticed.
+  //
+  // So the dashboard is driven here with the SAME file the hosted tools
+  // read, and the numbers it renders are compared with the numbers the
+  // parser produced.
+  console.log('\nTHE DASHBOARD READS THE DATASET THE SAME WAY');
+  console.log('-'.repeat(64));
+
+  const dash = buildPublishedDashboard(csv, '');
+  check(
+    `the dashboard renders every row (${dash.rows})`,
+    dash.rows === rows.length,
+    `expected ${rows.length}, got ${dash.rows}`,
+  );
+  check('the dashboard skips no rows', dash.skipped === 0, `${dash.skipped} skipped`);
+
+  const dashHtml = dash.result.html;
+  const target2 = rows.find((r) => r.verdict === 'FAKE_LIQUIDITY') ?? rows[0];
+  check(
+    'the dashboard renders the verdict from the verdict column',
+    dashHtml.includes(target2.verdict),
+    `${target2.verdict} is not in the HTML`,
+  );
+  check(
+    'the dashboard renders the mint from the mint column',
+    dashHtml.includes(target2.mint),
+    `${target2.mint} is not in the HTML`,
+  );
+
+  // The dashboard renders the money in a COMPACT form ($5.55B) and keeps the
+  // exact number in a `data-sort` attribute, which is what the table's
+  // sorting reads. The exact number is what the test checks: a dashboard
+  // that read the wrong column would render a plausible-looking amount, and
+  // only the exact value shows that it read the wrong one.
+  const { plainNumber } = await import('../dist/dashboard.js');
+  check(
+    'the dashboard renders the claimed amount from the claimed_usd column',
+    dashHtml.includes(`data-sort="${plainNumber(target2.claimedUsd)}"`),
+    `${plainNumber(target2.claimedUsd)} is not in the HTML`,
+  );
+  check(
+    'the dashboard renders the deposit from the deposited_usd column',
+    dashHtml.includes(`data-sort="${plainNumber(target2.depositedUsd)}"`),
+    `${plainNumber(target2.depositedUsd)} is not in the HTML`,
+  );
+
+  // The dashboard's own CSV output must carry the CANONICAL column order -
+  // `CSV_HEADER` from `src/csv.ts` - whatever order it read the file in.
+  // That is why a reordered file still produces the same published dataset.
+  const { CSV_HEADER } = await import('../dist/csv.js');
+  const rebuiltHeader = dash.result.csv.split(/\r?\n/)[0].split(',');
+  check(
+    'the dashboard writes the canonical column order',
+    rebuiltHeader.join(',') === CSV_HEADER.join(','),
+    `${rebuiltHeader.join(',')} vs ${CSV_HEADER.join(',')}`,
+  );
+  if (IS_COMMITTED) {
+    check(
+      'the canonical order is the order the committed file uses',
+      headerNames.join(',') === CSV_HEADER.join(','),
+      `${headerNames.join(',')} vs ${CSV_HEADER.join(',')}`,
+    );
+  }
+
+  // The dashboard must carry the measurement date of the row it renders. It
+  // prints it in a short form (the `T` becomes a space, the milliseconds
+  // are dropped), so the test checks that form.
+  const shortMeasuredAt = target2.measuredAt.replace('T', ' ').replace(/\.\d+Z$/, 'Z');
+  check(
+    'the dashboard renders the measured_at of the row',
+    dashHtml.includes(shortMeasuredAt),
+    `${shortMeasuredAt} is not in the HTML`,
   );
 
   // ── D14: the provenance labels exist ───────────────────────────────────────

@@ -47,8 +47,19 @@ import {
   resolveAmbiguousTicker,
   type CanonicalEntry,
   type CanonicalResolution,
+  type JupiterSourceState,
 } from './canonical.js';
 import { loadOperatorRegistry, findOperatorLink, type OperatorLink } from './operator.js';
+import {
+  decideVerdict,
+  drained as drainedPredicate,
+  fake as fakePredicate,
+  noDepth as noDepthPredicate,
+  noRoute as noRoutePredicate,
+  quoteIsUsdDenominated as isUsdDenominated,
+  thin as thinPredicate,
+  type VerdictInputs,
+} from './verdicts.js';
 import { ratio, hostedEnvironment, impactText } from './util.js';
 
 export type Verdict =
@@ -142,7 +153,12 @@ export interface ReceiptProvenance {
   consulted: Array<{
     source: string;
     role: 'claim' | 'chain' | 'oracle' | 'history' | 'identity';
-    status: 'ok' | 'empty' | 'unavailable';
+    /**
+     * 'blocked' means the source WAS read and its reading stopped the claim:
+     * the accusation gate found something that made an accusation unsafe, and
+     * the verdict was downgraded because of it.
+     */
+    status: 'ok' | 'empty' | 'unavailable' | 'blocked';
     detail?: string;
   }>;
   /** what a reader must know before comparing this receipt to another */
@@ -917,112 +933,44 @@ export async function buildReceipt(
   const impactSevere = quoteUsable && impact >= 0.95;
 
   /**
-   * NO_DEPTH — the pool advertises depth it does not have.
+   * THE VERDICT PREDICATES.
    *
-   * Requires BOTH:
-   *   • a real route exists (the quote succeeded) and the quote's impact
-   *     field is at its worst (impact ≥ 95% of the field's own range), AND
-   *   • the on-chain quote-side reserve is genuinely tiny.
+   * They live in `src/verdicts.ts` as PURE functions, so that:
    *
-   * The field's value is recorded exactly as the quote API reported it. We
-   * never assert what it MEANS - only that it came back at that number, and
-   * that the on-chain reserve agrees. Two channels must corroborate each
-   * other, or there is no verdict.
+   *   • the engine, the tests and the mutation proof all call the SAME
+   *     implementation, and cannot drift apart; and
+   *   • a test can drive them with synthetic evidence, with no network, no
+   *     RPC and no rate limit.
    *
-   * The second condition is what kills the OpenUSD false positive.
+   * MEASURED DEFECT, found in the 2026-12-10 audit: these predicates used
+   * to be inline here, so the only way to test them was to grep the source
+   * text for a pattern - which proves the text is there and nothing about
+   * the behaviour. The DRAINED predicate had a real hole (a historical peak
+   * valued at the quote token's CURRENT price, so a non-dollar quote could
+   * manufacture the "it was ever funded" evidence) and the string-matching
+   * test would have kept passing after it was introduced.
+   *
+   * The thresholds and the reasoning behind each of them are in
+   * `src/verdicts.ts`.
    */
-  const noDepth =
-    hasDepositEvidence &&
-    impactSevere &&
-    depositedUsd < 10_000 &&
-    claimedLiquidityUsd > 100_000;
+  const verdictInputs: VerdictInputs = {
+    hasDepositEvidence,
+    quoteUsable,
+    impactSevere,
+    buyQuoteError: buyQuote?.error != null,
+    depositedUsd,
+    claimedLiquidityUsd,
+    coverage,
+    quotePriceUsd,
+    hasDrainEvent: !!curve?.drain,
+    peakDepositedUsd: peakDepositedUsd ?? null,
+  };
 
-  /**
-   * NO_ROUTE — the money IS there, but no router can reach it.
-   *
-   * This is NOT an accusation against the token: the pool is funded. It is a
-   * finding about the ROUTER, and it is exactly the kind of thing an
-   * aggregator's bug bounty pays for. We keep it separate from NO_DEPTH so we
-   * never call a well-funded pool "fake".
-   */
-  const noRoute =
-    hasDepositEvidence &&
-    !quoteUsable &&
-    buyQuote?.error != null &&
-    depositedUsd >= 10_000 &&
-    claimedLiquidityUsd > 100_000;
-
-  /**
-   * DRAINED — the money was there and is gone.
-   *
-   * Requires a positive signal that money left (a drain event we can point
-   * at), not merely a small balance. A pool that was born empty is
-   * FAKE_LIQUIDITY; a pool that was robbed is DRAINED, and the receipt
-   * should link the transaction that emptied it.
-   *
-   * AND IT REQUIRES THAT THE POOL WAS EVER FUNDED.
-   *
-   * MEASURED DEFECT, found on 2026-12-09. A pool advertising $16,600,032
-   * with $3.16 in its quote vault was reported as DRAINED - with the
-   * headline "Pool drained to $3.16 while still advertising $16.60M" - and
-   * its own timeline showed a peak deposit of $7.23. It was never funded.
-   * It was BORN EMPTY, which is FAKE_LIQUIDITY, and the receipt's headline
-   * was contradicted by the receipt's own evidence a few lines below it.
-   *
-   * The calibration is measured, not guessed. The native BAT pool - a
-   * genuine DRAINED - peaked at $20,520. The born-empty pool peaked at
-   * $7.23. The threshold below is the same $100 the survival study uses to
-   * call a pool "alive", so the two studies agree on what "the money was
-   * there" means: the pool held at least $100 at some point, and holds
-   * less than $100 now.
-   *
-   * A pool that was drained but whose peak we failed to capture falls
-   * through to FAKE_LIQUIDITY, which is still an accusation and still
-   * correct about the money. The failure mode is a weaker charge, never a
-   * stronger one.
-   */
-  const MIN_DRAINED_PEAK_USD = 100;
-  const soldOut =
-    hasDepositEvidence &&
-    depositedUsd < 100 &&
-    claimedLiquidityUsd > 100_000 &&
-    !!curve?.drain &&
-    (peakDepositedUsd ?? 0) >= MIN_DRAINED_PEAK_USD;
-
-  /**
-   * FAKE_LIQUIDITY — the advertised liquidity is essentially not there.
-   *
-   * The hard, on-chain-only test, and it needs BOTH halves:
-   *
-   *   - coverage < 0.5%  - less than half a percent of the advertised value
-   *     is backed by real money in the quote-side vault, AND
-   *   - deposited < $1,000 - there is not even a dollar's worth of depth, so
-   *     the pool cannot absorb a single $1 trade.
-   *
-   * The absolute floor matters as much as the ratio: a ratio alone would
-   * equally accuse a $39,000 pool holding $124 (0.3% coverage) AND a
-   * $136,000,000 pool holding $23. Both are fake, and they are fake for the
-   * same reason, which is "there is no money", not "the ratio is small".
-   *
-   * Measured on live pools:
-   *   BAT (native)   $136,104,312 claim →      $23.53  = 0.000017%  → FAKE
-   *   BAT trap #2    $1,099,765,355 claim →      $22.06  = 0.0000020% → FAKE
-   *   CHZ (fake A)        $48,925,026 claim →       $9.62  = 0.000019% → FAKE
-   *   GRASS             $242,698 claim →   $15,600.34  = 6.43%       → THIN
-   *   YZY           $37,992,428 claim →  $1,535,634.52  = 4.04%       → THIN
-   *   OUSD          $18,741,848 claim → $12,663,732.85  = 67.6%       → CONSISTENT
-   *   JUP            $1,571,103 claim →   $851,139.75  = 54.2%       → CONSISTENT
-   *
-   * The gap between 0.32% and 4% is more than an order of magnitude wide.
-   * Any threshold in between separates the traps from every honest pool we
-   * have ever measured, and we chose 0.5% because it is the least
-   * aggressive value that still isolates the traps.
-   */
-  const fake =
-    hasDepositEvidence &&
-    coverage < 0.005 &&
-    depositedUsd < 1_000 &&
-    claimedLiquidityUsd > 10_000;
+  const noDepth = noDepthPredicate(verdictInputs);
+  const noRoute = noRoutePredicate(verdictInputs);
+  const soldOut = drainedPredicate(verdictInputs);
+  const fake = fakePredicate(verdictInputs);
+  const quoteIsUsdDenominated = isUsdDenominated(quotePriceUsd);
 
   /**
    * UNBACKED_LIQUIDITY — the money is not there, but we will not call the
@@ -1075,6 +1023,24 @@ export async function buildReceipt(
   const jupiterAvailable = jupiter.available;
 
   /**
+   * What the second source ACTUALLY said.
+   *
+   * The gate and the receipt both need this, and they need the exact state:
+   * "the registry could not be reached" and "the registry verified nobody
+   * for this ticker" are different facts, and a receipt that merges them
+   * would be claiming a corroboration it never got.
+   */
+  const jupiterState: JupiterSourceState = !jupiter.available
+    ? 'unavailable'
+    : jupiterSaysThisMintIsCanonical
+      ? 'names-this-mint'
+      : jupiter.ambiguous
+        ? 'ambiguous'
+        : jupiter.owner
+          ? 'named-an-owner'
+          : 'no-verified-owner';
+
+  /**
    * The canonical token this mint is wearing the name of.
    *
    * Jupiter's verified owner wins when the two sources name DIFFERENT
@@ -1122,14 +1088,31 @@ export async function buildReceipt(
    * The two sources are kept separate in the output on purpose. A reader
    * can see which source said what, and a disagreement between them is
    * visible rather than smoothed over.
+   *
+   * ── FAIL CLOSED, IN THE ACCUSATORY DIRECTION ───────────────────────────────
+   *
+   * The gate above already refuses to ACCUSE when the second source could
+   * not be asked. But the receipt's identity block used to keep saying
+   * "impersonator" in that case, and the machine-readable IMPERSONATION flag
+   * went with it - so a receipt could name a token an impostor while its own
+   * verdict was the cautious UNBACKED_LIQUIDITY. That is a contradiction in
+   * the one artefact that must not contain contradictions, and it is exactly
+   * the shape of the mistake this product exists to prevent.
+   *
+   * So the identity claim now needs the second source to have been ASKED.
+   * The protective direction is untouched: if the index says this mint IS
+   * canonical, the receipt still says canonical, whether or not Jupiter
+   * answered.
    */
   const identityIsCanonical = tokenIsCanonical || jupiterSaysThisMintIsCanonical;
 
   const identityStatus: 'canonical' | 'impersonator' | 'unresolved' = identityIsCanonical
     ? 'canonical'
-    : counterpartEntry !== null
-      ? 'impersonator'
-      : 'unresolved';
+    : !jupiterAvailable
+      ? 'unresolved'
+      : counterpartEntry !== null
+        ? 'impersonator'
+        : 'unresolved';
 
   /**
    * How strong the identity evidence is.
@@ -1141,26 +1124,31 @@ export async function buildReceipt(
    * needs to know which one they are looking at.
    */
   const identityConfidence: 'confirmed' | 'symbol-only' | 'visual' | 'unresolved' =
-    identityIsCanonical
-      ? 'confirmed'
-      : counterpartEntry !== null
-        ? counterpartEntry.source === 'jupiter-registry' || canonical.confidence === 'confirmed'
-          ? 'confirmed'
-          : canonical.confidence === 'visual'
-            ? 'visual'
-            : 'symbol-only'
-        : 'unresolved';
+    identityStatus === 'unresolved'
+      ? 'unresolved'
+      : identityIsCanonical
+        ? 'confirmed'
+        : counterpartEntry !== null
+          ? counterpartEntry.source === 'jupiter-registry' || canonical.confidence === 'confirmed'
+            ? 'confirmed'
+            : canonical.confidence === 'visual'
+              ? 'visual'
+              : 'symbol-only'
+          : 'unresolved';
 
   const identityMethod =
-    identityIsCanonical && jupiterSaysThisMintIsCanonical
-      ? `${canonical.method}; Jupiter's token registry also gives the ticker ${jupiter.ticker} to this mint, verified`
-      : counterpartEntry !== null && counterpartEntry.source === 'jupiter-registry'
-        ? `${jupiter.method}; this mint is not that mint`
-        : counterpartEntry !== null && jupiter.owner !== null
-          ? `${canonical.method}; Jupiter's token registry agrees, and verifies ${jupiter.owner.name} (${jupiter.owner.mint}) as the owner of the ticker ${jupiter.ticker}`
-          : ambiguity.conflict
-            ? ambiguity.method
-            : canonical.method;
+    identityStatus === 'unresolved' && !identityIsCanonical && !jupiterAvailable
+      ? `the canonical index names ${counterpartEntry ? counterpartEntry.name : 'a different token'} for this name, ` +
+        `but Jupiter's token registry could not be consulted, so no identity claim is made and the finding stays about the pool`
+      : identityIsCanonical && jupiterSaysThisMintIsCanonical
+        ? `${canonical.method}; Jupiter's token registry also gives the ticker ${jupiter.ticker} to this mint, verified`
+        : counterpartEntry !== null && counterpartEntry.source === 'jupiter-registry'
+          ? `${jupiter.method}; this mint is not that mint`
+          : counterpartEntry !== null && jupiter.owner !== null
+            ? `${canonical.method}; Jupiter's token registry agrees, and verifies ${jupiter.owner.name} (${jupiter.owner.mint}) as the owner of the ticker ${jupiter.ticker}`
+            : ambiguity.conflict
+              ? ambiguity.method
+              : canonical.method;
 
   /**
    * EVERY verdict that can read as an accusation goes through the SAME gate.
@@ -1194,6 +1182,7 @@ export async function buildReceipt(
     tokenIsCanonical,
     jupiterAvailable,
     jupiterSaysThisMintIsCanonical,
+    jupiterState,
     orientation,
     hasCounterpart: counterpartEntry !== null,
     kind: 'token',
@@ -1211,31 +1200,12 @@ export async function buildReceipt(
    * We publish it because a trader needs to know: "the headline number is
    * mostly inventory, and here is how much is actually cash."
    */
-  const thin =
-    hasDepositEvidence && coverage < 0.1 && claimedLiquidityUsd > 10_000;
+  const thin = thinPredicate(verdictInputs);
 
-  let verdict: Verdict = 'UNKNOWN';
-  if (!hasDepositEvidence) {
-    verdict = 'UNKNOWN';
-  } else if (soldOut && canAccuse) {
-    // DRAINED is a fact about a POOL and a TRANSACTION, so it does not need
-    // a named counterpart - but it does need every other gate open.
-    verdict = 'DRAINED';
-  } else if (fake && canAccuseToken) {
-    verdict = 'FAKE_LIQUIDITY';
-  } else if (noDepth && canAccuseToken) {
-    verdict = 'NO_DEPTH';
-  } else if (accusation) {
-    // The money is not there, but we will not accuse this mint. This is a
-    // finding about the pool and the receipt says so in plain words.
-    verdict = 'UNBACKED_LIQUIDITY';
-  } else if (noRoute) {
-    verdict = 'NO_ROUTE';
-  } else if (thin) {
-    verdict = 'THIN';
-  } else {
-    verdict = 'CONSISTENT';
-  }
+  // The verdict itself. The ORDER is the rule, and it lives in
+  // `src/verdicts.ts` so that the engine and the tests cannot disagree
+  // about which charge wins.
+  let verdict: Verdict = decideVerdict({ inputs: verdictInputs, canAccuse, canAccuseToken });
 
   // ── flags: short machine-readable findings ───────────────────────────────
   //
@@ -1419,6 +1389,19 @@ export async function buildReceipt(
   if (accusation && !canAccuse) {
     limitations.push(
       `The liquidity gap in this pool is real, but no accusation is issued against this mint because: ${gate.reason}.`,
+    );
+  }
+
+  // The historical peak is valued with the quote token's CURRENT price. That
+  // is exact for a dollar stable and an estimate for anything else, so the
+  // receipt has to say which one it was - and, when it was not a dollar
+  // stable, that the DRAINED verdict was withheld for exactly that reason.
+  if (!quoteIsUsdDenominated) {
+    limitations.push(
+      "This pool's quote token is not priced in dollars, so the historical peak deposit is valued at that " +
+        "token's CURRENT price and the true value at the time may be lower. The DRAINED verdict, which claims " +
+        'the pool once held real money, is therefore withheld and the finding stays at the weaker charge the ' +
+        'current balances support.',
     );
   }
 

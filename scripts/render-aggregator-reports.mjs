@@ -122,6 +122,22 @@ export function dsFacts() {
 const g = gtFacts();
 const d = dsFacts();
 
+/**
+ * When the receipt-engine aggregate was minted.
+ *
+ * `agg.generatedAt` is when the aggregate file was RENDERED, not when the
+ * receipts in it were minted - the two are hours apart, and the table said
+ * the wrong one. The bundle names the source run in `agg.source`, so that
+ * is what is quoted, and a missing timestamp is a hard error rather than a
+ * silently wrong label.
+ */
+function receiptRunTime() {
+  const m = /generated (\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z)/.exec(String(agg.source ?? ''));
+  if (!m) throw new Error(`verified-aggregate.json names no source run time: ${agg.source}`);
+  return m[1];
+}
+const RECEIPT_RUN = receiptRunTime();
+
 // -- the tables ----------------------------------------------------------------
 
 /** The GeckoTerminal full-set table. */
@@ -179,7 +195,7 @@ export const invariantTable = [
   '| check | value |',
   '|---|---:|',
   `| GeckoTerminal pools publishing at least ${MIN_RATIO}x their vault | ${g.rows.filter((r) => Number(r.geckoTerminal?.reserveInUsd ?? 0) / Number(r.onChain?.realQuoteUsd ?? 0) >= MIN_RATIO).length} of ${g.rows.length} |`,
-  `| DexScreener pairs publishing at least ${MIN_RATIO}x their vault | ${d.listed} of ${d.rows.length} listed (${d.rows.length - d.listed} no longer listed) |`,
+  `| DexScreener pairs publishing at least ${MIN_RATIO}x their vault | ${d.listed} of ${d.rows.length} listed (${d.rows.length - d.listed} without a pair at this capture) |`,
   `| Smallest GeckoTerminal ratio observed | ${ratio(g.minRatio)} |`,
   `| Smallest DexScreener ratio observed | ${d.minRatio === null ? '—' : ratio(d.minRatio)} |`,
   `| Largest GeckoTerminal ratio observed | ${ratio(g.maxRatio)} |`,
@@ -211,7 +227,7 @@ export const delistedTable = [
 export const aggregatesTable = [
   '| measurement | advertised | deposited | ratio | captured |',
   '|---|---:|---:|---:|---|',
-  `| receipt engine (canonical; each row's \`claimed\` value is the aggregator claim observed when that on-chain receipt was minted) | ${money(agg.totals.advertisedUsd)} | ${exact(agg.totals.depositedUsd)} | **${ratio(agg.totals.overstatement)}** | receipts minted ${agg.generatedAt}, each pool's transaction history read |`,
+  `| receipt engine (canonical; each row's \`claimed\` value is the aggregator claim observed when that on-chain receipt was minted) | ${money(agg.totals.advertisedUsd)} | ${exact(agg.totals.depositedUsd)} | **${ratio(agg.totals.overstatement)}** | receipts minted ${RECEIPT_RUN}, each pool's transaction history read |`,
   `| GeckoTerminal \`reserve_in_usd\`, live | ${money(g.totalClaim)} | ${exact(g.totalDeposit)} | **${ratio(g.totalRatio)}** | ${g.capturedAt} |`,
   `| DexScreener \`liquidity.usd\`, live | ${money(d.totalClaim)} | ${exact(d.totalDeposit)} | **${ratio(d.totalRatio)}** | ${d.capturedAt} |`,
 ].join('\n');

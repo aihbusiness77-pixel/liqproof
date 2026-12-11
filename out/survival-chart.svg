@@ -2,6 +2,7 @@
 <rect width="1000" height="820" fill="#ffffff"/>
 <text x="190" y="44" font-size="26" font-weight="700" fill="#10131a">Four days of survival, and the one number that separates them</text>
 <text x="190" y="72" font-size="15" fill="#6b7280">Read 2026-12-04 to 2026-12-08 (4 days). A pool counts as alive only above $100 deposited.</text>
+<text x="190" y="780" font-size="12" fill="#6b7280">On-chain data powered by GeckoTerminal - price data provided by CoinGecko - powered by CoinGecko API.</text>
 <text x="190" y="800" font-size="12" fill="#6b7280">LIQPROOF - on-chain liquidity receipts. Every number is generated from the committed measurement files; unreadable is never counted as emptied.</text>
 <text x="190" y="106" font-size="16" font-weight="700" fill="#10131a">How often a pool is emptied, by advertised liquidity band</text>
 <text x="190" y="122" font-size="12" fill="#6b7280">Share of each cohort emptied inside the window.</text>

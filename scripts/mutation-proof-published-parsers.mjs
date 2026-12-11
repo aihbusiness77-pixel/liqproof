@@ -35,11 +35,15 @@
 
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { tmpdir } from 'node:os';
 import { execFileSync } from 'node:child_process';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+
+const { parsePublishedCsv } = await import(
+  pathToFileURL(join(ROOT, 'dist', 'csv.js')).href
+);
 const TEST = join(ROOT, 'scripts', 'test-published-parsers.mjs');
 
 const failures = [];
@@ -56,6 +60,7 @@ const csv = readFileSync(join(ROOT, 'out', 'dataset.csv'), 'utf8');
 const lines = csv.split(/\r?\n/).filter((l) => l.trim());
 const header = lines[0].split(',');
 const dataRows = lines.slice(1);
+const { rows } = parsePublishedCsv(csv);
 
 const scratch = mkdtempSync(join(tmpdir(), 'liqproof-parsers-'));
 
@@ -213,6 +218,48 @@ console.log('-'.repeat(64));
   const path = writeVariant('ten.csv', ten);
   const run = runTest(path);
   check('the real code still reads the OLDER ten-column file', run.code === 0, run.output.slice(-400));
+  rmSync(path, { force: true });
+}
+
+// ── 3b. the DASHBOARD consumer ──────────────────────────────────────────────
+//
+// MEASURED GAP, found in the 2026-12-10 audit. The hosted MCP tools and
+// the published fallback share `src/csv.ts` and were covered; the DASHBOARD
+// - the HTML artefact people open - has its own consumer and was not. A
+// dashboard that read the columns by POSITION would still render
+// sixty-six rows, just with the wrong numbers in them, and the proof above
+// would not have noticed.
+//
+// So the proof drives the dashboard too, against the SAME mutated file, and
+// checks that it renders the right numbers.
+{
+  const { buildPublishedDashboard, plainNumber } = await import(
+    pathToFileURL(join(ROOT, 'dist', 'dashboard.js')).href
+  );
+
+  const baseline = buildPublishedDashboard(csv, '');
+  const probe = rows[0];
+
+  const reversed = [...header].reverse();
+  const path = writeVariant('reordered.csv', reversed);
+  const reordered = buildPublishedDashboard(readFileSync(path, 'utf8'), '');
+  check(
+    'the dashboard reads a REORDERED dataset correctly',
+    reordered.result.html.includes(`data-sort="${plainNumber(probe.claimedUsd)}"`) &&
+      reordered.result.html.includes(probe.mint) &&
+      reordered.result.html.includes(probe.verdict),
+    'the dashboard rendered the wrong values',
+  );
+  check(
+    'the dashboard renders the same ROW COUNT on a reordered dataset',
+    reordered.rows === baseline.rows,
+    `${reordered.rows} vs ${baseline.rows}`,
+  );
+  check(
+    'the dashboard writes the CANONICAL column order even when it reads a reordered file',
+    reordered.result.csv.split(/\r?\n/)[0] === baseline.result.csv.split(/\r?\n/)[0],
+    reordered.result.csv.split(/\r?\n/)[0],
+  );
   rmSync(path, { force: true });
 }
 

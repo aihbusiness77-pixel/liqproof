@@ -317,6 +317,9 @@ parts.push(
   `<text x="${PAD.left}" y="72" font-size="15" fill="${PALETTE.muted}">Read ${chart.window.from} to ${chart.window.to} (${chart.window.days} days). A pool counts as alive only above $${chart.window.minAliveUsd} deposited.</text>`,
 );
 parts.push(
+  `<text x="${PAD.left}" y="${H - 40}" font-size="12" fill="${PALETTE.muted}">On-chain data powered by GeckoTerminal - price data provided by CoinGecko - powered by CoinGecko API.</text>`,
+);
+parts.push(
   `<text x="${PAD.left}" y="${H - 20}" font-size="12" fill="${PALETTE.muted}">LIQPROOF - on-chain liquidity receipts. Every number is generated from the committed measurement files; unreadable is never counted as emptied.</text>`,
 );
 

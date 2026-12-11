@@ -502,6 +502,14 @@ async function toolLiquidityTimeline(
         totalSignatures: published.timeline.totalSignatures,
         truncated: published.timeline.truncated,
         strategy: published.timeline.strategy,
+        // The history status is part of the published curve. MEASURED DEFECT,
+        // found on 2026-12-10: the published file carried it for all
+        // nineteen curves and the hosted payload DROPPED it, so the rule
+        // "an empty signature list is not evidence of no history" was lost
+        // exactly where a reader needed it.
+        historyStatus: published.timeline.historyStatus ?? null,
+        historyStatusSource: published.timeline.historyStatusSource ?? null,
+        historyDetail: published.timeline.historyDetail ?? null,
         peakDepositedUsd: published.peakDepositedUsd,
         peakAt: published.peakAt,
         drainAt: published.drainAt,
@@ -539,6 +547,11 @@ async function toolLiquidityTimeline(
       depositedUsd: receipt.real.depositedUsd,
       coverage: receipt.real.coverage,
       selfDenominatedPct: receipt.real.selfDenominatedPct,
+      // The live values in this answer carry their own measurement date and
+      // their own source label, so a reader is never left guessing whether
+      // they are live or published.
+      measured_at: receipt.measured_at ?? receipt.generatedAt,
+      provenance: { origin: receipt.provenance?.origin ?? 'live', measuredAt: receipt.provenance?.measuredAt ?? receipt.generatedAt },
       points: [],
       peakDepositedUsd: receipt.real.peakDepositedUsd ?? null,
       peakAt: receipt.real.peakAt ?? null,

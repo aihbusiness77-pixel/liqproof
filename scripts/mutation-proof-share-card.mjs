@@ -150,6 +150,20 @@ const MUTATIONS = [
       json,
     }),
   },
+  {
+    name: 'the attribution is dropped from the PNG',
+    run: () => ({
+      png: patchText(png, 'Attribution', ''),
+      json,
+    }),
+  },
+  {
+    name: 'the attribution names a different price source',
+    run: () => ({
+      png: patchText(png, 'Attribution', 'Price data provided by nobody'),
+      json,
+    }),
+  },
 ];
 
 let failures = 0;

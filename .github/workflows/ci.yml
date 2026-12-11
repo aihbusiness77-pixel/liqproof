@@ -140,6 +140,34 @@ jobs:
           NO_COLOR: '1'
         run: node scripts/test-vault-scaling.mjs
 
+      # The verdict predicates are the three accusations this project can
+      # make: FAKE_LIQUIDITY, NO_DEPTH and DRAINED.
+      #
+      # MEASURED DEFECT, on 2026-12-10: they used to live inline in
+      # src/receipt.ts, so the only way to test them was to grep the source
+      # text for a pattern - which proves the text is there and nothing about
+      # the behaviour. The DRAINED predicate had a real hole (a historical
+      # peak valued at the quote token's CURRENT price, so a non-dollar quote
+      # could manufacture the "it was ever funded" evidence) and the
+      # string-matching test would have kept passing after it was introduced.
+      #
+      # So the predicates are PURE functions in src/verdicts.ts, and this
+      # test drives them with synthetic evidence. It also re-derives all
+      # nineteen published receipts under the new rules and asserts that
+      # every one of them keeps the verdict it was published with.
+      - name: Verdict predicate test
+        env:
+          NO_COLOR: '1'
+        run: node scripts/test-verdict-predicates.mjs
+
+      # A test that has never been shown to FAIL is not known to work. This
+      # breaks the verdict predicates one at a time and checks that the test
+      # above catches every break, and that the RIGHT rule fired.
+      - name: Verdict predicate mutation proof
+        env:
+          NO_COLOR: '1'
+        run: node scripts/mutation-proof-verdict-predicates.mjs
+
       # The accusation gate is the difference between a tool and a weapon. It
       # is a pure function, so every branch is pinned here, offline.
       #
@@ -153,6 +181,42 @@ jobs:
         env:
           NO_COLOR: '1'
         run: node scripts/test-canonical-gate.mjs
+
+      # The same argument for the gate: eight different ways to open it are
+      # injected one at a time, and the test above must catch every one.
+      - name: Accusation gate mutation proof
+        env:
+          NO_COLOR: '1'
+        run: node scripts/mutation-proof-canonical-gate.mjs
+
+      # The store's canonical guard is the SECOND line of defence. It used to
+      # live inside one mining script, so every other writer could store an
+      # accusatory verdict for a real project - and the canonical USDB mint
+      # did reach the published dataset as NO_DEPTH.
+      #
+      # This test opens a REAL store on a temporary file and writes through
+      # the public API, and it drives each of the three canonical signals on
+      # its own, because a guard that reads only one of them has a hole.
+      - name: Store canonical guard test
+        env:
+          NO_COLOR: '1'
+        run: node scripts/test-store-canonical-guard.mjs
+
+      - name: Store canonical guard mutation proof
+        env:
+          NO_COLOR: '1'
+        run: node scripts/mutation-proof-store-canonical-guard.mjs
+
+      # The PUBLISHED path serves accusations from a committed file, and a
+      # committed file is exactly the thing that can drift. The live engine
+      # routes every accusation through the gate; the published path used to
+      # copy the CSV's verdict straight into the receipt and serve it.
+      #
+      # So the published path checks the gate itself, before it serves.
+      - name: Published accusation gate test
+        env:
+          NO_COLOR: '1'
+        run: node scripts/test-published-gate.mjs
 
       # DRAINED is the only verdict that names a TRANSACTION, and two measured
       # defects made it wrong in both directions: a pool that was born empty
@@ -248,6 +312,23 @@ jobs:
           NO_COLOR: '1'
         run: node scripts/test-hosted-receipt-source.mjs
 
+      # MEASURED GAP, on 2026-12-10: the test above checked that
+      # `wantsFresh()` RECOGNISES `?fresh=1` - a pure function that parses a
+      # query string. It never checked that the switch actually BYPASSES the
+      # published receipt. A server could recognise the switch and then serve
+      # the published receipt anyway, and the test would have been green.
+      #
+      # So this test drives the real request handler: the default answer is
+      # the published receipt, `?fresh=1` does not fetch the published
+      # receipt file at all, a mint with no published curve answers
+      # NO_PUBLISHED_CURVE and says that is not a statement about the pool's
+      # history, and every hosted answer carries a measurement date that
+      # parses.
+      - name: Hosted fresh switch and published curves test
+        env:
+          NO_COLOR: '1'
+        run: node scripts/test-hosted-fresh-and-curves.mjs
+
       # The README publishes the harness's numbers. A table typed by hand
       # drifts from the run that produced it, and a README that quotes a
       # measurement no run ever made is the worst kind of wrong. So the run
@@ -257,6 +338,38 @@ jobs:
         env:
           NO_COLOR: '1'
         run: node scripts/test-readme-harness-table.mjs
+
+      # The canonical index is the guard that makes a false accusation
+      # impossible, and its SIZE is published in the README.
+      #
+      # MEASURED DEFECT, on 2026-12-11: the README carried FOUR different
+      # sizes for the same list - 7,019 / 7,007 / 7,028 / 6,947 - each true
+      # on the day it was typed. A judge who compares two of them finds a
+      # contradiction and stops trusting the rest of the document.
+      #
+      # So the size is MEASURED into data/canonical-index.json, the README's
+      # sentence is rendered from that file, and this test fails when the two
+      # disagree. It also fails when the README types a market size in its
+      # own words anywhere outside the generated block - that is the general
+      # rule, so the next stale figure cannot appear.
+      - name: Canonical index size test
+        env:
+          NO_COLOR: '1'
+        run: node scripts/test-index-size.mjs
+
+      # The sweep finds three different things - raw name/ticker matches,
+      # confirmed name collisions and ticker-only observations - and the
+      # README publishes all three counts.
+      #
+      # MEASURED DEFECT, on 2026-12-11: the README told a "240 -> killed 121
+      # -> 119" story that NO committed artefact ever supported, while the
+      # committed data says 191 / 119 / 72. The split is now rendered from
+      # data/impersonators.json, and this test fails if the document and the
+      # data ever disagree.
+      - name: Impersonator split rendering test
+        env:
+          NO_COLOR: '1'
+        run: node scripts/impersonator-split.mjs
 
       # The published dataset must be reproducible from the repository.
       #

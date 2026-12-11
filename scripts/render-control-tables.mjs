@@ -92,10 +92,29 @@ function n(x) {
   return Number.isInteger(x) ? String(x) : String(x);
 }
 
+/**
+ * Plain ASCII.
+ *
+ * The documents are ASCII, and the reason strings in the measurement files
+ * are prose written by a human - they contain typographic dashes. The
+ * characters are folded to their ASCII meaning, and anything with no ASCII
+ * meaning becomes `?` rather than being silently dropped, so a reader can
+ * see that something was there.
+ */
+export function ascii(s) {
+  return String(s ?? '')
+    .replace(/[\u2010-\u2015]/g, '-')
+    .replace(/[\u2018\u2019]/g, "'")
+    .replace(/[\u201C\u201D]/g, '"')
+    .replace(/\u2026/g, '...')
+    .replace(/[^\x20-\x7E]/g, '?');
+}
+
 /** The short mint, the way the documents show it: the head and the tail. */
 function shortMint(mint) {
   return `${mint.slice(0, 8)}…${mint.slice(-4)}`;
 }
+export { shortMint };
 
 /**
  * A money figure, short.
@@ -222,14 +241,34 @@ const emptiedRange = emptiedRows.length
     })()
   : '';
 
-export const TABLES = { band: bandTable, identity: identityTable, highband: highbandTable, emptied: emptiedTable };
+// ── table E: the unresolved high-band members, by name ──────────────────────
+//
+// The high-band table above says "unresolved: 6, emptied 5". A reader is
+// owed the reason. An unresolved identity is not a failure of the money
+// test - it is the gate REFUSING to name a counterpart, which is the
+// behaviour that makes a false accusation impossible. So each member is
+// listed with the measurement and the plain reason the gate gave.
+const unresolvedRows = (highband.rows ?? [])
+  .filter((r) => r.identityStatus === 'unresolved')
+  .sort((a, b) => (b.claimedUsd ?? 0) - (a.claimedUsd ?? 0));
+
+const unresolvedTable = [
+  '| mint | ticker | state | advertised | actually deposited | why no token verdict |',
+  '|---|---|---|---:|---:|---|',
+  ...unresolvedRows.map(
+    (r) =>
+      `| \`${shortMint(r.mint)}\` | ${safeTicker(r.baseSymbol)} | ${r.state} | $${Math.round(r.claimedUsd).toLocaleString('en-US')} | **$${r.depositedUsd.toFixed(2)}** | ${ascii(r.identityMethod ?? 'no counterpart named')} |`,
+  ),
+].join('\n');
+
+export const TABLES = { band: bandTable, identity: identityTable, highband: highbandTable, emptied: emptiedTable, unresolved: unresolvedTable };
 
 /** The emptied block: the generated range sentence, then the table. */
 export const BLOCKS = { emptied: emptiedRange ? emptiedRange + '\n\n' + emptiedTable : emptiedTable };
 
 // ── write into the documents ─────────────────────────────────────────────────
 const TARGETS = [
-  { file: 'README.md', tables: ['band', 'identity', 'highband', 'emptied'] },
+  { file: 'README.md', tables: ['band', 'identity', 'highband', 'emptied', 'unresolved'] },
   { file: 'docs/HACKATHON-SUBMISSION.md', tables: ['band', 'identity', 'highband'] },
 ];
 

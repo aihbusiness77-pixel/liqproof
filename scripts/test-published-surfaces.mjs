@@ -52,10 +52,11 @@
 // The test is pure and offline: it touches no network, no account and no
 // chain. It runs in CI.
 
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync, cpSync, mkdtempSync, rmSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { execFileSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
 
 // The root can be pointed somewhere else with `--root=`, so that the
 // mutation proof can run this test against a COPY of the published surfaces
@@ -285,27 +286,62 @@ console.log('\nTHE TIMELINES FILE IS DERIVED');
 console.log('-'.repeat(64));
 
 // The builder is run against the committed receipts and its output is
-// compared with the committed file. The file is written into a scratch copy
-// so the committed artefact is never touched by a test.
-const scratch = join(ROOT, 'data', 'timelines.json');
+// compared with the committed file.
+//
+// MEASURED DEFECT, found on 2026-12-10: the test used to run the builder
+// IN PLACE, with `cwd: ROOT`. The builder resolves its own root from its
+// own file location, so it wrote `data/timelines.json` inside the
+// repository - which means the test REWROTE the committed artefact before
+// comparing it. A test that repairs what it is testing is not a test: if
+// the committed file had drifted, the run would have silently fixed it and
+// then reported "the surfaces agree", and the drift would never have been
+// seen by a reviewer.
+//
+// So the builder now runs against a SCRATCH COPY of the inputs, in a
+// temporary directory that is removed afterwards. The committed artefacts
+// are never touched by a test.
+const committedTimelines = join(ROOT, 'data', 'timelines.json');
+const committedBefore = content(committedTimelines);
 let derivedMatches = false;
 let derivedDetail = '';
+let scratchDir = null;
 try {
-  const before = content(scratch);
-  execFileSync('node', [join(ROOT, 'scripts', 'build-timelines.mjs')], {
-    cwd: ROOT,
+  scratchDir = mkdtempSync(join(tmpdir(), 'liqproof-timelines-'));
+  // The builder reads `data/receipts/*.json` and writes `data/timelines.json`,
+  // and it imports `scripts/history-status.mjs`. The whole scripts directory
+  // is copied, because the builder imports its sibling by relative path and
+  // a partial copy breaks it.
+  cpSync(join(ROOT, 'scripts'), join(scratchDir, 'scripts'), { recursive: true });
+  cpSync(join(ROOT, 'data', 'receipts'), join(scratchDir, 'data', 'receipts'), { recursive: true });
+  // The committed file's own line ending is what the builder preserves, so
+  // the scratch copy starts with the committed file in place.
+  cpSync(committedTimelines, join(scratchDir, 'data', 'timelines.json'));
+
+  execFileSync('node', [join(scratchDir, 'scripts', 'build-timelines.mjs')], {
+    cwd: scratchDir,
     stdio: 'ignore',
   });
-  const after = content(scratch);
-  derivedMatches = before === after;
-  if (!derivedMatches) derivedDetail = 'the committed file is not what the builder produces';
+
+  const produced = join(scratchDir, 'data', 'timelines.json');
+  if (!existsSync(produced)) {
+    derivedDetail = 'the builder produced no file';
+  } else {
+    derivedMatches = content(produced) === content(committedTimelines);
+    if (!derivedMatches) derivedDetail = 'the committed file is not what the builder produces';
+  }
 } catch (err) {
-  derivedDetail = String(err?.message ?? err).slice(0, 120);
+  derivedDetail = String(err?.message ?? err).slice(0, 160);
+} finally {
+  if (scratchDir) rmSync(scratchDir, { recursive: true, force: true });
 }
 check(
   'data/timelines.json is exactly what scripts/build-timelines.mjs produces',
   derivedMatches,
   derivedDetail,
+);
+check(
+  'the test did not rewrite the committed data/timelines.json',
+  content(committedTimelines) === committedBefore,
 );
 
 // ── rule 4: the dataset rows agree with the receipts beside them ─────────────

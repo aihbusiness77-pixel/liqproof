@@ -1,9 +1,15 @@
 {
-  "version": 1,
+  "version": 2,
   "title": "LIQPROOF - on-chain liquidity receipts",
   "canvas": {
     "width": 1200,
     "height": 630
+  },
+  "attribution": {
+    "geckoterminal": "On-chain data powered by GeckoTerminal",
+    "coingecko": "price data provided by CoinGecko",
+    "api": "powered by CoinGecko API",
+    "text": "On-chain data powered by GeckoTerminal  -  price data provided by CoinGecko  -  powered by CoinGecko API."
   },
   "numbers": {
     "verifiedImpersonators": 16,

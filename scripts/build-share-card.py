@@ -109,9 +109,22 @@ canonical_accusations = coverage.get("summary", {}).get("accusationsAgainstCanon
 
 # ── the numbers the card draws, as data ──────────────────────────────────────
 card = {
-    "version": 1,
+    "version": 2,
     "title": "LIQPROOF - on-chain liquidity receipts",
     "canvas": {"width": W, "height": H},
+    # The attribution is a DATA field, not decoration: it is embedded in the
+    # PNG and checked by the test, so the credit cannot be dropped by a
+    # later edit that moves the text around.
+    "attribution": {
+        "geckoterminal": "On-chain data powered by GeckoTerminal",
+        "coingecko": "price data provided by CoinGecko",
+        "api": "powered by CoinGecko API",
+        "text": (
+            "On-chain data powered by GeckoTerminal  -  "
+            "price data provided by CoinGecko  -  "
+            "powered by CoinGecko API."
+        ),
+    },
     "numbers": {
         "verifiedImpersonators": n,
         "claimedUsd": claimed_total,
@@ -146,38 +159,88 @@ f_title = font("segoeuib.ttf", 46)
 f_kicker = font("segoeuib.ttf", 21)
 f_body = font("segoeui.ttf", 23)
 f_small = font("segoeui.ttf", 19)
+f_tiny = font("segoeui.ttf", 15)
 f_mono = font("consola.ttf", 20)
 f_mono_b = font("consolab.ttf", 25)
 f_small_b = font("segoeuib.ttf", 19)
 
 M = 64
 
+# ── the clip guard ────────────────────────────────────────────────────────────
+#
+# A card that crops its own text is a card that says something different
+# from what was intended - the reader sees a truncated sentence, and the
+# file carries no record of it.
+#
+# So every text draw is checked against the canvas, and the build FAILS if
+# anything would be cut off. This is why the attribution line sits in the
+# header: it was measured, not eyeballed.
+CLIPPED = []
+
+
+def draw_text(xy, text, **kwargs):
+    """Draw text and record anything that would fall outside the canvas."""
+    d.text(xy, text, **kwargs)
+    try:
+        box = d.textbbox(xy, text, **kwargs)
+    except Exception:
+        return
+    left, top, right, bottom = box
+    if left < 0 or top < 0 or right > W or bottom > H:
+        CLIPPED.append(
+            "%r at %s -> bbox (%d, %d, %d, %d) on a %dx%d canvas"
+            % (text[:60], xy, left, top, right, bottom, W, H)
+        )
+
+
+def draw_rect(*args, **kwargs):
+    d.rectangle(*args, **kwargs)
+
+
+def draw_rounded(*args, **kwargs):
+    d.rounded_rectangle(*args, **kwargs)
+
+
+def draw_line(*args, **kwargs):
+    d.line(*args, **kwargs)
+
 d.rectangle([0, 0, W, 8], fill=ACCENT)
 
-d.text((M, 44), "LIQPROOF", font=f_title, fill=INK)
-d.text((M, 100), "On-chain liquidity receipts.", font=f_body, fill=MUTED)
-d.text((M, 132), "GeckoTerminal publishes reserve_in_usd. We publish the receipt", font=f_small, fill=MUTED)
-d.text((M, 156), "that says whether that reserve is real.", font=f_small, fill=MUTED)
+draw_text((M, 44), "LIQPROOF", font=f_title, fill=INK)
+draw_text((M, 100), "On-chain liquidity receipts.", font=f_body, fill=MUTED)
+draw_text((M, 132), "GeckoTerminal publishes reserve_in_usd. We publish the receipt", font=f_small, fill=MUTED)
+draw_text((M, 156), "that says whether that reserve is real.", font=f_small, fill=MUTED)
 
+# The attribution. It goes in the header, next to the sentence that names
+# the source, because that is where a reader looks for it - and because the
+# footer of a 1200x630 card is already full.
+#
+# The card shows GeckoTerminal's published reserve (through CoinGecko's
+# on-chain product) and CoinGecko's price data, so both are credited, and
+# the CoinGecko API itself is named. The hackathon asks for the attribution
+# wherever the data is shown, and this card is one of the places it is
+# shown.
+ATTRIBUTION = card["attribution"]["text"]
+draw_text((M, 178), ATTRIBUTION, font=f_tiny, fill=MUTED)
 d.line([(M, 200), (W - M, 200)], fill=LINE, width=2)
 
 # the headline measurement
-d.text((M, 224), "%s advertised" % money(claimed_total), font=f_kicker, fill=INK)
-d.text((M, 252), "%s actually deposited" % money(deposited_total), font=f_kicker, fill=EMPTIED)
-d.text((M, 284), "across %d verified impersonators  -  %sx overstated" % (n, "{:,.0f}".format(ratio)), font=f_small, fill=MUTED)
+draw_text((M, 224), "%s advertised" % money(claimed_total), font=f_kicker, fill=INK)
+draw_text((M, 252), "%s actually deposited" % money(deposited_total), font=f_kicker, fill=EMPTIED)
+draw_text((M, 284), "across %d verified impersonators  -  %sx overstated" % (n, "{:,.0f}".format(ratio)), font=f_small, fill=MUTED)
 
 # the honest limit, boxed
 box_y = 326
 d.rounded_rectangle([M, box_y, W - M, box_y + 100], radius=10, outline=LINE, width=2, fill=(250, 250, 252))
-d.text((M + 24, box_y + 14), "THE HONEST LIMIT", font=f_small_b, fill=MUTED)
+draw_text((M + 24, box_y + 14), "THE HONEST LIMIT", font=f_small_b, fill=MUTED)
 if low:
-    d.text(
+    draw_text(
         (M + 24, box_y + 40),
         "Below $1M the control is emptied MORE often than the suspects",
         font=f_body,
         fill=INK,
     )
-    d.text(
+    draw_text(
         (M + 24, box_y + 72),
         "%s vs %s.  The identity is what separates them: %s of %s vs %s of %s."
         % (
@@ -194,8 +257,8 @@ if low:
 
 # the guard rail + the window
 foot_y = 440
-d.text((M, foot_y), "GUARD RAIL", font=f_small_b, fill=MUTED)
-d.text(
+draw_text((M, foot_y), "GUARD RAIL", font=f_small_b, fill=MUTED)
+draw_text(
     (M, foot_y + 26),
     "%s accusation%s against a real token.  %s adverse finding%s withheld on purpose."
     % (
@@ -207,7 +270,7 @@ d.text(
     font=f_small,
     fill=INK,
 )
-d.text(
+draw_text(
     (M, foot_y + 52),
     "Harness: %s/%s traps caught, %s false positives on %s clean cases."
     % (traps, traps, false_pos, clean_total),
@@ -224,11 +287,11 @@ for label, value, color in (
 ):
     w = 22 + len(label) * 10 + 54
     d.rounded_rectangle([x, pill_y, x + w, pill_y + 40], radius=20, fill=color)
-    d.text((x + 16, pill_y + 11), str(value), font=f_small_b, fill=(255, 255, 255))
-    d.text((x + 16 + 30, pill_y + 12), label, font=f_small, fill=(255, 255, 255))
+    draw_text((x + 16, pill_y + 11), str(value), font=f_small_b, fill=(255, 255, 255))
+    draw_text((x + 16 + 30, pill_y + 12), label, font=f_small, fill=(255, 255, 255))
     x += w + 12
 
-d.text(
+draw_text(
     (W - M, pill_y + 10),
     "Window: %s to %s (%s days)"
     % (card["numbers"]["windowFrom"], card["numbers"]["windowTo"], card["numbers"]["windowDays"]),
@@ -237,15 +300,25 @@ d.text(
     anchor="ra",
 )
 
-d.text((M, H - 58), "github.com/aihbusiness77-pixel/liqproof", font=f_mono_b, fill=INK)
-d.text((M, H - 30), "Zero cost  -  read-only  -  no key  -  no account  -  no gas", font=f_small, fill=MUTED)
-d.text((W - M, H - 44), "npx -y liqproof receipt <MINT>", font=f_small, fill=MUTED, anchor="ra")
+draw_text((M, H - 58), "github.com/aihbusiness77-pixel/liqproof", font=f_mono_b, fill=INK)
+draw_text((M, H - 30), "Zero cost  -  read-only  -  no key  -  no account  -  no gas", font=f_small, fill=MUTED)
+draw_text((W - M, H - 44), "npx -y liqproof receipt <MINT>", font=f_small, fill=MUTED, anchor="ra")
+
+# Nothing may be cut off by the canvas edge. A card that crops its own
+# sentence says something the author did not write, and the PNG carries no
+# record of it - so this is a build failure, not a warning.
+if CLIPPED:
+    print("ERROR: text would be clipped by the %dx%d canvas:" % (W, H), file=sys.stderr)
+    for c in CLIPPED:
+        print("  " + c, file=sys.stderr)
+    sys.exit(1)
 
 # ── write ────────────────────────────────────────────────────────────────────
 meta = PngImagePlugin.PngInfo()
 meta.add_text("Title", card["title"])
 meta.add_text("Description", "LIQPROOF share card")
 meta.add_text("Software", "scripts/build-share-card.py")
+meta.add_text("Attribution", card["attribution"]["text"])
 for k, v in card["numbers"].items():
     meta.add_text("liqproof:" + k, json.dumps(v))
 

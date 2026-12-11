@@ -21,7 +21,16 @@ rather than left to be noticed.
 |---|---|---|
 | **2026-12-25** | The M8ven Trust Index badge in the README carries a verification token that is valid until this date. It is the line that proves the publisher and keeps the listing at "Verified Publisher". | Re-claim the listing at [m8ven.ai/mcp/aihbusiness77-pixel-liqproof-vu98q8](https://m8ven.ai/mcp/aihbusiness77-pixel-liqproof-vu98q8) and replace the badge line at the top of `README.md`. The token is the `v=` parameter of the badge URL. |
 | **2027-03-07** | The npm publish token `liqproof-publish-scoped`, scoped to the `liqproof` package with read and write access. | Generate a replacement at [npmjs.com/settings/access-tokens/new](https://www.npmjs.com/settings/access-tokens/new) and put it in your own `.npmrc` (never in the repository, never in a command line). |
-| **2026-12-15** | The Long Tail hackathon submission deadline. | Already submitted and confirmed received. Nothing to do. |
+| **2026-12-15** | The Long Tail hackathon submission deadline. | The submission was received on **2026-12-06**. The deadline-linked work that is still open is (i) the CoinGecko Analyst form, due **2026-12-12**, and (ii) the YouTube re-upload of the current **2026-12-10** demo render. The public listing has no edit control, so the author must verify the submitted field contents from their own session. |
+
+### Still open, and the dates they are attached to
+
+| Date | Task | State |
+|---|---|---|
+| **2026-12-12** | CoinGecko Analyst form - https://tally.so/r/4arjxO | OPEN - not submitted yet. |
+| **2026-12-15** | YouTube re-upload of the **2026-12-10** demo render, so the public video matches the committed receipts | OPEN - the YouTube link still serves the older **2026-12-06** capture. |
+| **2026-12-15** | Long Tail hackathon deadline | The submission itself was received on **2026-12-06**; the two rows above are what the deadline still gates. |
+| **2026-12-22** | Long Tail hackathon results (12:00 UTC) | Wait for the results. |
 
 ### npm access tokens: what is live, and what "revoke" means
 
@@ -503,10 +512,12 @@ No change was needed in `src/x402.ts` for this.
 
 **Status:** open.
 
-The pricing ladder in [`docs/x402-pricing.md`](./x402-pricing.md) sells a
-`dataset-snapshot` ($25.00 CSV of the whole audited dataset). Today the
-dataset only exists as a local artifact (`liqproof export` writes
-`out/dataset.csv` from the local SQLite store).
+The pricing ladder in [`docs/x402-pricing.md`](./x402-pricing.md) lists a
+`dataset-snapshot` at a **planned** price of $25.00 for a CSV of the whole
+audited dataset. That price is a plan, not a live product: the route does
+not exist yet, no hosted Worker serves it, and this section tracks building
+it. Today the dataset only exists as a local artifact (`liqproof export`
+writes `out/dataset.csv` from the local SQLite store).
 
 To sell it over HTTP, the Worker needs a way to serve the CSV:
 

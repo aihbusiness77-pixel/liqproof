@@ -236,6 +236,58 @@ if (failures.length === 0) {
   }
   notes.push(`dataset.csv: ${rows.length} rows, ${mints.size} distinct mints`);
 
+  // ── the verdict mix the README states ────────────────────────────────────
+  //
+  // The README says, in prose, how many rows came back CONSISTENT, how many
+  // UNKNOWN, and how many carry a measured finding. Those are the numbers a
+  // judge reads first, and a typed count drifts from the dataset the moment
+  // the dataset is re-published.
+  //
+  // So the sentence is checked against the CSV. The sentence is written in a
+  // fixed shape, so the check is a shape check - and it fails when the
+  // dataset moves and the prose does not.
+  {
+    const mix = {
+      CONSISTENT: byVerdict.CONSISTENT ?? 0,
+      UNKNOWN: byVerdict.UNKNOWN ?? 0,
+      UNBACKED_LIQUIDITY: byVerdict.UNBACKED_LIQUIDITY ?? 0,
+      DRAINED: byVerdict.DRAINED ?? 0,
+      FAKE_LIQUIDITY: byVerdict.FAKE_LIQUIDITY ?? 0,
+      THIN: byVerdict.THIN ?? 0,
+    };
+    const findings =
+      mix.UNBACKED_LIQUIDITY + mix.DRAINED + mix.FAKE_LIQUIDITY + mix.THIN;
+    const readme = readFileSync(join(ROOT, 'README.md'), 'utf8');
+    const stated = readme.match(
+      /(\d+)\s+`CONSISTENT`\s+verdicts\s+and\s+(\d+)\s+`UNKNOWN`\s+ones\s+beside\s+(\d+)\s+measured findings\s*[-—]\s*(\d+)\s+`UNBACKED_LIQUIDITY`,\s*(\d+)\s+`DRAINED`,\s*(\d+)\s+`FAKE_LIQUIDITY`\s+and\s+(\d+)\s+`THIN`/,
+    );
+    if (!stated) {
+      fail(
+        'README.md does not state the dataset\'s verdict mix in the checked shape ' +
+          '("N `CONSISTENT` verdicts and M `UNKNOWN` ones beside K measured findings - ...")',
+      );
+    } else {
+      const got = stated.slice(1).map(Number);
+      const want = [
+        mix.CONSISTENT,
+        mix.UNKNOWN,
+        findings,
+        mix.UNBACKED_LIQUIDITY,
+        mix.DRAINED,
+        mix.FAKE_LIQUIDITY,
+        mix.THIN,
+      ];
+      if (got.some((v, i) => v !== want[i])) {
+        fail(
+          `README.md states the verdict mix as ${got.join('/')} but out/dataset.csv holds ` +
+            `${want.join('/')} (CONSISTENT/UNKNOWN/findings/UNBACKED/DRAINED/FAKE/THIN)`,
+        );
+      } else {
+        notes.push(`README.md: the verdict mix it states matches the dataset (${want.join('/')})`);
+      }
+    }
+  }
+
   // ── the measurement time ───────────────────────────────────────────────────
   //
   // The dataset is a snapshot of a moving market, so every row has to say

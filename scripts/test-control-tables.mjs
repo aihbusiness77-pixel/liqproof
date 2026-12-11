@@ -51,11 +51,11 @@ console.log('-'.repeat(68));
 const mod = await import(
   pathToFileURL(join(ROOT, 'scripts', 'render-control-tables.mjs')).href
 );
-const { TABLES, BLOCKS, usdShort, survival, control, highband, verified } = mod;
+const { TABLES, BLOCKS, usdShort, shortMint, ascii, survival, control, highband, verified } = mod;
 
 // ── 1: every document table matches the renderer ────────────────────────────
 const TARGETS = [
-  { file: 'README.md', tables: ['band', 'identity', 'highband', 'emptied'] },
+  { file: 'README.md', tables: ['band', 'identity', 'highband', 'emptied', 'unresolved'] },
   { file: 'docs/HACKATHON-SUBMISSION.md', tables: ['band', 'identity', 'highband'] },
 ];
 
@@ -209,6 +209,37 @@ for (const target of TARGETS) {
     'a non-ASCII ticker is written as codepoints, never as the raw characters',
     !homoglyph || !table.includes(homoglyph.baseSymbol),
     'the document would itself look like a spoof',
+  );
+}
+
+// ── 4: the unresolved table says WHY, and never names a counterpart ───────
+{
+  const unresolved = highband.rows.filter((r) => r.identityStatus === 'unresolved');
+  const table = TABLES.unresolved;
+  const missing = unresolved.filter((r) => !table.includes(shortMint(r.mint)));
+  check(
+    `the unresolved table lists every unresolved high-band member (${unresolved.length})`,
+    missing.length === 0,
+    missing.map((r) => r.baseSymbol).join(', '),
+  );
+  check(
+    'every unresolved row carries a written reason',
+    unresolved.every((r) => String(r.identityMethod ?? '').trim().length >= 12),
+    unresolved.filter((r) => String(r.identityMethod ?? '').trim().length < 12).map((r) => r.mint).join(', '),
+  );
+  check(
+    'the unresolved table voices every reason',
+    unresolved.every((r) => table.includes(ascii(r.identityMethod).trim())),
+  );
+  check(
+    'the unresolved table carries no non-ASCII except the mint abbreviation',
+    [...table].every((c) => /[\x20-\x7E\r\n]/.test(c) || c === '\u2026'),
+    [...new Set([...table].filter((c) => !/[\x20-\x7E\r\n]/.test(c) && c !== '\u2026'))].join(' '),
+  );
+  // The point of the table: the pool is measured, the TOKEN is not accused.
+  check(
+    'every unresolved row still states its measured deposit',
+    unresolved.every((r) => table.includes(`$${r.depositedUsd.toFixed(2)}`)),
   );
 }
 

@@ -106,6 +106,16 @@ interface DatasetRow {
   lastSeen: string;
   /** when this row's numbers were measured */
   measuredAt: string;
+  /**
+   * The canonical token this mint is wearing the name of, as the row itself
+   * records it ("Bittensor (TAO)"). Empty when the row names none.
+   *
+   * This is the published counterpart, and it is what makes a TOKEN-level
+   * accusation checkable from the published artefacts alone: "this mint's
+   * liquidity is fake" is a claim about a token, and to make it somebody
+   * has to say WHICH token it is pretending to be.
+   */
+  impersonates: string;
 }
 
 /** The detail record for a re-verified row, when there is one. */
@@ -152,6 +162,8 @@ export interface PublishedEvidence {
   measuredAt: string;
   firstSeen: string;
   flags: string[];
+  /** the canonical token the published row names, if it names one */
+  impersonates: string;
   canonical: {
     status: 'canonical' | 'impersonator' | 'unresolved';
     isCanonical: boolean;
@@ -171,6 +183,8 @@ export interface PublishedEvidence {
   name: string;
   source: string;
   detailSource: string;
+  /** how many rows of the published dataset could not be read */
+  malformedRowsSkipped: number;
 }
 
 /**
@@ -210,6 +224,21 @@ export interface PublishedTimeline {
     truncated: boolean;
     strategy: string;
     totalSignatures: number;
+    /**
+     * Whether the pool's history was actually READ.
+     *
+     * MEASURED DEFECT, found on 2026-12-10: `data/timelines.json` carries
+     * this for all nineteen curves (four carried from a receipt, fifteen
+     * derived), and the hosted MCP payload DROPPED it - so the rule "an
+     * empty signature list is not evidence of no history" was enforced in
+     * the published file and lost at the hosted consumer boundary, exactly
+     * where a reader would have needed it.
+     */
+    historyStatus?: 'read' | 'empty-corroborated' | 'empty-uncorroborated' | 'unavailable';
+    /** where that status came from: the receipt, or derived from the curve */
+    historyStatusSource?: 'receipt' | 'derived';
+    /** the evidence behind the status, when there is any */
+    historyDetail?: string;
   };
   /** when the curve was reconstructed from the chain */
   measuredAt: string;
@@ -217,14 +246,27 @@ export interface PublishedTimeline {
 
 // ── the isolate-level cache ──────────────────────────────────────────────────
 
+/**
+ * The isolate-level cache.
+ *
+ * MEASURED DEFECT, found on 2026-12-10: the caches were keyed by nothing
+ * at all - one dataset, one detail file, one timeline file, whatever the URL
+ * was. A process that changed `LIQPROOF_DATASET_URL` (a test, a staging
+ * environment, a second deployment) kept serving the artefact it had cached
+ * from the PREVIOUS source, and a receipt could carry the wrong verdict or
+ * the wrong measurement date with no trace.
+ *
+ * So every cache is keyed by the complete source URL, and the receipt cache
+ * is keyed by both base URLs plus the mint.
+ */
 interface CacheEntry<T> {
   value: T;
   expires: number;
 }
 
-const datasetCache: { value?: CacheEntry<{ rows: Map<string, DatasetRow>; malformed: number }> } = {};
-const detailCache: { value?: CacheEntry<Map<string, DetailRow>> } = {};
-const timelineCache: { value?: CacheEntry<Map<string, PublishedTimeline>> } = {};
+const datasetCache = new Map<string, CacheEntry<{ rows: Map<string, DatasetRow>; malformed: number }>>();
+const detailCache = new Map<string, CacheEntry<Map<string, DetailRow>>>();
+const timelineCache = new Map<string, CacheEntry<Map<string, PublishedTimeline>>>();
 
 const CACHE_TTL_MS = 6 * 60 * 60_000;
 
@@ -359,7 +401,7 @@ async function fetchText(url: string): Promise<string | null> {
  * sixty-six rows with five accusatory ones.
  */
 async function loadDataset(url: string): Promise<Map<string, DatasetRow>> {
-  const cached = datasetCache.value;
+  const cached = datasetCache.get(url);
   if (cached && Date.now() < cached.expires) return cached.value.rows;
   const text = await fetchTextCached(url);
   if (text === null) {
@@ -368,7 +410,7 @@ async function loadDataset(url: string): Promise<Map<string, DatasetRow>> {
     return new Map();
   }
 
-  const { rows: parsed } = parsePublishedCsv(text);
+  const { rows: parsed, skipped } = parsePublishedCsv(text);
   const rows = new Map<string, DatasetRow>();
   for (const row of parsed) {
     const verdict = row.verdict as Verdict;
@@ -389,16 +431,33 @@ async function loadDataset(url: string): Promise<Map<string, DatasetRow>> {
       // `last_seen_iso`, which is the same fact for an unpatched row but
       // NOT the same fact for a row that was re-measured.
       measuredAt: row.measuredAt || row.lastSeenIso || row.firstSeenIso,
+      impersonates: row.impersonates ?? '',
     });
   }
 
-  datasetCache.value = { value: { rows, malformed: 0 }, expires: Date.now() + CACHE_TTL_MS };
+  datasetCache.set(url, { value: { rows, malformed: skipped }, expires: Date.now() + CACHE_TTL_MS });
   return rows;
+}
+
+/**
+ * How many rows of the published dataset could not be read.
+ *
+ * MEASURED DEFECT, found on 2026-12-10: the loader parsed the CSV, counted
+ * the rows it had to skip, and then threw the count away - it always stored
+ * `malformed: 0`. A malformed published row could therefore disappear from
+ * the hosted path with no number and no limitation, while the MCP reader
+ * (which has its own loader) reported the same file honestly. The count is
+ * part of the artefact now, and it travels with the answer.
+ */
+export function publishedDatasetMalformed(): number {
+  let total = 0;
+  for (const entry of datasetCache.values()) total = Math.max(total, entry.value.malformed);
+  return total;
 }
 
 /** The re-verified detail rows, parsed. */
 async function loadDetails(url: string): Promise<Map<string, DetailRow>> {
-  const cached = detailCache.value;
+  const cached = detailCache.get(url);
   if (cached && Date.now() < cached.expires) return cached.value;
 
   const text = await fetchTextCached(url);
@@ -422,7 +481,7 @@ async function loadDetails(url: string): Promise<Map<string, DetailRow>> {
     // A malformed detail file means "no detail", never "guessed detail".
   }
 
-  detailCache.value = { value: out, expires: Date.now() + CACHE_TTL_MS };
+  detailCache.set(url, { value: out, expires: Date.now() + CACHE_TTL_MS });
   return out;
 }
 
@@ -434,7 +493,7 @@ async function loadDetails(url: string): Promise<Map<string, DetailRow>> {
  * series: a curve that cannot be read is not a curve.
  */
 async function loadTimelines(url: string): Promise<Map<string, PublishedTimeline>> {
-  const cached = timelineCache.value;
+  const cached = timelineCache.get(url);
   if (cached && Date.now() < cached.expires) return cached.value;
 
   const text = await fetchTextCached(url);
@@ -474,6 +533,14 @@ async function loadTimelines(url: string): Promise<Map<string, PublishedTimeline
             truncated: t.timeline.truncated === true,
             strategy: t.timeline.strategy ?? '',
             totalSignatures: t.timeline.totalSignatures ?? 0,
+            // The history status is part of the published curve and travels
+            // with it. Dropping it here would throw away the difference
+            // between "this pool has no history" and "this pool's history
+            // could not be read", which is a distinction the whole tool is
+            // built on.
+            historyStatus: t.timeline.historyStatus,
+            historyStatusSource: t.timeline.historyStatusSource,
+            historyDetail: t.timeline.historyDetail,
           },
           measuredAt: t.measuredAt ?? '',
         });
@@ -484,7 +551,7 @@ async function loadTimelines(url: string): Promise<Map<string, PublishedTimeline
     // curves".
   }
 
-  timelineCache.value = { value: out, expires: Date.now() + CACHE_TTL_MS };
+  timelineCache.set(url, { value: out, expires: Date.now() + CACHE_TTL_MS });
   return out;
 }
 
@@ -555,7 +622,11 @@ export async function fetchPublishedReceipt(
     opts.receiptsBaseUrl ?? process.env.LIQPROOF_RECEIPTS_BASE_URL ?? DEFAULT_RECEIPTS_BASE_URL,
     opts.outBaseUrl ?? process.env.LIQPROOF_OUT_RECEIPTS_BASE_URL ?? DEFAULT_OUT_RECEIPTS_BASE_URL,
   ];
-  const cached = receiptFileCache.get(mint);
+  // The cache is keyed by BOTH base URLs and the mint, so a process that
+  // points at a different set of receipt files cannot be served the old
+  // one's receipt for the same mint.
+  const cacheKey = `${bases[0]}|${bases[1]}|${mint}`;
+  const cached = receiptFileCache.get(cacheKey);
   if (cached && Date.now() < cached.expires) return cached.value;
 
   for (const base of bases) {
@@ -584,11 +655,11 @@ export async function fetchPublishedReceipt(
         measuredAt: receipt.provenance?.measuredAt ?? measuredAt,
       },
     };
-    receiptFileCache.set(mint, { value: normalised, expires: Date.now() + CACHE_TTL_MS });
+    receiptFileCache.set(cacheKey, { value: normalised, expires: Date.now() + CACHE_TTL_MS });
     return normalised;
   }
 
-  receiptFileCache.set(mint, { value: null, expires: Date.now() + CACHE_TTL_MS });
+  receiptFileCache.set(cacheKey, { value: null, expires: Date.now() + CACHE_TTL_MS });
   return null;
 }
 
@@ -634,10 +705,16 @@ export async function fetchPublishedEvidence(
         status: 'unresolved',
         isCanonical: false,
         method:
-          'this published row carries no canonical resolution; the canonical index is consulted ' +
-          'only by a live build, so no impersonation finding can be made from this row',
+          'this published row carries no detailed canonical resolution; the canonical index is consulted ' +
+          'only by a live build, so no impersonation finding can be made from this row' +
+          (row.impersonates
+            ? `. The row itself names ${row.impersonates} as the token this mint imitates, and the receipt ` +
+              'file published beside it carries the resolution'
+            : ''),
         confidence: 'unresolved',
       };
+
+  const malformed = publishedDatasetMalformed();
 
   return {
     mint: row.mint,
@@ -650,12 +727,116 @@ export async function fetchPublishedEvidence(
     measuredAt: row.measuredAt || row.lastSeen || row.firstSeen,
     firstSeen: row.firstSeen,
     flags: detail?.flags ?? [],
+    impersonates: row.impersonates,
     canonical,
     vaults: detail?.vaults ?? [],
     pool: detail?.pool ?? '',
     name: detail?.name ?? '',
     source: datasetUrl,
     detailSource: detailUrl,
+    malformedRowsSkipped: malformed,
+  };
+}
+
+/**
+ * The gate the PUBLISHED path applies before it serves an accusation.
+ *
+ * MEASURED DEFECT, found on 2026-12-10. The live engine routes every
+ * accusatory verdict through `accusationGate`, but the published path
+ * copied the CSV's verdict straight into the receipt: it never checked that
+ * the mint is not the canonical token, and it never checked that a
+ * token-level accusation names a counterpart. A published row is a COMMITTED
+ * file, and a committed file is exactly the thing that can drift, so the
+ * path that serves it has to check the gate itself rather than trust that
+ * the file was written by a correct engine.
+ *
+ * THE RULE, and it is asymmetric on purpose:
+ *
+ *   • POSITIVE evidence of a false accusation blocks it. If the published
+ *     artefacts say the mint IS the canonical token, the verdict is
+ *     downgraded to UNBACKED_LIQUIDITY and the receipt says why.
+ *   • The ABSENCE of corroboration does not block it. A published row with
+ *     no detailed resolution beside it is still the measurement the project
+ *     published, and the CI assertion re-derives every accusatory row from
+ *     the chain and the index on every push. Silently downgrading a
+ *     published finding because a second file is missing would make the
+ *     hosted server disagree with the dataset, which is its own kind of
+ *     dishonesty.
+ *
+ * The token-level rule is the one the engine uses: FAKE_LIQUIDITY and
+ * NO_DEPTH name the TOKEN's own market, so they need a NAMED counterpart.
+ * DRAINED is about a pool and a transaction and does not.
+ */
+export interface PublishedGateResult {
+  /** the verdict as published */
+  publishedVerdict: Verdict;
+  /** the verdict as served, after the gate */
+  servedVerdict: Verdict;
+  /** why the verdict was changed, when it was */
+  downgradedBecause: string;
+  /** what the gate checked */
+  checked: string[];
+}
+
+const TOKEN_LEVEL_VERDICTS = new Set<Verdict>(['FAKE_LIQUIDITY', 'NO_DEPTH']);
+
+export function publishedAccusationGate(input: {
+  verdict: Verdict;
+  canonicalStatus: 'canonical' | 'impersonator' | 'unresolved';
+  hasNamedCounterpart: boolean;
+}): PublishedGateResult {
+  const checked: string[] = [];
+  let servedVerdict = input.verdict;
+  let downgradedBecause = '';
+
+  const isAccusatory =
+    input.verdict === 'FAKE_LIQUIDITY' ||
+    input.verdict === 'NO_DEPTH' ||
+    input.verdict === 'DRAINED';
+
+  if (!isAccusatory) {
+    return {
+      publishedVerdict: input.verdict,
+      servedVerdict: input.verdict,
+      downgradedBecause: '',
+      checked: ['the verdict makes no accusation, so the accusation gate does not apply'],
+    };
+  }
+
+  checked.push('the verdict is accusatory, so the accusation gate applies');
+
+  if (input.canonicalStatus === 'canonical') {
+    servedVerdict = 'UNBACKED_LIQUIDITY';
+    downgradedBecause =
+      'the published artefacts resolve this mint to the canonical token, so a real project is never accused';
+  } else {
+    checked.push(
+      `the published artefacts do not resolve this mint to the canonical token (status: ${input.canonicalStatus})`,
+    );
+  }
+
+  if (servedVerdict === input.verdict && TOKEN_LEVEL_VERDICTS.has(input.verdict)) {
+    if (!input.hasNamedCounterpart) {
+      servedVerdict = 'UNBACKED_LIQUIDITY';
+      downgradedBecause =
+        'this finding names the token\'s own market, and no canonical token is named for it, ' +
+        'so there is no identity claim to make and the finding stays about the pool';
+    } else {
+      checked.push('a named canonical counterpart is published beside the row');
+    }
+  }
+
+  if (servedVerdict === input.verdict && input.verdict === 'DRAINED') {
+    checked.push(
+      'DRAINED is a fact about a pool and a transaction, so it does not need a named counterpart',
+    );
+  }
+
+  return {
+    publishedVerdict: input.verdict,
+    servedVerdict,
+    downgradedBecause,
+    checked,
   };
 }
 
@@ -678,16 +859,32 @@ export function publishedReceipt(evidence: PublishedEvidence): Receipt {
     selfDenominatedPct,
     measuredAt,
     flags,
+    impersonates,
     canonical,
     vaults,
     pool,
     source,
     detailSource,
+    malformedRowsSkipped,
   } = evidence;
+
+  /**
+   * The gate runs BEFORE the receipt is written, not after. A published
+   * accusation that the published artefacts contradict is downgraded to the
+   * pool finding, and the receipt says why in plain words.
+   */
+  const gate = publishedAccusationGate({
+    verdict,
+    canonicalStatus: canonical.status,
+    hasNamedCounterpart: !!(impersonates || canonical.impersonates?.name),
+  });
+  const servedVerdict = gate.servedVerdict;
+  const servedFlags =
+    servedVerdict === verdict ? flags : flags.filter((f) => !/IMPERSONATION|VISUAL_IMPERSONATION/.test(f));
 
   const divergenceRatio = depositedUsd > 0 ? claimedUsd / depositedUsd : Infinity;
 
-  const headline = `${symbol || mint} — ${verdict}: $${claimedUsd.toFixed(2)} advertised, $${depositedUsd.toFixed(2)} actually deposited.`;
+  const headline = `${symbol || mint} — ${servedVerdict}: $${claimedUsd.toFixed(2)} advertised, $${depositedUsd.toFixed(2)} actually deposited.`;
 
   const summary =
     `claimed $${claimedUsd.toFixed(2)} vs deposited $${depositedUsd.toFixed(2)} · ` +
@@ -698,7 +895,7 @@ export function publishedReceipt(evidence: PublishedEvidence): Receipt {
     // were a percentage is defect D13: it printed "9999.998%" and it made
     // the flag thresholds fire on a number 100 times too large.
     `${(selfDenominatedPct * 100).toFixed(2)}% of the claim is the token itself` +
-    (flags.length ? ` · ${flags.join(' + ')}` : '') +
+    (servedFlags.length ? ` · ${servedFlags.join(' + ')}` : '') +
     ` · measured ${measuredAt} from the published dataset`;
 
   return {
@@ -711,7 +908,7 @@ export function publishedReceipt(evidence: PublishedEvidence): Receipt {
     mint,
     symbol,
     name: evidence.name || undefined,
-    verdict,
+    verdict: servedVerdict,
     headline,
     summary,
     identity: {
@@ -719,7 +916,7 @@ export function publishedReceipt(evidence: PublishedEvidence): Receipt {
       canonical,
       operator: undefined,
     },
-    flags,
+    flags: servedFlags,
     claimed: {
       liquidityUsd: claimedUsd,
       priceUsd: 0,
@@ -781,6 +978,15 @@ export function publishedReceipt(evidence: PublishedEvidence): Receipt {
               },
             ]
           : []),
+        {
+          source: 'accusation gate',
+          role: 'identity' as const,
+          status: servedVerdict === verdict ? ('ok' as const) : ('blocked' as const),
+          detail:
+            servedVerdict === verdict
+              ? `the published row was checked before it was served: ${gate.checked.join('; ')}`
+              : `the published row carried ${verdict}, and the accusation gate downgraded it to ${servedVerdict} because ${gate.downgradedBecause}`,
+        },
       ],
       limitations: [
         'These numbers are the PUBLISHED measurement from ' +
@@ -792,6 +998,18 @@ export function publishedReceipt(evidence: PublishedEvidence): Receipt {
           'of a published row. Run `npx liqproof receipt ' +
           mint +
           '` on a machine with a working RPC for a full live receipt.',
+        ...(gate.downgradedBecause
+          ? [
+              `The published row carried the verdict ${gate.publishedVerdict}, and the accusation gate ` +
+                `downgraded it to ${gate.servedVerdict} before it was served, because ${gate.downgradedBecause}.`,
+            ]
+          : []),
+        ...(malformedRowsSkipped > 0
+          ? [
+              `${malformedRowsSkipped} row(s) of the published dataset could not be read and were skipped. ` +
+                'A row that cannot be read is never guessed at.',
+            ]
+          : []),
       ],
     },
     methodology: [

@@ -38,7 +38,7 @@
     },
     {
       "set": "TRAP",
-      "label": "BAT impostor #2 ($1.09B claim)",
+      "label": "BAT impostor #2 ($1.1B claim)",
       "mint": "CqjaL6XvobYG8D4Ty3cjtxw3ZyYfmAf3ggWnyyv2S4FB",
       "verdict": "FAKE_LIQUIDITY",
       "canonical": "impersonator",
@@ -59,7 +59,7 @@
     },
     {
       "set": "TRAP",
-      "label": "Chiliz impostor ($48.9M claim)",
+      "label": "Chiliz impostor ($49.6M claim)",
       "mint": "9vDguocExRQTPMjvULQCKCyti4ZycqzAQmcBjg8AsHdy",
       "verdict": "FAKE_LIQUIDITY",
       "canonical": "impersonator",
@@ -355,7 +355,7 @@
     },
     {
       "set": "TRAP",
-      "label": "fake \"BCH \" ($1.91B drained)",
+      "label": "fake \"BCH \" ($1.76B drained)",
       "mint": "ENGkoidj2jNs73A7GZuseVmnkRg6EVF9tDtViwPz8o85",
       "verdict": "DRAINED",
       "canonical": "unresolved",

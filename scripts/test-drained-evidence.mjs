@@ -16,16 +16,37 @@
 //        be promoted to DRAINED, because the store refresh only fetched
 //        the transaction history for tokens that were ALREADY drained.
 //
-// The first is a rule in `src/receipt.ts`; the second is a rule in
-// `scripts/refresh-store.mjs`. Both are pinned here, offline.
+// The first is a rule in `src/verdicts.ts`; the second is a rule in
+// `scripts/refresh-store.mjs`.
+//
+// ── WHY THIS FILE NO LONGER GREPS THE SOURCE ───────────────────────────────
+//
+// MEASURED DEFECT, found in the 2026-12-10 audit. This test used to read
+// `src/receipt.ts` as a STRING and look for a pattern:
+//
+//     /peakDepositedUsd\s*\?\?\s*0\)\s*>=\s*MIN_DRAINED_PEAK_USD/.test(src)
+//
+// That proves the text is present. It proves NOTHING about what the code
+// does - and it would have kept passing after a real defect was
+// introduced. It did: the DRAINED predicate valued a historical peak at
+// the quote token's CURRENT price, so a pool quoted in SOL could clear the
+// "$100 it was ever funded" floor on a number it never had.
+//
+// The predicates now live in `src/verdicts.ts` as pure functions, and this
+// test CALLS them with the measured evidence. The rule about the refresh
+// script is still a source check - it is a rule about what a script does
+// with a string, not about a computation - and it is checked by pattern
+// because that is the only way to check it.
 //
 //   node scripts/test-drained-evidence.mjs
 
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+
+const V = await import(pathToFileURL(join(ROOT, 'dist', 'verdicts.js')).href);
 
 let failures = 0;
 function check(name, ok, detail) {
@@ -39,42 +60,46 @@ function check(name, ok, detail) {
 
 // ── D4: a pool that was never funded is not DRAINED ─────────────────────────
 //
-// The rule, read straight out of the source. This is not a re-implementation
-// of the rule: it reads the file that CI builds and runs, so if somebody
-// weakens the condition the test fails.
+// The rule, DRIVEN with the measured evidence.
 
 console.log('');
 console.log('D4 - A POOL THAT WAS NEVER FUNDED IS NOT "DRAINED"');
 console.log('-'.repeat(68));
 
-const receiptSrc = readFileSync(join(ROOT, 'src', 'receipt.ts'), 'utf8');
-
-const soldOutBlock = receiptSrc.slice(
-  receiptSrc.indexOf('const soldOut ='),
-  receiptSrc.indexOf('const soldOut =') + 400,
-);
+/** A pool that was drained: funded once, empty now, with the transaction. */
+const drainedPool = {
+  hasDepositEvidence: true,
+  quoteUsable: true,
+  impactSevere: false,
+  buyQuoteError: false,
+  depositedUsd: 31.968725,
+  claimedLiquidityUsd: 136_463_783.5643,
+  coverage: 31.968725 / 136_463_783.5643,
+  quotePriceUsd: 1,
+  hasDrainEvent: true,
+  peakDepositedUsd: 25_012.325376,
+};
 
 check(
   'the DRAINED rule requires a peak deposit',
-  /peakDepositedUsd/.test(soldOutBlock),
-  'the soldOut condition does not mention the peak deposit at all',
+  V.drained({ ...drainedPool, peakDepositedUsd: null }) === false,
 );
 check(
   'the peak deposit must clear a floor',
-  /peakDepositedUsd\s*\?\?\s*0\)\s*>=\s*MIN_DRAINED_PEAK_USD/.test(soldOutBlock),
-  soldOutBlock.split('\n').slice(0, 12).join(' | '),
+  V.drained({ ...drainedPool, peakDepositedUsd: 99.99 }) === false,
 );
 check(
   'the floor is $100, the same threshold the survival study calls "alive"',
-  /MIN_DRAINED_PEAK_USD\s*=\s*100;/.test(receiptSrc),
+  V.MIN_DRAINED_PEAK_USD === 100,
+  String(V.MIN_DRAINED_PEAK_USD),
 );
 check(
   'the DRAINED rule still requires a drain event',
-  /curve\?\.drain/.test(soldOutBlock),
+  V.drained({ ...drainedPool, hasDrainEvent: false }) === false,
 );
 check(
   'the DRAINED rule still requires an empty vault',
-  /depositedUsd\s*<\s*100/.test(soldOutBlock),
+  V.drained({ ...drainedPool, depositedUsd: 100 }) === false,
 );
 
 // The measured calibration, written down so a reader can check the number
@@ -82,24 +107,22 @@ check(
 const CALIBRATION = {
   'BTNiaZb6HaEFWeEtND4SXtZ7T6mgtDwSryHTAj6PuPyp': {
     label: 'native BAT - genuinely drained',
-    peakUsd: 20520,
+    peakUsd: 25_012.325376,
     expect: 'DRAINED',
   },
   '3STApFSfFDiCWnfV5eimnCeoHZqmLzqu9hqcGnsZ4XoN': {
     label: 'the look-alike "USDT" - born empty',
-    peakUsd: 3.18,
+    peakUsd: 3.176210845104735,
     expect: 'FAKE_LIQUIDITY',
   },
 };
 for (const [mint, c] of Object.entries(CALIBRATION)) {
-  const threshold = 100;
-  const wouldBeDrained = c.peakUsd >= threshold;
+  const inputs = { ...drainedPool, peakDepositedUsd: c.peakUsd };
+  const verdict = V.decideVerdict({ inputs, canAccuse: true, canAccuseToken: true });
   check(
     `the calibration holds: ${c.label} -> ${c.expect}`,
-    wouldBeDrained
-      ? c.expect === 'DRAINED'
-      : c.expect !== 'DRAINED',
-    `peak $${c.peakUsd}`,
+    verdict === c.expect,
+    `got ${verdict}`,
   );
 }
 

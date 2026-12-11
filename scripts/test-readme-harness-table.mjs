@@ -19,6 +19,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { render, runDate, START, END } from './render-readme-table.mjs';
+import { claimFigureMatches, labelFigures } from './claim-label.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -88,6 +89,26 @@ check(
   'no case in the published run failed',
   run.rows.every((r) => r.correct === true),
   run.rows.filter((r) => !r.correct).map((r) => r.label).join(', '),
+);
+
+// A label must not contradict the number printed beside it.
+//
+// MEASURED DEFECT, found on 2026-12-11. The labels carried a hand-typed
+// claim figure while the row carried the measured one, so three rows said
+// "$1.91B" / "$48.9M" / "$1.09B" beside "$1,755,811,751" / "$49,597,316" /
+// "$1,099,765,358". The label is now derived from the measurement
+// (`scripts/claim-label.mjs`), and this check re-derives it independently:
+// every money figure in a label must round to that row's own claim, at the
+// precision the label itself shows.
+const mismatched = run.rows.filter(
+  (r) => !claimFigureMatches(r.label, r.measured?.claimedUsd),
+);
+check(
+  'every label agrees with the claim measured in its own row',
+  mismatched.length === 0,
+  mismatched
+    .map((r) => `${r.label} vs ${r.measured?.claimedUsd} (label figures: ${labelFigures(r.label).map((f) => f.text).join(', ') || 'none'})`)
+    .join(' | '),
 );
 
 // The run must still be the labelled set the README describes.

@@ -1,0 +1,17 @@
+{
+  "measuredAt": "2026-12-11T07:02:06.659Z",
+  "source": "CoinGecko /coins/list?include_platform=true",
+  "endpoint": "https://pro-api.coingecko.com/api/v3/coins/list?include_platform=true",
+  "complete": true,
+  "coins": 20961,
+  "coinsWithSolana": 6936,
+  "distinctSolanaMints": 6936,
+  "tickerUsdcCoins": 49,
+  "firstPartyEntries": 1,
+  "coingeckoEntriesAdded": 6935,
+  "indexEntries": 6936,
+  "bySource": {
+    "first-party": 1,
+    "coingecko-platform": 6935
+  }
+}

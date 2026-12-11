@@ -16,27 +16,30 @@
 
 **GeckoTerminal publishes `reserve_in_usd`. LIQPROOF publishes the receipt that says whether that reserve is real.** Both numbers are needed: a price is a claim, and a receipt is the evidence. Here is what the evidence looks like when the money is not there.
 
-Across the **16** impostor mints LIQPROOF has verified on chain, the aggregators publish **$35,151,053,033** of liquidity and the pool vaults hold **$246.45**. One pool advertised **$1.91 billion** while its vault held **$0.000001**, drained in a single transaction 27 minutes after the pool was created. And the **real Chiliz token** advertised **$49,597,316** while its pool vault held **$9.62** — the receipt calls that pool unsupported *without* calling the token fake, because it is the real Chiliz.
+Across the **16** impostor mints LIQPROOF has verified on chain, the aggregators publish **$35,151,053,033** of liquidity and the pool vaults hold **$246.45**. One pool advertised **$1.76 billion** while its vault held **$0.000001**, drained in a single transaction 27 minutes after the pool was created. And a **Chiliz impostor** advertised **$49,597,316** while its pool vault held **$9.62** — while the **real Chiliz token's own** pool advertises **$42,227** against **$125.85** deposited, which is a finding about *that pool* and never an accusation against the project.
 
 > **These figures were read on 2026-12-09** with each pool's transaction history read, which is why five of the sixteen verdicts are `DRAINED` — the verdict that names the transaction that took the money. The pools keep trading, so the advertised amounts move between reads; the coverage magnitudes and the verdicts do not. Regenerate them with `node scripts/impersonator-mining.mjs` and `node scripts/verify-impersonators.mjs --top=16 --curve`.
 
 ---
 
-## Built during the Long Tail hackathon (4-8 December 2026)
+## Built during the Long Tail hackathon (December 2026)
 
 **Everything in this repository was built inside the hackathon window** (1-15
-December 2026). The first commit is 4 December; there is no pre-existing
-version of LIQPROOF. The repository has **35 commits**, all dated 4-8
-December 2026.
+December 2026). The first commit is **4 December 2026**; there is no
+pre-existing version of LIQPROOF, and every commit in the repository is dated
+inside that window.
 
 | Date | What was built |
 |---|---|
 | **4 Dec** | The receipt engine: Solana RPC pool with batching, rotation and a rate governor; the vault reader that reads a pool's quote-side token balances; the aggregator clients; the liquidity-curve reconstruction from transaction history; the receipt builder, the store and the CLI. |
 | **4 Dec** | The first finding: a pool advertised at **$1.91 billion** whose vault held **$0.000001**, drained in one transaction 27 minutes after creation. The falsifiability harness and the first bug-bounty reports. |
-| **5 Dec** | The canonical resolver and the impersonation sweep: 9,053 mints -> 4,950 with readable metadata -> 212 creator clusters -> **191 name collisions, 119 confirmed**, 72 ticker-only observations never called fraud. The zero-dependency receiving-wallet checker. |
+| **5 Dec** | The canonical resolver and the impersonation sweep: 9,053 addresses -> 4,950 with readable metadata -> 212 operator clusters -> **191 raw name/ticker matches, 119 confirmed**, 72 ticker-only observations never called fraud. The zero-dependency receiving-wallet checker. |
 | **6 Dec** | The **canonical-protection fix**: the accusation gate now covers every accusatory verdict, the store guards every writer, and CI re-derives the canonical answer for every published row. The daily dataset refresh, the self-contained dashboard, the demo video pipeline and this README. |
 | **7 Dec** | Distribution: **published to npm** (`liqproof`), **published to the MCP Registry**, and the free Cloudflare Worker that serves the dashboard and the four MCP tools over HTTP. The hosted server's own limits measured and documented rather than hidden, and the npm token scoped down to exactly one package. |
 | **8 Dec** | The honesty pass: every published receipt was re-checked against its own evidence, and two of them were found contradicting it. The quote API's impact field is now reported as the field's maximum instead of "100%", a failed quote no longer gets an invented value, and the creator lineage now says what it is in the machine-readable receipt too. Each fix is pinned by a test that fails if the old behaviour comes back. |
+| **9 Dec** | The second canonical source (Jupiter's token registry), the confusable-name detector that caught a homoglyph "USDT", the control group, the survival study, the published curves and the published receipts - all with one generation and one CI check. |
+| **10 Dec** | The demo re-captured live, the evidence archived by date, the aggregator reports rendered from their own bundles, the hosted server's `/receipt` switched to serve the **published** measurement by default, and the edge cache that makes it answer in milliseconds. |
+| **11-12 Dec** | The professional audit: the verdict predicates extracted into one pure module, the accusation gate and the store guard re-tested as behaviour, the published surfaces proved reproducible, and every stale figure in this repository traced back to its source and corrected. |
 
 **What is new in this project, as a single feature:** LIQPROOF turns an
 aggregator's liquidity claim into a **falsifiable on-chain receipt** - the
@@ -49,12 +52,17 @@ asserted in CI.
 
 ## The proof — $1.91 billion claimed, $0.000001 on chain
 
+**Read on 2026-12-04.** The figure below is that day's capture. The committed
+receipt for the same pool, re-measured on **2026-12-09**, reads **$1.76
+billion** - the claim moves with the token's price, the vault does not.
+
 **Pool** `CEvMnd2b79GFzsxSvJntvBZyjwJvrEaXbEfUURkyHg4f` (Raydium CLMM) · **created** 2026-12-04 08:58:05 UTC
 
 | | |
 |---|---|
-| GeckoTerminal says | **~$1.91 billion** |
-| DexScreener says (same pool) | **$0.19** |
+| GeckoTerminal says (2026-12-04) | **~$1.91 billion** |
+| GeckoTerminal says (2026-12-09) | **~$1.76 billion** |
+| DexScreener says (same pool, 2026-12-04) | **$0.19** |
 | **The chain says** | **$0.000001 USDT** + **0.001018 tokens** |
 | Drain transaction | `4b2SgzpTcPaTNguxWMFH6aUAD14NJq78muypWbf46Rk3Rre6aHAAs37cqUgZQHpLhC7E45iTuLyvCU49LfMEhUMj` |
 | Drained at | 2026-12-04 09:25:29 UTC — **27.4 minutes** after creation |
@@ -110,11 +118,11 @@ A pool stuffed with **its own token** inflates its own liquidity number — it i
 
 The real trap we found:
 
-> **100.00%** of a **"$136M"** pool value was the token itself (997,769,021 BAT priced at BAT's own price). Only **$27.64** was real USDC — a deposit coverage of **0.000020%**. The pool **peaked at $28,410** of real money and was drained; the aggregator never updated the badge.
+> **100.00%** of a **"$136M"** pool value was the token itself (997,769,072.739293 BAT priced at BAT's own price). Only **$31.97** was real USDC — a deposit coverage of **0.0000234%**. The pool **peaked at $25,012.33** of real money and was drained; the aggregator never updated the badge.
 
-That is not a pool that is slightly illiquid. That is a number printed on a billboard with $27.64 behind it.
+That is not a pool that is slightly illiquid. That is a number printed on a billboard with $31.97 behind it.
 
-> **Note on the numbers:** the vault balance and the market price move while you read this. The values above were measured on **2026-12-04**; the verdict, the order of magnitude and the coverage do not move with them. The self-denominated % is computed from a single on-chain snapshot, so it is internally consistent by construction — it can never exceed 100% no matter how stale an aggregator's cached claim is.
+> **Note on the numbers:** the vault balance and the market price move while you read this. The values above were measured on **2026-12-09**; the verdict, the order of magnitude and the coverage do not move with them. The self-denominated % is computed from a single on-chain snapshot, so it is internally consistent by construction — it can never exceed 100% no matter how stale an aggregator's cached claim is.
 
 ---
 
@@ -133,12 +141,18 @@ actual terminal output of the actual command, not a mock-up. The capture
 scripts, the storyboard and the raw output are in [`demo/`](https://github.com/aihbusiness77-pixel/liqproof/tree/main/demo),
 and the renderer is [`demo/render.py`](https://github.com/aihbusiness77-pixel/liqproof/blob/main/demo/render.py).
 
-**The captures are dated and the date is on screen.** The current video was
-rendered from captures taken on **2026-12-10**; every receipt in it prints
-the exact timestamp it was generated, and every scene's window title carries
-the capture date. That matters because a liquidity figure is a live reading:
+**The captures are dated and the date is on screen.** The current render was
+made from captures taken on **2026-12-10**; every receipt in it prints the
+exact timestamp it was generated, and every scene's window title carries the
+capture date. That matters because a liquidity figure is a live reading:
 the vault balances and the aggregators' published numbers move, so a video
 without a date would be quoting an unanchored number.
+
+> **The YouTube upload still serves the 2026-12-06 capture.** The GitHub
+> release asset below is the current 2026-12-10 render. Both are dated on
+> screen and neither quotes a figure its capture did not contain - but they
+> are two different captures of a moving market, so the release asset is the
+> one to quote.
 
 **The video cannot quote a number the capture does not contain.**
 [`scripts/test-demo-captures.mjs`](https://github.com/aihbusiness77-pixel/liqproof/blob/main/scripts/test-demo-captures.mjs)
@@ -151,8 +165,8 @@ and it runs in CI.
 
 | | |
 |---|---|
-| Video | **[Watch on YouTube](https://www.youtube.com/watch?v=TzWXsyfWm1U)** - 2:56, 1920x1080, 30fps, with narration, captured 2026-12-10 |
-| Direct download | [liqproof-demo.mp4](https://github.com/aihbusiness77-pixel/liqproof/releases/download/v0.1.0/liqproof-demo.mp4) - same file, on the GitHub release |
+| Video | **[Watch on YouTube](https://www.youtube.com/watch?v=TzWXsyfWm1U)** - 2:56, 1920x1080, 30fps, with narration, **the 2026-12-06 capture** |
+| Direct download | [liqproof-demo.mp4](https://github.com/aihbusiness77-pixel/liqproof/releases/download/v0.1.0/liqproof-demo.mp4) - **the current 2026-12-10 render**, on the GitHub release |
 | Release | https://github.com/aihbusiness77-pixel/liqproof/releases/tag/v0.1.0 |
 | Storyboard | [`demo/storyboard.json`](https://github.com/aihbusiness77-pixel/liqproof/blob/main/demo/storyboard.json) |
 | Captured output | [`demo/raw/`](https://github.com/aihbusiness77-pixel/liqproof/tree/main/demo/raw) - the exact terminal output every frame is rendered from |
@@ -194,7 +208,7 @@ node dist/cli.js receipt ENGkoidj2jNs73A7GZuseVmnkRg6EVF9tDtViwPz8o85
 > npx -y liqproof receipt ENGkoidj2jNs73A7GZuseVmnkRg6EVF9tDtViwPz8o85
 > ```
 
-> "This pool advertises **$1.91 billion**. LIQPROOF read the vault directly on chain: **one millionth of a dollar**. Coverage: **0.00000000000005%**. The verdict is DRAINED — and the receipt names the transaction that emptied it, 27 minutes after the pool was born. GeckoTerminal still shows the $1.91 billion. DexScreener shows $0.19. Same pool. The chain settles it."
+> "This pool advertises **$1.76 billion**. LIQPROOF read the vault directly on chain: **one millionth of a dollar**. Coverage: **0.0000000000000566%**. The verdict is DRAINED — and the receipt names the transaction that emptied it, 27 minutes after the pool was born. GeckoTerminal shows **$1.76 billion** for it; DexScreener showed **$0.19** for the same pool on 2026-12-04. Same pool. The chain settles it."
 
 ### 2. Show the drain (45 seconds)
 
@@ -202,7 +216,7 @@ node dist/cli.js receipt ENGkoidj2jNs73A7GZuseVmnkRg6EVF9tDtViwPz8o85
 node dist/cli.js timeline BTNiaZb6HaEFWeEtND4SXtZ7T6mgtDwSryHTAj6PuPyp --txs=60
 ```
 
-> "Now the part nobody else publishes: the **timeline**. Every deposit and withdrawal, reconstructed from transaction metadata. The pool **peaked at $28,410** of real money. Then the money left, in a single transaction — here is the signature. Open it on Solscan and check the vault balance yourself. DexScreener still shows this pool as **$136.1 million**."
+> "Now the part nobody else publishes: the **timeline**. Every deposit and withdrawal, reconstructed from transaction metadata. The pool **peaked at $25,012.33** of real money. Then the money left, in a single transaction — here is the signature. Open it on Solscan and check the vault balance yourself. DexScreener still shows this pool as **$136.1 million** — re-read 2026-12-11."
 
 ### 3. Prove it is not a blunt instrument (45 seconds)
 
@@ -217,10 +231,12 @@ node dist/cli.js receipt DrZ26cKJDksVRWib3DVVsjo9eeXccc7hKhDJviiYEEZY --no-curve
 
 ```bash
 node dist/cli.js scan --feed=universe --limit=12
-node dist/cli.js export
+node dist/cli.js export --published
 ```
 
 > "One command mines the top of the whole Solana market — no curated list, no paywall — and audits the most suspicious pools it finds. One command writes a **dataset.csv** and a **self-contained HTML dashboard** — no server, no CDN, works offline. Open `out/index.html`."
+
+> **`--published` is the flag that matters.** Plain `export` rebuilds the dataset from the local store, which keeps the receipts this machine measured for itself; `--published` rebuilds it from the **committed** rows, so the file you publish is the file the repository holds, byte for byte. The demo uses `--published` for exactly that reason.
 
 ### 5. Put it in an agent (30 seconds)
 
@@ -243,8 +259,8 @@ A tool that flags everything is worthless. This one has **zero false positives**
 | case | verdict | claimed | deposited | coverage | self | oracle | result |
 |---|---|---|---|---|---|---|---|
 | TRAP BAT impostor #1 ($136M claim) | FAKE_LIQUIDITY | $136,193,192 | $31.97 | 0.000023% | 100.00% | max | **PASS** |
-| TRAP BAT impostor #2 ($1.09B claim) | FAKE_LIQUIDITY | $1,099,765,358 | $24.38 | 0.0000022% | 100.00% | max | **PASS** |
-| TRAP Chiliz impostor ($48.9M claim) | FAKE_LIQUIDITY | $49,597,316 | $9.62 | 0.000019% | 100.00% | max | **PASS** |
+| TRAP BAT impostor #2 ($1.1B claim) | FAKE_LIQUIDITY | $1,099,765,358 | $24.38 | 0.0000022% | 100.00% | max | **PASS** |
+| TRAP Chiliz impostor ($49.6M claim) | FAKE_LIQUIDITY | $49,597,316 | $9.62 | 0.000019% | 100.00% | max | **PASS** |
 | SAFE CHILIZ (official, must not accuse) | UNBACKED_LIQUIDITY | $42,227 | $125.85 | 0.3% | 99.68% | 0.5% | **PASS** |
 | CLEAN JUP (bluechip) | CONSISTENT | $1,381,085 | $662,267.58 | 48.0% | 52.05% | 0.0% | **PASS** |
 | CLEAN BONK (bluechip) | CONSISTENT | $185,941 | $55,860.60 | 30.0% | 69.77% | 0.0% | **PASS** |
@@ -256,7 +272,7 @@ A tool that flags everything is worthless. This one has **zero false positives**
 | CLEAN OUSD (quote impact max, pool funded) | CONSISTENT | $15,782,532 | $10,219,431.79 | 64.8% | 35.12% | max | **PASS** |
 | CLEAN GRASS (4% coverage, thin) | THIN | $218,100 | $13,881.92 | 6.4% | 93.66% | 0.0% | **PASS** |
 | CLEAN USDY (stablecoin, healthy) | CONSISTENT | $2,932,164 | $2,246,836.00 | 76.6% | 23.08% | 0.3% | **PASS** |
-| TRAP fake "BCH " ($1.91B drained) | DRAINED | $1,755,811,751 | $0.000001 | 5.7e-14% | 100.00% | not reported | **PASS** |
+| TRAP fake "BCH " ($1.76B drained) | DRAINED | $1,755,811,751 | $0.000001 | 5.7e-14% | 100.00% | not reported | **PASS** |
 | CLEAN USDT (never accuse, base-side) | UNKNOWN | $3,079,804 | $0.00 | 0.0% | 0.00% | 0.0% | **PASS** |
 
 > **The `oracle` column** is the quote API's impact field, recorded exactly as reported. `max` means the field came back at the field's maximum; `not reported` means the quote reported no impact at all (the BCH case's $1 buy fails). Neither is ever a verdict on its own - every depth figure in this table is read from the chain, and the OUSD row is the proof: the field comes back at its maximum and the verdict is still **CONSISTENT**.
@@ -296,7 +312,7 @@ The harness is `scripts/falsifiability.mjs` — run it yourself against mainnet 
 
 **1. No evidence, no verdict.** If the pool's quote-side vault cannot be located, or its quote token cannot be priced, the verdict is `UNKNOWN` — never an accusation. We would rather publish nothing than ruin the credibility of every other receipt. This is why USDT above reads `UNKNOWN`: its biggest base-side pool runs on an AMM whose vault layout we have not verified, so we refuse to measure it.
 
-**2. A canonical token is never accused.** Before LIQPROOF can call anything fake, it must know who the genuine article is. `src/canonical.ts` resolves the real mint behind a name or ticker from **three** keyless tiers: the **project's own documentation**, **CoinGecko's coin→Solana-mint map** (7,019 Solana mints, one request, cached 6 h) and **Jupiter's token registry**, asked by ticker for the tokens it has *verified*. If the mint *is* the canonical one, the money test still fires but the verdict degrades to `UNBACKED_LIQUIDITY` — a finding about the **pool**, not about the project. If either source cannot be reached, we refuse to accuse at all: a source we could not ask is not a source that said yes.
+**2. A canonical token is never accused.** Before LIQPROOF can call anything fake, it must know who the genuine article is. `src/canonical.ts` resolves the real mint behind a name or ticker from **three** keyless tiers: the **project's own documentation**, **CoinGecko's coin→Solana-mint map** (one request, cached 6 h; its measured size is in [How CoinGecko API is used](#how-coingecko-api-is-used)) and **Jupiter's token registry**, asked by ticker for the tokens it has *verified*. If the mint *is* the canonical one, the money test still fires but the verdict degrades to `UNBACKED_LIQUIDITY` — a finding about the **pool**, not about the project. If either source cannot be reached, we refuse to accuse at all: a source we could not ask is not a source that said yes.
 
 > **We found a hole in our own guard, and closed it.** On 2026-12-08 we measured that CoinGecko's platform map carries 6,967 Solana mints but lists **Bittensor with no Solana platform at all** — so the real Bittensor mint (`taoC6xyv2v8tDL…`) is *absent* from our index. Before the second source existed, "not in the index" was being read as "not canonical", and a scan of the real Bittensor could have accused it. Jupiter's registry has that mint, **verified**, with 11,115 holders. So an accusation now needs **both** sources to agree — and the gate is a pure function whose every branch is pinned by an offline test that CI runs on every push. The same morning, the two mints we publish as `TAO` copies turned out to be copies of **Bittensor's** supply, not of the token our index had named.
 
@@ -344,7 +360,7 @@ A verdict is a decision. A **flag** is a fact we found and refused to fold into 
 | `CANONICAL` | the mint **is** the genuine article for its name/ticker | protective — forces `UNBACKED_LIQUIDITY` instead of `FAKE_LIQUIDITY` |
 | `COUNTERPARTY_POOL` | the audited mint is only the **quote** token in the measured pool | protective — the finding is about the pool, not the mint, and it can never support an accusation |
 
-> `STALE_CLAIM_AFTER_DRAIN` is the one that got us the headline. It is not a heuristic — it requires three measured facts to agree: a linked drain transaction, a claim above $100K, and a vault under $100. The $1.91B pool trips all three.
+> `STALE_CLAIM_AFTER_DRAIN` is the one that got us the headline. It is not a heuristic — it requires three measured facts to agree: a linked drain transaction, a claim above $100K, and a vault under $100. The drained pool above trips all three.
 
 ---
 
@@ -509,11 +525,11 @@ LIQPROOF grades impersonation in two levels, and **never blurs them**:
 | `IMPERSONATION` | the mint's **on-chain name** is the registered name of a different canonical mint | a mint named "Aave" that is not `AavE1kK…` |
 | `TICKER_COLLISION` | the mint spells someone else's **ticker** as its name | a mint named "JUP" that is not `JUPyiwrY…` |
 
-Ticker collisions are observations, not accusations — 49 CoinGecko coins share the ticker "USDC" — so they are reported separately and are **not** published as fraud.
+Ticker collisions are observations, not accusations — **49** CoinGecko coins share the ticker "USDC" (measured 2026-12-11 from the same coin list the canonical index is built from) — so they are reported separately and are **not** published as fraud.
 
 ### What the sweep found
 
-A sweep of **9,053 mints** (7,019 from CoinGecko's platform map + 2,432 from DexScreener across 400 tickers) → **4,950** of them had readable on-chain metadata → **212 creator clusters** → joined against the canonical index: **191 name collisions**, of which **119** survived the representation and ambiguity filters as confirmed impersonations (the remaining **72** are ticker-only observations, reported separately and never as an accusation). The top 16 were then verified against the chain with the real receipt engine — **16/16 came back with an accusatory verdict: 11 `FAKE_LIQUIDITY` and 5 `DRAINED`**:
+A sweep of a universe of **9,053** addresses (the CoinGecko platform map plus 2,432 from DexScreener across 400 tickers, **2026-12-04**) → **4,950** of them had readable on-chain metadata → **212 operator clusters** → joined against the canonical index: **191 raw name/ticker matches**, of which **119** survived the representation and ambiguity filters as confirmed name collisions (the remaining **72** are ticker-only observations, reported separately and never as an accusation). The top 16 were then verified against the chain with the real receipt engine — **16/16 came back with an accusatory verdict: 11 `FAKE_LIQUIDITY` and 5 `DRAINED`**:
 
 <!-- verified-table:start -->
 
@@ -548,24 +564,66 @@ A sweep of **9,053 mints** (7,019 from CoinGecko's platform map + 2,432 from Dex
 
 **$35.15 billion advertised. $246.45 actually there.** A 142-million× overstatement, across sixteen tokens named after real projects.
 
-> **What `DRAINED` means, and why it is the stronger charge.** `FAKE_LIQUIDITY` says the pool advertises liquidity it does not have. `DRAINED` says the pool *had* the money, it is gone, and here is the transaction that took it — with the peak deposit it reached before the drain. Five of the sixteen are `DRAINED`, so their receipts name a signature on mainnet rather than a shortfall. That verdict is only reachable by reading the pool's transaction history, which is why the earlier run of this verification — the one without the history — returned `FAKE_LIQUIDITY` for every one of the sixteen: it could not see the drain.
+> **What `DRAINED` means, and why it is the stronger charge.** `FAKE_LIQUIDITY` says the pool advertises liquidity it does not have. `DRAINED` says the pool *had* the money, it is gone, and here is the transaction that took it — with the peak deposit it reached before the drain. Five of the sixteen are `DRAINED`, so their receipts name a signature on mainnet rather than a shortfall. That verdict is only reachable by reading the pool's transaction history, which is why the earlier run of this verification — the **2026-12-08** run, the one without the history — returned `FAKE_LIQUIDITY` for every one of the sixteen: it could not see the drain. Both runs are kept, in `data/verified-impersonators-2026-12-08.json` and `data/verified-impersonators.json`.
 
-> ### The part that makes us trust us: we killed 121 of our own attributions
+> ### The part that makes us trust us: what we did NOT call fraud
 >
-> The first sweep said **240**. It was wrong. Hand-auditing every match against the chain killed **121** of them, and each kill taught us a rule that is now enforced in code. The figures below are from the **2026-12-08** run; the counts are historical and do not move, the dollar amounts are what the killed attributions had claimed at the time:
->
-> <!-- liqproof:constants: the counts are a historical audit of one sweep run; the dollar amounts are what those killed attributions claimed on 2026-12-08 -->
-> | what we wrongly called an impersonation | why it was wrong | the rule that now prevents it |
-> |---|---|---|
-> | 14 tokens named "Solana" (**$35B**) | "Solana Swap" matched "Solana" after the word `swap` was stripped | identity-free word list tightened (`swap`, `x`, `coin`, `inu` removed) |
-> | 4 tokens named "SOL" (**$6.1B**) | "Sol X" → "sol" | same |
-> | 5 tokens named "TAO" (**$11.8B**) | matched "The Anthropic Order" — a *different* project that happens to share the ticker | ticker collisions are their own grade, never `IMPERSONATION` |
-> | 3 tokens named "Gram" (**$11.8B**) | matched "Blockgram" | same |
-> | TRX / LUNC / HYPE / AVAX / DYDX / ZEC | bridge representations — **all legitimate** | a bridge/wrapper name owns nothing; it can be neither victim nor culprit |
->
-> We publish the error rate, because a tool that cries wolf is worthless even when it is right. `data/impersonators.json` keeps the raw 191 and the verified 119 side by side; `data/verified-impersonators.json` keeps only what the chain confirmed.
->
-> (The 240 → 119 story above is the FIRST sweep. The run committed to the repository today is smaller — 191 raw matches, 119 confirmed — because the registry and the filters changed since. The errors are the point, so both numbers are published rather than the flattering one.)
+> A tool that cries wolf is worthless even when it is right. The sweep found
+> **191 raw name/ticker matches**. **119** of them survived the
+> representation and ambiguity filters and became confirmed name collisions.
+> The other **72** spell someone else's **ticker**, and **not one of them is
+> published as fraud**.
+
+<!-- liqproof:constants: the counts are one sweep run from 2026-12-04 and the dollar amounts are what those matches advertised that day -->
+<!-- imp-table:ticker-only:start -->
+
+| on-chain name | matches | advertised on 2026-12-04 |
+|---|---:|---:|
+| "Gram" | 3 | $11,834,147,403 |
+| "TAO" | 5 | $11,823,448,161 |
+| "SOL" | 3 | $4,575,652,832 |
+| "MRVLX" | 1 | $4,224,747,626 |
+| "ETH" | 3 | $3,613,361,553 |
+| "LINK" | 5 | $3,536,895,590 |
+| "BAT" | 1 | $1,099,765,359 |
+| "XAU" | 1 | $799,802,634 |
+| "Pearl" | 18 | $700,413,171 |
+| "ADA" | 3 | $474,130,919 |
+| "PAXG" | 1 | $415,145,201 |
+| "ARB" | 4 | $353,155,627 |
+| "Sky" | 5 | $341,420,075 |
+| "CoW Protocol" | 1 | $138,942,101 |
+| "INJ" | 1 | $99,345,954 |
+| "JUP" | 1 | $40,462,995 |
+| "Beam" | 1 | $32,864,151 |
+| "Pump" | 1 | $20,836,628 |
+| "SKY" | 1 | $18,444,713 |
+| "USDT" | 2 | $4,192,921 |
+| "CFX" | 1 | $963,335 |
+| "RUSD" | 1 | $130,614 |
+| "USELESS" | 1 | $54,985 |
+| "USYC" | 3 | $31,408 |
+| "OFFICIAL MELANIA" | 1 | $15,238 |
+| "BRZ" | 1 | $3,592 |
+| "VBILL" | 1 | $3,144 |
+| "Super Token" | 1 | $1,576 |
+| "Venom" | 1 | $13 |
+| **72 ticker-only matches, 29 names** | | **$44,148,379,515** |
+
+Raw name/ticker matches: **191**. Confirmed name collisions: **119**. Ticker-only observations: **72** - none of them published as fraud. Clusters: **99**. Operator clusters in the registry: **212** (universe **9,053**, 4,950 with readable metadata, 400 tickers searched, read **2026-12-04**).
+
+<!-- imp-table:ticker-only:end -->
+
+A mint that spells "TAO" as its name is not the Bittensor token — and it is
+not a fake either. It is a ticker collision, and it gets its own grade. A
+bridge representation, a wrapped token that answers to the same ticker, owns
+nothing and can be neither victim nor culprit. Both rules are in the engine,
+and both are pinned by tests.
+
+> We publish the error rate because a tool that cries wolf is worthless even
+> when it is right. `data/impersonators.json` keeps the raw 191 and the
+> verified 119 side by side; `data/verified-impersonators.json` keeps only
+> what the chain confirmed.
 
 ### The control group: what an ordinary Solana pool actually looks like
 
@@ -631,6 +689,21 @@ The stratified draw could not reach the $50M band: the feeds the population is b
 | **$10M - $50M** | 7 | 4 | **3 = 42.9%** |
 <!-- control-table:highband:end -->
 
+**Why some of them have no token verdict.** A pool can be measured while its token's identity stays unresolved - the gate refuses to name a counterpart it cannot verify. That is the gate working, not failing: the pool finding is still reported, and no accusation is made about any token. Every unresolved member is listed below with the reason the gate gave:
+
+<!-- control-table:unresolved:start -->
+| mint | ticker | state | advertised | actually deposited | why no token verdict |
+|---|---|---|---:|---:|---|
+| `LanY52xP…DZVU` | LAN | emptied | $307,196,079 | **$0.19** | on-chain name "" matches only a bridge/wrapper representation - not an identity claim |
+| `92B5Ubkm…hZyJ` | SLUSD | emptied | $301,417,989 | **$1.08** | no registered token claims this name or ticker |
+| `2o69gwy6…1can` | IFC | emptied | $24,997,053 | **$1.22** | no registered token claims this name or ticker |
+| `AYxwbw7P…da4B` | OKXE | alive | $21,656,954 | **$8127.45** | no registered token claims this name or ticker |
+| `3STApFSf…4XoN` | U+054D U+0405 U+216E U+03A4 | emptied | $16,600,032 | **$3.16** | no registered token claims this name or ticker |
+| `DaiZqErC…24Je` | DAI | emptied | $15,944,952 | **$5.79** | on-chain name "" matches only a bridge/wrapper representation - not an identity claim |
+<!-- control-table:unresolved:end -->
+
+> **This is the 2026-12-09 study's identity column, and identity can move.** One of the six mints above - the homoglyph `3STApFSf…` - was later resolved by the confusable-name detector and now has its own published receipt (see "The homoglyph" below). The others were unresolved when the study read them, and the table keeps saying so rather than being updated by hand.
+
 ```bash
 node scripts/control-highband.mjs   # the high-band peer group → data/control-highband-2026-12-08.json
 ```
@@ -682,10 +755,13 @@ A scanner is only useful if it finds something. We measured the obvious feeds an
 The winning pipeline is three keyless requests:
 
 ```
-CoinGecko /coins/list?include_platform=true   → 21,093 coins, 7,028 on Solana
+CoinGecko /coins/list?include_platform=true   → the whole coin list, with every chain's contract address
 CoinGecko /coins/markets?per_page=250         → the ranked top of the market
 DexScreener /tokens/v1/solana/{30 mints}      → every pool of every one of them
 ```
+
+> **How big is that list?** It is measured, not asserted, and the measurement
+> is rendered below - one CoinGecko request, one number, dated.
 
 Then we rank by **suspicion**, not by size:
 
@@ -703,17 +779,23 @@ LIQPROOF's entire product is a **receipt for a liquidity claim**. The market pub
 
 That framing matters, because it is the difference between a tool and an accusation. LIQPROOF does not claim that CoinGecko or GeckoTerminal is wrong, and it does not claim anything about their developers or their business. It takes a **published number**, checks it against the chain, and publishes the receipt either way — including when the number turns out to be right. Three of the four bug reports in `bugs/` are addressed to a public data field, and they say in their own "what this does not claim" sections that they are about an aggregate, not about a company or a person.
 
-The same is true of the tokens. LIQPROOF refuses to accuse a canonical token, and it says *why* it refuses: a name collision is not an identity, a shared creator wallet is a lineage rather than a crime, and a ticker is not a name. The published dataset holds 45 `CONSISTENT` verdicts and 9 `UNKNOWN` ones beside the 12 it can prove.
+The same is true of the tokens. LIQPROOF refuses to accuse a canonical token, and it says *why* it refuses: a name collision is not an identity, a shared creator wallet is a lineage rather than a crime, and a ticker is not a name. The published dataset holds 45 `CONSISTENT` verdicts and 9 `UNKNOWN` ones beside 12 measured findings - 4 `UNBACKED_LIQUIDITY`, 4 `DRAINED`, 1 `FAKE_LIQUIDITY` and 3 `THIN`.
 
 | CoinGecko product | Endpoint LIQPROOF calls | What it is used for |
 |---|---|---|
 | **GeckoTerminal v2** (on-chain) | `/networks/solana/tokens/{mint}/pools` | The **claim side** of every receipt: `reserve_in_usd`, `base_token_price_usd`, pool address, DEX, creation time. |
 | **GeckoTerminal v2** (on-chain) | `/networks/solana/pools`, `/trending_pools`, `/new_pools` | The **discovery feeds** the scanner mines. |
-| **CoinGecko `/coins/list?include_platform=true`** | the platform map | The **canonical index**: which mint is the real one for a name. 7,007 mints. This is what makes a false accusation impossible. |
+| **CoinGecko `/coins/list?include_platform=true`** | the platform map | The **canonical index**: which mint is the real one for a name. Its measured size is rendered below. This is what makes a false accusation impossible. |
 | **CoinGecko `/coins/markets`** | the Solana market cap list | The **universe** the `scan --feed=universe` command sweeps, ranked by suspicion. |
 | **CoinGecko `/simple/price`** | SOL/USD and token/USD spot | The USD valuation of the vault balances read on-chain, so coverage and divergence have a price. |
 
 On-chain data powered by [GeckoTerminal](https://www.geckoterminal.com) · price data provided by [CoinGecko](https://www.coingecko.com) · powered by [CoinGecko API](https://www.coingecko.com/en/api/)
+
+<!-- canonical-index-size:start -->
+
+The canonical index holds **6,936 Solana mints**, measured **2026-12-11** from one CoinGecko request: `/coins/list?include_platform=true` returned **20,961 coins**, of which **6,936** carry a distinct Solana mint. The resolver's index holds **6,936 entries** - that same set, plus the first-party tier, minus the one mint that is in both. Regenerate it with `node scripts/build-canonical-index-snapshot.mjs`.
+
+<!-- canonical-index-size:end -->
 
 **The API key is optional.** LIQPROOF runs on the free public endpoints with no key at all. Copy `.env.example` to `.env` and set `COINGECKO_API_KEY` to move the CoinGecko calls to the Pro host with the key attached — a higher rate limit and the deeper endpoints. Nothing breaks when the key is missing, and no key is ever required.
 
@@ -732,7 +814,7 @@ Solana is not a payment rail in LIQPROOF. It is the **source of truth**.
 | **Transaction history** | `getSignaturesForAddress` + `getTransaction` reconstruct the pool's liquidity timeline: every deposit and withdrawal, with `preTokenBalances` / `postTokenBalances` as the deltas. The drain event is located by binary search over that history. |
 | **Pool accounts** | The AMM's own account holds the vault addresses, so LIQPROOF cross-checks every candidate vault against the pool itself rather than trusting a transaction's account list. |
 | **Slot numbers** | Every measurement is stamped with the slot it was taken at, so a receipt says *when* it was true. |
-| **Canonical index** | 7,007 Solana mints, resolved against the CoinGecko platform map and first-party sources. |
+| **Canonical index** | The Solana mint map, resolved against the CoinGecko platform map and first-party sources. Its measured size is rendered below. |
 
 **Solana is read, never written.** There is no transaction-signing path anywhere in the source tree; `liqproof verify` greps for one and fails the build if it finds it. LIQPROOF cannot move money, because there is nowhere in the code for a signature to go.
 
@@ -767,7 +849,7 @@ Solana is not a payment rail in LIQPROOF. It is the **source of truth**.
 | up to 30 mints, receipt each | **$5.00** |
 | a CSV snapshot of the whole audited dataset | **$25.00** |
 
-**Who that is for.** Whoever has to answer "can I trust this pool?" and cannot afford a false liquidity badge: a wallet's swap screen, a portfolio tracker, a treasury desk, an agent that is about to move a user's money. The customer is buying a **decision**, not a data feed — and the decision is the whole product, because LIQPROOF also says *no*. Of the 66 tokens in the published dataset, **45 come back CONSISTENT** and **9 come back UNKNOWN** because the chain could not be read. The customer pays for the 12 it can prove, and for the refusals that stop it from crying wolf on the other 54.
+**Who that is for.** Whoever has to answer "can I trust this pool?" and cannot afford a false liquidity badge: a wallet's swap screen, a portfolio tracker, a treasury desk, an agent that is about to move a user's money. The customer is buying a **decision**, not a data feed — and the decision is the whole product, because LIQPROOF also says *no*. Of the 66 tokens in the published dataset, **45 come back CONSISTENT** and **9 come back UNKNOWN** because the chain could not be read. The customer pays for the 12 that carry a measured finding - 4 `UNBACKED_LIQUIDITY`, 4 `DRAINED`, 1 `FAKE_LIQUIDITY` and 3 `THIN` - and for the 9 refusals and the 45 clean results that stop it from crying wolf.
 
 **What is not sold, to anyone.** No telemetry, no analytics script, no ad network, no resale of the dataset, and no contact list. The receipts are public; the paid tier is paid for compute and freshness. The full ladder is in [`docs/x402-pricing.md`](docs/x402-pricing.md).
 

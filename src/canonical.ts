@@ -685,7 +685,10 @@ export function resolveAmbiguousTicker(
  *   3. Jupiter's token registry could be consulted;
  *   4. Jupiter's registry does not give this ticker to a verified token that
  *      IS this mint;
- *   5. the audited pool is one where the mint is the BASE token.
+ *   5. the audited pool is one where the mint is the BASE token - and the
+ *      pool's orientation has to be PROVEN to be base-side. An orientation we
+ *      could not establish is weaker evidence than a counterparty pool, not
+ *      stronger, so it shuts the gate too.
  *
  * Plus, for the findings that name the TOKEN's own market, a sixth: there
  * must be a NAMED counterpart - a canonical token whose name or ticker this
@@ -696,7 +699,55 @@ export function resolveAmbiguousTicker(
  * The findings that do NOT name the token's market (DRAINED: a pool and a
  * transaction, with the signature that emptied it) do not need a
  * counterpart. A pool can be emptied whichever token trades in it.
+ *
+ * ── WHAT THE REASON STRING MAY CLAIM ─────────────────────────────────────────
+ *
+ * The reason is printed on the receipt, so it may not claim more than was
+ * checked. When Jupiter's registry verified nobody for the ticker, the two
+ * sources did NOT "agree" - the registry said nothing - and the reason says
+ * exactly that. The charge is still safe (the index names a different mint
+ * and the registry did not contradict it); it is simply described correctly.
  */
+/**
+ * What Jupiter's token registry ACTUALLY said about a ticker.
+ *
+ * The distinction matters and was measured. "The registry could not be
+ * reached" and "the registry verified nobody for this ticker" are two
+ * completely different facts, and a receipt that merges them would be making
+ * a claim it never checked. The gate therefore carries the exact state, and
+ * the reason it prints describes that state - never a stronger one.
+ */
+export type JupiterSourceState =
+  /** Jupiter verified exactly one owner for the ticker */
+  | 'named-an-owner'
+  /** Jupiter answered and verifies NO token carrying the ticker */
+  | 'no-verified-owner'
+  /** Jupiter verified MORE THAN ONE token carrying the ticker */
+  | 'ambiguous'
+  /** Jupiter verifies THIS mint for the ticker */
+  | 'names-this-mint'
+  /** Jupiter could not be consulted at all */
+  | 'unavailable'
+  /**
+   * Jupiter was consulted and did NOT name this mint, but the caller did not
+   * say WHICH of the three answers it gave.
+   *
+   * This is the CONSERVATIVE default, and it exists because the three
+   * possible answers support different sentences:
+   *
+   *   named-an-owner     -> "both sources agree"
+   *   no-verified-owner  -> "the registry verifies nobody for the ticker"
+   *   ambiguous          -> "the registry gives the ticker to several tokens"
+   *
+   * MEASURED DEFECT, found in the 2026-12-10 audit. The default used to be
+   * `named-an-owner`, which means a caller that did not state the exact
+   * answer got the sentence "both canonical sources agree" - a claim of
+   * corroboration that was never made. The default now says only what is
+   * true under ALL THREE answers: the registry was consulted and it did not
+   * give this ticker to this mint.
+   */
+  | 'did-not-name-this-mint';
+
 export interface AccusationGateInput {
   /** the canonical index loaded at all */
   canonicalIndexAvailable: boolean;
@@ -706,6 +757,15 @@ export interface AccusationGateInput {
   jupiterAvailable: boolean;
   /** Jupiter's registry gives this ticker to a verified token that IS this mint */
   jupiterSaysThisMintIsCanonical: boolean;
+  /**
+   * What the registry actually said, when the caller knows it.
+   *
+   * Optional, and derived from the two booleans above when it is absent, so
+   * an old caller cannot accidentally weaken the gate. The derived default is
+   * the CONSERVATIVE one: it says only that the registry did not name this
+   * mint, which is true under every answer the registry can give.
+   */
+  jupiterState?: JupiterSourceState;
   /** the audited pool: 'base', 'quote' or 'unknown' */
   orientation: string;
   /** a named canonical counterpart exists for this mint */
@@ -729,8 +789,43 @@ export interface AccusationGateResult {
   reason: string;
 }
 
+/**
+ * Why the gate is open, in words that do not claim more than was checked.
+ *
+ * The old wording said "both canonical sources agree" for every open gate.
+ * That sentence is FALSE when Jupiter's registry verified nobody for the
+ * ticker: the registry did not agree with the index, it said nothing. The
+ * charge is still safe in that case (the index names a different mint, and
+ * the registry did not contradict it), but the receipt must describe it
+ * accurately.
+ */
+function openReason(jupiterState: JupiterSourceState): string {
+  switch (jupiterState) {
+    case 'named-an-owner':
+      return 'both canonical sources agree this mint is not the genuine token, and the pool was audited base-side';
+    case 'ambiguous':
+      return "Jupiter's registry gives the ticker to several verified tokens and the canonical index names one of them, so the two sources agree that this mint is one of the verified owners, and the pool was audited base-side";
+    case 'no-verified-owner':
+      return "the canonical index names a different token for this name, Jupiter's registry verifies nobody for the ticker and therefore does not contradict the index, and the pool was audited base-side";
+    case 'did-not-name-this-mint':
+      return "the canonical index does not name this mint as the genuine token, Jupiter's token registry was consulted and did not give the ticker to this mint, and the pool was audited base-side";
+    default:
+      return 'the pool was audited base-side';
+  }
+}
+
 export function accusationGate(input: AccusationGateInput): AccusationGateResult {
   const blocked: string[] = [];
+
+  // The second source's exact state. It is derived from the booleans when
+  // the caller does not state it, and the derivation is the CONSERVATIVE
+  // one: an unavailable registry is unavailable whatever else is said.
+  const jupiterState: JupiterSourceState =
+    input.jupiterAvailable === false
+      ? 'unavailable'
+      : input.jupiterSaysThisMintIsCanonical
+        ? 'names-this-mint'
+        : (input.jupiterState ?? 'did-not-name-this-mint');
 
   if (!input.canonicalIndexAvailable) {
     blocked.push('the canonical index could not be loaded, so nothing is known about the genuine token');
@@ -738,17 +833,19 @@ export function accusationGate(input: AccusationGateInput): AccusationGateResult
   if (input.tokenIsCanonical) {
     blocked.push('this mint is the canonical token, so a real project is never accused');
   }
-  if (!input.jupiterAvailable) {
+  if (jupiterState === 'unavailable') {
     blocked.push(
       "Jupiter's token registry could not be consulted, so a source we could not ask is not a source that said yes",
     );
   }
-  if (input.jupiterSaysThisMintIsCanonical) {
+  if (jupiterState === 'names-this-mint' || input.jupiterSaysThisMintIsCanonical) {
     blocked.push("Jupiter's token registry gives this ticker to this mint, verified");
   }
-  if (input.orientation === 'quote') {
+  if (input.orientation !== 'base') {
     blocked.push(
-      'the audited pool holds this mint as the counterparty, not as the base token, so it says nothing about this mint',
+      input.orientation === 'quote'
+        ? 'the audited pool holds this mint as the counterparty, not as the base token, so it says nothing about this mint'
+        : "the audited pool's orientation could not be established as base-side for this mint, so it says nothing about this mint",
     );
   }
 
@@ -762,9 +859,7 @@ export function accusationGate(input: AccusationGateInput): AccusationGateResult
     );
   }
 
-  const reason = blocked.length
-    ? blocked.join('; ')
-    : 'both canonical sources agree this mint is not the genuine token, and the pool was audited base-side';
+  const reason = blocked.length ? blocked.join('; ') : openReason(jupiterState);
 
   return { canAccuse, canAccuseToken, reason };
 }

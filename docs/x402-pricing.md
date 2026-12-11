@@ -12,14 +12,31 @@ No accounts, no subscriptions, no card, no API keys.
 
 ## The ladder
 
+The hosted Worker serves **two** tiers today. The rest of the ladder is a
+**roadmap**: it is priced, but no route sells it yet.
+
+### Live today
+
 <!-- liqproof:constants: the prices are set prices, not measurements; they do not move when the market does -->
 | Tier | Price | What you get |
 |---|---|---|
 | **Free** | **$0.00** | Up to **100 receipts per client per UTC day**. No payment header, no wallet, no friction. |
-| **`receipt`** | **$0.25** | One liquidity receipt for one mint — JSON. |
-| **`receipt+timeline`** | **$2.00** | One receipt **plus** the full reconstructed liquidity timeline (the on-chain curve, the drain event, the drain transaction). |
-| **`batch`** | **$5.00** | Up to **30 mints**, receipt each, in one request. |
-| **`dataset-snapshot`** | **$25.00** | A CSV snapshot of the whole audited dataset (one row per token: claim, deposit, coverage, self-denominated share, price impact, first/last seen). |
+| **`receipt`** | **$0.25** | One liquidity receipt for one mint - JSON. |
+
+Those two tiers are what the hosted Worker actually serves. It exposes
+exactly three routes: `GET /receipt/{mint}` (the **$0.25** receipt), `POST
+/mcp` (the MCP endpoint, same **$0.25** gate on `tools/call`) and `GET
+/health` (free). There is no `/dataset.csv`, no `/dataset`, no `/timeline`
+and no `/batch` route.
+
+### Roadmap - not implemented
+
+<!-- liqproof:constants: the planned prices are set prices, not measurements; they do not move when the market does -->
+| Tier | Price | What you get | State |
+|---|---|---|---|
+| **`receipt+timeline`** | **$2.00** | One receipt **plus** the full reconstructed liquidity timeline (the on-chain curve, the drain event, the drain transaction). | ROADMAP - no hosted route serves it yet. |
+| **`batch`** | **$5.00** | Up to **30 mints**, receipt each, in one request. | ROADMAP - no hosted route serves it yet. |
+| **`dataset-snapshot`** | **$25.00** | A CSV snapshot of the whole audited dataset (one row per token: claim, deposit, coverage, self-denominated share, price impact, first/last seen). | ROADMAP - no hosted route serves it yet; tracked in `docs/ROADMAP.md` section 3. |
 
 ### Why the free tier is 100, and what a "receipt" means there
 
@@ -57,13 +74,17 @@ The number is published in `server.json` (the MCP Registry manifest) and in
 this document, and it is always the number the server enforces. A manifest
 that promises more than the server delivers is a lie.
 
-### Why `receipt+timeline` costs eight times more than `receipt`
+### Why the planned `receipt+timeline` tier would cost eight times more than `receipt`
 
-Because it costs us eight times more. The plain receipt is a handful of RPC
-calls; the timeline is a bisect over the pool's transaction history, bounded
-by the free public RPC's ten `getTransaction` calls per ten seconds. That
-work is the expensive part, and it is the part a buyer cannot reproduce
-without waiting minutes for a rate limiter.
+The cost differential is real. The plain receipt is a handful of RPC calls;
+the timeline is a bisect over the pool's transaction history, bounded by the
+free public RPC's ten `getTransaction` calls per ten seconds. That work is
+the expensive part, and it is the part a buyer cannot reproduce without
+waiting minutes for a rate limiter.
+
+That is the justification for the planned **$2.00** price. It is **not** a
+description of a live product: the tier is roadmap, no hosted route serves
+it yet, and nothing on the live Worker buys it today.
 
 ### What the free tier serves, and what `?fresh=1` buys
 
@@ -92,10 +113,11 @@ request is challenged for the `?fresh=1` URL and is answered with the live
 measurement.
 
 Payment buys ACCESS, not freshness: the free allowance is 100 receipts per
-client per UTC day, and beyond it a receipt costs `$0.25` (or `$2.00` with
-a freshly reconstructed timeline). The x402 accounting is unchanged by the
-published-first path — a published receipt is still one receipt, and asking
-for the same mint again does not consume another unit.
+client per UTC day, and beyond it a receipt costs `$0.25`. The `$2.00`
+`receipt+timeline` tier is roadmap, not something the live server serves
+today. The x402 accounting is unchanged by the published-first path - a
+published receipt is still one receipt, and asking for the same mint again
+does not consume another unit.
 
 ---
 
@@ -156,6 +178,21 @@ state. The client settles its own payment; the server only reads the proof.
 There is no wallet, no key material and no transaction builder anywhere in
 this codebase. `liqproof verify` greps every file under `src/` for those
 paths and fails the build if it finds one.
+
+---
+
+## What is not demonstrated yet
+
+- **No end-to-end paid settlement has been demonstrated.** The server calls the
+  facilitator's read-only `/verify` and the client settles its own payment,
+  but no paid call has been run end to end in public: proving it would spend
+  the owner's $0.25 of real funds. So no paid-call receipt and no transaction
+  reference is published.
+- **Jupiter is not a payment rail in this product.** It is the second
+  canonical source (it answers "which mint is the real one") and the quote
+  oracle behind the `price_impact` field. It carries no payment.
+- **B2B is pipeline, not revenue.** There is no public B2B customer, contract,
+  invoice or revenue figure.
 
 ---
 

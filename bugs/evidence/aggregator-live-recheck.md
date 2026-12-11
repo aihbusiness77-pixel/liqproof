@@ -1,6 +1,6 @@
 # Evidence - live re-verification of the published aggregator claims
 
-Generated 2026-12-10T07:41:23.836Z by `node bugs/verify-aggregator-live.mjs`.
+Generated 2026-12-11T21:21:51.860Z by `node bugs/verify-aggregator-live.mjs`.
 
 This does NOT replace the published bundles. It re-reads both aggregators and the chain
 and checks the invariant that the finding rests on, while recording how far the dated
@@ -23,21 +23,21 @@ failure.
 | mint | token | GeckoTerminal now | DexScreener now | vault now | GT ratio | DS ratio | GT holds? | DS holds? |
 |---|---|---:|---:|---:|---:|---:|:---:|:---:|
 | `7ZBzZ6f1…` | Tether   | $5,036,142,473 | not listed | $15 | 343,017,548x | - | yes | not listed |
-| `83kw8RbT…` | Aave | $3,312,821,514 | $3,317,522,996 | $12 | 275,647,064x | 276,038,256x | yes | yes |
-| `9SuoKpsh…` | PayPal USD | $2,779,786,713 | $2,790,829,657 | $2 | 1,454,560,193x | 1,460,338,560x | yes | yes |
-| `DQEV6m1m…` | Aave | $2,660,571,721 | $2,668,263,606 | $8 | 314,347,893x | 315,256,693x | yes | yes |
-| `2Syibr4E…` | PancakeSwap | $2,545,239,562 | $2,549,840,206 | $17 | 147,421,457x | 147,687,928x | yes | yes |
-| `PAXpQGbD…` | PAX Gold | $2,537,104,101 | not listed | $17 | 149,239,372x | - | yes | not listed |
-| `8CWSgbfB…` | Aave | $2,240,764,473 | $2,233,370,235 | $5 | 443,626,046x | 442,162,136x | yes | yes |
-| `F6edeQG8…` | Aave | $2,180,286,328 | not listed | $6 | 374,652,217x | - | yes | not listed |
-| `FJkTpy5r…` | Raydium | $2,067,638,417 | $2,069,709,604 | $12 | 169,608,309x | 169,778,209x | yes | yes |
-| `7wcT8pY4…` | Render | $1,708,133,259 | $1,709,830,954 | $17 | 101,731,417x | 101,832,527x | yes | yes |
-| `HT21wEtw…` | Dash | $1,449,664,559 | $1,456,692,802 | $2 | 724,322,356x | 727,834,006x | yes | yes |
-| `29ezTKKQ…` | Dash | $1,448,906,111 | $1,455,964,745 | $3 | 566,934,766x | 569,696,701x | yes | yes |
-| `D5EDAYy1…` | Dash | $1,407,344,543 | $1,415,062,550 | $4 | 335,887,444x | 337,729,482x | yes | yes |
-| `2Rc5zjfA…` | Dash | $1,321,166,817 | $1,327,047,839 | $9 | 141,382,434x | 142,011,782x | yes | yes |
-| `GMWrcQ18…` | Backpack | $1,252,229,857 | $1,249,791,624 | $23 | 54,373,450x | 54,267,579x | yes | yes |
-| `8UyAe2kk…` | Dash | $1,237,893,602 | $1,237,100,092 | $3 | 372,501,715x | 372,262,935x | yes | yes |
+| `83kw8RbT…` | Aave | $3,300,056,036 | $3,317,523,018 | $24 | 139,704,982x | 140,444,431x | yes | yes |
+| `9SuoKpsh…` | PayPal USD | $2,755,619,922 | $2,790,829,657 | $2 | 1,437,507,491x | 1,455,875,139x | yes | yes |
+| `DQEV6m1m…` | Aave | $2,647,998,746 | $2,668,263,606 | $8 | 312,645,962x | 315,038,609x | yes | yes |
+| `2Syibr4E…` | PancakeSwap | $2,530,772,747 | $2,549,840,229 | $29 | 87,666,102x | 88,326,601x | yes | yes |
+| `PAXpQGbD…` | PAX Gold | $2,537,104,101 | $2,503,955,357 | $17 | 149,023,274x | 147,076,198x | yes | yes |
+| `8CWSgbfB…` | Aave | $2,240,764,473 | $2,233,370,235 | $5 | 443,558,603x | 442,094,916x | yes | yes |
+| `F6edeQG8…` | Aave | $2,180,286,328 | $2,100,161,296 | $6 | 374,591,389x | 360,825,240x | yes | yes |
+| `FJkTpy5r…` | Raydium | $2,046,206,541 | $2,069,709,604 | $12 | 167,769,621x | 169,696,650x | yes | yes |
+| `7wcT8pY4…` | Render | $1,695,827,661 | $1,709,830,959 | $19 | 87,742,365x | 88,466,898x | yes | yes |
+| `HT21wEtw…` | Dash | $1,439,117,996 | $1,456,692,802 | $2 | 716,953,946x | 725,709,536x | yes | yes |
+| `29ezTKKQ…` | Dash | $1,439,969,909 | $1,455,964,745 | $3 | 562,149,419x | 568,393,638x | yes | yes |
+| `D5EDAYy1…` | Dash | $1,400,576,667 | $1,415,062,550 | $4 | 333,805,394x | 337,257,876x | yes | yes |
+| `2Rc5zjfA…` | Dash | $1,316,708,772 | $1,327,047,839 | $9 | 140,817,073x | 141,922,797x | yes | yes |
+| `GMWrcQ18…` | Backpack | $1,240,276,326 | $1,249,791,627 | $25 | 50,454,285x | 50,841,367x | yes | yes |
+| `8UyAe2kk…` | Dash | $1,221,584,277 | $1,237,100,092 | $3 | 366,947,030x | 371,607,767x | yes | yes |
 
 **GeckoTerminal: 16 rows hold it, 0 failed it, 0 could not be read, 0 are not listed.**
-**DexScreener: 13 rows hold it, 0 failed it, 0 could not be read, 3 are not listed.**
+**DexScreener: 15 rows hold it, 0 failed it, 0 could not be read, 1 are not listed.**

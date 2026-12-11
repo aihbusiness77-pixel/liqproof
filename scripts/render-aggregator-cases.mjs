@@ -117,8 +117,8 @@ function findingSection(f) {
     '|---|---|---:|---|',
     `| DexScreener | \`liquidity.usd\` | ${dsListed ? `**${money(s.ds)}**` : '*no pair*'} | ${dsFetchedAt} |`,
     `| GeckoTerminal | \`reserve_in_usd\` | ${gtPool ? `**${money(s.gt)}**` : '*not listed*'} | ${gtFetchedAt} |`,
-    `| JSON-RPC | quote vault \`${b.quoteAddress}\` | **${exact(dep)} ${b.quoteSymbol}** (\`${b.quote?.amountRaw}\`) | ${c.generatedAt} |`,
-    `| JSON-RPC | base vault \`${b.baseAddress}\` | ${Number(b.baseAmount).toLocaleString('en-US')} impostor tokens (\`${b.baseRaw}\`) | ${c.generatedAt} |`,
+    `| JSON-RPC | quote vault \`${b.quoteAddress}\` | **${exact(dep)} ${b.quoteSymbol}** (\`${b.quote?.amountRaw}\`) | capture ending ${c.generatedAt} |`,
+    `| JSON-RPC | base vault \`${b.baseAddress}\` | ${Number(b.baseAmount).toLocaleString('en-US')} impostor tokens (\`${b.baseRaw}\`) | capture ending ${c.generatedAt} |`,
   ].join('\n');
 
   const overstatement = dep > 0 ? s.max / dep : null;
@@ -129,9 +129,14 @@ Pool \`${c.pool}\`, base mint \`${c.mint.address}\`, on-chain name **"${ids.name
 
 ${claimRows}
 
-The quote leg is real cash and is exactly the SPL balance we read over
-JSON-RPC. Everything else is the pool owner's own printed tokens, valued at a
-price the pool influences. Overstatement: **${ratio(overstatement)}**.
+The quote leg is real cash: it is the SPL balance held by the pool's own
+quote vault, read over JSON-RPC (the column shows the raw amount, so the
+figure does not depend on the API's display rounding). Everything else is
+the pool owner's own printed tokens, valued at a price the pool influences.
+Overstatement: **${ratio(overstatement)}**.
+
+> The capture ended at ${c.generatedAt}; every read inside it happened
+> minutes earlier, and a vault balance is a live number.
 
 ${gtPool ? `GeckoTerminal's own \`base_token_price_usd\` for this pool is ${gtPool.baseTokenPriceUsd}, and its implied token count (${Math.round(s.gt / Number(gtPool.baseTokenPriceUsd)).toLocaleString('en-US')}) does not even match the vault balance we read on chain (${Number(b.baseAmount).toLocaleString('en-US')}). The published dollar figure still exceeds ${money(Math.floor(s.max / 1e9))} billion.` : ''}`;
 }

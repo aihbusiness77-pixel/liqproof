@@ -142,6 +142,42 @@ if (meta) {
     meta.Software === 'scripts/build-share-card.py',
     meta.Software ?? '(none)',
   );
+
+  // ── the attribution ────────────────────────────────────────────────────────
+  //
+  // The hackathon requires CoinGecko to be credited wherever its data is
+  // shown, and this card shows it. The attribution is a DATA field in
+  // data/share-card.json and is embedded in the PNG, so a later edit that
+  // drops the credit fails here rather than shipping an uncredited card.
+  {
+    const attribution = card.attribution;
+    check('the card records an attribution', attribution !== undefined);
+    if (attribution) {
+      check(
+        'the attribution credits GeckoTerminal',
+        typeof attribution.geckoterminal === 'string' &&
+          attribution.geckoterminal.includes('GeckoTerminal'),
+        JSON.stringify(attribution.geckoterminal),
+      );
+      check(
+        'the attribution credits CoinGecko',
+        typeof attribution.coingecko === 'string' &&
+          attribution.coingecko.includes('CoinGecko'),
+        JSON.stringify(attribution.coingecko),
+      );
+      check(
+        'the attribution names the CoinGecko API',
+        typeof attribution.api === 'string' &&
+          attribution.api.includes('CoinGecko API'),
+        JSON.stringify(attribution.api),
+      );
+      check(
+        'the PNG carries the same attribution text as the JSON',
+        meta.Attribution === attribution.text,
+        `PNG=${meta.Attribution ?? '(none)'} | JSON=${attribution.text}`,
+      );
+    }
+  }
 }
 
 // ── the numbers are the numbers in the MEASUREMENT FILES ────────────────────

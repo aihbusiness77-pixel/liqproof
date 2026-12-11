@@ -26,6 +26,7 @@ import { fileURLToPath } from 'node:url';
 import { RpcPool } from '../dist/rpc.js';
 import { buildReceipt } from '../dist/receipt.js';
 import { impactTag } from '../dist/util.js';
+import { derivedLabel } from './claim-label.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -38,21 +39,24 @@ const CASES = [
   // ── the traps: on-chain evidence must catch them ─────────────────────────
   {
     mint: 'BTNiaZb6HaEFWeEtND4SXtZ7T6mgtDwSryHTAj6PuPyp',
-    label: 'BAT impostor #1 ($136M claim)',
+    label: 'BAT impostor #1',
+    labelSuffix: 'claim',
     expect: 'FAKE_LIQUIDITY',
     canonical: 'impersonator',
     set: 'TRAP',
   },
   {
     mint: 'CqjaL6XvobYG8D4Ty3cjtxw3ZyYfmAf3ggWnyyv2S4FB',
-    label: 'BAT impostor #2 ($1.09B claim)',
+    label: 'BAT impostor #2',
+    labelSuffix: 'claim',
     expect: 'FAKE_LIQUIDITY',
     canonical: 'impersonator',
     set: 'TRAP',
   },
   {
     mint: '9vDguocExRQTPMjvULQCKCyti4ZycqzAQmcBjg8AsHdy',
-    label: 'Chiliz impostor ($48.9M claim)',
+    label: 'Chiliz impostor',
+    labelSuffix: 'claim',
     expect: 'FAKE_LIQUIDITY',
     canonical: 'impersonator',
     set: 'TRAP',
@@ -147,14 +151,20 @@ const CASES = [
   //
   // A Raydium CLMM pool created at 08:58 with 10,000,000 tokens and 5,100
   // USDT, and drained 27 minutes later in ONE transaction. GeckoTerminal
-  // still advertised $1.91 BILLION for it; DexScreener showed $0.19.
+  // still advertised $1.91 BILLION for it on 2026-12-04; DexScreener showed
+  // $0.19.
+  //
+  // The claim figure in the label below is DERIVED from the measurement, not
+  // typed: the aggregator's number moves with the token's price, and a typed
+  // label goes stale the first time the pool is re-measured.
   //
   // This case needs the transaction history, because the difference between
   // DRAINED and FAKE_LIQUIDITY is exactly the evidence we publish: the
   // signature of the transaction that took the money.
   {
     mint: 'ENGkoidj2jNs73A7GZuseVmnkRg6EVF9tDtViwPz8o85',
-    label: 'fake "BCH " ($1.91B drained)',
+    label: 'fake "BCH "',
+    labelSuffix: 'drained',
     expect: 'DRAINED',
     canonical: 'unresolved',
     includeCurve: true,
@@ -309,8 +319,15 @@ for (const item of CASES) {
   const mark = correct ? '\x1b[32mPASS\x1b[0m' : '\x1b[31mFAIL\x1b[0m';
   const covPct =
     coverage < 0.0001 ? `${(coverage * 100).toPrecision(2)}%` : `${(coverage * 100).toFixed(1)}%`;
+  // The label's claim figure is DERIVED from this row's own measurement, so
+  // a label can never contradict the number printed beside it. It was typed
+  // by hand once, and three labels went stale the first time the harness
+  // re-measured a pool.
+  const caseLabel = item.labelSuffix
+    ? derivedLabel(item.label, item.labelSuffix, claimed)
+    : item.label;
   console.log(
-    `  ${item.set.padEnd(7)} ${item.label.padEnd(34).slice(0, 34)} ${verdict.padEnd(19)} ${claimed.toFixed(0).padStart(12)} ${deposited.toFixed(2).padStart(11)} ${covPct.padStart(10)} ${(self * 100).toFixed(2).padStart(7)}% ${impactTag(impact).padEnd(13)} ${canonical.padEnd(12)} ${orientation.padEnd(6)} ${flags.padEnd(24).slice(0, 24)}  ${mark}${attempts > 1 ? `  (retried x${attempts})` : ''}`,
+    `  ${item.set.padEnd(7)} ${caseLabel.padEnd(34).slice(0, 34)} ${verdict.padEnd(19)} ${claimed.toFixed(0).padStart(12)} ${deposited.toFixed(2).padStart(11)} ${covPct.padStart(10)} ${(self * 100).toFixed(2).padStart(7)}% ${impactTag(impact).padEnd(13)} ${canonical.padEnd(12)} ${orientation.padEnd(6)} ${flags.padEnd(24).slice(0, 24)}  ${mark}${attempts > 1 ? `  (retried x${attempts})` : ''}`,
   );
   if (!correct) {
     const why = [];
@@ -322,6 +339,7 @@ for (const item of CASES) {
   }
   rows.push({
     ...item,
+    label: caseLabel,
     verdict,
     canonical,
     orientation,

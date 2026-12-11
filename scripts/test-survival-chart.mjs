@@ -165,6 +165,24 @@ const { buildSurvivalChart, renderChartSvg } = await import(
     committedSvg.includes('not a fact about a creator'),
   );
 
+  // ── the attribution ────────────────────────────────────────────────────────
+  //
+  // The hackathon requires CoinGecko to be credited wherever its data is
+  // shown. The chart shows liquidity published by GeckoTerminal and prices
+  // from CoinGecko, so both are credited on the chart itself.
+  check(
+    'the SVG credits GeckoTerminal',
+    committedSvg.includes('On-chain data powered by GeckoTerminal'),
+  );
+  check(
+    'the SVG credits CoinGecko',
+    committedSvg.includes('price data provided by CoinGecko'),
+  );
+  check(
+    'the SVG names the CoinGecko API',
+    committedSvg.includes('powered by CoinGecko API'),
+  );
+
   // The unflattering bar has to be in there.
   const low = committed.bands.find((b) => b.band === 'under $1M');
   check(

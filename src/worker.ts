@@ -94,8 +94,35 @@ import {
 /** Version reported by `/health` and embedded in the OpenAPI document. */
 export const VERSION = '0.1.6';
 
-/** When this isolate started. `/health` reports uptime against it. */
-const STARTED_AT = Date.now();
+/**
+ * When this isolate started. `/health` reports uptime against it.
+ *
+ * MEASURED DEFECT, found on 2026-12-10: the deployed worker reported
+ * `uptime` as ~1,796,933,969, which is the UNIX EPOCH IN SECONDS, not an
+ * elapsed lifetime. The module-scope `Date.now()` evaluated to 0 inside the
+ * isolate, so the subtraction was `Date.now() - 0`.
+ *
+ * So the timestamp is taken LAZILY, on the first request that needs it, and
+ * the value is range-checked. A health endpoint that reports the epoch as
+ * its uptime is worse than one that reports nothing: it looks like a
+ * measurement, and it is not one.
+ */
+let STARTED_AT: number | null = null;
+
+/** Maximum plausible isolate lifetime: ten years, in seconds. */
+const MAX_PLAUSIBLE_UPTIME_SECONDS = 10 * 365 * 24 * 60 * 60;
+
+function isolateUptimeSeconds(): number {
+  const now = Date.now();
+  if (STARTED_AT === null || !Number.isFinite(STARTED_AT) || STARTED_AT <= 0 || STARTED_AT > now) {
+    STARTED_AT = now;
+  }
+  const elapsed = Math.floor((now - STARTED_AT) / 1000);
+  if (!Number.isFinite(elapsed) || elapsed < 0 || elapsed > MAX_PLAUSIBLE_UPTIME_SECONDS) {
+    return 0;
+  }
+  return elapsed;
+}
 
 /** How long a built receipt stays in the in-isolate cache. */
 const RECEIPT_TTL_MS = 60_000;
@@ -1025,7 +1052,7 @@ function healthResponse(env: WorkerEnv): Response {
   return json({
     ok: true,
     version: VERSION,
-    uptime: Math.floor((Date.now() - STARTED_AT) / 1000),
+    uptime: isolateUptimeSeconds(),
     freeTierPerDay: config.freeTier,
     payment: {
       protocol: 'x402',

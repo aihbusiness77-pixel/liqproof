@@ -51,6 +51,7 @@ const open = {
   tokenIsCanonical: false,
   jupiterAvailable: true,
   jupiterSaysThisMintIsCanonical: false,
+  jupiterState: 'named-an-owner',
   orientation: 'base',
   hasCounterpart: true,
   kind: 'token',
@@ -82,6 +83,15 @@ console.log('THE GATE SHUTS ON A REAL PROJECT');
   check('a counterparty pool never accuses', g.canAccuse === false);
   check('the reason names the counterparty', g.reason.includes('counterparty'));
 }
+{
+  // MEASURED DEFECT, found on 2026-12-10: the gate blocked only the
+  // 'quote' orientation, so an UNKNOWN orientation - a pool whose base side
+  // could not be established at all - opened it. Unknown evidence is
+  // weaker than counterparty evidence, not stronger.
+  const g = accusationGate({ ...open, orientation: 'unknown' });
+  check('a pool of unknown orientation never accuses', g.canAccuse === false);
+  check('the reason says the orientation was not established', g.reason.includes('orientation'));
+}
 
 console.log('');
 console.log('THE GATE FAILS CLOSED');
@@ -94,6 +104,74 @@ console.log('THE GATE FAILS CLOSED');
   const g = accusationGate({ ...open, canonicalIndexAvailable: false });
   check('an unloadable index blocks the accusation', g.canAccuse === false);
   check('the reason says the index could not be loaded', g.reason.includes('could not be loaded'));
+}
+
+console.log('');
+console.log('THE REASON NEVER CLAIMS MORE THAN WAS CHECKED');
+{
+  // MEASURED DEFECT, found on 2026-12-10: the open-gate reason said "both
+  // canonical sources agree" for EVERY open gate - including the case where
+  // Jupiter's registry verified NOBODY for the ticker and therefore said
+  // nothing at all. The charge is still safe there (the index names a
+  // different mint and the registry did not contradict it), but the SENTENCE
+  // was false, and a receipt that says something false is not publishable.
+  const g = accusationGate({ ...open, jupiterState: 'no-verified-owner' });
+  check('the gate is still open when the registry simply has no owner', g.canAccuse === true);
+  check(
+    'but the reason does NOT claim the two sources agreed',
+    !g.reason.includes('agree'),
+    g.reason,
+  );
+  check('the reason says the registry verified nobody', g.reason.includes('verifies nobody'));
+  check('the reason says the registry did not contradict the index', g.reason.includes('does not contradict'));
+}
+{
+  const g = accusationGate({ ...open, jupiterState: 'ambiguous' });
+  check('an ambiguous registry does not shut the gate when the index agrees', g.canAccuse === true);
+  check('and the reason describes the agreement', g.reason.includes('agree'));
+}
+{
+  // The state must never be able to OVERRIDE the booleans: an unavailable
+  // registry is unavailable whatever the state field says.
+  const g = accusationGate({
+    ...open,
+    jupiterAvailable: false,
+    jupiterState: 'named-an-owner',
+  });
+  check('an unavailable registry cannot be overridden by the state field', g.canAccuse === false);
+}
+{
+  const g = accusationGate({
+    ...open,
+    jupiterSaysThisMintIsCanonical: true,
+    jupiterState: 'named-an-owner',
+  });
+  check('a registry that names this mint cannot be overridden either', g.canAccuse === false);
+}
+{
+  // MEASURED DEFECT, found on 2026-12-10: when the caller does not state
+  // the registry's exact answer, the gate used to assume "named an owner" -
+  // and so printed "both canonical sources agree", a claim of corroboration
+  // that was never made. The default now says only what is true under all
+  // three possible answers.
+  const { jupiterState, ...withoutState } = open;
+  const g = accusationGate(withoutState);
+  check('a caller that does not state the registry answer still gets an open gate', g.canAccuse === true);
+  check(
+    'and the reason does NOT claim the two sources agreed',
+    !g.reason.includes('agree'),
+    g.reason,
+  );
+  check(
+    'the reason says the registry did not name this mint',
+    g.reason.includes('did not give the ticker to this mint'),
+    g.reason,
+  );
+  check(
+    'the reason does not claim the registry verified nobody either',
+    !g.reason.includes('verifies nobody'),
+    g.reason,
+  );
 }
 
 console.log('');
@@ -116,48 +194,71 @@ console.log('A NAMED COUNTERPART IS REQUIRED FOR A TOKEN-LEVEL CLAIM');
 console.log('');
 console.log('EVERY COMBINATION IS DECIDED');
 {
-  // Exhaustive over the five booleans and the two kinds: the gate must
-  // always return a boolean, never throw, and never open a door that a
-  // single closed condition should keep shut.
+  // Exhaustive over the five booleans, the second source's exact state,
+  // the pool's orientation and the two kinds: the gate must always return a
+  // boolean, never throw, and never open a door that a single closed
+  // condition should keep shut.
   const booleans = [true, false];
+  const states = [
+    'named-an-owner',
+    'no-verified-owner',
+    'ambiguous',
+    'names-this-mint',
+    'unavailable',
+    'did-not-name-this-mint',
+  ];
+  const orientations = ['base', 'quote', 'unknown'];
   let combinations = 0;
   let everThrew = false;
   for (const canonicalIndexAvailable of booleans)
     for (const tokenIsCanonical of booleans)
       for (const jupiterAvailable of booleans)
         for (const jupiterSaysThisMintIsCanonical of booleans)
-          for (const hasCounterpart of booleans)
-            for (const kind of ['token', 'pool']) {
-              const orientation = kind === 'token' ? 'base' : 'quote';
-              combinations++;
-              try {
-                const g = accusationGate({
-                  canonicalIndexAvailable,
-                  tokenIsCanonical,
-                  jupiterAvailable,
-                  jupiterSaysThisMintIsCanonical,
-                  orientation,
-                  hasCounterpart,
-                  kind,
-                });
-                if (typeof g.canAccuse !== 'boolean' || typeof g.canAccuseToken !== 'boolean') {
-                  everThrew = true;
+          for (const jupiterState of states)
+            for (const orientation of orientations)
+              for (const hasCounterpart of booleans)
+                for (const kind of ['token', 'pool']) {
+                  combinations++;
+                  try {
+                    const g = accusationGate({
+                      canonicalIndexAvailable,
+                      tokenIsCanonical,
+                      jupiterAvailable,
+                      jupiterSaysThisMintIsCanonical,
+                      jupiterState,
+                      orientation,
+                      hasCounterpart,
+                      kind,
+                    });
+                    if (typeof g.canAccuse !== 'boolean' || typeof g.canAccuseToken !== 'boolean') {
+                      everThrew = true;
+                    }
+                    // A token-level accusation may never be issued when the mint
+                    // is canonical, whatever else is true.
+                    if (tokenIsCanonical && g.canAccuseToken) everThrew = true;
+                    // Nor when the registry says this mint is the genuine one.
+                    if (jupiterSaysThisMintIsCanonical && g.canAccuseToken) everThrew = true;
+                    // Nor when a source could not be asked.
+                    if ((!jupiterAvailable || !canonicalIndexAvailable) && g.canAccuseToken) everThrew = true;
+                    // Nor on a counterparty pool, nor on a pool whose
+                    // orientation could not be established.
+                    if (orientation !== 'base' && g.canAccuseToken) everThrew = true;
+                    // A token-level claim always needs a counterpart.
+                    if (kind === 'token' && !hasCounterpart && g.canAccuseToken) everThrew = true;
+                    // The reason must never claim an agreement that was not
+                    // measured.
+                    if (
+                      (jupiterState === 'no-verified-owner' ||
+                        jupiterState === 'did-not-name-this-mint') &&
+                      g.canAccuse &&
+                      g.reason.includes('agree')
+                    ) {
+                      everThrew = true;
+                    }
+                  } catch {
+                    everThrew = true;
+                  }
                 }
-                // A token-level accusation may never be issued when the mint
-                // is canonical, whatever else is true.
-                if (tokenIsCanonical && g.canAccuseToken) everThrew = true;
-                // Nor when the registry says this mint is the genuine one.
-                if (jupiterSaysThisMintIsCanonical && g.canAccuseToken) everThrew = true;
-                // Nor when a source could not be asked.
-                if ((!jupiterAvailable || !canonicalIndexAvailable) && g.canAccuseToken) everThrew = true;
-                // Nor on a counterparty pool.
-                if (orientation === 'quote' && g.canAccuseToken) everThrew = true;
-                // A token-level claim always needs a counterpart.
-                if (kind === 'token' && !hasCounterpart && g.canAccuseToken) everThrew = true;
-              } catch {
-                everThrew = true;
-              }
-            }
   check(`all ${combinations} combinations decide safely`, !everThrew);
 }
 
