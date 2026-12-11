@@ -610,7 +610,8 @@ A sweep of a universe of **9,053** addresses (the CoinGecko platform map plus 2,
 | "Venom" | 1 | $13 |
 | **72 ticker-only matches, 29 names** | | **$44,148,379,515** |
 
-Raw name/ticker matches: **191**. Confirmed name collisions: **119**. Ticker-only observations: **72** - none of them published as fraud. Clusters: **99**. Operator clusters in the registry: **212** (universe **9,053**, 4,950 with readable metadata, 400 tickers searched, read **2026-12-04**).
+Raw name/ticker matches: **191**. Confirmed name collisions: **119**. Ticker-only observations: **72** - none of them published as fraud. Clusters: **99**.
+Operator clusters in the registry: **212** (universe **9,053**, 4,950 with readable metadata, 400 tickers searched, read **2026-12-04**).
 
 <!-- imp-table:ticker-only:end -->
 

@@ -29,7 +29,7 @@
 //
 // Read-only, offline, no network.
 
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -66,11 +66,20 @@ export function tickerOnlyRows(impersonators) {
   return [...byName.values()].sort((a, b) => b.usd - a.usd || a.name.localeCompare(b.name));
 }
 
-/** The rendered table. */
+/**
+ * The rendered table.
+ *
+ * `operatorRegistry` is OPTIONAL, and that is a correctness requirement,
+ * not a convenience: `data/operator-registry.json` is a 2.4 MB local sweep
+ * artefact that is NOT committed, so CI does not have it. A test that
+ * crashes there is a broken test; a test that silently passes is worse.
+ *
+ * So the registry figures get their OWN line: CI checks everything else
+ * byte-for-byte and SKIPS that line with a printed reason.
+ */
 export function render(impersonators, operatorRegistry) {
   const rows = tickerOnlyRows(impersonators);
   const sweepDate = String(impersonators.generatedAt ?? '').slice(0, 10);
-  const opDate = String(operatorRegistry.generatedAt ?? '').slice(0, 10);
 
   const lines = [];
   lines.push('| on-chain name | matches | advertised on ' + sweepDate + ' |');
@@ -88,20 +97,36 @@ export function render(impersonators, operatorRegistry) {
     `Raw name/ticker matches: **${impersonators.provenImpersonators.length}**. ` +
       `Confirmed name collisions: **${impersonators.confirmedImpersonators.length}**. ` +
       `Ticker-only observations: **${impersonators.tickerOnlyCollisions.length}** - none of them published as fraud. ` +
-      `Clusters: **${impersonators.clusters.length}**. ` +
-      `Operator clusters in the registry: **${operatorRegistry.clusters.length}** ` +
-      `(universe **${grouped(operatorRegistry.universeSize)}**, ` +
-      `${grouped(operatorRegistry.tokensScanned)} with readable metadata, ` +
-      `${operatorRegistry.tickersSearched} tickers searched, read **${opDate}**).`,
+      `Clusters: **${impersonators.clusters.length}**.`,
   );
+  if (operatorRegistry) {
+    const opDate = String(operatorRegistry.generatedAt ?? '').slice(0, 10);
+    lines.push(
+      `Operator clusters in the registry: **${operatorRegistry.clusters.length}** ` +
+        `(universe **${grouped(operatorRegistry.universeSize)}**, ` +
+        `${grouped(operatorRegistry.tokensScanned)} with readable metadata, ` +
+        `${operatorRegistry.tickersSearched} tickers searched, read **${opDate}**).`,
+    );
+  }
   return lines.join('\n');
 }
 
+/** The line that needs the uncommitted registry file. */
+const REGISTRY_LINE_PREFIX = 'Operator clusters in the registry:';
+
 function main() {
   const impersonators = JSON.parse(readFileSync(join(ROOT, 'data', 'impersonators.json'), 'utf8'));
-  const operatorRegistry = JSON.parse(
-    readFileSync(join(ROOT, 'data', 'operator-registry.json'), 'utf8'),
-  );
+
+  // The registry is a local sweep artefact and is NOT committed, so its
+  // absence is normal (CI), not an error. `--registry=` exists so the CI
+  // path can be exercised on a machine that HAS the file.
+  const registryArg = process.argv.find((a) => a.startsWith('--registry='));
+  const registryPath = registryArg
+    ? registryArg.slice('--registry='.length)
+    : join(ROOT, 'data', 'operator-registry.json');
+  const operatorRegistry = existsSync(registryPath)
+    ? JSON.parse(readFileSync(registryPath, 'utf8'))
+    : null;
   const block = render(impersonators, operatorRegistry);
 
   const docPath = join(ROOT, DOCUMENT);
@@ -143,8 +168,20 @@ function main() {
   if (start === -1 || end === -1 || end <= start) process.exit(1);
 
   const normalize = (t) => t.replace(/\r\n/g, '\n');
-  const actual = normalize(doc.slice(start + START.length, end)).trim();
-  const expected = normalize(block).trim();
+
+  // When the registry is not in this checkout, its line cannot be checked.
+  // It is dropped from BOTH sides and the skip is printed - a silent pass
+  // would be a lie about what was verified.
+  const withoutRegistry = (block) =>
+    block
+      .split('\n')
+      .filter((line) => !line.startsWith(REGISTRY_LINE_PREFIX))
+      .join('\n');
+
+  const actualRaw = normalize(doc.slice(start + START.length, end)).trim();
+  const expectedRaw = normalize(block).trim();
+  const actual = operatorRegistry ? actualRaw : withoutRegistry(actualRaw);
+  const expected = operatorRegistry ? expectedRaw : withoutRegistry(expectedRaw);
   if (actual !== expected) {
     console.log('  FAIL the rendered split is the committed data - first difference:');
     const a = actual.split('\n');
@@ -155,6 +192,11 @@ function main() {
     failures++;
   } else {
     console.log('  OK   the rendered split is the committed data');
+  }
+  if (!operatorRegistry) {
+    console.log(
+      `  SKIP ${REGISTRY_LINE_PREFIX} ... - data/operator-registry.json is a local sweep artefact and is not in this checkout`,
+    );
   }
 
   // The three counts must add up: a raw match is either confirmed or
