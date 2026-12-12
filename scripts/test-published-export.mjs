@@ -62,7 +62,13 @@ if (!existsSync(csvPath)) {
   process.exit(1);
 }
 
-const committed = readFileSync(csvPath, 'utf8');
+// Line endings are not content: git restores CRLF on Windows and LF on Linux,
+// while the rebuild always writes LF - so a byte comparison of the raw file
+// fails on Windows for a reason that has nothing to do with the export.
+// MEASURED, 2026-12-12: the committed file and HEAD had the same blob hash and
+// the check still failed. Both sides are normalised before comparing.
+const normalizeEol = (s) => s.replace(/\r\n/g, '\n');
+const committed = normalizeEol(readFileSync(csvPath, 'utf8'));
 const verified = existsSync(verifiedPath) ? readFileSync(verifiedPath, 'utf8') : '';
 
 // ── 1 + 2: the rebuild is deterministic and idempotent ──────────────────────
