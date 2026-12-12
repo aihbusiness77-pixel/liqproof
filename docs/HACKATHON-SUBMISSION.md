@@ -18,8 +18,8 @@ repository. Nothing is typed by hand.
 | Tagline | "The chain doesn't lie. We keep receipts." |
 | Repo | https://github.com/aihbusiness77-pixel/liqproof |
 | Live dashboard | https://aihbusiness77-pixel.github.io/liqproof/ |
-| npm package | **`liqproof` - published** - latest **0.1.6** - https://www.npmjs.com/package/liqproof (`npx -y liqproof receipt MINT_ADDRESS`) |
-| MCP Registry | **`io.github.aihbusiness77-pixel/liqproof` - live at version 0.1.4** (`status=active`, `isLatest=true`), remote `https://liqproof.liqproof.workers.dev/mcp`. npm is ahead of the registry: 0.1.5 and 0.1.6 are published on npm but are not yet in the registry. |
+| npm package | **`liqproof` - published** - latest **0.1.7** - https://www.npmjs.com/package/liqproof (`npx -y liqproof receipt MINT_ADDRESS`) |
+| MCP Registry | **`io.github.aihbusiness77-pixel/liqproof` - live at version 0.1.7** (`status=active`, `isLatest=true`, checked against the registry API on 2026-12-12), remote `https://liqproof.liqproof.workers.dev/mcp`. |
 | Demo video | **Current render (2026-12-10)** - direct file: https://github.com/aihbusiness77-pixel/liqproof/releases/download/v0.1.0/liqproof-demo.mp4 (176.0s, 1920x1080, with narration, the capture date is on screen in every scene). **YouTube**: https://youtu.be/noLz9pOAmZM - the same render. |
 | Share card (for the launch post) | `out/share-card.png` - generated from the committed measurement files, numbers embedded in the PNG so CI can check them |
 | Submitter | **Ahmed Ibrahim Hassan** |
@@ -325,9 +325,9 @@ about what will be true later.
 | Item | State | Last verified |
 |---|---|---|
 | Public GitHub repository - https://github.com/aihbusiness77-pixel/liqproof | **DONE** - the repository is public | 2026-12-10 |
-| npm package `liqproof` | **DONE** - PUBLISHED, latest version **0.1.6** | 2026-12-10 |
+| npm package `liqproof` | **DONE** - PUBLISHED, latest version **0.1.7** | 2026-12-12 |
 | npm link added to the submission | **DONE** - the package link is in this packet, so the entry is installable in one command (`npx -y liqproof`) | 2026-12-10 |
-| MCP Registry entry | **NOT DONE** - the entry is live at **0.1.4** (`status=active`, `isLatest=true`) with the remote `https://liqproof.liqproof.workers.dev/mcp`. Versions 0.1.5 and 0.1.6 are on npm but are **not yet published to the registry**, so a 0.1.7 registry publish is still pending | 2026-12-10 |
+| MCP Registry entry | **DONE** - live at **0.1.7** (`status=active`, `isLatest=true`) with the remote `https://liqproof.liqproof.workers.dev/mcp` | 2026-12-12 |
 | Demo video (render) | **DONE** - rendered 2026-12-10 (176.0s, 1920x1080) and attached to the GitHub release `v0.1.0` | 2026-12-10 |
 | Demo video (YouTube upload) | **DONE** - re-uploaded 2026-12-12: https://youtu.be/noLz9pOAmZM (the 2026-12-10 render). The OLD upload must be set to Unlisted by the author so no stale link stays public | 2026-12-12 |
 | Superteam Earn submission - receipt | **DONE** - received **2026-12-06T23:20:43Z**, `isPrivate: false` on the author's profile | 2026-12-10 |

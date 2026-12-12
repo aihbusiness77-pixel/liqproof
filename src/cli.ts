@@ -44,7 +44,7 @@ import { buildDashboard, buildPublishedDashboard } from './dashboard.js';
 import { inspectWallet } from './wallet.js';
 import { c, num, usd, fetchJson } from './util.js';
 
-const VERSION = '0.1.6';
+const VERSION = '0.1.7';
 
 function arg(name: string, fallback?: string): string | undefined {
   const hit = process.argv.find((a) => a === `--${name}` || a.startsWith(`--${name}=`));

@@ -1,6 +1,6 @@
 {
   "name": "liqproof",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "private": false,
   "description": "On-chain liquidity receipts — prove fake liquidity with signed on-chain evidence. $0 budget, read-only.",
   "type": "module",

@@ -22,7 +22,7 @@ explains it.
   "name": "io.github.aihbusiness77-pixel/liqproof",
   "title": "LIQPROOF",
   "description": "On-chain liquidity receipts: prove claimed liquidity against real pool vault balances.",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "repository": {
     "url": "https://github.com/aihbusiness77-pixel/liqproof",
     "source": "github"
@@ -41,7 +41,7 @@ explains it.
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "liqproof",
-      "version": "0.1.6",
+      "version": "0.1.7",
       "transport": {
         "type": "stdio"
       }
@@ -240,18 +240,16 @@ The entry is live.
 | | |
 |---|---|
 | name | `io.github.aihbusiness77-pixel/liqproof` |
-| version | `0.1.4` |
+| version | `0.1.7` |
 | status | `active` |
 | transport | `stdio` (npm) + `streamable-http` (hosted Worker) |
-| package | `liqproof@0.1.4` on npm (the registry entry's pinned version - npm's latest is `0.1.6`) |
+| package | `liqproof@0.1.7` on npm |
 | remote | `https://liqproof.liqproof.workers.dev/mcp` |
 | payment | `x402` v2, Solana, USDC, free tier 100/day |
 
-> **0.1.4 is the version the registry is currently serving.** 0.1.5 and
-> 0.1.6 are published to npm, but the registry entry has not been updated
-> yet - the publisher CLI needs a GitHub device authorisation to do it.
-> The registry does not require sequential versions, so 0.1.5 was skipped
-> rather than spending an author window on it.
+> **0.1.7 is the version the registry is serving**, published 2026-12-12
+> (`isLatest: true`, checked against the registry API - not assumed). The
+> earlier versions 0.1.2, 0.1.3 and 0.1.4 remain in the registry as history.
 
 The registry verified the namespace against the GitHub repository and the npm
 package, so the entry is not a self-declared name.
