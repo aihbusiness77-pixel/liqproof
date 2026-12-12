@@ -329,7 +329,7 @@ about what will be true later.
 | npm link added to the submission | **DONE** - the package link is in this packet, so the entry is installable in one command (`npx -y liqproof`) | 2026-12-10 |
 | MCP Registry entry | **DONE** - live at **0.1.7** (`status=active`, `isLatest=true`) with the remote `https://liqproof.liqproof.workers.dev/mcp` | 2026-12-12 |
 | Demo video (render) | **DONE** - rendered 2026-12-10 (176.0s, 1920x1080) and attached to the GitHub release `v0.1.0` | 2026-12-10 |
-| Demo video (YouTube upload) | **DONE** - re-uploaded 2026-12-12: https://youtu.be/noLz9pOAmZM (the 2026-12-10 render). The OLD upload must be set to Unlisted by the author so no stale link stays public | 2026-12-12 |
+| Demo video (YouTube upload) | **DONE** - re-uploaded 2026-12-12: https://youtu.be/noLz9pOAmZM (the 2026-12-10 render); the OLD upload is Unlisted (2026-12-12), so no stale link stays public | 2026-12-12 |
 | Superteam Earn submission - receipt | **DONE** - received **2026-12-06T23:20:43Z**, `isPrivate: false` on the author's profile | 2026-12-10 |
 | Superteam Earn submission - field contents | **OPEN** - the public listing has no edit control and the public API exposes no payload links, so the field contents are **not verifiable from public access**. The author must confirm them in their own session | 2026-12-10 |
 | CoinGecko Analyst form - https://tally.so/r/4arjxO | **OPEN** - not submitted yet, **due 2026-12-12**. It needs the CoinGecko account email, the project name "LIQPROOF" and the repo URL | 2026-12-10 |
