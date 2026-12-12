@@ -6,7 +6,7 @@
 [![Pages](https://github.com/aihbusiness77-pixel/liqproof/actions/workflows/pages.yml/badge.svg)](https://aihbusiness77-pixel.github.io/liqproof/)
 [![npm](https://img.shields.io/npm/v/liqproof.svg)](https://www.npmjs.com/package/liqproof)
 [![M8ven Score](https://m8ven.ai/badge/mcp/aihbusiness77-pixel-liqproof-vu98q8?v=f49c9809bcb505306c4ddaa835c32674)](https://m8ven.ai/mcp/aihbusiness77-pixel-liqproof-vu98q8?s=readme)
-[![demo](https://img.shields.io/badge/demo-YouTube-red.svg)](https://www.youtube.com/watch?v=TzWXsyfWm1U)
+[![demo](https://img.shields.io/badge/demo-YouTube-red.svg)](https://youtu.be/noLz9pOAmZM)
 [![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![costs](https://img.shields.io/badge/cost-%240%20%7C%20read--only-brightgreen.svg)](#architecture)
 
@@ -148,12 +148,6 @@ capture date. That matters because a liquidity figure is a live reading:
 the vault balances and the aggregators' published numbers move, so a video
 without a date would be quoting an unanchored number.
 
-> **The YouTube upload still serves the 2026-12-06 capture.** The GitHub
-> release asset below is the current 2026-12-10 render. Both are dated on
-> screen and neither quotes a figure its capture did not contain - but they
-> are two different captures of a moving market, so the release asset is the
-> one to quote.
-
 **The video cannot quote a number the capture does not contain.**
 [`scripts/test-demo-captures.mjs`](https://github.com/aihbusiness77-pixel/liqproof/blob/main/scripts/test-demo-captures.mjs)
 asserts that every figure, every verdict word and every date in a caption is
@@ -165,8 +159,8 @@ and it runs in CI.
 
 | | |
 |---|---|
-| Video | **[Watch on YouTube](https://www.youtube.com/watch?v=TzWXsyfWm1U)** - 2:56, 1920x1080, 30fps, with narration, **the 2026-12-06 capture** |
-| Direct download | [liqproof-demo.mp4](https://github.com/aihbusiness77-pixel/liqproof/releases/download/v0.1.0/liqproof-demo.mp4) - **the current 2026-12-10 render**, on the GitHub release |
+| Video | **[Watch on YouTube](https://youtu.be/noLz9pOAmZM)** - 2:56, 1920x1080, 30fps, with narration, **the 2026-12-10 render** |
+| Direct download | [liqproof-demo.mp4](https://github.com/aihbusiness77-pixel/liqproof/releases/download/v0.1.0/liqproof-demo.mp4) - the same render, on the GitHub release |
 | Release | https://github.com/aihbusiness77-pixel/liqproof/releases/tag/v0.1.0 |
 | Storyboard | [`demo/storyboard.json`](https://github.com/aihbusiness77-pixel/liqproof/blob/main/demo/storyboard.json) |
 | Captured output | [`demo/raw/`](https://github.com/aihbusiness77-pixel/liqproof/tree/main/demo/raw) - the exact terminal output every frame is rendered from |

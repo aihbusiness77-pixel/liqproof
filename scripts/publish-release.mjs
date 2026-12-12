@@ -321,6 +321,6 @@ console.log(C.ok('RELEASE COMPLETE'));
 console.log('');
 console.log(`  install:   npx -y ${pkg.name} receipt ENGkoidj2jNs73A7GZuseVmnkRg6EVF9tDtViwPz8o85`);
 console.log(`  repo:      https://github.com/aihbusiness77-pixel/liqproof`);
-console.log(`  demo:      https://www.youtube.com/watch?v=TzWXsyfWm1U`);
+console.log(`  demo:      https://youtu.be/noLz9pOAmZM`);
 console.log(`  release:   https://github.com/aihbusiness77-pixel/liqproof/releases/tag/v${pkg.version}`);
 console.log('');
