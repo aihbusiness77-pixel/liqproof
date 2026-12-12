@@ -30,7 +30,7 @@ import { decodeBase58, encodeBase58 } from './base58.js';
 import { findProgramAddress, isOnEd25519Curve } from './tokenmeta.js';
 import { checkEvmAddress } from './keccak.js';
 import { RpcPool } from './rpc.js';
-import { fetchJson } from './util.js';
+import { fetchJson, SOLANA_ADDRESS_RE } from './util.js';
 
 export const USDC_MINT_SOLANA = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v';
 export const ASSOCIATED_TOKEN_PROGRAM = 'ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL';
@@ -89,13 +89,12 @@ export interface WalletReport {
   checksummed?: string;
 }
 
-const BASE58_RE = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 const EVM_RE = /^0x[0-9a-fA-F]{40}$/;
 
 /** Guess the network from the shape of the address. */
 export function detectNetwork(address: string): WalletNetwork | null {
   if (EVM_RE.test(address)) return 'base';
-  if (BASE58_RE.test(address)) return 'solana';
+  if (SOLANA_ADDRESS_RE.test(address)) return 'solana';
   return null;
 }
 
@@ -115,7 +114,7 @@ async function inspectSolana(address: string): Promise<WalletReport> {
   const balances: WalletBalance[] = [];
 
   // 1. shape
-  if (!BASE58_RE.test(address)) {
+  if (!SOLANA_ADDRESS_RE.test(address)) {
     checks.push({
       name: 'format',
       status: 'fail',

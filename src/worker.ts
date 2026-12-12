@@ -57,6 +57,7 @@
 
 import { buildReceipt, type Receipt } from './receipt.js';
 import { renderMarkdown } from './render.js';
+import { SOLANA_ADDRESS_RE } from './util.js';
 import {
   fetchPublishedEvidence,
   lookupPublishedReceipt,
@@ -156,7 +157,9 @@ const RECEIPT_KV_TTL_SECONDS = 300;
 export const EXAMPLE_MINT = 'BTNiaZb6HaEFWeEtND4SXtZ7T6mgtDwSryHTAj6PuPyp';
 
 /** A Solana mint or wallet address is base58, 32–44 characters. */
-const SOLANA_ADDRESS = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
+const SOLANA_ADDRESS = SOLANA_ADDRESS_RE;
+// One rule for what a Solana address is, shared with the MCP tools and the
+// wallet checker. It used to be three identical private copies.
 
 /** Default number of transactions the liquidity curve may scan. */
 const DEFAULT_MAX_TRANSACTIONS = 120;
