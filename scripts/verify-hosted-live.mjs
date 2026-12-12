@@ -22,6 +22,15 @@ import { parsePublishedCsv } from '../dist/csv.js';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const BASE = process.env.LIQPROOF_BASE ?? 'https://liqproof.liqproof.workers.dev';
 
+/**
+ * The version the deployed server must report.
+ *
+ * Read from `package.json`, never typed. MEASURED DEFECT, 2026-12-12: this
+ * file pinned '0.1.6' as a literal, so the moment 0.1.7 was deployed the
+ * hosted check failed - the verifier was checking the past, not the server.
+ */
+const VERSION = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).version;
+
 const failures = [];
 function check(name, ok, detail) {
   const ms = Date.now();
@@ -58,7 +67,7 @@ console.log('-'.repeat(64));
   check('health says ok', body.ok === true, JSON.stringify(body).slice(0, 120));
   check(
     `health reports the new version (${body.version})`,
-    body.version === '0.1.6',
+    body.version === VERSION,
     String(body.version),
   );
   check('health reports the free allowance', body.freeTierPerDay === 100, String(body.freeTierPerDay));
@@ -175,7 +184,7 @@ async function tool(name, args) {
   check(
     'the server reports its name and version',
     init.json?.result?.serverInfo?.name === 'liqproof' &&
-      init.json?.result?.serverInfo?.version === '0.1.6',
+      init.json?.result?.serverInfo?.version === VERSION,
     JSON.stringify(init.json?.result?.serverInfo ?? {}),
   );
 
