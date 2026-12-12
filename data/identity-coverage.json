@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-09T02:51:47.862Z",
+  "generatedAt": "2026-12-12T17:24:54.943Z",
   "title": "Identity coverage: how often LIQPROOF can name the token a mint is wearing the name of",
   "method": {
     "question": "For every mint LIQPROOF has published a measurement for, did it resolve WHICH token the mint is wearing the name of, and did it publish an accusation?",
@@ -17,22 +17,22 @@
     "published receipts": {
       "n": 8,
       "byStatus": {
-        "impersonator": 5,
+        "impersonator": 3,
         "canonical": 1,
-        "unresolved": 2
+        "unresolved": 4
       },
       "byConfidence": {
         "visual": 1,
-        "confirmed": 5,
-        "unresolved": 2
+        "confirmed": 3,
+        "unresolved": 4
       },
       "bySecondSource": {
         "ok": 7,
         "unavailable": 1
       },
-      "accused": 6,
-      "tokenAccusations": 2,
-      "adverseButWithheld": 2
+      "accused": 5,
+      "tokenAccusations": 1,
+      "adverseButWithheld": 3
     },
     "verified impersonators": {
       "n": 16,
@@ -70,26 +70,26 @@
   "summary": {
     "mintsMeasured": 40,
     "byStatus": {
-      "impersonator": 24,
+      "impersonator": 22,
       "canonical": 13,
-      "unresolved": 3
+      "unresolved": 5
     },
     "byConfidence": {
       "visual": 1,
-      "confirmed": 37,
-      "unresolved": 2
+      "confirmed": 35,
+      "unresolved": 4
     },
     "bySecondSource": {
       "ok": 39,
       "unavailable": 1
     },
-    "accusationsIssued": 26,
-    "tokenAccusations": 16,
+    "accusationsIssued": 25,
+    "tokenAccusations": 15,
     "poolAccusations": 10,
     "accusationsAgainstCanonicalMints": 0,
     "tokenAccusationsWithoutAKnownCounterpart": 0,
     "tokenAccusationsWithoutANamedCounterpart": 0,
-    "adverseButWithheld": 3,
+    "adverseButWithheld": 4,
     "withheldMints": [
       {
         "mint": "6eftxVbSAunVEoxUWdGhPdxg5UdsJ8Wkwy5w5YFuxouw",
@@ -113,6 +113,17 @@
           "published receipts"
         ],
         "reason": "this mint carries no ticker, so the second canonical source could not be asked who owns it; no accusation is issued"
+      },
+      {
+        "mint": "TaoFYsbq8b45Qxig2pkMHFCKq62hvxQrU8aXZwHb1XY",
+        "symbol": "TAO",
+        "verdict": "UNBACKED_LIQUIDITY",
+        "status": "unresolved",
+        "secondSource": "ok",
+        "populations": [
+          "published receipts"
+        ],
+        "reason": "Jupiter's registry gives the ticker TAO to Bittensor (taoC6xyv2v8tDLcev4uaGUgV4vdQsWJrGft2kcBRrBY), verified"
       }
     ]
   },
@@ -259,23 +270,23 @@
       "population": "published receipts",
       "mint": "TaoFYsbq8b45Qxig2pkMHFCKq62hvxQrU8aXZwHb1XY",
       "symbol": "TAO",
-      "verdict": "FAKE_LIQUIDITY",
-      "status": "impersonator",
+      "verdict": "UNBACKED_LIQUIDITY",
+      "status": "unresolved",
       "isCanonical": false,
-      "confidence": "confirmed",
-      "method": "Jupiter's registry gives the ticker TAO to Bittensor (taoC6xyv2v8tDLcev4uaGUgV4vdQsWJrGft2kcBRrBY), verified; this mint is not that mint",
+      "confidence": "unresolved",
+      "method": "The on-chain name is \"TAO\" and its symbol is \"TAO\". Jupiter's registry gives the TICKER TAO to Bittensor, verified - but a shared ticker is not an identity claim, so no impersonation is asserted. Regraded on 2026-12-12 under the rule that a bare ticker cannot create a counterpart.",
       "secondSource": "ok",
       "secondSourceDetail": "Jupiter's registry gives the ticker TAO to Bittensor (taoC6xyv2v8tDLcev4uaGUgV4vdQsWJrGft2kcBRrBY), verified",
-      "impersonates": "Bittensor (TAO)",
-      "counterpartKnown": true,
-      "counterpartRecorded": true,
+      "impersonates": "",
+      "counterpartKnown": false,
+      "counterpartRecorded": false,
       "claimedUsd": 5548878972.4582,
       "depositedUsd": 10.169239,
       "coverage": 1.8326654898178362e-9,
       "poolFindingAdverse": true,
-      "accused": true,
-      "tokenAccused": true,
-      "withheld": false,
+      "accused": false,
+      "tokenAccused": false,
+      "withheld": true,
       "measuredAt": "2026-12-09T02:00:45.477Z"
     },
     {
@@ -283,15 +294,15 @@
       "mint": "TaoJ9yZUozEjBYfhGNwQGspVeXP4JqoPhu4K4gLGj1C",
       "symbol": "TAO",
       "verdict": "DRAINED",
-      "status": "impersonator",
+      "status": "unresolved",
       "isCanonical": false,
-      "confidence": "confirmed",
-      "method": "Jupiter's registry gives the ticker TAO to Bittensor (taoC6xyv2v8tDLcev4uaGUgV4vdQsWJrGft2kcBRrBY), verified; this mint is not that mint",
+      "confidence": "unresolved",
+      "method": "The on-chain name is \"TAO\" and its symbol is \"TAO\". Jupiter's registry gives the TICKER TAO to Bittensor, verified - but a shared ticker is not an identity claim, so no impersonation is asserted. Regraded on 2026-12-12 under the rule that a bare ticker cannot create a counterpart.",
       "secondSource": "ok",
       "secondSourceDetail": "Jupiter's registry gives the ticker TAO to Bittensor (taoC6xyv2v8tDLcev4uaGUgV4vdQsWJrGft2kcBRrBY), verified",
-      "impersonates": "Bittensor (TAO)",
-      "counterpartKnown": true,
-      "counterpartRecorded": true,
+      "impersonates": "",
+      "counterpartKnown": false,
+      "counterpartRecorded": false,
       "claimedUsd": 6169114356.9612,
       "depositedUsd": 4.576949,
       "coverage": 7.419134636133617e-10,

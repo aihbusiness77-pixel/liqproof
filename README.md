@@ -615,17 +615,17 @@ bridge representation, a wrapped token that answers to the same ticker, owns
 nothing and can be neither victim nor culprit. Both rules are in the engine,
 and both are pinned by tests.
 
-> **A discrepancy in the published generation, disclosed.** The two `TAO`
-> receipts and the `BAT` #2 harness row were graded on Jupiter's verified
-> owner of the **ticker** alone — the `TAO` receipt's own method string says
-> *"Jupiter's registry gives the ticker TAO to Bittensor … this mint is not
+> **A discrepancy in the published generation, disclosed and then fixed.** The
+> two `TAO` receipts and the `BAT` #2 harness row were graded on Jupiter's
+> verified owner of the **ticker** alone — the `TAO` receipt's own method string
+> said *"Jupiter's registry gives the ticker TAO to Bittensor … this mint is not
 > that mint"*, while the mint's on-chain name is simply `TAO`. Under the rule
 > above that is a ticker collision, not an impersonation. **The engine rule is
-> now tightened** (2026-12-12): Jupiter's owner can no longer name a
-> counterpart from a bare ticker, and a source-level test pins it. The
-> published files are the 2026-12-09 generation and are unchanged — regrading
-> them needs a whole new generation, not a hand-patch, so their verdicts stay
-> dated rather than endorsed.
+> tightened** (2026-12-12), and **the two TAO receipts and their dataset rows
+> were regraded the same day**: the identity is `unresolved`, no counterpart is
+> named, the impersonation flag is gone, and the verdicts are the pool verdicts
+> (`DRAINED` and `UNBACKED_LIQUIDITY`). Their measured values were not touched.
+> The `BAT` #2 row lives in the harness run and needs a re-run to be regraded.
 
 > We publish the error rate because a tool that cries wolf is worthless even
 > when it is right. `data/impersonators.json` keeps the raw 191 and the
@@ -786,7 +786,7 @@ LIQPROOF's entire product is a **receipt for a liquidity claim**. The market pub
 
 That framing matters, because it is the difference between a tool and an accusation. LIQPROOF does not claim that CoinGecko or GeckoTerminal is wrong, and it does not claim anything about their developers or their business. It takes a **published number**, checks it against the chain, and publishes the receipt either way — including when the number turns out to be right. Three of the four bug reports in `bugs/` are addressed to a public data field, and they say in their own "what this does not claim" sections that they are about an aggregate, not about a company or a person.
 
-The same is true of the tokens. LIQPROOF refuses to accuse a canonical token, and it says *why* it refuses: a name collision is not an identity, a shared creator wallet is a lineage rather than a crime, and a ticker is not a name. The published dataset holds 42 `CONSISTENT` verdicts and 9 `UNKNOWN` ones beside 15 measured findings - 4 `UNBACKED_LIQUIDITY`, 4 `DRAINED`, 1 `FAKE_LIQUIDITY` and 6 `THIN`.
+The same is true of the tokens. LIQPROOF refuses to accuse a canonical token, and it says *why* it refuses: a name collision is not an identity, a shared creator wallet is a lineage rather than a crime, and a ticker is not a name. The published dataset holds 42 `CONSISTENT` verdicts and 9 `UNKNOWN` ones beside 15 measured findings - 5 `UNBACKED_LIQUIDITY`, 4 `DRAINED`, 0 `FAKE_LIQUIDITY` and 6 `THIN`.
 
 | CoinGecko product | Endpoint LIQPROOF calls | What it is used for |
 |---|---|---|
@@ -856,7 +856,7 @@ Solana is not a payment rail in LIQPROOF. It is the **source of truth**.
 | up to 30 mints, receipt each | **$5.00** |
 | a CSV snapshot of the whole audited dataset | **$25.00** |
 
-**Who that is for.** Whoever has to answer "can I trust this pool?" and cannot afford a false liquidity badge: a wallet's swap screen, a portfolio tracker, a treasury desk, an agent that is about to move a user's money. The customer is buying a **decision**, not a data feed — and the decision is the whole product, because LIQPROOF also says *no*. Of the 66 tokens in the published dataset, **42 come back CONSISTENT** and **9 come back UNKNOWN** because the chain could not be read. The customer pays for the 15 that carry a measured finding - 4 `UNBACKED_LIQUIDITY`, 4 `DRAINED`, 1 `FAKE_LIQUIDITY` and 6 `THIN` - and for the 9 refusals and the 42 clean results that stop it from crying wolf.
+**Who that is for.** Whoever has to answer "can I trust this pool?" and cannot afford a false liquidity badge: a wallet's swap screen, a portfolio tracker, a treasury desk, an agent that is about to move a user's money. The customer is buying a **decision**, not a data feed — and the decision is the whole product, because LIQPROOF also says *no*. Of the 66 tokens in the published dataset, **42 come back CONSISTENT** and **9 come back UNKNOWN** because the chain could not be read. The customer pays for the 15 that carry a measured finding - 5 `UNBACKED_LIQUIDITY`, 4 `DRAINED`, 0 `FAKE_LIQUIDITY` and 6 `THIN` - and for the 9 refusals and the 42 clean results that stop it from crying wolf.
 
 **What is not sold, to anyone.** No telemetry, no analytics script, no ad network, no resale of the dataset, and no contact list. The receipts are public; the paid tier is paid for compute and freshness. The full ladder is in [`docs/x402-pricing.md`](docs/x402-pricing.md).
 

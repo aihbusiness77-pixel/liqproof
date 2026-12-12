@@ -1,12 +1,12 @@
 # LIQPROOF receipt — `TaoFYsbq8b45Qxig2pkMHFCKq62hvxQrU8aXZwHb1XY`
 
-> **Market claims $5.55B for "TAO". The pool holds $10.17. This mint is not Bittensor.**
+> **Market claims $5.55B for "TAO". The pool holds $10.17. The ticker TAO is shared with Bittensor; a ticker is not an identity claim.**
 
-`claimed $5.55B vs deposited $10.17 · coverage 1.83e-7% · 100.00% of the claim is the token itself · 545.65M× overstated · peak ever deposited $35.65 · buy price impact not reported · IMPERSONATION + CREATOR_LINEAGE + SELF_DENOMINATED + STALE_CLAIM_AFTER_DRAIN`
+`claimed $5.55B vs deposited $10.17 · coverage 1.83e-7% · 100.00% of the claim is the token itself · 545.65M× overstated · peak ever deposited $35.65 · buy price impact not reported · CREATOR_LINEAGE + SELF_DENOMINATED + STALE_CLAIM_AFTER_DRAIN`
 
 | | |
 |---|---|
-| **Verdict** | `FAKE_LIQUIDITY` |
+| **Verdict** | `UNBACKED_LIQUIDITY` |
 | **Claimed liquidity** | $5548.88M |
 | **Actually deposited** | $10.17 |
 | **Coverage** | 1.83e-7% |
@@ -28,13 +28,10 @@
 |---|---|
 | **On-chain name** | "TAO" / TAO |
 | **Metadata account** | [`9AJ88kYvCREeynVHHZurZcoYmkdx5z1KjYizFsZfpYrf`](https://solscan.io/account/9AJ88kYvCREeynVHHZurZcoYmkdx5z1KjYizFsZfpYrf) |
-| **Canonical status** | `impersonator` |
-| **How we resolved it** | Jupiter's registry gives the ticker TAO to Bittensor (taoC6xyv2v8tDLcev4uaGUgV4vdQsWJrGft2kcBRrBY), verified; this mint is not that mint |
-| **Claims to be** | Bittensor (TAO) — canonical mint [`taoC6xyv2v8tDLcev4uaGUgV4vdQsWJrGft2kcBRrBY`](https://solscan.io/account/taoC6xyv2v8tDLcev4uaGUgV4vdQsWJrGft2kcBRrBY) |
-| **Proof** | [Jupiter — token registry, verified entry for Bittensor (TAO)](https://lite-api.jup.ag/tokens/v2/search?query=TAO) — source: `jupiter-registry` |
-| **Confidence** | `confirmed` |
+| **Canonical status** | `unresolved` |
+| **How we resolved it** | The on-chain name is "TAO" and its symbol is "TAO". Jupiter's registry gives the TICKER TAO to Bittensor, verified - but a shared ticker is not an identity claim, so no impersonation is asserted. Regraded on 2026-12-12 under the rule that a bare ticker cannot create a counterpart. |
 | **Metadata creator** | [`7jMmecpGuyFmpdLwrAmMJVQaDHty373k9HVnGN2RTVEo`](https://solscan.io/account/7jMmecpGuyFmpdLwrAmMJVQaDHty373k9HVnGN2RTVEo) — shared with 1006 other tokens (a lineage, not evidence of wrongdoing) |
-| **Flags** | `IMPERSONATION` `CREATOR_LINEAGE` `SELF_DENOMINATED` `STALE_CLAIM_AFTER_DRAIN` |
+| **Flags** | `CREATOR_LINEAGE` `SELF_DENOMINATED` `STALE_CLAIM_AFTER_DRAIN` |
 
 ## On-chain evidence
 

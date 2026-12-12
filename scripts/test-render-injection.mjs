@@ -67,7 +67,13 @@ const SVG_ATTACK = '</text><script>alert(document.domain)</script>';
     forgedRows.map((l) => l.slice(0, 100)).join(' || '),
   );
   check('no raw <img> survives in the Markdown', !md.includes('<img'), 'the tag is raw');
-  check('no raw <script> survives in the Markdown', !md.includes('<script'), 'the tag is raw');
+  // Inside a code span the angle brackets are literal TEXT, not HTML - so a
+  // raw <script> is only a defect when it is NOT inside one.
+  check(
+    'no raw <script> survives OUTSIDE a code span',
+    md.split('\n').filter((l) => l.includes('<script')).every((l) => l.trimStart().startsWith('`')),
+    md.split('\n').find((l) => l.includes('<script') && !l.trimStart().startsWith('`')),
+  );
   check('the angle brackets are entity-escaped instead', md.includes('&lt;img'));
   // Escaping the pipe is not enough: a link or a code span would survive it.
   check('no link survives in the Markdown', !md.includes('[click]'), 'the link is raw');

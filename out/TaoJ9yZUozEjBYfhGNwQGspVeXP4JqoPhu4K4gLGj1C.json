@@ -6,7 +6,7 @@
   "name": "TAO",
   "verdict": "DRAINED",
   "headline": "Pool drained to $4.58 while still advertising $6.17B.",
-  "summary": "claimed $6.17B vs deposited $4.58 · coverage 7.42e-8% · 100.00% of the claim is the token itself · 1.35B× overstated · peak ever deposited $12.03K · buy price impact not reported · IMPERSONATION + CREATOR_LINEAGE + SELF_DENOMINATED + STALE_CLAIM_AFTER_DRAIN",
+  "summary": "claimed $6.17B vs deposited $4.58 · coverage 7.42e-8% · 100.00% of the claim is the token itself · 1.35B× overstated · peak ever deposited $12.03K · buy price impact not reported · CREATOR_LINEAGE + SELF_DENOMINATED + STALE_CLAIM_AFTER_DRAIN",
   "identity": {
     "onChainName": "TAO",
     "onChainSymbol": "TAO",
@@ -54,18 +54,10 @@
       }
     ],
     "canonical": {
-      "status": "impersonator",
+      "status": "unresolved",
       "isCanonical": false,
-      "method": "Jupiter's registry gives the ticker TAO to Bittensor (taoC6xyv2v8tDLcev4uaGUgV4vdQsWJrGft2kcBRrBY), verified; this mint is not that mint",
-      "confidence": "confirmed",
-      "impersonates": {
-        "mint": "taoC6xyv2v8tDLcev4uaGUgV4vdQsWJrGft2kcBRrBY",
-        "name": "Bittensor",
-        "symbol": "TAO",
-        "source": "jupiter-registry",
-        "proof": "https://lite-api.jup.ag/tokens/v2/search?query=TAO",
-        "proofLabel": "Jupiter — token registry, verified entry for Bittensor (TAO)"
-      },
+      "method": "The on-chain name is \"TAO\" and its symbol is \"TAO\". Jupiter's registry gives the TICKER TAO to Bittensor, verified - but a shared ticker is not an identity claim, so no impersonation is asserted. Regraded on 2026-12-12 under the rule that a bare ticker cannot create a counterpart.",
+      "confidence": "unresolved",
       "secondSource": {
         "source": "jupiter-registry",
         "status": "ok",
@@ -6644,7 +6636,6 @@
     }
   },
   "flags": [
-    "IMPERSONATION",
     "CREATOR_LINEAGE",
     "SELF_DENOMINATED",
     "STALE_CLAIM_AFTER_DRAIN"
@@ -6970,7 +6961,8 @@
       }
     ],
     "limitations": [
-      "The price impact shown is the ratio the quote API reported for the route, recorded exactly as reported. LIQPROOF never reads it as a verdict on its own, and every depth figure in this receipt is read from the chain."
+      "The price impact shown is the ratio the quote API reported for the route, recorded exactly as reported. LIQPROOF never reads it as a verdict on its own, and every depth figure in this receipt is read from the chain.",
+      "Regraded 2026-12-12: the identity rested on Jupiter's verified owner of the TICKER TAO alone, and the on-chain name is the ticker itself. A ticker collision is not an impersonation, so the finding stays about the pool. The measured values are unchanged from the 2026-12-09 read."
     ]
   },
   "methodology": [

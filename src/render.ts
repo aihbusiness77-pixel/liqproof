@@ -241,13 +241,26 @@ function mdText(s: string): string {
     .replace(/\r?\n/g, ' ');
 }
 
+/**
+ * A chain-derived string inside a CODE SPAN, made safe.
+ *
+ * Inside a code span nothing is markup except the backtick that would END
+ * the span, so only that and a newline need handling. Escaping the rest
+ * would change the text a reader sees (`CREATOR\_LINEAGE`) for no gain.
+ */
+function mdCode(s: string): string {
+  return String(s ?? '')
+    .replace(/`/g, '\\`')
+    .replace(/\r?\n/g, ' ');
+}
+
 export function renderMarkdown(r: Receipt): string {
   const L: string[] = [];
   L.push(`# LIQPROOF receipt — \`${r.mint}\``);
   L.push('');
   L.push(`> **${mdText(r.headline)}**`);
   L.push('');
-  L.push(`\`${mdText(r.summary)}\``);
+  L.push(`\`${mdCode(r.summary)}\``);
   L.push('');
   L.push('| | |');
   L.push('|---|---|');

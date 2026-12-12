@@ -33,6 +33,6 @@
     "harnessCleanCases": 12,
     "harnessFalsePositives": 0,
     "accusationsAgainstCanonicalMints": 0,
-    "adverseFindingsWithheld": 3
+    "adverseFindingsWithheld": 4
   }
 }
