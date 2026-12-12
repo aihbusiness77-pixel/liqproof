@@ -300,6 +300,23 @@ jobs:
           NO_COLOR: '1'
         run: node scripts/test-x402-verify.mjs
 
+      # The hosted request-cost guards are policy, not plumbing: a caller
+      # cannot choose its allowance key, every tool call in a batch costs one
+      # unit, batches are bounded, mints are validated, and one verified
+      # payment cannot be replayed by spelling its header differently.
+      - name: Hosted request-cost and replay guard test
+        env:
+          NO_COLOR: '1'
+        run: node scripts/test-worker-guards.mjs
+
+      # A guard that has never been shown to fail is not known to work. These
+      # mutations put each request-cost defect back and require the real test
+      # above to catch every one.
+      - name: Hosted request-cost guard mutation proof
+        env:
+          NO_COLOR: '1'
+        run: node scripts/mutation-proof-worker-guards.mjs
+
       # The published evidence lives in five surfaces: the dataset, the
       # receipts beside it, the receipt set, the curves and the verified
       # cohort.
@@ -350,6 +367,19 @@ jobs:
         env:
           NO_COLOR: '1'
         run: node scripts/test-hosted-fresh-and-curves.mjs
+
+      # The hosted request-cost and replay guards, driven as behaviour: the
+      # batch limit, the mint check, and a payment that is spent once even
+      # when it is re-sent in an equivalent encoding.
+      - name: Worker guards test
+        env:
+          NO_COLOR: '1'
+        run: node scripts/test-worker-guards.mjs
+
+      - name: Worker guards mutation proof
+        env:
+          NO_COLOR: '1'
+        run: node scripts/mutation-proof-worker-guards.mjs
 
       # The README publishes the harness's numbers. A table typed by hand
       # drifts from the run that produced it, and a README that quotes a

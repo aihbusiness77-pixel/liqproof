@@ -503,10 +503,11 @@ function clientKey(request: Request): string {
  * this, one verified payment buys unlimited receipts - MEASURED DEFECT,
  * found by the 2026-12-12 adversarial review.
  *
- * The key is the UTC day plus a SHA-256 of the exact header: it cannot collide
- * with another payment, and it expires with the day it was spent in (the same
- * day the free tier uses). The record is written BEFORE the answer is served,
- * so a replay loses even if the first answer failed afterwards.
+ * The key is the UTC day plus a SHA-256 of the canonical parsed payment: it
+ * cannot collide with another payment, equivalent encodings of the same
+ * payment cannot evade it, and it expires with the day it was spent in (the
+ * same day the free tier uses). The record is written BEFORE the answer is
+ * served, so a replay loses even if the first answer failed afterwards.
  *
  * LIMIT: the store is a plain key-value store with no compare-and-swap, so two
  * requests carrying the same payment AT THE SAME INSTANT could both pass. That
@@ -517,13 +518,38 @@ async function consumePayment(env: WorkerEnv, request: Request): Promise<boolean
   const raw =
     request.headers.get(HEADER_PAYMENT_SIGNATURE) ?? request.headers.get(HEADER_PAYMENT_LEGACY);
   if (!raw) return true; // no header: nothing to spend, the gate already said no
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw));
+
+  /**
+   * Fingerprint the PARSED payment, not the header bytes.
+   *
+   * The same payment can arrive as base64 or as raw JSON, with harmless
+   * whitespace, or with its object keys in another order. Hashing the raw
+   * header treated those equivalent encodings as different payments, so a
+   * replay could buy another receipt simply by changing the spelling. The
+   * canonical form below is the same payment every time.
+   */
+  const payload = parsePaymentHeader(raw);
+  if (!payload) return true; // the gate will reject an unreadable payload
+  const canonical = canonicalJson(payload);
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(canonical));
   const hex = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
   const store = usageStore(env);
   const key = `paid:${utcDay()}:${hex}`;
   if (await store.get(key)) return false;
   await store.set(key, '1');
   return true;
+}
+
+/** Stable JSON: object keys are sorted, array order is kept. */
+function canonicalJson(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(canonicalJson).join(',')}]`;
+  if (value !== null && typeof value === 'object') {
+    const entries = Object.entries(value as Record<string, unknown>)
+      .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+      .map(([key, child]) => `${JSON.stringify(key)}:${canonicalJson(child)}`);
+    return `{${entries.join(',')}}`;
+  }
+  return JSON.stringify(value) ?? 'null';
 }
 
 /** Where a receipt came from. Surfaced as a response header. */
