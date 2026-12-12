@@ -134,8 +134,24 @@ function syntheticLine(overrides = {}) {
 
 {
   const valid = syntheticLine({ mint: 'ValidMint11111111111111111111111111111111111' });
-  const badClaim = syntheticLine({ mint: 'BadClaim11111111111111111111111111111111111', claimed_usd: 'not-a-number' });
-  const badDeposit = syntheticLine({ mint: 'BadDeposit111111111111111111111111111111111', deposited_usd: '' });
+  // Each malformed row is broken in ONE way only. A row that is broken in
+  // two ways at once proves neither rule: it is skipped by whichever rule
+  // catches it first, so removing that rule changes nothing.
+  //
+  // The malformed claim and the missing deposit are accompanied by numbers
+  // that AGREE with each other, so the coverage relation (deposited /
+  // claimed) holds and cannot be the rule that skips them.
+  const badClaim = syntheticLine({
+    mint: 'BadClaim11111111111111111111111111111111111',
+    claimed_usd: 'not-a-number',
+    deposited_usd: '0',
+    coverage: '0',
+  });
+  const badDeposit = syntheticLine({
+    mint: 'BadDeposit111111111111111111111111111111111',
+    deposited_usd: '',
+    coverage: '0',
+  });
   const badShare = syntheticLine({ mint: 'BadShare11111111111111111111111111111111111', self_denominated_pct: '101' });
   const badImpact = syntheticLine({ mint: 'BadImpact1111111111111111111111111111111111', price_impact: 'not-a-number' });
 
@@ -169,6 +185,94 @@ function syntheticLine(overrides = {}) {
     'a malformed PRESENT impact is rejected, while an absent one is allowed',
     !parsed.rows.some((r) => r.mint.startsWith('BadImpact')) &&
       parsed.rows[0]?.priceImpact === null,
+  );
+}
+
+// ── THE COVERAGE MUST BE THE COVERAGE ────────────────────────────────────────
+//
+// MEASURED DEFECT, found by the second 2026-12-12 adversarial review: the
+// parser checked that the three money cells were numbers, but not that they
+// agreed with each other. A row that claimed $100, deposited $0 and reported
+// 999 was admitted, and the receipt printed it as "coverage 99900%". A row is
+// ONE measurement seen three ways: the claim, the deposit and the ratio
+// between them. When they contradict each other the row is broken.
+console.log('\nTHE COVERAGE MUST BE THE COVERAGE');
+console.log('-'.repeat(64));
+
+{
+  const valid = syntheticLine({ mint: 'GoodCoverage11111111111111111111111111111111' });
+  const absurd = syntheticLine({
+    mint: 'AbsurdCoverage11111111111111111111111111111111',
+    claimed_usd: '100',
+    deposited_usd: '0',
+    coverage: '999',
+  });
+  const wrong = syntheticLine({
+    mint: 'WrongCoverage111111111111111111111111111111111',
+    claimed_usd: '1000',
+    deposited_usd: '500',
+    coverage: '0.6',
+  });
+  const zeroClaim = syntheticLine({
+    mint: 'ZeroClaim111111111111111111111111111111111111',
+    claimed_usd: '0',
+    deposited_usd: '0',
+    coverage: '0',
+  });
+  const zeroClaimWithDeposit = syntheticLine({
+    mint: 'ZeroClaimDeposit1111111111111111111111111111111',
+    claimed_usd: '0',
+    deposited_usd: '5',
+    coverage: '0',
+  });
+  const rounded = syntheticLine({
+    mint: 'RoundedCoverage1111111111111111111111111111111',
+    claimed_usd: '1000',
+    deposited_usd: '500',
+    coverage: '0.5003',
+  });
+
+  const parsed = parsePublishedCsv(
+    [
+      headerNames.join(','),
+      valid,
+      absurd,
+      wrong,
+      zeroClaim,
+      zeroClaimWithDeposit,
+      rounded,
+    ].join('\n'),
+  );
+
+  check(
+    'a coverage that contradicts the claim and the deposit is skipped',
+    !parsed.rows.some((r) => r.mint.startsWith('AbsurdCoverage')),
+    parsed.rows.map((r) => r.mint).join(','),
+  );
+  check(
+    'a coverage that is merely WRONG is skipped too',
+    !parsed.rows.some((r) => r.mint.startsWith('WrongCoverage')),
+    parsed.rows.map((r) => r.mint).join(','),
+  );
+  check(
+    'a claim of zero with a deposit is skipped',
+    !parsed.rows.some((r) => r.mint.startsWith('ZeroClaimDeposit')),
+    parsed.rows.map((r) => r.mint).join(','),
+  );
+  check(
+    'a rounded coverage is still admitted',
+    parsed.rows.some((r) => r.mint.startsWith('RoundedCoverage')),
+    parsed.rows.map((r) => r.mint).join(','),
+  );
+  check(
+    'a claim of zero with no deposit is admitted',
+    parsed.rows.some((r) => r.mint.startsWith('ZeroClaim111')),
+    parsed.rows.map((r) => r.mint).join(','),
+  );
+  check(
+    'the broken rows are counted',
+    parsed.skipped === 3,
+    `${parsed.skipped} skipped`,
   );
 }
 
@@ -208,6 +312,20 @@ function syntheticLine(overrides = {}) {
     'the row after it is still read',
     parsed.rows[1]?.mint === 'CCC',
     parsed.rows[1]?.mint,
+  );
+
+  // A truncated file (an odd quote) must not swallow the tail.
+  const truncated = [header, rowA, 'BBB,"an unterminated quote', rowC].join('\n');
+  const tail = parsePublishedCsv(truncated);
+  check(
+    'an unbalanced quote does not swallow the rows after it',
+    tail.rows.some((r) => r.mint === 'CCC'),
+    `rows: ${tail.rows.map((r) => r.mint).join(',')}`,
+  );
+  check(
+    'and the broken row is counted, not guessed at',
+    tail.skipped >= 1,
+    `${tail.skipped} skipped`,
   );
 }
 
@@ -268,6 +386,8 @@ const server = createServer((req, res) => {
   if (receiptFile(RECEIPT_BAD)) return;
   if (receiptFile(RECEIPT_UNKNOWN)) return;
   if (receiptFile(RECEIPT_GOOD)) return;
+  if (receiptFile(RECEIPT_FLAGGED)) return;
+  if (receiptFile(RECEIPT_SHAPELESS)) return;
   res.writeHead(404);
   res.end('not found');
 });
@@ -299,6 +419,11 @@ const RECEIPT_BAD = {
         impersonates: { name: 'Tether', symbol: 'USDT', mint: 'Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB' },
       },
     },
+    // The file is otherwise WELL SHAPED: only the accusation is wrong, so
+    // the file is refused by the accusation gate and not by the shape check.
+    // A fixture that is broken in two ways at once proves neither.
+    claimed: { liquidityUsd: 1000, sources: [], priceUsd: 0 },
+    real: { depositedUsd: 10 },
   },
 };
 const RECEIPT_UNKNOWN = {
@@ -308,6 +433,10 @@ const RECEIPT_UNKNOWN = {
     mint: 'GateUnknown1111111111111111111111111111111111',
     verdict: 'TOTALLY_FAKE',
     generatedAt: '2026-12-09T00:00:00.000Z',
+    // Well shaped on purpose: only the VERDICT is unknown, so the file is
+    // refused by the verdict check and not by the shape check.
+    claimed: { liquidityUsd: 1000, sources: [], priceUsd: 0 },
+    real: { depositedUsd: 10 },
   },
 };
 const RECEIPT_GOOD = {
@@ -318,6 +447,43 @@ const RECEIPT_GOOD = {
     verdict: 'DRAINED',
     generatedAt: '2026-12-09T00:00:00.000Z',
     identity: { canonical: { status: 'impersonator' } },
+    claimed: { liquidityUsd: 1000, sources: [], priceUsd: 0 },
+    real: { depositedUsd: 10 },
+  },
+};
+// MEASURED DEFECT, found by the second 2026-12-12 adversarial review: the
+// gate checked the VERDICT, but the file carries more than a verdict. A file
+// that resolves the mint to the CANONICAL token and still carries an
+// IMPERSONATION flag is an accusation against the genuine project, and it
+// was served untouched.
+//
+// The verdict here makes NO accusation, so the accusation gate does not
+// apply: the FLAG is the only thing wrong with this file. A fixture that
+// is wrong in two ways at once proves neither rule.
+const RECEIPT_FLAGGED = {
+  base: '/receipts-flagged/',
+  mint: 'GateFlagged11111111111111111111111111111111111',
+  body: {
+    mint: 'GateFlagged11111111111111111111111111111111111',
+    verdict: 'UNBACKED_LIQUIDITY',
+    generatedAt: '2026-12-09T00:00:00.000Z',
+    identity: { canonical: { status: 'canonical' } },
+    flags: ['IMPERSONATION'],
+    claimed: { liquidityUsd: 1000, sources: [], priceUsd: 0 },
+    real: { depositedUsd: 10 },
+  },
+};
+// The same review: a receipt file missing the fields a reader dereferences
+// renders fine as JSON and CRASHES as Markdown. It is not a receipt.
+const RECEIPT_SHAPELESS = {
+  base: '/receipts-shapeless/',
+  mint: 'GateShapeless1111111111111111111111111111111111',
+  body: {
+    mint: 'GateShapeless1111111111111111111111111111111111',
+    verdict: 'DRAINED',
+    generatedAt: '2026-12-09T00:00:00.000Z',
+    identity: { canonical: { status: 'impersonator' } },
+    // `claimed` and `real` are missing on purpose.
   },
 };
 
@@ -608,6 +774,31 @@ try {
     'a receipt file that passes its gate IS served',
     good !== null && good.verdict === 'DRAINED',
     good?.verdict,
+  );
+
+  // MEASURED DEFECT, found by the second 2026-12-12 adversarial review: a
+  // file that calls the canonical token an impostor in its FLAGS was served
+  // as long as its verdict looked harmless.
+  const flagged = await fetchPublishedReceipt(RECEIPT_FLAGGED.mint, {
+    receiptsBaseUrl: base(RECEIPT_FLAGGED),
+    outBaseUrl: `${base(RECEIPT_FLAGGED)}second`,
+  });
+  check(
+    'a receipt file that accuses the canonical token in its FLAGS is NOT served',
+    flagged === null,
+    flagged ? `served ${flagged.verdict}` : '',
+  );
+
+  // The same review: a file without the shape a reader dereferences is not
+  // a receipt - it renders as JSON and crashes as Markdown.
+  const shapeless = await fetchPublishedReceipt(RECEIPT_SHAPELESS.mint, {
+    receiptsBaseUrl: base(RECEIPT_SHAPELESS),
+    outBaseUrl: `${base(RECEIPT_SHAPELESS)}second`,
+  });
+  check(
+    'a receipt file without a readable shape is NOT served',
+    shapeless === null,
+    shapeless ? `served ${shapeless.verdict}` : '',
   );
 } finally {
   await new Promise((resolve) => server.close(resolve));

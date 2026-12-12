@@ -224,10 +224,20 @@ function pct(n: number): string {
  */
 function mdText(s: string): string {
   return String(s ?? '')
+    // The backslash goes first: escaping it later would double the
+    // backslashes this function itself adds.
+    .replace(/\\/g, '\\\\')
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/\|/g, '\\|')
+    // MEASURED DEFECT, found by the second 2026-12-12 adversarial review:
+    // escaping the table pipe is not enough. A name can close a code span
+    // and open a link, so the code and link characters are escaped too.
+    .replace(/`/g, '\\`')
+    .replace(/\[/g, '\\[')
+    .replace(/\]/g, '\\]')
+    .replace(/([*_~])/g, '\\$1')
     .replace(/\r?\n/g, ' ');
 }
 

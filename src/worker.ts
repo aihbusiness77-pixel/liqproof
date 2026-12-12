@@ -57,7 +57,12 @@
 
 import { buildReceipt, type Receipt } from './receipt.js';
 import { renderMarkdown } from './render.js';
-import { fetchPublishedEvidence, fetchPublishedReceipt, publishedReceipt } from './published.js';
+import {
+  fetchPublishedEvidence,
+  lookupPublishedReceipt,
+  publishedReceipt,
+  type PublishedIdentityEvidence,
+} from './published.js';
 import {
   handleMessage,
   type JsonRpcRequest,
@@ -75,7 +80,9 @@ import {
   HEADER_PAYMENT_LEGACY,
   HEADER_PAYMENT_REQUIRED,
   HEADER_PAYMENT_SIGNATURE,
+  KvPaymentLedger,
   KvUsageStore,
+  MemoryPaymentLedger,
   MemoryUsageStore,
   normalizeNetwork,
   parsePaymentHeader,
@@ -85,6 +92,7 @@ import {
   type FacilitatorVerifyResult,
   type FreeTierState,
   type KvLike,
+  type PaymentLedger,
   type PaymentRequiredChallenge,
   type UsageStore,
   type X402Network,
@@ -242,11 +250,29 @@ export class BuildTimeoutError extends Error {
  * The losing promise is not cancelled - the fetches it started keep running
  * until they finish - but `Promise.race` attaches a handler to it, so a late
  * rejection can never become an unhandled one and kill the isolate.
+ *
+ * When a controller is passed, the work IS cancelled: the deadline aborts
+ * it, so the socket is closed and the upstream stops working for a client
+ * that is no longer there. MEASURED DEFECT, found by the second 2026-12-12
+ * adversarial review: the payment check raced a 20-second deadline against a
+ * facilitator request that was never aborted, so every timed-out request left
+ * a facilitator call running behind it.
+ *
+ * Exported so the deadline's cancellation can be tested on its own: a guard
+ * that has never been shown to fail is not known to work.
  */
-async function withDeadline<T>(work: Promise<T>, ms: number, message: string): Promise<T> {
+export async function withDeadline<T>(
+  work: Promise<T>,
+  ms: number,
+  message: string,
+  controller?: AbortController,
+): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<never>((_resolve, reject) => {
-    timer = setTimeout(() => reject(new BuildTimeoutError(message)), ms);
+    timer = setTimeout(() => {
+      controller?.abort();
+      reject(new BuildTimeoutError(message));
+    }, ms);
   });
   try {
     return await Promise.race([work, timeout]);
@@ -321,6 +347,15 @@ export interface WorkerEnv {
    * survives a restart without a database.
    */
   USAGE_STORE?: UsageStore;
+  /**
+   * An explicitly injected payment ledger.
+   *
+   * The record that a payment was already spent. It is separate from the
+   * usage store because the two fail in opposite directions: the counter
+   * fails open (an inexact count is a small problem), the payment record
+   * fails closed (an inexact record is an unlimited replay).
+   */
+  PAYMENT_LEDGER?: PaymentLedger;
 }
 
 /** The resolved, validated configuration for one request. */
@@ -407,6 +442,40 @@ function usageStore(env: WorkerEnv): UsageStore {
   return memoryUsage;
 }
 
+/**
+ * The isolate-local payment ledger: the last resort.
+ *
+ * It forgets everything when the isolate is recycled, so it is only used
+ * where there is no durable store at all - and never on the hosted server.
+ */
+const memoryPaymentLedger = new MemoryPaymentLedger();
+
+/**
+ * Pick the payment ledger: the record that a payment was already spent.
+ *
+ * The ledger is NOT the free tier's usage store. The usage store fails OPEN
+ * (a failed read is "no counter", a failed write is swallowed) because an
+ * inexact daily counter is a small problem; the ledger fails CLOSED,
+ * because an inexact payment record is an unlimited replay.
+ *
+ * On the hosted server there is no fallback: a deployment without a durable
+ * ledger cannot promise that a payment is spent once, so it does not serve
+ * paid requests at all. MEASURED DEFECT, found by the second 2026-12-12
+ * adversarial review: the hosted path fell back to isolate memory, so an
+ * isolate recycling between the payment and the replay handed the same
+ * payment out again, for free, as many times as the attacker liked.
+ */
+function paymentLedger(env: WorkerEnv): PaymentLedger {
+  if (env.PAYMENT_LEDGER) return env.PAYMENT_LEDGER;
+  if (env.LIQPROOF_USAGE) return new KvPaymentLedger(env.LIQPROOF_USAGE);
+  if (isHosted(env)) {
+    throw new Error(
+      'this deployment has no durable payment ledger (LIQPROOF_USAGE), so a payment cannot be spent exactly once',
+    );
+  }
+  return memoryPaymentLedger;
+}
+
 // ── small helpers ────────────────────────────────────────────────────────────
 
 /** JSON response with the headers every endpoint wants. */
@@ -475,21 +544,50 @@ function formatCoverage(n: number | null | undefined): string {
 }
 
 /**
+ * The socket's peer address, set by the local server on the Request it
+ * builds.
+ *
+ * A symbol on the Request OBJECT cannot be forged by a client: a client can
+ * only send headers, and the local server builds the Request itself. That is
+ * the difference between the local server's identity (trustworthy) and a
+ * header (the caller's to choose).
+ */
+export const REQUEST_PEER = Symbol.for('liqproof.peer');
+
+/**
  * Identify the client for the purpose of the daily free tier.
  *
- * Cloudflare puts the real client address in `CF-Connecting-IP`, and that is
- * the ONLY address header trusted: `x-forwarded-for` is set by the client
- * unless a proxy we control overwrites it, so trusting it is the same as
- * letting the client choose its own quota key. MEASURED DEFECT, found by the
- * 2026-12-12 adversarial review. The local Node server has no address
- * header, so the user agent stands in - and neither the address nor the key
- * can be used to get more than the daily free tier.
+ * The identity must be something the CALLER cannot choose, or the free tier
+ * is not a free tier.
+ *
+ *   • Behind Cloudflare (the hosted deployment), the address is
+ *     `CF-Connecting-IP`, which Cloudflare sets on every request it proxies
+ *     and overwrites whatever the client sent. It is only trusted when a
+ *     Cloudflare-set header (`CF-Ray` / `CF-Visitor`) proves the request came
+ *     through Cloudflare at all - a self-hosted deployment that merely sets
+ *     `LIQPROOF_HOSTED` must not start trusting a header the caller writes.
+ *   • Everywhere else, the identity is the socket's peer address, which the
+ *     local server puts on the Request itself.
+ *
+ * MEASURED DEFECT, found by the second 2026-12-12 adversarial review: the
+ * old code fell back to the `User-Agent` header, which the caller writes, so
+ * changing one header bought a fresh daily allowance. There is no
+ * user-agent fallback any more, and no `x-forwarded-for` either.
+ *
+ * When nothing trustworthy is available the client is `anonymous`, and every
+ * such caller shares ONE allowance. That is the strict direction: a shared
+ * allowance can be too small, never too large.
  */
-function clientKey(request: Request): string {
-  const ip = request.headers.get('cf-connecting-ip');
-  if (ip) return ip;
-  const agent = request.headers.get('user-agent');
-  if (agent) return 'ua-' + hash32(agent);
+function clientKey(request: Request, env: WorkerEnv): string {
+  if (isHosted(env)) {
+    const throughCloudflare =
+      request.headers.has('cf-ray') || request.headers.has('cf-visitor');
+    const ip = request.headers.get('cf-connecting-ip');
+    if (throughCloudflare && ip) return ip;
+    return 'hosted-unknown';
+  }
+  const peer = (request as unknown as Record<symbol, string | undefined>)[REQUEST_PEER];
+  if (peer) return peer;
   return 'anonymous';
 }
 
@@ -503,16 +601,26 @@ function clientKey(request: Request): string {
  * this, one verified payment buys unlimited receipts - MEASURED DEFECT,
  * found by the 2026-12-12 adversarial review.
  *
- * The key is the UTC day plus a SHA-256 of the canonical parsed payment: it
- * cannot collide with another payment, equivalent encodings of the same
- * payment cannot evade it, and it expires with the day it was spent in (the
- * same day the free tier uses). The record is written BEFORE the answer is
- * served, so a replay loses even if the first answer failed afterwards.
+ * The key is a SHA-256 of the payment's canonical form: it cannot collide
+ * with another payment, equivalent encodings of the same payment cannot
+ * evade it, and the record expires with the store's own TTL. It deliberately
+ * does NOT include the UTC day - MEASURED DEFECT, found by the second
+ * 2026-12-12 adversarial review: a day-scoped key let the same payment buy
+ * another receipt after midnight.
  *
- * LIMIT: the store is a plain key-value store with no compare-and-swap, so two
- * requests carrying the same payment AT THE SAME INSTANT could both pass. That
- * window is milliseconds and needs a real payment; it is stated rather than
- * hidden.
+ * The record lives in the PAYMENT LEDGER, not in the free tier's usage
+ * store. MEASURED DEFECT, found by the second 2026-12-12 adversarial review:
+ * the usage store swallows every read and write failure on purpose (an
+ * inexact daily counter is a small problem), so a KV outage turned "this
+ * payment was already spent" into "this payment was never spent" - every
+ * replay after it was free. The ledger fails CLOSED: a payment that cannot
+ * be recorded is not spent, and the request is refused rather than served.
+ *
+ * LIMIT: the ledger is a plain key-value store with no compare-and-swap, and
+ * Cloudflare KV is eventually consistent (a read shortly after a write may
+ * not see it), so two requests carrying the same payment within that window
+ * could both pass. This is a pilot payment path, not a billing system; the
+ * window is stated rather than hidden.
  */
 async function consumePayment(env: WorkerEnv, request: Request): Promise<boolean> {
   const raw =
@@ -533,11 +641,10 @@ async function consumePayment(env: WorkerEnv, request: Request): Promise<boolean
   const canonical = canonicalJson(payload);
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(canonical));
   const hex = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
-  const store = usageStore(env);
-  const key = `paid:${utcDay()}:${hex}`;
-  if (await store.get(key)) return false;
-  await store.set(key, '1');
-  return true;
+  const ledger = paymentLedger(env);
+  // A throw here means the record could not be made. It is NOT caught: the
+  // caller must refuse the request rather than serve it for free.
+  return ledger.claim(`paid:${hex}`);
 }
 
 /** Stable JSON: object keys are sorted, array order is kept. */
@@ -618,18 +725,23 @@ async function loadReceipt(
   // another.
   let published: Receipt | null = null;
   if (hosted) {
+    // The identity evidence of a published receipt file that was refused for
+    // this mint. The dataset fallback inherits it, so a refused accusation
+    // cannot come back through the dataset path.
+    let inherited: PublishedIdentityEvidence | null = null;
     if (!wantFresh) {
       const file = await publishedReceiptFile(mint, env);
-      if (file) {
+      if (file.receipt) {
         receiptCache.set(key, {
-          receipt: file,
+          receipt: file.receipt,
           origin: 'published-receipt',
           expires: Date.now() + RECEIPT_TTL_MS,
         });
-        return { receipt: file, origin: 'published-receipt' };
+        return { receipt: file.receipt, origin: 'published-receipt' };
       }
+      inherited = file.rejected;
     }
-    published = await publishedFallback(mint, env);
+    published = await publishedFallback(mint, env, inherited);
     if (!wantFresh && published) {
       receiptCache.set(key, {
         receipt: published,
@@ -754,15 +866,21 @@ function isLiveOrigin(origin: ReceiptOrigin): boolean {
  * This is the artefact the hosted server serves by default: the full
  * receipt, committed to the repository, with the timeline and the drain
  * transaction in it.
+ *
+ * The lookup also reports the identity evidence of a file that was REFUSED,
+ * so the dataset fallback can inherit it.
  */
-async function publishedReceiptFile(mint: string, env: WorkerEnv): Promise<Receipt | null> {
+async function publishedReceiptFile(
+  mint: string,
+  env: WorkerEnv,
+): Promise<{ receipt: Receipt | null; rejected: PublishedIdentityEvidence | null }> {
   try {
-    return await fetchPublishedReceipt(mint, {
+    return await lookupPublishedReceipt(mint, {
       receiptsBaseUrl: env.LIQPROOF_RECEIPTS_BASE_URL,
       outBaseUrl: env.LIQPROOF_OUT_RECEIPTS_BASE_URL,
     });
   } catch {
-    return null;
+    return { receipt: null, rejected: null };
   }
 }
 
@@ -771,17 +889,24 @@ async function publishedReceiptFile(mint: string, env: WorkerEnv): Promise<Recei
  *
  * Returns null when the dataset does not cover the mint, in which case the
  * caller reports the original failure.
+ *
+ * `inherited` is the identity evidence of a published receipt file that was
+ * refused for this mint: a file that resolves the mint to the canonical
+ * token stops the dataset path from accusing it. MEASURED DEFECT, found by
+ * the second 2026-12-12 adversarial review: the accusation came back
+ * through the dataset door.
  */
 async function publishedFallback(
   mint: string,
   env: WorkerEnv,
+  inherited?: PublishedIdentityEvidence | null,
 ): Promise<Receipt | null> {
   try {
     const evidence = await fetchPublishedEvidence(mint, {
       datasetUrl: env.LIQPROOF_DATASET_URL,
     });
     if (!evidence) return null;
-    return publishedReceipt(evidence);
+    return publishedReceipt(evidence, inherited);
   } catch {
     return null;
   }
@@ -861,12 +986,16 @@ function challengeFor(
  * READ-ONLY BY CONSTRUCTION: `verifyPayment` only ever calls the
  * facilitator's `/verify` endpoint. We never call `/settle`, never build a
  * transaction and never sign. If the client paid, the client settled it.
+ *
+ * The signal is the caller's deadline: when the request gives up, the
+ * facilitator request is cancelled with it.
  */
 async function checkPayment(
   request: Request,
   url: URL,
   config: ServerConfig,
   mint: string,
+  signal?: AbortSignal,
 ): Promise<PaymentCheck> {
   const raw =
     request.headers.get(HEADER_PAYMENT_SIGNATURE) ??
@@ -890,14 +1019,20 @@ async function checkPayment(
     requirement,
     facilitators: config.facilitators,
     apiKey: config.apiKey,
+    signal,
   });
 
   return {
     present: true,
     ok: result.ok,
+    // The REASON comes first: it is this server's own finding about the
+    // payment. The facilitator's message is only shown when this server has
+    // no reason of its own - a facilitator that says "Payment verified" must
+    // never be the answer to a payment this server found wrong. MEASURED
+    // DEFECT, found by the second 2026-12-12 adversarial review.
     reason: result.ok
       ? null
-      : (result.message ?? result.reason ?? 'the facilitator rejected this payment'),
+      : (result.reason ?? result.message ?? 'the facilitator rejected this payment'),
     result,
   };
 }
@@ -968,9 +1103,13 @@ async function receiptRoute(
   // We still serve the free tier — that is the whole point of the free tier.
   const canCharge = config.payTo !== null;
 
+  // The controller that cancels the facilitator request when the deadline
+  // passes.
+  const paymentAbort = new AbortController();
+
   const payment = canCharge
     ? await withDeadline(
-        checkPayment(request, url, config, mint),
+        checkPayment(request, url, config, mint, paymentAbort.signal),
         // A payment header is attacker-supplied, and the facilitator behind it
         // is a third party. Without this deadline any request carrying a
         // header could hold a request open for the facilitator ladder's full
@@ -978,25 +1117,64 @@ async function receiptRoute(
         // found by the 2026-12-12 adversarial review.
         20_000,
         'the payment could not be verified in time',
+        // The deadline also CANCELS the facilitator request: the work does
+        // not keep running for a client that has already gone away.
+        paymentAbort,
       ).catch(() => ({ present: true, ok: false, reason: 'the payment could not be verified in time', result: null }))
     : { present: false, ok: false, reason: null, result: null };
 
-  const client = clientKey(request);
+  const client = clientKey(request, env);
   const tier = new FreeTier(usageStore(env), config.freeTier);
 
   if (payment.ok) {
-    // A verified payment is spent once: the facilitator's /verify is
-    // stateless, so the record is kept here.
-    if (!(await consumePayment(env, request))) {
+    // A verified payment is spent once, but only when there is something to
+    // deliver: the response is built FIRST, and the payment is consumed only
+    // if it was built. MEASURED DEFECT, found by the second 2026-12-12
+    // adversarial review: consuming first meant a transient server failure
+    // (5xx) still burned the payment, and the client's retry got 402.
+    // The free tier already refunds on failure; the paid tier must not be
+    // worse than the free one.
+    let response: Response;
+    try {
+      response = await serveReceipt(mint, format, config, env, {
+        access: 'paid',
+        freeTier: null,
+        payer: payment.result?.payer ?? null,
+      }, { fresh });
+    } catch (err) {
+      return json(
+        { error: 'receipt_unavailable', message: (err as Error).message.slice(0, 200) },
+        502,
+      );
+    }
+    // The payment is spent HERE, and only here. A ledger that cannot write
+    // the record REFUSES the request: the receipt is not served, because a
+    // payment that was not recorded is a payment that was not spent, and
+    // serving it would hand the same receipt out again for free. MEASURED
+    // DEFECT, found by the second 2026-12-12 adversarial review: the record
+    // lived in the free tier's usage store, which swallows every failure, so
+    // a storage outage made every replay free.
+    let spent: boolean;
+    try {
+      spent = await consumePayment(env, request);
+    } catch (err) {
+      return json(
+        {
+          error: 'payment_not_recorded',
+          message:
+            'the payment could not be recorded, so it was not spent: ' +
+            (err as Error).message.slice(0, 160),
+          hint: 'the payment was NOT charged against you - try again in a moment',
+        },
+        503,
+      );
+    }
+    if (!spent) {
       return challengeResponse(
         challengeFor(url, config, mint, 'this payment has already been used', `${url.origin}/receipt/${mint}`),
       );
     }
-    return serveReceipt(mint, format, config, env, {
-      access: 'paid',
-      freeTier: null,
-      payer: payment.result?.payer ?? null,
-    }, { fresh });
+    return response;
   }
 
   // No valid payment: fall back to the free allowance.
@@ -1242,16 +1420,23 @@ async function mcpRoute(request: Request, url: URL, env: WorkerEnv): Promise<Res
   // The allowance consumed by this request, kept so it can be handed back if
   // the tool call fails for OUR reasons.
   let allowance: FreeTierState[] = [];
+  // A verified payment that has not been spent yet: the record is written only
+  // when the batch has actually produced its answers.
+  let paidConsumePending = false;
 
   if (toolCalls.length > 0) {
     const config = resolveConfig(env);
     const canCharge = config.payTo !== null;
     const firstMint = mcpToolMint(toolCalls[0]!);
+    // The controller that cancels the facilitator request when the deadline
+    // passes.
+    const paymentAbort = new AbortController();
     const payment = canCharge
       ? await withDeadline(
-          checkPayment(request, url, config, firstMint),
+          checkPayment(request, url, config, firstMint, paymentAbort.signal),
           20_000,
           'the payment could not be verified in time',
+          paymentAbort,
         ).catch(() => ({
           present: true,
           ok: false,
@@ -1261,14 +1446,12 @@ async function mcpRoute(request: Request, url: URL, env: WorkerEnv): Promise<Res
       : { present: false, ok: false, reason: null, result: null };
 
     if (payment.ok) {
-      if (!(await consumePayment(env, request))) {
-        return challengeResponse(
-          challengeFor(url, config, firstMint, 'this payment has already been used', `${url.origin}/mcp`),
-        );
-      }
+      // Consumed AFTER the batch succeeds - see the receipt route: a payment
+      // must not be burned by a transient server failure.
+      paidConsumePending = true;
       access = { access: 'paid', freeTier: null, payer: payment.result?.payer ?? null };
     } else {
-      const client = clientKey(request);
+      const client = clientKey(request, env);
       const tier = new FreeTier(usageStore(env), config.freeTier);
       // The unit is the tool call itself, identified by the tool and the
       // mint it is about: asking for the same tool on the same mint again
@@ -1285,7 +1468,7 @@ async function mcpRoute(request: Request, url: URL, env: WorkerEnv): Promise<Res
         allowance.push(state);
       }
       if (denied === null) {
-        access = { access: 'free', freeTier: allowance[0] ?? null, payer: null };
+        access = { access: 'free', freeTier: allowance.at(-1) ?? null, payer: null };
       } else {
         // Nothing was served, so nothing is charged.
         for (const state of allowance) await tier.refund(client, state);
@@ -1325,11 +1508,39 @@ async function mcpRoute(request: Request, url: URL, env: WorkerEnv): Promise<Res
         : await call;
       if (res) responses.push(res);
     }
+    // The batch produced its answers: now the payment is spent. A failure
+    // above leaves it unspent, so the client's retry is not charged twice.
+    if (paidConsumePending) {
+      let spent: boolean;
+      try {
+        spent = await consumePayment(env, request);
+      } catch (err) {
+        // The record could not be written: the payment was NOT spent, and the
+        // answers are not served, because a payment that was not recorded
+        // would be handed out again for free.
+        return json(
+          {
+            error: 'payment_not_recorded',
+            message:
+              'the payment could not be recorded, so it was not spent: ' +
+              (err as Error).message.slice(0, 160),
+            hint: 'the payment was NOT charged against you - try again in a moment',
+          },
+          503,
+        );
+      }
+      if (!spent) {
+        return challengeResponse(
+          challengeFor(url, resolveConfig(env), mcpToolMint(toolCalls[0]!), 'this payment has already been used', `${url.origin}/mcp`),
+        );
+      }
+      paidConsumePending = false;
+    }
   } catch (err) {
     // The tool failed for our reasons, not the client's: give the
     // allowance back - every unit this request consumed.
     if (allowance.length) {
-      const client = clientKey(request);
+      const client = clientKey(request, env);
       const tier = new FreeTier(usageStore(env), resolveConfig(env).freeTier);
       for (const state of allowance) await tier.refund(client, state);
     }

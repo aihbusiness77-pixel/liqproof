@@ -602,14 +602,43 @@ export const DEFAULT_RECEIPTS_BASE_URL =
 export const DEFAULT_OUT_RECEIPTS_BASE_URL =
   'https://raw.githubusercontent.com/aihbusiness77-pixel/liqproof/main/out';
 
-const receiptFileCache = new Map<string, { value: Receipt | null; expires: number }>();
+const receiptFileCache = new Map<string, { value: PublishedReceiptLookup; expires: number }>();
+
+/**
+ * The identity fact a published receipt file carried when it was REFUSED.
+ *
+ * Only ONE fact is carried across: whether the file says this mint IS the
+ * canonical token. MEASURED DEFECT, found by the second 2026-12-12
+ * adversarial review: a file that accused the canonical token was refused,
+ * and the server then fell back to the DATASET row for the same mint - a row
+ * whose own identity evidence was missing - and served the accusation
+ * anyway. The accusation came back through the other door.
+ *
+ * So the file's identity evidence is inherited by the fallback: a mint that
+ * one published artefact resolves to the canonical token is not accused by
+ * another published artefact that says nothing about it.
+ */
+export interface PublishedIdentityEvidence {
+  /** the canonical status the refused file carried */
+  canonicalStatus: 'canonical' | 'impersonator' | 'unresolved';
+  /** why the file was refused */
+  reason: string;
+}
+
+/** What the published receipt files say about one mint. */
+export interface PublishedReceiptLookup {
+  /** the receipt, when a file passed every check */
+  receipt: Receipt | null;
+  /** the identity evidence of a file that was refused, when there was one */
+  rejected: PublishedIdentityEvidence | null;
+}
 
 /**
  * The published receipt for one mint, or null when there is none.
  *
  * Null is a real answer: it means "this mint's receipt has not been
- * published", NOT "this mint has nothing to say". The caller decides what
- * to do about it - the hosted server falls back to a live build.
+ * published", NOT "this mint has nothing to say". The caller decides what to
+ * do about it - the hosted server falls back to a live build.
  *
  * A published receipt file is normalised on the way out, so that EVERY
  * receipt this server serves carries the same three facts:
@@ -626,6 +655,21 @@ export async function fetchPublishedReceipt(
   mint: string,
   opts: { receiptsBaseUrl?: string; outBaseUrl?: string } = {},
 ): Promise<Receipt | null> {
+  return (await lookupPublishedReceipt(mint, opts)).receipt;
+}
+
+/**
+ * The published receipt for one mint, AND the identity evidence of a file
+ * that was refused.
+ *
+ * The caller needs both: the receipt to serve, and the evidence to carry
+ * into the fallback so a refused accusation cannot come back through the
+ * dataset path.
+ */
+export async function lookupPublishedReceipt(
+  mint: string,
+  opts: { receiptsBaseUrl?: string; outBaseUrl?: string } = {},
+): Promise<PublishedReceiptLookup> {
   const bases = [
     opts.receiptsBaseUrl ?? process.env.LIQPROOF_RECEIPTS_BASE_URL ?? DEFAULT_RECEIPTS_BASE_URL,
     opts.outBaseUrl ?? process.env.LIQPROOF_OUT_RECEIPTS_BASE_URL ?? DEFAULT_OUT_RECEIPTS_BASE_URL,
@@ -636,6 +680,9 @@ export async function fetchPublishedReceipt(
   const cacheKey = `${bases[0]}|${bases[1]}|${mint}`;
   const cached = receiptFileCache.get(cacheKey);
   if (cached && Date.now() < cached.expires) return cached.value;
+
+  // The identity evidence of a file that was read for this mint and refused.
+  let rejected: PublishedIdentityEvidence | null = null;
 
   for (const base of bases) {
     const url = `${base.replace(/\/+$/, '')}/${mint}.json`;
@@ -678,7 +725,60 @@ export async function fetchPublishedReceipt(
         receipt.identity?.canonical?.impersonates?.mint,
     );
     const gate = publishedAccusationGate({ verdict, canonicalStatus, hasNamedCounterpart });
-    if (gate.servedVerdict !== verdict) continue;
+    if (gate.servedVerdict !== verdict) {
+      rejected = {
+        canonicalStatus,
+        reason:
+          'the file carries an accusation the published accusation gate does not allow, so it was not served',
+      };
+      continue;
+    }
+
+    /**
+     * The gate checks the VERDICT, but the file carries more than a verdict:
+     * a headline, flags and an identity block. MEASURED DEFECT, found by the
+     * second 2026-12-12 adversarial review: a file with a non-accusatory
+     * verdict could still carry an accusing headline and an IMPERSONATION
+     * flag against the canonical token, and was served untouched.
+     *
+     * A file that says the mint IS canonical may not carry an impersonation
+     * flag at all. The dataset path cannot have this problem, because it
+     * regenerates the text from the gated fields.
+     */
+    const accusingFlag = (receipt.flags ?? []).some((f) =>
+      /IMPERSONATION|TICKER_COLLISION/.test(String(f)),
+    );
+    if (canonicalStatus === 'canonical' && accusingFlag) {
+      rejected = {
+        canonicalStatus,
+        reason:
+          'the file carries an impersonation flag against a mint it also resolves to the canonical token',
+      };
+      continue;
+    }
+
+    /**
+     * And it must have the shape the readers dereference. A file missing
+     * `identity`, `canonical`, `claimed` or `real` renders fine as JSON and
+     * crashes as Markdown - MEASURED in the same review.
+     */
+    const shapeOk =
+      (canonicalStatus === 'canonical' ||
+        canonicalStatus === 'impersonator' ||
+        canonicalStatus === 'unresolved') &&
+      typeof receipt.claimed === 'object' &&
+      receipt.claimed !== null &&
+      typeof receipt.claimed.liquidityUsd === 'number' &&
+      typeof receipt.real === 'object' &&
+      receipt.real !== null &&
+      typeof receipt.real.depositedUsd === 'number';
+    if (!shapeOk) {
+      rejected = {
+        canonicalStatus,
+        reason: 'the file does not have the shape a receipt reader dereferences',
+      };
+      continue;
+    }
 
     const measuredAt = receipt.measured_at ?? receipt.generatedAt ?? '';
     const normalised: Receipt = {
@@ -690,12 +790,18 @@ export async function fetchPublishedReceipt(
         measuredAt: receipt.provenance?.measuredAt ?? measuredAt,
       },
     };
-    receiptFileCache.set(cacheKey, { value: normalised, expires: Date.now() + CACHE_TTL_MS });
-    return normalised;
+    receiptFileCache.set(cacheKey, {
+      value: { receipt: normalised, rejected: null },
+      expires: Date.now() + CACHE_TTL_MS,
+    });
+    return { receipt: normalised, rejected: null };
   }
 
-  receiptFileCache.set(cacheKey, { value: null, expires: Date.now() + CACHE_TTL_MS });
-  return null;
+  receiptFileCache.set(cacheKey, {
+    value: { receipt: null, rejected },
+    expires: Date.now() + CACHE_TTL_MS,
+  });
+  return { receipt: null, rejected };
 }
 
 /**
@@ -882,8 +988,20 @@ export function publishedAccusationGate(input: {
  * source it is looking at. What changes is the honesty of the labels: the
  * origin, the measurement time and the limitations all say that these are
  * the published numbers, not a read that happened just now.
+ *
+ * `inherited` is the identity evidence of a published RECEIPT FILE that was
+ * refused for this mint. MEASURED DEFECT, found by the second 2026-12-12
+ * adversarial review: a file that accused the canonical token was refused,
+ * and the server then served the DATASET row for the same mint - whose own
+ * identity evidence was missing - with the accusation back on it. The
+ * accusation came back through the other door. So when a refused file says
+ * the mint IS the canonical token, this receipt says so too, and the gate
+ * downgrades the verdict to the pool finding.
  */
-export function publishedReceipt(evidence: PublishedEvidence): Receipt {
+export function publishedReceipt(
+  evidence: PublishedEvidence,
+  inherited?: PublishedIdentityEvidence | null,
+): Receipt {
   const {
     mint,
     symbol,
@@ -907,10 +1025,29 @@ export function publishedReceipt(evidence: PublishedEvidence): Receipt {
    * The gate runs BEFORE the receipt is written, not after. A published
    * accusation that the published artefacts contradict is downgraded to the
    * pool finding, and the receipt says why in plain words.
+   *
+   * The canonical status the gate sees is the one this evidence carries, or
+   * the one a REFUSED receipt file carried for the same mint. A refused file
+   * that says the mint IS the canonical token is positive evidence, and the
+   * dataset path must not contradict it by omission.
    */
+  const inheritedCanonical = inherited?.canonicalStatus === 'canonical';
+  const canonicalStatus: 'canonical' | 'impersonator' | 'unresolved' = inheritedCanonical
+    ? 'canonical'
+    : canonical.status;
+  const canonicalBlock = inheritedCanonical
+    ? {
+        ...canonical,
+        status: 'canonical' as const,
+        isCanonical: true,
+        method:
+          'the published receipt file for this mint resolves it to the canonical token, so no accusation can be made against it',
+        impersonates: undefined,
+      }
+    : canonical;
   const gate = publishedAccusationGate({
     verdict,
-    canonicalStatus: canonical.status,
+    canonicalStatus,
     hasNamedCounterpart: !!(impersonates || canonical.impersonates?.name),
   });
   const servedVerdict = gate.servedVerdict;
@@ -950,7 +1087,7 @@ export function publishedReceipt(evidence: PublishedEvidence): Receipt {
     summary,
     identity: {
       onChainSymbol: symbol || undefined,
-      canonical,
+      canonical: canonicalBlock,
       operator: undefined,
     },
     flags: servedFlags,

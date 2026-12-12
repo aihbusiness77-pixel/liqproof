@@ -32,9 +32,10 @@
  * ── WHY THE FREE TIER EXISTS ────────────────────────────────────────────────
  *
  * A paid tool that nobody can evaluate is a dead tool. The first N receipts
- * per day are served WITHOUT payment (N = 25 by default) so a prospective
- * buyer can read real receipts before spending anything. After that the
- * server answers 402 with the exact challenge a client needs to pay.
+ * per day are served WITHOUT payment (N = 100 by default, `DEFAULT_FREE_TIER`)
+ * so a prospective buyer can read real receipts before spending anything.
+ * After that the server answers 402 with the exact challenge a client needs
+ * to pay.
  *
  * Usage is tracked through a tiny `UsageStore` interface so the same code
  * serves three runtimes:
@@ -238,6 +239,17 @@ export interface VerifyOptions {
   timeoutMs?: number;
   /** Injectable fetch, for tests. */
   fetchImpl?: typeof fetch;
+  /**
+   * An external abort signal.
+   *
+   * The caller's own deadline travels through it, so a request that has
+   * already given up does not leave a facilitator call running in the
+   * background. MEASURED DEFECT, found by the second 2026-12-12 adversarial
+   * review: the deadline rejected the outer promise while the fetch it was
+   * waiting for kept running - the socket stayed open and the facilitator
+   * kept working for a client that was no longer there.
+   */
+  signal?: AbortSignal;
 }
 
 /** Result of a free-tier check. */
@@ -278,6 +290,19 @@ export interface UsageStore {
 export interface DiskCacheLike {
   get(key: string): string | undefined;
   set(key: string, value: string): void;
+}
+
+/**
+ * The synchronous shape the payment ledger needs: a write that can FAIL.
+ *
+ * `DiskCache.set` swallows a failed write on purpose ("a read-only
+ * filesystem must never break the run"), which is right for a counter and
+ * wrong for a payment record: a payment whose record could not be written
+ * was never spent.
+ */
+export interface DurableCacheLike {
+  get(key: string): string | undefined;
+  setOrThrow(key: string, value: string): void;
 }
 
 /** The asynchronous shape of a Cloudflare KV namespace binding. */
@@ -548,6 +573,14 @@ export async function verifyPayment(
     const url = `${base.replace(/\/+$/, '')}/verify`;
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
+    // The caller's deadline rides on the same controller: when the caller
+    // gives up, this request is cancelled too.
+    const external = opts.signal;
+    const onExternalAbort = () => controller.abort();
+    if (external) {
+      if (external.aborted) controller.abort();
+      else external.addEventListener('abort', onExternalAbort, { once: true });
+    }
     try {
       const res = await doFetch(url, {
         method: 'POST',
@@ -586,7 +619,12 @@ export async function verifyPayment(
       // REQUIRED amount when the answer had none, which made an unverified
       // amount look verified. MEASURED DEFECT, found by the 2026-12-12
       // adversarial review.
-      const amount = firstString(parsed, ['amount', 'settledAmount', 'paidAmount']);
+      //
+      // A number is accepted as well as a string (a facilitator may answer
+      // `amount: 1` in JSON), because a check that silently skips the value
+      // it was written to check is worse than no check at all.
+      const rawAmount = parsed.amount ?? parsed.settledAmount ?? parsed.paidAmount;
+      const amount = rawAmount === undefined || rawAmount === null ? null : String(rawAmount);
       const payTo = firstString(parsed, ['payTo', 'recipient', 'to', 'merchant']);
       const asset = firstString(parsed, ['asset', 'mint', 'currency']);
 
@@ -605,22 +643,62 @@ export async function verifyPayment(
       if (ok && payTo !== null && payTo !== opts.requirement.payTo) {
         problems.push(`the verified payee ${payTo} is not the required ${opts.requirement.payTo}`);
       }
-      if (ok && asset !== null && asset !== opts.requirement.asset) {
+      // Only compared when it IS a mint address: a facilitator that reports
+      // the token's SYMBOL is not reporting a wrong asset.
+      if (
+        ok &&
+        asset !== null &&
+        /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(asset) &&
+        asset !== opts.requirement.asset
+      ) {
         problems.push(`the verified asset ${asset} is not the required ${opts.requirement.asset}`);
       }
+      /**
+       * A LOCAL problem outranks the facilitator's own words.
+       *
+       * MEASURED DEFECT, found by the second 2026-12-12 adversarial review:
+       * a facilitator that answers `{isValid: true, message: "Payment
+       * verified"}` while its payee is not ours was reported to the client
+       * with the message "Payment verified" - the client was told its payment
+       * was good, and the reason it was refused was lost. When this server
+       * has found the problem, the facilitator's message is dropped: it is
+       * the facilitator's opinion about a payment this server has already
+       * found wrong.
+       */
+      const localProblem = problems.length > 0;
       return {
-        ok: ok && problems.length === 0,
+        ok: ok && !localProblem,
         amount,
         payer: firstString(parsed, ['payer', 'from', 'payerAddress']),
-        reason: ok && problems.length === 0 ? null : (problems.join('; ') || firstString(parsed, ['invalidReason', 'errorReason', 'reason'])),
-        message: ok && problems.length === 0 ? null : firstString(parsed, ['invalidMessage', 'errorMessage', 'message']),
+        reason: localProblem
+          ? problems.join('; ')
+          : ok
+            ? null
+            : firstString(parsed, ['invalidReason', 'errorReason', 'reason']),
+        message: localProblem
+          ? null
+          : ok
+            ? null
+            : firstString(parsed, ['invalidMessage', 'errorMessage', 'message']),
         facilitator: base,
       };
     } catch (err) {
+      // The caller gave up: stop asking the other facilitators.
+      if (external?.aborted) {
+        return {
+          ok: false,
+          amount: null,
+          payer: null,
+          reason: 'the payment verification was cancelled',
+          message: null,
+          facilitator: base,
+        };
+      }
       lastReason = `facilitator_error:${(err as Error).message.slice(0, 120)}`;
       continue;
     } finally {
       clearTimeout(timer);
+      external?.removeEventListener('abort', onExternalAbort);
     }
   }
 
@@ -655,6 +733,105 @@ function firstString(obj: Record<string, unknown>, keys: string[]): string | nul
 }
 
 // ── usage stores ─────────────────────────────────────────────────────────────
+
+/**
+ * The record that a payment was already spent.
+ *
+ * A payment is a bearer instrument: whoever holds it can present it. The
+ * facilitator's `/verify` is stateless by design - it answers "is this
+ * payment real?" and nothing else - so nothing stops the same payment from
+ * being presented twice unless THIS server keeps the record.
+ *
+ * FAIL-CLOSED, and that is the whole point of the interface: `claim()`
+ * THROWS when the record could not be made. A ledger that cannot remember
+ * must not hand out the receipt. MEASURED DEFECT, found by the second
+ * 2026-12-12 adversarial review: the spent-payment record was kept in the
+ * free tier's usage store, which swallows every read and write failure on
+ * purpose (an inexact daily counter is a small problem), so a KV outage
+ * turned "this payment was already spent" into "this payment was never
+ * spent" - and every replay after it was free.
+ */
+export interface PaymentLedger {
+  /**
+   * Claim this payment.
+   *
+   * Returns true when the payment had NOT been spent before (and is now
+   * recorded), false when it had. Throws when the record could not be made.
+   */
+  claim(key: string): Promise<boolean>;
+}
+
+/**
+ * Isolate-local payment ledger.
+ *
+ * The last resort: it works inside one isolate and forgets everything when
+ * the isolate is recycled. It is only used where no durable store exists,
+ * and the server says so rather than pretending a payment was spent for
+ * good.
+ */
+export class MemoryPaymentLedger implements PaymentLedger {
+  private readonly spent = new Set<string>();
+
+  async claim(key: string): Promise<boolean> {
+    if (this.spent.has(key)) return false;
+    this.spent.add(key);
+    return true;
+  }
+}
+
+/**
+ * Cloudflare KV-backed payment ledger.
+ *
+ * Unlike `KvUsageStore` this one is FAIL-CLOSED: a failed read or a failed
+ * write is an ERROR, not an empty counter. A payment that cannot be recorded
+ * is not spent, and the request is refused rather than served for free.
+ *
+ * LIMIT (stated, not hidden): KV has no compare-and-swap and is eventually
+ * consistent, so two requests carrying the same payment at the same instant
+ * can both pass. That window is milliseconds wide and needs a real payment.
+ */
+export class KvPaymentLedger implements PaymentLedger {
+  constructor(
+    private readonly kv: KvLike,
+    private readonly ttlSeconds: number = KV_PAYMENT_TTL_SECONDS,
+  ) {}
+
+  async claim(key: string): Promise<boolean> {
+    // No try/catch: a failure here MUST reach the caller.
+    const raw = await this.kv.get(key);
+    if (raw !== null && raw !== undefined) return false;
+    await this.kv.put(key, '1', { expirationTtl: this.ttlSeconds });
+    return true;
+  }
+}
+
+/**
+ * Disk-backed payment ledger, for the local server.
+ *
+ * The write is checked: `setOrThrow` raises when the file could not be
+ * written, so a read-only disk refuses the payment instead of forgetting it.
+ */
+export class DiskPaymentLedger implements PaymentLedger {
+  constructor(private readonly cache: DurableCacheLike) {}
+
+  async claim(key: string): Promise<boolean> {
+    const raw = this.cache.get(key);
+    if (raw !== undefined && raw !== null) return false;
+    this.cache.setOrThrow(key, '1');
+    return true;
+  }
+}
+
+/**
+ * How long a spent-payment record stays in KV.
+ *
+ * A week is longer than any payment this server accepts is meant to live,
+ * and it lets Cloudflare expire the record instead of us paying to delete
+ * it. The record is the ONLY thing standing between a captured payment and
+ * an unlimited replay, so it is not allowed to evaporate with the daily
+ * counter's two-day TTL.
+ */
+const KV_PAYMENT_TTL_SECONDS = 7 * 24 * 60 * 60;
 
 /**
  * In-memory daily counters.

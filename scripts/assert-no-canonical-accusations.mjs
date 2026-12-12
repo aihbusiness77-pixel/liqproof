@@ -200,7 +200,13 @@ for (const row of accusatory) {
   // cannot be reached: an unreachable source is not a source that said
   // yes, so the assertion cannot declare the row safe.
   const jupiter = await resolveJupiterTicker(symbol);
-  const jupiterNamesThisMint = jupiter.owner?.mint === mint;
+  // The OWNERS list, not the single-owner field: when Jupiter verifies
+  // several tokens for a ticker, `owner` is null and `owner?.mint === mint`
+  // is false for every one of them - the assertion would declare each of
+  // them safe. MEASURED DEFECT, found by the second 2026-12-12 adversarial
+  // review, using the repository's own cached Jupiter answers.
+  const jupiterNamesThisMint =
+    jupiter.owner?.mint === mint || jupiter.owners.some((o) => o.mint === mint);
 
   checked.push({
     mint,
@@ -212,7 +218,7 @@ for (const row of accusatory) {
         ? 'names-this-mint'
         : jupiter.owner
           ? 'names-an-owner'
-          : jupiter.ambiguous
+          : jupiter.ambiguous || jupiter.owners.length > 1
             ? 'ambiguous'
             : 'no-verified-owner'
       : 'unavailable',

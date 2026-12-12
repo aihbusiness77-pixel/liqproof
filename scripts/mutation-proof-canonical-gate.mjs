@@ -139,7 +139,7 @@ const MUTATIONS = [
   },
   {
     name: 'an empty CoinGecko coin list is accepted as the whole market again',
-    find: 'if (!Array.isArray(list) || list.length === 0) {',
+    find: 'if (entries.length === 0) {',
     replace: 'if (false) {',
     expect: /empty CoinGecko|failed read/i,
   },
@@ -157,6 +157,29 @@ const MUTATIONS = [
       "`the two sources agree that the canonical index's counterpart is one of Jupiter's verified owners`",
     replace: "`the two sources agree that this mint is one of the verified owners`",
     expect: /does not claim the audited mint|COUNTERPART/i,
+  },
+  {
+    // MEASURED DEFECT, found by the second 2026-12-12 adversarial review: a
+    // non-empty but TRUNCATED CoinGecko list was accepted as the whole
+    // market, so the index claimed to know every name while knowing a
+    // fraction of it.
+    name: 'a partial CoinGecko list is the whole market again',
+    find: 'complete = isWholeMarket(entries);',
+    replace: 'complete = true;',
+    expect: /whole-market rule|partial/i,
+  },
+  {
+    name: 'the whole-market floor is removed again',
+    find: 'return entries.length >= MIN_COMPLETE_INDEX_ENTRIES;',
+    replace: 'return true;',
+    expect: /truncated list is not the whole market/i,
+  },
+  {
+    name: 'a partial read replaces the last good index again',
+    find:
+      'complete = isWholeMarket(entries);\n    if (!complete) {\n      const stale = indexCache.getStale(key);\n      if (stale) return readCachedIndex(stale.value);\n    }',
+    replace: 'complete = isWholeMarket(entries);',
+    expect: /partial read keeps the last good index/i,
   },
 ];
 

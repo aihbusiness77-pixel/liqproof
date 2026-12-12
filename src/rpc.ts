@@ -260,22 +260,48 @@ export class RpcPool {
    * the normal answer in the hosted environment: the free endpoints answer
    * HTTP 429 with `retry-after: 60`, and a request that waits a minute for
    * the window to open has already missed the deadline it was serving.
+   *
+   * The answer says WHY, because the three failures need three different
+   * answers from the caller:
+   *
+   *   • 'rate-limited' - every endpoint is busy; the chunk waits or fails.
+   *   • 'oversized'    - the chunk asks for more calls than the window
+   *                      allows; the caller SPLITS it and tries again.
+   *   • 'banned'       - the limiter allows no calls of this method at all.
    */
-  private async acquire(endpoint: string, method: string, n: number): Promise<boolean> {
+  private async acquire(
+    endpoint: string,
+    method: string,
+    n: number,
+  ): Promise<{ ok: true } | { ok: false; reason: 'rate-limited' | 'oversized' | 'banned' }> {
     const b = this.bucket(endpoint, method);
+
+    // A method the limiter allows NO calls of is never sent. MEASURED DEFECT,
+    // found by the second 2026-12-12 adversarial review: `getProgramAccounts`
+    // has a limit of zero ("banned"), the old code clamped the reservation to
+    // zero, and the chunk went out with NOTHING reserved.
+    if (b.limit <= 0) return { ok: false, reason: 'banned' };
+
     // A chunk can ask for more calls than the whole window allows. Without
-    // this clamp the loop below can never take a slot, the stamp list stays
+    // this check the loop below can never take a slot, the stamp list stays
     // EMPTY, and the wait computed from `stamps[0]` is NaN - which is `false`
     // for every comparison and `0` for setTimeout, so `batch()` spins forever.
     // MEASURED DEFECT, found by the 2026-12-12 adversarial review.
-    if (n > b.limit) n = b.limit;
+    //
+    // The old code CLAMPED the reservation to the limit and sent the chunk
+    // whole: the limiter reserved 9 while 10 calls went out. MEASURED DEFECT,
+    // found by the second 2026-12-12 adversarial review. Now the chunk is
+    // SPLIT by the caller instead, so the pool never sends more calls of a
+    // method than it reserved.
+    if (n > b.limit) return { ok: false, reason: 'oversized' };
+
     for (;;) {
       const now = Date.now();
 
       const blocked = Math.max(b.blockedUntil, this.endpointBlocked.get(endpoint) ?? 0);
       if (blocked > now) {
         const waitMs = blocked - now + 25;
-        if (waitMs > this.maxWaitMs) return false;
+        if (waitMs > this.maxWaitMs) return { ok: false, reason: 'rate-limited' };
         this.onEvent?.({ kind: 'throttle', method, endpoint, waitMs });
         await sleep(waitMs);
         continue;
@@ -284,7 +310,7 @@ export class RpcPool {
       this.prune(b);
       if (b.stamps.length + n <= b.limit) {
         for (let i = 0; i < n; i++) b.stamps.push(now);
-        return true;
+        return { ok: true };
       }
 
       // When the list is empty nothing can be pruned, so wait one short step
@@ -292,7 +318,7 @@ export class RpcPool {
       // there.
       const oldest = b.stamps[0];
       const waitMs = oldest === undefined ? 40 : this.windowMs - (now - oldest) + 30;
-      if (waitMs > this.maxWaitMs) return false;
+      if (waitMs > this.maxWaitMs) return { ok: false, reason: 'rate-limited' };
       this.onEvent?.({ kind: 'throttle', method, endpoint, waitMs });
       await sleep(Math.max(40, waitMs));
     }
@@ -451,28 +477,69 @@ export class RpcPool {
    * Execute calls in order. Results are returned one-per-call, in input
    * order. RPC-level 429s are retried after a cooldown; other RPC errors
    * are returned as `{ error }` so a single bad tx never kills a backfill.
+   *
+   * The pool NEVER sends more calls of a method than it reserved budget for.
+   * MEASURED DEFECT, found by the second 2026-12-12 adversarial review: the
+   * reservation was clamped to the limit while the chunk was sent whole, so
+   * the limiter measured 9 calls while 10 went out.
    */
   async batch(calls: RpcCall[]): Promise<BatchResult[]> {
     if (calls.length === 0) return [];
     const results: BatchResult[] = new Array(calls.length);
 
-    const chunks: RpcCall[][] = [];
-    for (let i = 0; i < calls.length; i += this.batchSize) {
-      chunks.push(calls.slice(i, i + this.batchSize));
+    // A call the limiter allows NO calls of is never sent.
+    //
+    // MEASURED DEFECT, found by the second 2026-12-12 adversarial review:
+    // `getProgramAccounts` has a limit of zero ("banned"), the reservation
+    // was clamped to zero, and the chunk went out with NOTHING reserved.
+    const allowed: Array<{ call: RpcCall; index: number }> = [];
+    for (let i = 0; i < calls.length; i++) {
+      const call = calls[i]!;
+      const limit = DEFAULT_METHOD_LIMITS[call.method] ?? 8;
+      if (limit <= 0) {
+        results[i] = {
+          error: `${call.method} was not attempted: this server's rate limiter allows no calls of that method`,
+          retriable: false,
+        };
+        continue;
+      }
+      allowed.push({ call, index: i });
+    }
+    if (allowed.length === 0) return results;
+
+    // The chunks. Each one carries the call AND the result slot that call
+    // belongs to, because a chunk can be split and re-queued below and a
+    // running offset would not survive that.
+    const queue: Array<Array<{ call: RpcCall; index: number }>> = [];
+    {
+      // A chunk never holds more of one method than its window allows.
+      let cur: Array<{ call: RpcCall; index: number }> = [];
+      const perMethod = new Map<string, number>();
+      for (const entry of allowed) {
+        const cap = Math.min(this.batchSize, DEFAULT_METHOD_LIMITS[entry.call.method] ?? 8);
+        const used = perMethod.get(entry.call.method) ?? 0;
+        if (cur.length >= this.batchSize || used >= cap) {
+          queue.push(cur);
+          cur = [];
+          perMethod.clear();
+        }
+        cur.push(entry);
+        perMethod.set(entry.call.method, used + 1);
+      }
+      if (cur.length) queue.push(cur);
     }
 
-    for (let ci = 0; ci < chunks.length; ci++) {
-      const chunk = chunks[ci]!;
-      const base = ci * this.batchSize;
+    while (queue.length) {
+      const chunk = queue.shift()!;
 
       // The circuit is open: every endpoint was closed a moment ago, and
       // nothing has changed since. Say so immediately.
       if (Date.now() < this.circuitOpenUntil) {
         const msg =
           `every RPC endpoint is rate-limited right now (the free tiers answer HTTP 429 ` +
-          `with retry-after: 60); ${chunk[0]!.method} was not attempted`;
-        for (let i = 0; i < chunk.length; i++) {
-          results[base + i] = { error: msg, retriable: true };
+          `with retry-after: 60); ${chunk[0]!.call.method} was not attempted`;
+        for (const entry of chunk) {
+          results[entry.index] = { error: msg, retriable: true };
         }
         continue;
       }
@@ -480,15 +547,15 @@ export class RpcPool {
       // Group the chunk by method so we can reserve budget per method and
       // report headers correctly. A chunk may contain mixed methods.
       const byMethod = new Map<string, number[]>();
-      chunk.forEach((c, i) => {
-        const arr = byMethod.get(c.method) ?? [];
+      chunk.forEach((entry, i) => {
+        const arr = byMethod.get(entry.call.method) ?? [];
         arr.push(i);
-        byMethod.set(c.method, arr);
+        byMethod.set(entry.call.method, arr);
       });
 
       // ONE endpoint for the whole chunk: the budget must be reserved against
       // the same endpoint the request is actually sent to.
-      const primaryMethod = chunk[0]!.method;
+      const primaryMethod = chunk[0]!.call.method;
       let endpoint = this.pickEndpoint(primaryMethod);
 
       // Reserve budget for every call in the chunk before sending.
@@ -497,19 +564,36 @@ export class RpcPool {
       // than queued behind a rate limit: in the hosted environment the wait
       // would be longer than the request's own deadline.
       let reserved = true;
+      let refusal: 'rate-limited' | 'oversized' | 'banned' = 'rate-limited';
       for (const [method, idxs] of byMethod) {
-        if (!(await this.acquire(endpoint, method, idxs.length))) {
+        const answer = await this.acquire(endpoint, method, idxs.length);
+        if (!answer.ok) {
           reserved = false;
+          refusal = answer.reason;
           break;
         }
       }
       if (!reserved) {
+        // The chunk asks for more calls of a method than the endpoint's
+        // window allows. It is SPLIT, not clamped: the pool must not send
+        // calls it did not reserve.
+        //
+        // A chunk that does not fit in what is LEFT of the window is split
+        // too: the part that fits is sent, and the rest is reported. A
+        // chunk of one call that does not fit is the end of it.
+        if ((refusal === 'oversized' || refusal === 'rate-limited') && chunk.length > 1) {
+          const mid = Math.ceil(chunk.length / 2);
+          queue.unshift(chunk.slice(mid), chunk.slice(0, mid));
+          continue;
+        }
         const msg =
-          `every RPC endpoint is rate-limited right now (the free tiers answer HTTP 429 ` +
-          `with retry-after: 60); ${chunk[0]!.method} was not attempted`;
+          refusal === 'banned'
+            ? `${primaryMethod} was not attempted: this server's rate limiter allows no calls of that method`
+            : `every RPC endpoint is rate-limited right now (the free tiers answer HTTP 429 ` +
+              `with retry-after: 60); ${primaryMethod} was not attempted`;
         this.onEvent?.({ kind: 'error', method: primaryMethod, error: msg });
-        for (let i = 0; i < chunk.length; i++) {
-          results[base + i] = { error: msg, retriable: true };
+        for (const entry of chunk) {
+          results[entry.index] = { error: msg, retriable: true };
         }
         // Every endpoint is closed: open the circuit so the rest of this
         // build fails immediately instead of waiting the same window again.
@@ -517,11 +601,11 @@ export class RpcPool {
         continue;
       }
 
-      const payload = chunk.map((call) => ({
+      const payload = chunk.map((entry) => ({
         jsonrpc: '2.0',
         id: this.id++,
-        method: call.method,
-        params: call.params ?? [],
+        method: entry.call.method,
+        params: entry.call.params ?? [],
       }));
 
       let attempt = 0;
@@ -534,7 +618,7 @@ export class RpcPool {
           const { responses, headers } = await this.post(endpoint, payload);
           this.stats.calls += chunk.length;
 
-          const primary = chunk[0]!.method;
+          const primary = chunk[0]!.call.method;
           this.learnLimits(endpoint, primary, headers);
 
           const byId = new Map<number, any>();
@@ -544,7 +628,7 @@ export class RpcPool {
           let sawUnsupported = false;
           payload.forEach((p, i) => {
             const r = byId.get(p.id);
-            const slot = base + i;
+            const slot = chunk[i]!.index;
             if (!r) {
               results[slot] = { error: 'missing response', retriable: true, endpoint };
             } else if (r.error) {
@@ -573,7 +657,8 @@ export class RpcPool {
             endpoint = this.pickEndpoint(primaryMethod);
             let ok = true;
             for (const [method, idxs] of byMethod) {
-              if (!(await this.acquire(endpoint, method, idxs.length))) {
+              const answer = await this.acquire(endpoint, method, idxs.length);
+              if (!answer.ok) {
                 ok = false;
                 break;
               }
@@ -607,7 +692,8 @@ export class RpcPool {
             // rejected attempt).
             let ok = true;
             for (const [method, idxs] of byMethod) {
-              if (!(await this.acquire(endpoint, method, idxs.length))) {
+              const answer = await this.acquire(endpoint, method, idxs.length);
+              if (!answer.ok) {
                 ok = false;
                 break;
               }
@@ -642,8 +728,8 @@ export class RpcPool {
           if (!retryable && !refused) {
             const msg = (err as Error).message;
             this.onEvent?.({ kind: 'error', method: primaryMethod, error: msg });
-            for (let i = 0; i < chunk.length; i++) {
-              if (results[base + i] === undefined) results[base + i] = { error: msg };
+            for (const entry of chunk) {
+              if (results[entry.index] === undefined) results[entry.index] = { error: msg };
             }
             settled = true;
           } else {
@@ -686,7 +772,8 @@ export class RpcPool {
             endpoint = this.pickEndpoint(primaryMethod);
             let ok = true;
             for (const [method, idxs] of byMethod) {
-              if (!(await this.acquire(endpoint, method, idxs.length))) {
+              const answer = await this.acquire(endpoint, method, idxs.length);
+              if (!answer.ok) {
                 ok = false;
                 break;
               }
@@ -699,9 +786,11 @@ export class RpcPool {
       // If we exhausted retries without settling, fill every remaining slot so
       // callers never see `undefined` holes.
       if (!settled) {
-        const msg = `exhausted ${this.maxRetries} retries for ${chunk[0]!.method}`;
-        for (let i = 0; i < chunk.length; i++) {
-          if (results[base + i] === undefined) results[base + i] = { error: msg, retriable: true };
+        const msg = `exhausted ${this.maxRetries} retries for ${chunk[0]!.call.method}`;
+        for (const entry of chunk) {
+          if (results[entry.index] === undefined) {
+            results[entry.index] = { error: msg, retriable: true };
+          }
         }
       }
     }

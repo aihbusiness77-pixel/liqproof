@@ -218,6 +218,25 @@ export class DiskCache<T> {
     }
   }
 
+  /**
+   * Write an entry, and RAISE when the write failed.
+   *
+   * The same write as `set`, without the blanket catch. A counter can afford
+   * to lose one count; a payment record cannot: a record that was not written
+   * is a payment that was not spent, and the caller has to know that. MEASURED
+   * DEFECT, found by the second 2026-12-12 adversarial review: the spent
+   * payment was kept in a store that swallowed every write failure, so a
+   * read-only disk turned every replay into a free receipt.
+   */
+  setOrThrow(key: string, value: T): void {
+    mkdirSync(this.dir, { recursive: true });
+    writeFileSync(
+      this.pathFor(key),
+      JSON.stringify({ value, expires: Date.now() + this.ttlMs }),
+    );
+    this.mem.set(key, value);
+  }
+
   async wrap(key: string, fn: () => Promise<T>): Promise<T> {
     const hit = this.get(key);
     if (hit !== undefined) return hit;

@@ -374,10 +374,20 @@ try {
   console.log('A VERIFIED PAYMENT IS SPENT ONCE');
   console.log('-'.repeat(68));
 
+  const paidStore = new Map();
   const paidEnv = {
     ...env,
     PAY_TO: '8oApra2ycYtmuC9DDhwX3YFti5GY21H8GndF2FnRgHhe',
     X402_FACILITATOR: `${base}/facilitator`,
+    // The hosted server refuses paid requests without a DURABLE store: a
+    // payment that cannot be recorded is a payment that could be replayed.
+    // So the test gives it one, backed by a map.
+    LIQPROOF_USAGE: {
+      get: async (key) => paidStore.get(key) ?? null,
+      put: async (key, value) => {
+        paidStore.set(key, value);
+      },
+    },
   };
   const paymentHeader = Buffer.from(
     JSON.stringify({ x402Version: 2, scheme: 'exact', payload: { transaction: 'not-a-real-tx' } }),

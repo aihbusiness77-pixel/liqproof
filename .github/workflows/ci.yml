@@ -317,6 +317,15 @@ jobs:
           NO_COLOR: '1'
         run: node scripts/mutation-proof-worker-guards.mjs
 
+      # The local server makes two decisions the Worker does not: WHO is
+      # calling (the socket's peer address, not a header the caller writes)
+      # and WHERE the spent-payment record is kept (its own store, which
+      # fails closed and survives a restart).
+      - name: Local server identity and payment record test
+        env:
+          NO_COLOR: '1'
+        run: node scripts/test-local-server.mjs
+
       # The published evidence lives in five surfaces: the dataset, the
       # receipts beside it, the receipt set, the curves and the verified
       # cohort.

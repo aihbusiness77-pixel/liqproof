@@ -76,8 +76,30 @@ in `deploy/wrangler.toml`.
 
 | Binding | Why |
 |---|---|
-| `LIQPROOF_USAGE` | The daily free-tier counters. Without it they live in isolate memory, so a long-lived isolate can hand out a few extra free receipts. |
+| `LIQPROOF_USAGE` | The daily free-tier counters, **and the spent-payment records**. Without it the counters live in isolate memory, so a long-lived isolate can hand out a few extra free receipts - and PAID REQUESTS ARE REFUSED (see below). |
 | `LIQPROOF_RECEIPTS` | Built receipts, for five minutes. This is the important one: a repeat request becomes a KV read instead of a rebuild, which is what keeps the Worker inside the free plan's 10 ms CPU limit. |
+
+### The payment record is not the usage counter
+
+A verified payment is a bearer instrument: whoever holds it can present it
+again. The facilitator's `/verify` is stateless, so the record that a payment
+was spent has to be kept HERE — and it is kept in a store that fails
+**closed**: a payment that cannot be recorded is refused (HTTP 503,
+`payment_not_recorded`) rather than served, because a payment that was not
+recorded is a payment that was not spent.
+
+That is the opposite of the free tier's counter, which fails **open** on
+purpose: an inexact daily count is a small problem, an inexact payment
+record is an unlimited replay.
+
+So a hosted deployment with no `LIQPROOF_USAGE` binding serves the free tier
+and refuses every paid request. The local `liqproof serve` keeps its own
+record on disk, so a payment spent before a restart is still spent after it.
+
+STATED LIMIT: KV has no compare-and-swap and is eventually consistent, so
+two requests carrying the same payment within that window can both pass. It
+is a pilot payment path, not a billing system, and the window is stated
+rather than hidden.
 
 ### What the usage counter costs
 
@@ -187,7 +209,7 @@ route itself.
 | `X402_NETWORK` | var | `solana` | `solana` or `solana-devnet`. |
 | `X402_API_KEY` | secret | *(none)* | Optional facilitator API key (Coinbase CDP). Free tier, but needs an account. |
 | `X402_MAX_TX` | var | `120` | How many transactions the liquidity curve may scan. |
-| `LIQPROOF_USAGE` | KV binding | *(none)* | Daily free-tier counters. |
+| `LIQPROOF_USAGE` | KV binding | *(none)* | Daily free-tier counters **and** the spent-payment records. Without it, paid requests are refused. |
 | `LIQPROOF_RECEIPTS` | KV binding | *(none)* | Built receipts, five-minute TTL. |
 | `ALLOWED_ORIGINS` | var | *(none)* | Comma-separated `Origin` allow-list for the MCP endpoint. |
 | `LIQPROOF_DATASET_URL` | var | *(none)* | Overrides the URL of the published dataset CSV. |

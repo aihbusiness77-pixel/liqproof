@@ -171,7 +171,19 @@ export function splitCsvRecords(text: string): string[] {
     }
     cur += ch;
   }
-  if (cur !== '') records.push(cur);
+  if (cur !== '') {
+    if (inQuotes) {
+      // The text ended inside a quote. That record is broken, but one broken
+      // record must not swallow every record after it - MEASURED DEFECT,
+      // found by the second 2026-12-12 adversarial review: a truncated fetch
+      // merged the whole tail into one row and the rows were silently lost.
+      // Splitting the tail on newlines recovers the complete-looking lines;
+      // the row parser still skips the malformed ones and COUNTS them.
+      records.push(...cur.split(/\r?\n/));
+    } else {
+      records.push(cur);
+    }
+  }
   // A blank line is not a record, exactly as before.
   return records.filter((r) => r.trim().length > 0);
 }
@@ -254,6 +266,35 @@ export function parsePublishedCsv(csv: string): { rows: PublishedCsvRow[]; skipp
       (impactRaw !== '' && priceImpact === null) ||
       (priceImpact !== null && (priceImpact < 0 || priceImpact > 1))
     ) {
+      skipped++;
+      continue;
+    }
+
+    /**
+     * The coverage must BE the coverage.
+     *
+     * MEASURED DEFECT, found by the second 2026-12-12 adversarial review:
+     * the parser checked that the three money cells were numbers, but not
+     * that they agreed with each other. A row that claimed $100, deposited
+     * $0 and reported 999 was admitted, and the receipt printed it as
+     * "coverage 99900%". A row is ONE measurement seen three ways: the
+     * claim, the deposit and the ratio between them. When they contradict
+     * each other the row is broken, and a broken row is skipped and
+     * counted, never repaired.
+     *
+     * The tolerance is relative - a tenth of a percent - so a publisher
+     * that rounds the ratio is still admitted and a publisher that reports
+     * a DIFFERENT ratio is not.
+     */
+    if (claimedUsd > 0) {
+      const expected = depositedUsd / claimedUsd;
+      const tolerance = Math.max(1e-12, Math.abs(expected) * 1e-3);
+      if (Math.abs(coverage - expected) > tolerance) {
+        skipped++;
+        continue;
+      }
+    } else if (depositedUsd !== 0 || coverage !== 0) {
+      // A claim of zero has no ratio: the deposit has to be zero too.
       skipped++;
       continue;
     }

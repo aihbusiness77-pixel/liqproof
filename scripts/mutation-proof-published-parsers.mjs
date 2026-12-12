@@ -258,9 +258,31 @@ console.log('-'.repeat(64));
   runSourceMutation(
     'a published receipt file bypasses the accusation gate again',
     join('dist', 'published.js'),
-    'if (gate.servedVerdict !== verdict)\n            continue;',
-    'if (false)\n            continue;',
+    'if (gate.servedVerdict !== verdict) {',
+    'if (false) {',
     /canonical token is NOT served/i,
+  );
+
+  // MEASURED DEFECT, found by the second 2026-12-12 adversarial review: a
+  // file with a non-accusatory verdict could still carry an accusing
+  // headline and an IMPERSONATION flag against the canonical token, and was
+  // served untouched.
+  runSourceMutation(
+    'a published receipt file accuses through its flags again',
+    join('dist', 'published.js'),
+    'if (canonicalStatus === \'canonical\' && accusingFlag) {',
+    'if (false) {',
+    /in its FLAGS is NOT served/i,
+  );
+
+  // The same review: a receipt file missing the fields a reader
+  // dereferences renders fine as JSON and crashes as Markdown.
+  runSourceMutation(
+    'a published receipt file without a readable shape is served again',
+    join('dist', 'published.js'),
+    'if (!shapeOk) {',
+    'if (false) {',
+    /shape/i,
   );
 }
 

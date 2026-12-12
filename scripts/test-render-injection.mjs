@@ -53,6 +53,8 @@ const SVG_ATTACK = '</text><script>alert(document.domain)</script>';
   r.headline = `${HTML_ATTACK} headline`;
   r.summary = `summary ${SVG_ATTACK}`;
   r.symbol = SVG_ATTACK;
+  // A method string that tries to close a code span and open a link.
+  r.identity.canonical.method = 'measured `x` [click](https://evil.example)';
 
   const md = renderMarkdown(r);
 
@@ -67,6 +69,9 @@ const SVG_ATTACK = '</text><script>alert(document.domain)</script>';
   check('no raw <img> survives in the Markdown', !md.includes('<img'), 'the tag is raw');
   check('no raw <script> survives in the Markdown', !md.includes('<script'), 'the tag is raw');
   check('the angle brackets are entity-escaped instead', md.includes('&lt;img'));
+  // Escaping the pipe is not enough: a link or a code span would survive it.
+  check('no link survives in the Markdown', !md.includes('[click]'), 'the link is raw');
+  check('no code span survives in the Markdown', !md.includes('`x`'), 'the code span is raw');
   check(
     'the attack string did not create a new Markdown line',
     !md.split('\n').some((line) => line.trim() === '**Canonical status** | `canonical` |'),

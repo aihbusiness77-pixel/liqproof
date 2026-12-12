@@ -339,8 +339,8 @@ where `base_value = live base balance × market price` and `quote_value = live q
 |---|---|---|
 | `FAKE_LIQUIDITY` | the advertised liquidity is essentially not there | coverage < 0.5% **and** depth < $1,000, claim > $10K |
 | `UNBACKED_LIQUIDITY` | the money is not there, but the token is not an impostor — a finding about the **pool** | same money test, issued when the mint is canonical or the index was unavailable |
-| `NO_DEPTH` | the quote API's impact field came back at its worst **and** the pool is empty | the quote's `priceImpactPct` field at or above 0.95 **and** depth < $10,000, claim > $100K |
-| `DRAINED` | the money was there and a transaction took it | depth < $100 **and** a drain event we can link |
+| `NO_DEPTH` | the quote API's impact field came back at its worst **and** the pool is empty | the quote's `priceImpactPct` field at or above 0.95 **and** depth < $10,000, claim > $100K, coverage < 5% **and** claim/vault > 20 |
+| `DRAINED` | the money was there and a transaction took it | depth < $100 **and** a drain event we can link, claim > $100K, the quote token priced in dollars, and a peak ever deposited of at least $100 |
 | `NO_ROUTE` | the money is there, but no router can reach it | quote fails **and** depth ≥ $10,000 |
 | `THIN` | a fact, not an accusation | coverage < 10% for any positive claim |
 | `CONSISTENT` | the claim has at least 10% real backing | coverage ≥ 10% |
@@ -620,6 +620,16 @@ not a fake either. It is a ticker collision, and it gets its own grade. A
 bridge representation, a wrapped token that answers to the same ticker, owns
 nothing and can be neither victim nor culprit. Both rules are in the engine,
 and both are pinned by tests.
+
+> **A discrepancy in the published generation, disclosed.** The two `TAO`
+> receipts and the `BAT` #2 harness row were graded on Jupiter's verified
+> owner of the **ticker** alone — the `TAO` receipt's own method string says
+> *"Jupiter's registry gives the ticker TAO to Bittensor … this mint is not
+> that mint"*, while the mint's on-chain name is simply `TAO`. Under the rule
+> above that is a ticker collision, not an impersonation. The published files
+> are the 2026-12-09 generation and are unchanged; the builder's rule is being
+> tightened, and those rows will be regraded when the next generation is
+> published. Until then their verdicts are dated, not endorsed.
 
 > We publish the error rate because a tool that cries wolf is worthless even
 > when it is right. `data/impersonators.json` keeps the raw 191 and the

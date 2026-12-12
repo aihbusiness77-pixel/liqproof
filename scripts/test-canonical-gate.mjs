@@ -32,6 +32,8 @@ const {
   accusationGate,
   parseJupiterRegistryMatches,
   parseCoinGeckoCanonicalEntries,
+  isWholeMarket,
+  MIN_COMPLETE_INDEX_ENTRIES,
 } = await import(pathToFileURL(join(ROOT, 'dist', 'canonical.js')).href);
 
 let failures = 0;
@@ -369,6 +371,20 @@ console.log('-'.repeat(68));
   }
   check('a malformed CoinGecko coin list is a failed read', malformedCoinListThrew);
 
+  // A NON-EMPTY list where no coin carries a Solana platform is the same
+  // failed read: schema drift, or junk from a proxy. It must not become a
+  // one-entry index marked complete.
+  let solanaLessCoinListThrew = false;
+  try {
+    parseCoinGeckoCanonicalEntries([
+      { id: 'bitcoin', name: 'Bitcoin', symbol: 'BTC', platforms: { bitcoin: 'x' } },
+      { id: 'usd-coin', name: 'USD Coin', symbol: 'USDC', platforms: {} },
+    ]);
+  } catch {
+    solanaLessCoinListThrew = true;
+  }
+  check('a CoinGecko list with no Solana platform is a failed read', solanaLessCoinListThrew);
+
   const coinEntries = parseCoinGeckoCanonicalEntries([
     {
       id: 'real-token',
@@ -381,6 +397,82 @@ console.log('-'.repeat(68));
     'a real CoinGecko coin list is read',
     coinEntries.length === 1 && coinEntries[0]?.mint.startsWith('RealMint'),
     JSON.stringify(coinEntries),
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// THE INDEX IS THE WHOLE MARKET, OR IT IS NOT
+// ─────────────────────────────────────────────────────────────────────────────
+//
+// MEASURED DEFECT, found by the second 2026-12-12 adversarial review.
+//
+// The first fix rejected an EMPTY CoinGecko list. A list that is NOT empty
+// but is TRUNCATED - a proxy that cut the answer short, or a schema change
+// that left a few hundred coins carrying a Solana platform - was still
+// accepted, and the index was marked COMPLETE. That index claims to know
+// which mint is the genuine one for every name in the market while knowing
+// a fraction of it, and a token whose canonical mint was in the missing part
+// looks like an impostor.
+//
+// The rule is the one the committed snapshot already uses: an index of fewer
+// than a thousand entries is not the whole market.
+console.log('');
+console.log('THE INDEX IS THE WHOLE MARKET, OR IT IS NOT');
+console.log('-'.repeat(68));
+
+{
+  const entries = (n) =>
+    Array.from({ length: n }, (_, i) => ({
+      mint: `SyntheticMint${i}`,
+      name: `Synthetic ${i}`,
+      symbol: `S${i}`,
+      source: 'coingecko-platform',
+      proof: 'p',
+      proofLabel: 'l',
+    }));
+
+  check(
+    'a truncated list is not the whole market',
+    isWholeMarket(entries(MIN_COMPLETE_INDEX_ENTRIES - 1)) === false,
+  );
+  check(
+    'a list at the floor is the whole market',
+    isWholeMarket(entries(MIN_COMPLETE_INDEX_ENTRIES)) === true,
+  );
+  check(
+    'a bigger list is the whole market',
+    isWholeMarket(entries(MIN_COMPLETE_INDEX_ENTRIES + 1)) === true,
+  );
+  check(
+    'the floor is a thousand entries',
+    MIN_COMPLETE_INDEX_ENTRIES === 1000,
+    String(MIN_COMPLETE_INDEX_ENTRIES),
+  );
+
+  // The engine and the snapshot builder must agree on what "the whole
+  // market" means, or a snapshot the builder accepts could be rejected by
+  // the engine - or worse, the other way round.
+  const { readFileSync } = await import('node:fs');
+  const builder = readFileSync(join(ROOT, 'scripts', 'build-canonical-index-snapshot.mjs'), 'utf8');
+  check(
+    'the committed snapshot builder refuses an index below the same floor',
+    new RegExp(`indexEntries < ${MIN_COMPLETE_INDEX_ENTRIES}`).test(builder),
+  );
+
+  // The wiring. The rule is only worth anything if the loader USES it, and
+  // a partial read must not replace a complete one.
+  const src = readFileSync(join(ROOT, 'src', 'canonical.ts'), 'utf8');
+  check(
+    'the loader decides completeness with the whole-market rule',
+    /complete = isWholeMarket\(entries\);/.test(src),
+  );
+  check(
+    'a partial read keeps the last good index',
+    /if \(!complete\) \{[\s\S]{0,400}?getStale\(key\)/.test(src),
+  );
+  check(
+    'and the partial index is cached AS PARTIAL',
+    /indexCache\.set\(key, \{ entries, complete \}\)/.test(src),
   );
 }
 
@@ -574,6 +666,19 @@ console.log('-'.repeat(68));
     check(
       'the receipt falls back to the resolver when Jupiter names no owner',
       /: ambiguity\.counterpart;/.test(src),
+    );
+    // The gate is pure and tested, but the WIRING can be deleted without a
+    // failure: the flag has no behavioural test that would notice, because
+    // the receipt builder needs the chain. MEASURED GAP, found by the second
+    // 2026-12-12 adversarial review. A source check is weaker than a
+    // behavioural one, and it is what is available here.
+    check(
+      'the receipt passes the ambiguous-owner fact to the gate',
+      /jupiterVerifiesThisMint,/.test(src),
+    );
+    check(
+      'the receipt refuses a counterpart for a mint Jupiter verifies',
+      /jupiterSaysThisMintIsCanonical \|\| jupiterVerifiesThisMint/.test(src),
     );
     check(
       'the receipt reports a conflict in its method string',

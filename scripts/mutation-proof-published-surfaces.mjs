@@ -220,8 +220,16 @@ check('found a mint that is in every published surface', Boolean(MINT), String(M
   const lines = csv.split(/\r?\n/);
   const header = lines[0].split(',');
   const at = header.indexOf('claimed_usd');
+  const atCoverage = header.indexOf('coverage');
+  const atDeposited = header.indexOf('deposited_usd');
   const parts = lines[1].split(',');
-  parts[at] = String(Number(parts[at]) + 1000);
+  // The claim AND the coverage that follows from it. Changing only the claim
+  // makes the row internally inconsistent, and the CSV parser now skips such
+  // a row - so the mutation would be absorbed by a DIFFERENT guard and would
+  // prove nothing about the surfaces check. MEASURED, 2026-12-12.
+  const claim = Number(parts[at]) + 1000;
+  parts[at] = String(claim);
+  parts[atCoverage] = String(Number(parts[atDeposited]) / claim);
   lines[1] = parts.join(',');
   writeFileSync(p, lines.join('\n'), 'utf8');
   const run = runTest(dir);

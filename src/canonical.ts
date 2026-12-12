@@ -399,6 +399,22 @@ export function parseJupiterRegistryMatches(
       `Jupiter's registry returned an unexpected shape (${typeof raw}: ${JSON.stringify(raw)?.slice(0, 120)})`,
     );
   }
+  // A NON-EMPTY list with no token in it is not an answer either:
+  // `[{error: 'rate limit'}]` is the same non-answer as an error body, one
+  // nesting level deeper. An EMPTY list IS a real answer - nobody owns the
+  // ticker - so only a non-empty, token-less list is rejected.
+  // MEASURED DEFECT, found by the second 2026-12-12 adversarial review.
+  if (
+    rows.length > 0 &&
+    !rows.some(
+      (r: any) =>
+        typeof r?.id === 'string' ||
+        typeof r?.address === 'string' ||
+        typeof r?.symbol === 'string',
+    )
+  ) {
+    throw new Error('Jupiter registry returned rows with no token in them');
+  }
 
   const sym = normalizeSymbol(ticker);
   const matches: JupiterRegistryEntry[] = [];
@@ -995,30 +1011,70 @@ function readCachedIndex(value: CachedCanonicalIndex | CanonicalEntry[]): Canoni
 }
 
 /**
+ * The smallest index that can be the WHOLE market's canonical map.
+ *
+ * MEASURED (2026-12-11, `data/canonical-index.json`): the full list is
+ * 20,961 coins, of which 6,936 carry a Solana mint, and the index holds
+ * 6,946 entries. A thousand is well below that and well above anything a
+ * TRUNCATED read produces.
+ *
+ * The number is not new: `scripts/build-canonical-index-snapshot.mjs`
+ * already refuses to write a snapshot of fewer than a thousand entries, for
+ * the same reason - "a partial list cannot support an accusation". The
+ * engine now applies the same rule to itself, so the snapshot and the
+ * engine cannot disagree about what "the whole market" means.
+ */
+export const MIN_COMPLETE_INDEX_ENTRIES = 1000;
+
+/**
+ * Is this index the whole market's canonical map?
+ *
+ * A partial index cannot support an accusation: a token whose canonical mint
+ * is missing from the index looks like an impostor, and a receipt that calls
+ * a real project a counterfeit is the one failure this product must never
+ * produce.
+ */
+export function isWholeMarket(entries: CanonicalEntry[]): boolean {
+  return entries.length >= MIN_COMPLETE_INDEX_ENTRIES;
+}
+
+/**
  * Read CoinGecko's complete coin list into canonical entries.
  *
- * An empty list is not a small market. It is a failed read, and treating it
+ * An empty list is not a small market, and neither is a list where NOT ONE
+ * coin carries a Solana platform. Both are failed reads, and treating either
  * as the whole market makes every real Solana token look non-canonical.
- * The caller therefore receives either a non-empty list or an exception.
+ * The caller therefore receives a non-empty list of Solana entries or an
+ * exception.
+ *
+ * MEASURED DEFECT, found by the second 2026-12-12 adversarial review: the
+ * first fix rejected only an EMPTY list. A non-empty list of junk - or a
+ * schema change that drops `platforms.solana` - produced zero entries and
+ * was still marked complete.
  */
 export function parseCoinGeckoCanonicalEntries(list: unknown): CanonicalEntry[] {
-  if (!Array.isArray(list) || list.length === 0) {
-    throw new Error('CoinGecko returned no coin list');
-  }
-
   const entries: CanonicalEntry[] = [];
-  for (const c of list as any[]) {
-    const mint = c?.platforms?.solana;
-    if (!mint || typeof mint !== 'string') continue;
-    entries.push({
-      mint,
-      name: String(c.name ?? ''),
-      symbol: normalizeSymbol(String(c.symbol ?? '')),
-      source: 'coingecko-platform',
-      proof: `https://www.coingecko.com/en/coins/${c.id}`,
-      proofLabel: `CoinGecko — ${c.name} (${c.symbol})`,
-      coinId: String(c.id ?? ''),
-    });
+  if (Array.isArray(list)) {
+    for (const c of list as any[]) {
+      const mint = c?.platforms?.solana;
+      if (!mint || typeof mint !== 'string') continue;
+      entries.push({
+        mint,
+        name: String(c.name ?? ''),
+        symbol: normalizeSymbol(String(c.symbol ?? '')),
+        source: 'coingecko-platform',
+        proof: `https://www.coingecko.com/en/coins/${c.id}`,
+        proofLabel: `CoinGecko — ${c.name} (${c.symbol})`,
+        coinId: String(c.id ?? ''),
+      });
+    }
+  }
+  // ONE guard, because there is one rule: no Solana entry means no market.
+  // An empty list, a malformed one, and a list with no Solana platform are
+  // the same failed read, and two overlapping guards would let a mutation
+  // remove one of them and still be covered by the other.
+  if (entries.length === 0) {
+    throw new Error('CoinGecko returned no usable Solana entry (an empty, malformed or Solana-less coin list)');
   }
   return entries;
 }
@@ -1057,8 +1113,28 @@ export async function loadCanonicalIndex(): Promise<CanonicalIndex> {
       seen.add(entry.mint);
       entries.push(entry);
     }
-    // The whole list was read: this index covers the market.
-    complete = true;
+    /**
+     * The list was read, but is it the WHOLE list?
+     *
+     * MEASURED DEFECT, found by the second 2026-12-12 adversarial review: a
+     * non-empty but TRUNCATED answer - a proxy that cut the list short, or
+     * a schema change that left a few hundred coins carrying a Solana
+     * platform - was accepted as the whole market and marked COMPLETE. The
+     * index then claimed to know which mint was the genuine one for every
+     * name in the market, while it knew a fraction of it, and a token whose
+     * canonical mint was in the missing part looked like an impostor.
+     *
+     * The rule is the one the committed snapshot already uses: an index of
+     * fewer than a thousand entries is not the whole market. When the read
+     * is partial the LAST GOOD index is kept instead - a partial read must
+     * not replace a complete one - and the index is served as PARTIAL, so
+     * the gate stays shut.
+     */
+    complete = isWholeMarket(entries);
+    if (!complete) {
+      const stale = indexCache.getStale(key);
+      if (stale) return readCachedIndex(stale.value);
+    }
   } catch {
     // CoinGecko is down or rate-limited. We still have the first-party tier,
     // and the receipt will say so rather than pretending the index is whole.

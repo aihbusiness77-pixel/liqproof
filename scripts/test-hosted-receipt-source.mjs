@@ -83,6 +83,57 @@ check(
 
 // ── a local server for the published artefacts ───────────────────────────────
 
+// A mint whose PUBLISHED RECEIPT FILE accuses the canonical token, and whose
+// DATASET ROW carries an accusation of its own.
+//
+// MEASURED DEFECT, found by the second 2026-12-12 adversarial review: the
+// receipt file was refused by the accusation gate, and the server then
+// served the dataset row for the SAME mint - a row whose own identity
+// evidence was missing - with the accusation back on it. The accusation came
+// back through the other door.
+const RESURRECT_MINT = '5J3mA9xK2qR7tV4nB8cD1fG6hJ9kL2mN5pQ8sT3vW7y';
+const RESURRECT_HEADER =
+  'mint,symbol,verdict,claimed_usd,deposited_usd,coverage,self_denominated_pct,price_impact,first_seen_iso,last_seen_iso,impersonates,measured_at';
+const RESURRECT_ROW = [
+  RESURRECT_MINT,
+  'TEST',
+  'DRAINED',
+  '1000',
+  '0',
+  '0',
+  '50',
+  '',
+  '2026-12-12T00:00:00.000Z',
+  '2026-12-12T00:00:00.000Z',
+  '',
+  '2026-12-12T00:00:00.000Z',
+].join(',');
+const RESURRECT_DATASET = [RESURRECT_HEADER, RESURRECT_ROW].join('\n') + '\n';
+// The receipt FILE: it accuses the canonical token, so its own gate refuses
+// it.
+const RESURRECT_RECEIPT = JSON.stringify({
+  version: '1.0',
+  generatedAt: '2026-12-12T00:00:00.000Z',
+  mint: RESURRECT_MINT,
+  symbol: 'TEST',
+  verdict: 'FAKE_LIQUIDITY',
+  headline: 'TEST — FAKE_LIQUIDITY: $1000.00 advertised, $0.00 actually deposited.',
+  summary: 'a file that accuses the canonical token',
+  identity: {
+    onChainSymbol: 'TEST',
+    canonical: { status: 'canonical', isCanonical: true, method: 'published file', confidence: 'confirmed' },
+  },
+  flags: ['IMPERSONATION'],
+  claimed: { liquidityUsd: 1000, priceUsd: 0, sources: [] },
+  real: { depositedUsd: 0, heldTokens: 0, coverage: 0, divergenceRatio: null, selfDenominatedPct: 0.5 },
+  oracle: {},
+  timeline: { points: [], scanned: 0, unavailable: 0, truncated: false, strategy: 'published-dataset', totalSignatures: 0 },
+  pools: [],
+  evidence: [],
+  provenance: { origin: 'published-receipt', measuredAt: '2026-12-12T00:00:00.000Z', consulted: [], limitations: [] },
+  methodology: [],
+});
+
 const server = createServer((req, res) => {
   const url = new URL(req.url, 'http://127.0.0.1');
   const path = decodeURIComponent(url.pathname);
@@ -95,6 +146,16 @@ const server = createServer((req, res) => {
     res.writeHead(200, { 'content-type': type });
     res.end(readFileSync(file));
   };
+  if (path === `/data/receipts/${RESURRECT_MINT}.json`) {
+    res.writeHead(200, { 'content-type': 'application/json' });
+    res.end(RESURRECT_RECEIPT);
+    return;
+  }
+  if (path === '/resurrect/dataset.csv') {
+    res.writeHead(200, { 'content-type': 'text/csv' });
+    res.end(RESURRECT_DATASET);
+    return;
+  }
   if (path.startsWith('/data/receipts/')) {
     send(join(ROOT, 'data', 'receipts', path.slice('/data/receipts/'.length)), 'application/json');
     return;
@@ -308,6 +369,53 @@ try {
     'asking for the same mint again does not consume another unit',
     second.headers.get('x-liqproof-free-tier-repeat') === 'true',
     `${firstHeaders.tier} -> ${second.headers.get('x-liqproof-free-tier')} repeat=${second.headers.get('x-liqproof-free-tier-repeat')}`,
+  );
+
+  // ── a refused receipt file cannot accuse through the dataset ──────────────
+  //
+  // MEASURED DEFECT, found by the second 2026-12-12 adversarial review: the
+  // receipt FILE accused the canonical token and was refused by the gate; the
+  // server then served the DATASET ROW for the same mint, whose own identity
+  // evidence was missing, and the accusation was back.
+  console.log('\nA REFUSED RECEIPT FILE CANNOT ACCUSE THROUGH THE DATASET');
+  console.log('-'.repeat(64));
+
+  const resurrectEnv = {
+    ...env,
+    LIQPROOF_DATASET_URL: `${base}/resurrect/dataset.csv`,
+    LIQPROOF_OUT_RECEIPTS_BASE_URL: `${base}/out`, // no receipt file here
+  };
+  const resurrectRes = await handleRequest(
+    new Request(`${base}/receipt/${RESURRECT_MINT}`),
+    resurrectEnv,
+  );
+  const resurrectBody = await resurrectRes.json();
+
+  check('the request succeeds', resurrectRes.status === 200, `status ${resurrectRes.status}`);
+  check(
+    'the served verdict is NOT the accusation',
+    resurrectBody.verdict !== 'FAKE_LIQUIDITY' && resurrectBody.verdict !== 'DRAINED',
+    String(resurrectBody.verdict),
+  );
+  check(
+    'it is the pool finding instead',
+    resurrectBody.verdict === 'UNBACKED_LIQUIDITY',
+    String(resurrectBody.verdict),
+  );
+  check(
+    'and the receipt says the mint is the canonical token',
+    resurrectBody.identity?.canonical?.status === 'canonical',
+    JSON.stringify(resurrectBody.identity?.canonical),
+  );
+  check(
+    'and it does not carry the impersonation flag',
+    !(resurrectBody.flags ?? []).some((f) => /IMPERSONATION/.test(String(f))),
+    JSON.stringify(resurrectBody.flags),
+  );
+  check(
+    'and it says why it was downgraded',
+    /downgraded/i.test(JSON.stringify(resurrectBody.provenance ?? {})),
+    JSON.stringify(resurrectBody.provenance?.limitations ?? []).slice(0, 200),
   );
 } finally {
   await new Promise((resolve) => server.close(resolve));

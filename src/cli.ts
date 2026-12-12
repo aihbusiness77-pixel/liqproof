@@ -21,7 +21,6 @@
 
 import './warnings.js';
 import { writeFileSync, mkdirSync, readFileSync, existsSync, readdirSync } from 'node:fs';
-import type { IncomingMessage, ServerResponse } from 'node:http';
 import { RpcPool } from './rpc.js';
 import { buildReceipt, type Receipt } from './receipt.js';
 import { renderMarkdown, renderSvgCard, renderTerminal } from './render.js';
@@ -43,8 +42,7 @@ import {
 } from './sources.js';
 import { buildDashboard, buildPublishedDashboard } from './dashboard.js';
 import { inspectWallet } from './wallet.js';
-import { c, num, usd, fetchJson, DiskCache } from './util.js';
-import type { WorkerEnv } from './worker.js';
+import { c, num, usd, fetchJson } from './util.js';
 
 const VERSION = '0.1.6';
 
@@ -822,69 +820,6 @@ async function cmdVerify(): Promise<void> {
 }
 
 /**
- * Bridge one Node HTTP request onto the Web handler and back.
- *
- * The Worker handler speaks `Request`/`Response`; Node's `http` module
- * speaks its own thing. This is the only glue in the local server, and it is
- * deliberately dumb: everything interesting happens in `src/worker.ts`.
- */
-async function serveOne(
-  req: IncomingMessage,
-  res: ServerResponse,
-  env: WorkerEnv,
-  handleRequest: (request: Request, env: WorkerEnv) => Promise<Response>,
-): Promise<void> {
-  try {
-    const request = toWebRequest(req);
-    const response = await handleRequest(request, env);
-
-    const headers: Record<string, string> = {};
-    response.headers.forEach((value, key) => {
-      headers[key] = value;
-    });
-
-    res.writeHead(response.status, headers);
-    if (req.method === 'HEAD') {
-      res.end();
-      return;
-    }
-    const body = Buffer.from(await response.arrayBuffer());
-    res.end(body);
-  } catch (err) {
-    res.writeHead(500, { 'content-type': 'application/json; charset=utf-8' });
-    res.end(
-      JSON.stringify(
-        { error: 'internal_error', message: (err as Error).message },
-        null,
-        2,
-      ),
-    );
-  }
-}
-
-/** Turn a Node request into a Web `Request`. */
-function toWebRequest(req: IncomingMessage): Request {
-  const host = req.headers.host ?? 'localhost';
-  const url = new URL(req.url ?? '/', `http://${host}`);
-
-  const headers = new Headers();
-  for (const [key, value] of Object.entries(req.headers)) {
-    if (value === undefined) continue;
-    // Hop-by-hop and framing headers belong to the socket, not to the
-    // request; forwarding them confuses the fetch implementation.
-    if (key === 'connection' || key === 'keep-alive' || key === 'transfer-encoding') continue;
-    if (key === 'upgrade' || key === 'host' || key === 'content-length') continue;
-    if (Array.isArray(value)) {
-      for (const v of value) headers.append(key, v);
-    } else {
-      headers.set(key, value);
-    }
-  }
-
-  return new Request(url, { method: req.method ?? 'GET', headers });
-}
-
-/**
  * Serve the LIQPROOF API from this machine.
  *
  * WHY A LOCAL SERVER AT ALL: the Worker is the production host, but a
@@ -893,33 +828,26 @@ function toWebRequest(req: IncomingMessage): Request {
  * the Worker handler directly, so the two can never drift apart.
  *
  * The daily free-tier counter lives in the project's own `DiskCache`, so it
- * survives a restart without a database.
+ * survives a restart without a database. The spent-payment record lives in
+ * its own store, which fails CLOSED - see `buildServeEnv` in `src/serve.ts`.
  */
 async function cmdServe(): Promise<void> {
   const { createServer } = await import('node:http');
   const { handleRequest } = await import('./worker.js');
-  const { DiskUsageStore } = await import('./x402.js');
+  const { buildServeEnv, serveOne } = await import('./serve.js');
 
   const port = Number(arg('port', process.env.LIQPROOF_PORT ?? '8787'));
   const host = arg('host', process.env.LIQPROOF_HOST ?? '127.0.0.1');
   const payTo = (arg('payto', paymentRecipient()) ?? '').trim();
 
-  const env: WorkerEnv = {
-    PAY_TO: payTo,
-    X402_FACILITATOR: arg('facilitator', process.env.LIQPROOF_FACILITATOR),
-    X402_PRICE_USD: arg('price', process.env.LIQPROOF_PRICE_USD),
-    X402_FREE_TIER: arg('free-tier', process.env.LIQPROOF_FREE_TIER),
-    X402_NETWORK: arg('network', process.env.LIQPROOF_NETWORK),
-    X402_MAX_TX: arg('max-tx', process.env.LIQPROOF_MAX_TX),
-    // Two days of TTL: the counter only has to outlive the UTC day it
-    // belongs to, and then expiry takes care of it on its own.
-    // NOTE: `DiskCache` takes its TTL in MILLISECONDS (same convention as
-    // `src/sources.ts` and `src/canonical.ts`).
-    // The value is a STRING: one counter carries the count AND the list of
-    // receipts it covers, so the allowance is counted per receipt rather
-    // than per request. See `FreeTier.consume` in `src/x402.ts`.
-    USAGE_STORE: new DiskUsageStore(new DiskCache<string>(2 * 24 * 60 * 60_000)),
-  };
+  const env = buildServeEnv({
+    payTo,
+    facilitator: arg('facilitator', process.env.LIQPROOF_FACILITATOR),
+    priceUsd: arg('price', process.env.LIQPROOF_PRICE_USD),
+    freeTier: arg('free-tier', process.env.LIQPROOF_FREE_TIER),
+    network: arg('network', process.env.LIQPROOF_NETWORK),
+    maxTx: arg('max-tx', process.env.LIQPROOF_MAX_TX),
+  });
 
   if (!Number.isFinite(port) || port < 1 || port > 65535) {
     console.error(c.red(`  invalid port: ${port}`));

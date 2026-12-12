@@ -105,6 +105,70 @@ try {
     });
     check('an invalid payment is rejected with its reason', r.ok === false && r.reason === 'bad signature', JSON.stringify(r));
   }
+
+  // ── the local finding outranks the facilitator's words ─────────────────────
+  //
+  // MEASURED DEFECT, found by the second 2026-12-12 adversarial review: a
+  // facilitator that answered `{isValid: true, message: "Payment verified"}`
+  // while its payee was not ours had its message shown to the client as the
+  // reason the payment was refused. The client was told its payment was
+  // good, and the actual problem was lost.
+  {
+    const r = await verifyPayment(payload, {
+      requirement,
+      facilitators: ['http://127.0.0.1:1'],
+      fetchImpl: stub({
+        isValid: true,
+        amount: '250000',
+        payTo: '11111111111111111111111111111111',
+        message: 'Payment verified',
+      }),
+    });
+    check('a payment to the wrong address is still rejected', r.ok === false, JSON.stringify(r));
+    check(
+      'and the reason is THIS server\'s own finding',
+      /not the required/.test(r.reason ?? ''),
+      String(r.reason),
+    );
+    check(
+      'and the facilitator\'s "verified" message is NOT shown as the reason',
+      !/verified/i.test(r.message ?? ''),
+      String(r.message),
+    );
+  }
+
+  // ── the caller's deadline cancels the facilitator request ──────────────────
+  //
+  // MEASURED DEFECT, found by the second 2026-12-12 adversarial review: the
+  // deadline rejected the outer promise while the fetch it was waiting for
+  // kept running - the socket stayed open and the facilitator kept working
+  // for a client that was no longer there.
+  {
+    let sawAbort = false;
+    const controller = new AbortController();
+    const hanging = async (_url, init) =>
+      new Promise((_resolve, reject) => {
+        init?.signal?.addEventListener('abort', () => {
+          sawAbort = true;
+          reject(new Error('aborted'));
+        });
+      });
+    const pending = verifyPayment(payload, {
+      requirement,
+      facilitators: ['http://127.0.0.1:1'],
+      fetchImpl: hanging,
+      signal: controller.signal,
+    });
+    controller.abort();
+    const r = await pending;
+    check('an aborted verification ends', r.ok === false, JSON.stringify(r));
+    check('and the facilitator request was cancelled', sawAbort === true);
+    check(
+      'and the answer says the verification was cancelled',
+      /cancel/i.test(r.reason ?? ''),
+      String(r.reason),
+    );
+  }
 } catch (e) {
   failures.push(`unexpected throw: ${e.stack}`);
 }
