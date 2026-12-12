@@ -680,6 +680,17 @@ console.log('-'.repeat(68));
       'the receipt refuses a counterpart for a mint Jupiter verifies',
       /jupiterSaysThisMintIsCanonical \|\| jupiterVerifiesThisMint/.test(src),
     );
+    // A ticker is not an identity: Jupiter's owner may only NAME a
+    // counterpart when the mint claims that project's name (or the index
+    // already named one).
+    check(
+      'the receipt does not let a bare ticker create a counterpart',
+      /canonical\.impersonates !== null \|\| jupiterOwnerNameMatches/.test(src),
+    );
+    check(
+      'the name match is against the owner name, normalised',
+      /normalizeSymbol\(jupiter\.owner\.name\) === onChainNameNorm/.test(src),
+    );
     check(
       'the receipt reports a conflict in its method string',
       /ambiguity\.conflict\s*\?\s*ambiguity\.method/.test(

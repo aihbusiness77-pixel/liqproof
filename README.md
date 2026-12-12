@@ -620,10 +620,12 @@ and both are pinned by tests.
 > owner of the **ticker** alone — the `TAO` receipt's own method string says
 > *"Jupiter's registry gives the ticker TAO to Bittensor … this mint is not
 > that mint"*, while the mint's on-chain name is simply `TAO`. Under the rule
-> above that is a ticker collision, not an impersonation. The published files
-> are the 2026-12-09 generation and are unchanged; the builder's rule is being
-> tightened, and those rows will be regraded when the next generation is
-> published. Until then their verdicts are dated, not endorsed.
+> above that is a ticker collision, not an impersonation. **The engine rule is
+> now tightened** (2026-12-12): Jupiter's owner can no longer name a
+> counterpart from a bare ticker, and a source-level test pins it. The
+> published files are the 2026-12-09 generation and are unchanged — regrading
+> them needs a whole new generation, not a hand-patch, so their verdicts stay
+> dated rather than endorsed.
 
 > We publish the error rate because a tool that cries wolf is worthless even
 > when it is right. `data/impersonators.json` keeps the raw 191 and the

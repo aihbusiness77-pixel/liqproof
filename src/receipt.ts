@@ -45,6 +45,7 @@ import {
   jupiterEntryToCanonical,
   accusationGate,
   resolveAmbiguousTicker,
+  normalizeSymbol,
   type CanonicalEntry,
   type CanonicalResolution,
   type JupiterSourceState,
@@ -1086,13 +1087,36 @@ export async function buildReceipt(
     ticker: jupiter.ticker,
   });
 
+  /**
+   * Can Jupiter's verified owner NAME a counterpart on its own?
+   *
+   * Only when this mint claims that project's NAME. The registry says who
+   * owns the TICKER; it says nothing about who this mint is. A mint whose
+   * on-chain name is "TAO" is not Bittensor, and the project's own rule is
+   * that a ticker collision gets its own grade and is never published as
+   * fraud.
+   *
+   * MEASURED DEFECT, found by the 2026-12-12 model reviews: the published
+   * TAO receipts carried IMPERSONATION and FAKE_LIQUIDITY on the ticker
+   * alone, while the README said a ticker is not a name. The index-named
+   * case is untouched - when the index already named a counterpart, the two
+   * sources are corroborating each other, not inventing.
+   */
+  const onChainNameNorm = normalizeSymbol(identityName);
+  const jupiterOwnerNameMatches =
+    jupiter.owner !== null &&
+    onChainNameNorm.length > 0 &&
+    normalizeSymbol(jupiter.owner.name) === onChainNameNorm;
+
   const counterpartEntry: CanonicalEntry | null =
     tokenIsCanonical || jupiterSaysThisMintIsCanonical || jupiterVerifiesThisMint
       ? null
       : canonical.impersonates && jupiter.owner && canonical.impersonates.mint === jupiter.owner.mint
         ? canonical.impersonates
         : jupiter.owner !== null
-          ? jupiterEntryToCanonical(jupiter.owner)
+          ? canonical.impersonates !== null || jupiterOwnerNameMatches
+            ? jupiterEntryToCanonical(jupiter.owner)
+            : null
           : ambiguity.counterpart;
 
   /**
