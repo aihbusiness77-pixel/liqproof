@@ -155,4 +155,15 @@ Read-only on-chain measurements. No gas, no paid APIs, no chain mutation. LIQPRO
 - **liquidity events**: 1 (0 sudden)
 - **findings surviving >1 snapshot**: 13
 - **longest survival run**: 8 snapshot(s) — the claim has been false for that long, on-chain
+### 2026-12-13
+
+- **findings**: 13 (previous snapshot: 13)
+- **new findings**: 0
+- **resolved findings**: 0
+- **newly audited mints**: 0
+- **coverage changes**: 0
+- **pools polled**: 16
+- **liquidity events**: 2 (0 sudden)
+- **findings surviving >1 snapshot**: 13
+- **longest survival run**: 9 snapshot(s) — the claim has been false for that long, on-chain
 <!-- LIQPROOF:REFRESH:END -->
