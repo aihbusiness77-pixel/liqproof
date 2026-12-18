@@ -1,0 +1,1224 @@
+{
+  "date": "2026-12-18",
+  "generatedAt": "2026-12-18T07:10:14.797Z",
+  "durationSeconds": 92.07,
+  "universe": {
+    "mintsSeen": 2685,
+    "candidates": 1735,
+    "sources": [
+      "seeds:191",
+      "coingecko:6842",
+      "boosts_top:17",
+      "boosts_latest:18",
+      "profiles_latest:21",
+      "new_pools:20",
+      "trending_pools:20"
+    ],
+    "dexRequests": 236
+  },
+  "topCandidates": [
+    {
+      "mint": "7ZBzZ6f1i65RzzQ3iJtQWuDXxh3WNgsmT4rVWxkrtA8w",
+      "pool": "286pzEkNXKjipszXtdjPm62qvDw74Dz8wCjPUEHPpwSF",
+      "symbol": "USDT  ",
+      "claimedUsd": 5713819514.9576,
+      "volume24hUsd": 0,
+      "suspicion": 5713819.514957599,
+      "seeded": true
+    },
+    {
+      "mint": "83kw8RbTvD3192wYPfb9D3msgV2ABoEnD4hEZrUDyyVh",
+      "pool": "BXsWsZe4VUquBNbL3q765Ya8quJyN8Ehqmeb8EJ1ctUp",
+      "symbol": "AAVE",
+      "claimedUsd": 3317523013.26,
+      "volume24hUsd": 0,
+      "suspicion": 3317523.0132600004,
+      "seeded": true
+    },
+    {
+      "mint": "9SuoKpshLWiuDj1rgnLvMJGtPi1TrD4CYgRQgCpTuxF5",
+      "pool": "4cTJdTayuxa81zCAzLCoTRvvVFmcs8Sj1MiFK1KTMDhf",
+      "symbol": "PYUSD",
+      "claimedUsd": 2790829656.68,
+      "volume24hUsd": 0,
+      "suspicion": 2790829.65668,
+      "seeded": true
+    },
+    {
+      "mint": "DQEV6m1mtJvk9197YQanUVP5xsgDRKpYRFXhvrSSp96h",
+      "pool": "JDQE5EyDAzwTc5XkqND227da7sXnn4LaGqREhRb7gTNM",
+      "symbol": "AAVE",
+      "claimedUsd": 2668263605.94,
+      "volume24hUsd": 0,
+      "suspicion": 2668263.60594,
+      "seeded": true
+    },
+    {
+      "mint": "2Syibr4EcKieM4f717yzSLMS92iJZYL4mYhAW5anxRZK",
+      "pool": "3Wt1bEBuWVLDpmMh46KFdBMC7SwnHerNi5XuY3nqH5qy",
+      "symbol": "CAKE",
+      "claimedUsd": 2549840210.16,
+      "volume24hUsd": 0,
+      "suspicion": 2549840.21016,
+      "seeded": true
+    },
+    {
+      "mint": "PAXpQGbDdyBYbq1chTzMQ1aD7pRvZzAZqNhKPrBZab5",
+      "pool": "9uRg3iYJ51qdg4oNPGUFXeqf1xJQuEHgbmfPjrb5hNQ1",
+      "symbol": "PAXG",
+      "claimedUsd": 2503955356.62,
+      "volume24hUsd": 0,
+      "suspicion": 2503955.3566199997,
+      "seeded": true
+    },
+    {
+      "mint": "8CWSgbfBwpsEjzesgfR9trwhymkQgnWxoXZNPnbfMrfn",
+      "pool": "4oFFHmRVDDgZhvamMWQMZxStfuvDrGjgTd661uQx2UyP",
+      "symbol": "AAVE",
+      "claimedUsd": 2233370235.42,
+      "volume24hUsd": 0,
+      "suspicion": 2233370.2354200003,
+      "seeded": true
+    },
+    {
+      "mint": "F6edeQG8x2p5k1SWMRBoxpdLc5HvBj8Sv1n1DBbTnmR5",
+      "pool": "6SmEcVmEtQydAP6xkkc9J4angMmQMfn1sGsbYrCLCRSi",
+      "symbol": "AAVE",
+      "claimedUsd": 2100161296.44,
+      "volume24hUsd": 0,
+      "suspicion": 2100161.29644,
+      "seeded": true
+    },
+    {
+      "mint": "FJkTpy5rTZYCAUn3FXDzz9hgJYHYwBsxGm5ee75rAZNC",
+      "pool": "EXxDoqE28AHRrSa4ZrGqzeHJuLz96FaJUMLYKtZo1KZt",
+      "symbol": "RAY",
+      "claimedUsd": 2069709604.03,
+      "volume24hUsd": 0,
+      "suspicion": 2069709.60403,
+      "seeded": true
+    },
+    {
+      "mint": "7wcT8pY4Anv31b6QyPWFcXTmLVUcBkr2S7hNDqk4Qf9r",
+      "pool": "8QxgksYE3fjVtTSaDQwYKPjBR7noxwEfDwpt7sSePQ2i",
+      "symbol": "RENDER",
+      "claimedUsd": 1709830957.92,
+      "volume24hUsd": 0,
+      "suspicion": 1709830.9579200002,
+      "seeded": true
+    },
+    {
+      "mint": "HT21wEtwzU4V1YFpbi5Ew4g6KLaAgnhkqNUoTzo4KKwH",
+      "pool": "2hE6qhUqencNL1KU5t88yxcaBm5TdMRLepAndR2YxpCv",
+      "symbol": "DASH",
+      "claimedUsd": 1456692802.25,
+      "volume24hUsd": 0,
+      "suspicion": 1456692.80225,
+      "seeded": true
+    },
+    {
+      "mint": "29ezTKKQhPpNR4yHBFQTL8rEb84euCK8zoWrDEwYXp1i",
+      "pool": "FwZ8dEjJJQz857VkpjkDcAQStd2XgziA5tuJ73JJJdrb",
+      "symbol": "DASH",
+      "claimedUsd": 1455964744.62,
+      "volume24hUsd": 0,
+      "suspicion": 1455964.7446199998,
+      "seeded": true
+    },
+    {
+      "mint": "D5EDAYy1SLqu5zvCURdrBY1umpmDPzdwcAGEwckv4vsZ",
+      "pool": "BENuRSEviJuvZAiq4HsBtyjCsyc14gaSJRrKhKCiWLK6",
+      "symbol": "DASH",
+      "claimedUsd": 1415062549.61,
+      "volume24hUsd": 0,
+      "suspicion": 1415062.5496099999,
+      "seeded": true
+    },
+    {
+      "mint": "2Rc5zjfAxxiBD94jnHT3YfawULbigpvxSWJVNcbMYhGU",
+      "pool": "8jFTMuf1MKeiH1BU1WQVbjzuSDf13W5WwdDpZoYP58pv",
+      "symbol": "DASH",
+      "claimedUsd": 1327047839.11,
+      "volume24hUsd": 0,
+      "suspicion": 1327047.8391099998,
+      "seeded": true
+    },
+    {
+      "mint": "GMWrcQ185wqe7HNKg5m4qCtC3NQhAwS5fFMhbEgm8BiN",
+      "pool": "RPJKwqJFq1Xqe5aXrnN6TEQChqFvUjy4t138Ebjqk2d",
+      "symbol": "BP",
+      "claimedUsd": 1249791624.84,
+      "volume24hUsd": 0,
+      "suspicion": 1249791.62484,
+      "seeded": true
+    },
+    {
+      "mint": "8UyAe2kkna3XKoqWVsaJW1GZXnwRWB25WThYCY7xsSpN",
+      "pool": "4PXFZYZzKsHwoTHNbXSWD1hWBSu4vBM8SPss4snFw5n6",
+      "symbol": "DASH",
+      "claimedUsd": 1237100091.84,
+      "volume24hUsd": 0,
+      "suspicion": 1237100.09184,
+      "seeded": true
+    },
+    {
+      "mint": "98ZqwGWzZpWmPYYoEjGRuhjRaVz38dA4Xa5CmLpu3cLX",
+      "pool": "9BBYccCHmNGpjYmirFBE7JRJNAGPmcCFpAcxhkcWWoV",
+      "symbol": "CARDS",
+      "claimedUsd": 643897084.1,
+      "volume24hUsd": 8.52,
+      "suspicion": 643897.0841,
+      "seeded": true
+    },
+    {
+      "mint": "GRLJyF6Mo2dtjMwresV58qC4CBAT5HxUbFRr8LVen7kH",
+      "pool": "8iwT2S92jTxyYXsgdpJYV8JHeppR1sY2mjwRRERhLnBL",
+      "symbol": "USDA",
+      "claimedUsd": 500000197.22,
+      "volume24hUsd": 4692.71,
+      "suspicion": 106548.2838743498,
+      "seeded": false
+    },
+    {
+      "mint": "6RACWnu4SpfQeMKQU5288T5UFQFd3EdDPe5KDJooHwze",
+      "pool": "6fYS7zGwvUX8sPj2tjPkhkoMNESCuzMa3xMP6mZ3KsqL",
+      "symbol": "GRAM",
+      "claimedUsd": 9990018045.7,
+      "volume24hUsd": 165487.58,
+      "suspicion": 60367.177075766056,
+      "seeded": true
+    },
+    {
+      "mint": "Cr8Cq6EzoSChZnAuBazA3TEziXedAPGTxDQ5uE6pUvX",
+      "pool": "HqrHdD1pjyzZD2WKPA2gcGkgv817CKRNzWWsuiQPAF3M",
+      "symbol": "MORI",
+      "claimedUsd": 46033651.24,
+      "volume24hUsd": 14.92,
+      "suspicion": 46033.65124,
+      "seeded": true
+    },
+    {
+      "mint": "NgsodHAjoLZF5VC25euE1wBiZUgTVMHSErMRRKt74mA",
+      "pool": "GYqAeyS1sXS4JJS3mfHofNn1xycNyfPoRcZ5uq2Bpfzg",
+      "symbol": "NGMA",
+      "claimedUsd": 15299928.45,
+      "volume24hUsd": 41.72,
+      "suspicion": 15299.92845,
+      "seeded": false
+    },
+    {
+      "mint": "7BgBvyjrZX1YKz4oh9mjb8ZScatkkwb8DzFx7LoiVkM3",
+      "pool": "AgFnRLUScRD2E4nWQxW73hdbSN7eKEUb2jHX7tx9YTYc",
+      "symbol": "SLERF",
+      "claimedUsd": 9436867.09,
+      "volume24hUsd": 76.1,
+      "suspicion": 9436.86709,
+      "seeded": false
+    },
+    {
+      "mint": "9Ttyez3xiruyj6cqaR495hbBkJU6SUWdV6AmQ9MvbyyS",
+      "pool": "5EgCcjkuE42YyTZY4QG8qTioUwNh6agTvJuNRyEqcqV1",
+      "symbol": "smole",
+      "claimedUsd": 9167213.38,
+      "volume24hUsd": 40.54,
+      "suspicion": 9167.213380000001,
+      "seeded": false
+    },
+    {
+      "mint": "DyaTcdUYnBpab8GFePJEhxX2H7pBwiVTvcYQbH6D9Whi",
+      "pool": "4LTvSxRx1sTcvudvaUPHa33PGtHbX5MuGkv8B2YpUVmz",
+      "symbol": "USDT",
+      "claimedUsd": 3995550.36,
+      "volume24hUsd": 2.51,
+      "suspicion": 3995.5503599999997,
+      "seeded": true
+    },
+    {
+      "mint": "4G86CMxGsMdLETrYnavMFKPhQzKTvDBYGMRAdVtr72nu",
+      "pool": "FQed3Ay883zUcGcLaubkV56JJbweiYjxPSTC84yUxqNd",
+      "symbol": "$NAP",
+      "claimedUsd": 3372905.68,
+      "volume24hUsd": 34.52,
+      "suspicion": 3372.9056800000003,
+      "seeded": false
+    },
+    {
+      "mint": "8e2pcYHPhH5S62SzXgxHP8rSmsc5RNURVZfijqmEdd4b",
+      "pool": "4GcmgMgzB4H1bRZKEaXkUSwvr8Kojcn2cdVYeM5BLsdN",
+      "symbol": "PARALOOM",
+      "claimedUsd": 3243669.38,
+      "volume24hUsd": 69.18,
+      "suspicion": 3243.66938,
+      "seeded": true
+    },
+    {
+      "mint": "FUAfBo2jgks6gB4Z4LfZkqSZgzNucisEHqnNebaRxM1P",
+      "pool": "9DiruRpjnAnzhn6ts5HGLouHtJrT1JGsPbXNYCrFz2ad",
+      "symbol": "MELANIA",
+      "claimedUsd": 6732877.21,
+      "volume24hUsd": 2138.65,
+      "suspicion": 3148.1903116451967,
+      "seeded": false
+    },
+    {
+      "mint": "DrZ26cKJDksVRWib3DVVsjo9eeXccc7hKhDJviiYEEZY",
+      "pool": "DQ9weJhfiU4iL5LUoeshDrm5KxDHCMiSbnnKJz7buMcf",
+      "symbol": "YZY",
+      "claimedUsd": 37268350.69,
+      "volume24hUsd": 13370.29,
+      "suspicion": 2787.4003248994595,
+      "seeded": false
+    },
+    {
+      "mint": "WskzsKqEW3ZsmrhPAevfVZb6PuuLzWov9mJWZsfDePC",
+      "pool": "7yEXWTjLyXwBEjMhNwP9dWVJp8G68JvY9KXGT83sDCaM",
+      "symbol": "PUNDU",
+      "claimedUsd": 2325736,
+      "volume24hUsd": 53.13,
+      "suspicion": 2325.736,
+      "seeded": false
+    },
+    {
+      "mint": "ousd2mJsPEckLHcSCDxyKD7NDGARZcfLbDZkKiatYHB",
+      "pool": "BqCfmajD8Z67KrVE8i4XN43vyPS9hppFAt5dPZFFaMfu",
+      "symbol": "OUSD",
+      "claimedUsd": 15754811.77,
+      "volume24hUsd": 8384.81,
+      "suspicion": 1878.9706349935182,
+      "seeded": false
+    },
+    {
+      "mint": "GC9gEK6Ye78Uc5hYSEfSneTYaFpUFcJa9tZAEE6XTpD2",
+      "pool": "8GBfyKPM7qeQfpagZTNTB8NaT3bThoJud92Jsi358cqq",
+      "symbol": "GEOD",
+      "claimedUsd": 188836173.49,
+      "volume24hUsd": 106257,
+      "suspicion": 1777.1645490650028,
+      "seeded": true
+    },
+    {
+      "mint": "JDrSw2j4gSYTE3sqbFcqmc2YSSZ9TeESyQXcvGPLAF29",
+      "pool": "DMbGxU6yCTb3VnvBWgLmGjGQ26pxLXPNMzAEpqEtY1Pv",
+      "symbol": "STX",
+      "claimedUsd": 259858414.39,
+      "volume24hUsd": 165487.56,
+      "suspicion": 1570.25950705902,
+      "seeded": true
+    },
+    {
+      "mint": "Ex8hKasfFCfj3yGuN5TyYRUjHePgVs3uYUJRT8geT7rv",
+      "pool": "GfjgwQRMhBof7RC1Wtx32WkBjffYUUv93DXiCAoQaJzr",
+      "symbol": "apyUSD",
+      "claimedUsd": 7066439.21,
+      "volume24hUsd": 4907.97,
+      "suspicion": 1439.7885908023072,
+      "seeded": false
+    },
+    {
+      "mint": "25hAyBQfoDhfWx9ay6rarbgvWGwDdNqcHsXS3jQ3mTDJ",
+      "pool": "2aPsSVxFw6dGRqWWUKfwujN6WVoyxuhjJaPzYaJvGDDR",
+      "symbol": "MANEKI",
+      "claimedUsd": 1317660.73,
+      "volume24hUsd": 308.32,
+      "suspicion": 1317.66073,
+      "seeded": false
+    },
+    {
+      "mint": "2UfBjNeDwzZsoUnr3hNKF4vkzAgiGmBNYCAxLq72cPa2",
+      "pool": "BEHtrQRFGFaMdp82vBJ161Ybd8xyEDB422HWaF1Gfm3U",
+      "symbol": "THEROS",
+      "claimedUsd": 1168205.51,
+      "volume24hUsd": 2.64,
+      "suspicion": 1168.20551,
+      "seeded": false
+    },
+    {
+      "mint": "Hg8bKz4mvs8KNj9zew1cEF9tDw1x2GViB4RFZjVEmfrD",
+      "pool": "GEacZ94pW7egZsPLgNWXrWBnA5qPTfbRUU5epdfjaLF2",
+      "symbol": "TDCCP",
+      "claimedUsd": 806948.44,
+      "volume24hUsd": 0.11,
+      "suspicion": 806.9484399999999,
+      "seeded": false
+    },
+    {
+      "mint": "7GdpaeSzvkx1a78rRkU11KstM1x8naMmMmmpWQnQSEAS",
+      "pool": "Fc6NsEMazYGWWQCR6UQSSx8AXV85Qcoa5taJmRbHgZvy",
+      "symbol": "SEAS",
+      "claimedUsd": 798510.5,
+      "volume24hUsd": 758.05,
+      "suspicion": 798.5105,
+      "seeded": false
+    },
+    {
+      "mint": "2miHpQbYLPvXxC2V234jrrrtnJdejd5xW883a5ToNW3g",
+      "pool": "ESAXeEwatpFg19WgGDyRfTWrjpjWqEhYfCM3RfQm7biP",
+      "symbol": "POGAI",
+      "claimedUsd": 733274.06,
+      "volume24hUsd": 3.83,
+      "suspicion": 733.2740600000001,
+      "seeded": false
+    },
+    {
+      "mint": "8UWbMEY31R3ifTcDs8JXVbtUDXWK5q78XcNsX2TXbkyP",
+      "pool": "2xov8cUkLEaYKJzFWvyeMmAqr3aNv3am7WLmEU8SW2d5",
+      "symbol": "DASH",
+      "claimedUsd": 776691778.14,
+      "volume24hUsd": 1201665.29,
+      "suspicion": 646.3461869153265,
+      "seeded": true
+    },
+    {
+      "mint": "2zMMhcVQEXDtdE6vsFS7S7D5oUodfJHE8vd1gnBouauv",
+      "pool": "DdMA1cHcHEqYfttc1z1sJEY978CcU1pyjNuTWTNmdvzU",
+      "symbol": "PENGU",
+      "claimedUsd": 1326204.68,
+      "volume24hUsd": 2289.07,
+      "suspicion": 579.3639687733446,
+      "seeded": false
+    },
+    {
+      "mint": "CREDBHvVqREBCAxMihzr8D1nepHMr2gmQoZWpmgGmeta",
+      "pool": "NsoQMPMyzegUxy5HVYYjKmGUS7hutRXC1tdopQ1UR7E",
+      "symbol": "CRED",
+      "claimedUsd": 561995.95,
+      "volume24hUsd": 520.51,
+      "suspicion": 561.99595,
+      "seeded": false
+    },
+    {
+      "mint": "dawn7ZUF7h7anFuEsDdAU1Y3HYwikwqNMAENZsQJdNL",
+      "pool": "6JmJbmCQFqbdbR8hEv6AouPzKQQyfoYM6nstoHwNa6aA",
+      "symbol": "USD.tel",
+      "claimedUsd": 536349.67,
+      "volume24hUsd": 99.02,
+      "suspicion": 536.3496700000001,
+      "seeded": false
+    },
+    {
+      "mint": "GbbesPbaYh5uiAZSYNXTc7w9jty1rpg3P9L4JeN4LkKc",
+      "pool": "HpgV2jnzgrGfrZjeZGkHgTnEgRFAhtzCVuk3BRFTFJwk",
+      "symbol": "TRX",
+      "claimedUsd": 11943171.97,
+      "volume24hUsd": 23227,
+      "suspicion": 514.1934804322556,
+      "seeded": false
+    },
+    {
+      "mint": "1Qf8gESP4i6CFNWerUSDdLKJ9U1LpqTYvjJ2MM4pain",
+      "pool": "CopraAQegh7HohkLgYayjoRENXsf66eYaDtwFpbr8zRZ",
+      "symbol": "PAIN",
+      "claimedUsd": 471662.61,
+      "volume24hUsd": 11.69,
+      "suspicion": 471.66261,
+      "seeded": false
+    },
+    {
+      "mint": "weCanDQdo6nobuM6of7FozmEmXLveaAwMsdMjEsstM2",
+      "pool": "EHFjfNEwmbmiy8nBTe4WHuzfMKHyUMLH951wEGUL9nt3",
+      "symbol": "WECAN",
+      "claimedUsd": 468170.64,
+      "volume24hUsd": 101.16,
+      "suspicion": 468.17064,
+      "seeded": false
+    },
+    {
+      "mint": "9mV4WUukVsva5wYcYW4veo34CNDiF44sh3Ji65JNdvh5",
+      "pool": "FjpoqZYkcx9meLKPUTfU62bZonbJejBTbwVjmctzi7er",
+      "symbol": "TRUNK",
+      "claimedUsd": 458375.31,
+      "volume24hUsd": 533.88,
+      "suspicion": 458.37531,
+      "seeded": false
+    },
+    {
+      "mint": "AhhdRu5YZdjVkKR3wbnUDaymVQL2ucjMQ63sZ3LFHsch",
+      "pool": "ATg3gTNEy6crHhC9xupwvou9WnUJgXc8eDpPVuJ94fSH",
+      "symbol": "VCHF",
+      "claimedUsd": 400107.32,
+      "volume24hUsd": 539.73,
+      "suspicion": 400.10732,
+      "seeded": false
+    },
+    {
+      "mint": "CniPCE4b3s8gSUPhUiyMjXnytrEqUrMfSsnbBjLCpump",
+      "pool": "9fmdkQipJK2teeUv53BMDXi52uRLbrEvV38K8GBNkiM7",
+      "symbol": "pwease",
+      "claimedUsd": 418277.56,
+      "volume24hUsd": 1069.56,
+      "suspicion": 391.0744231272673,
+      "seeded": false
+    },
+    {
+      "mint": "AujTJJ7aMS8LDo3bFzoyXDwT3jBALUbu4VZhzZdTZLmG",
+      "pool": "Cne2WysEXzSLWbdABTG3vYkRNyJyMJ1zLhn26QPrBRZg",
+      "symbol": "$BEER",
+      "claimedUsd": 363156.9,
+      "volume24hUsd": 6.4,
+      "suspicion": 363.1569,
+      "seeded": false
+    },
+    {
+      "mint": "FLUXBmPhT3Fd1EDVFdg46YREqHBeNypn1h4EbnTzWERX",
+      "pool": "GeNc51GBjhXiYruWrx6VPh6xMNeTjYb5hUBpFJi9cW27",
+      "symbol": "FLUXB",
+      "claimedUsd": 344878.29,
+      "volume24hUsd": 22.52,
+      "suspicion": 344.87829,
+      "seeded": false
+    },
+    {
+      "mint": "FGf1Us3kqu9AXu2x1yWKfiKE8uSx42ACvRiUrbuAodzq",
+      "pool": "92NvJRnTxkaiHcfRd72B8h1SHyj5ZGtMoeFAQvCdB3vB",
+      "symbol": "CatGPT",
+      "claimedUsd": 312182.94,
+      "volume24hUsd": 10.09,
+      "suspicion": 312.18294000000003,
+      "seeded": false
+    },
+    {
+      "mint": "CeK6k4BMmiqkxkzYAbQuUp3hrVFSHxuQ1LJXmNybc3vz",
+      "pool": "9Ah4ZpVRZdb2SeiLNbavAyLbAq3xXwKg6fmnLRSZ9FTM",
+      "symbol": "BINK",
+      "claimedUsd": 307068.62,
+      "volume24hUsd": 187.95,
+      "suspicion": 307.06862,
+      "seeded": false
+    },
+    {
+      "mint": "vRseBFqTy9QLmmo5qGiwo74AVpdqqMTnxPqWoWMpump",
+      "pool": "6LtBM9GxMtmff1VY6jEV5U3UrMCSGtSuquhfnwWTmTLi",
+      "symbol": "Verse",
+      "claimedUsd": 290698.07,
+      "volume24hUsd": 8.58,
+      "suspicion": 290.69807000000003,
+      "seeded": false
+    },
+    {
+      "mint": "GMai1NvHreNe135cvxya1gHaUJZiT1NAvbJkF4hPHQJ9",
+      "pool": "EPzSBVX1ykp8x34NZJeWnAxVxXQw5kUKmhxq1my3WZsW",
+      "symbol": "GM",
+      "claimedUsd": 285743.39,
+      "volume24hUsd": 0.18,
+      "suspicion": 285.74339000000003,
+      "seeded": false
+    },
+    {
+      "mint": "MEW1gQWJ3nEXg2qgERiKu7FAFj79PHvQVREQUzScPP5",
+      "pool": "879F697iuDJGMevRkRcnW21fcXiAeLJK1ffsw2ATebce",
+      "symbol": "MEW",
+      "claimedUsd": 5093168.41,
+      "volume24hUsd": 18727.15,
+      "suspicion": 271.9670857551736,
+      "seeded": false
+    },
+    {
+      "mint": "yUSDX7W89jXWn4zzDPLnhykDymSjQSmpaJ8e4fjC1fg",
+      "pool": "Cx3dEHPCDhKY4vtjx69zDVNKq2uqEvR4TcZZyeqYbKH4",
+      "symbol": "yUSD",
+      "claimedUsd": 269720.99,
+      "volume24hUsd": 36.35,
+      "suspicion": 269.72099,
+      "seeded": false
+    },
+    {
+      "mint": "DRTeDJXZYYZxmq3tmgSPvLi3ef5E51cRH1KzzwXvC5M7",
+      "pool": "8sCk65pr7w9HEJ3XfUWjqccf1xKvVTxzWKa2gSZkqFcW",
+      "symbol": "THECAT",
+      "claimedUsd": 258615.59,
+      "volume24hUsd": 1.34,
+      "suspicion": 258.61559,
+      "seeded": false
+    },
+    {
+      "mint": "B6h248NJkAcBAkaCnji889a26tCiGXGN8cxhEJ4dX391",
+      "pool": "2c9F3UnMBxftqeSmsSCBw5yXjwD9hXFsMLXti9mqTwpr",
+      "symbol": "$WATER",
+      "claimedUsd": 235122.23,
+      "volume24hUsd": 56.57,
+      "suspicion": 235.12223,
+      "seeded": false
+    },
+    {
+      "mint": "SoLo9oxzLDpcq1dpqAgMwgce5WqkRDtNXK7EPnbmeta",
+      "pool": "DxqSGtB8UVB6yt2TX3CvxtKWKMTqxz3hvo9RLGaT8AXp",
+      "symbol": "SOLO",
+      "claimedUsd": 453023.22,
+      "volume24hUsd": 1933.82,
+      "suspicion": 234.2633854236692,
+      "seeded": false
+    },
+    {
+      "mint": "CKfatsPMUf8SkiURsDXs7eK6GWb4Jsd6UDbs7twMCWxo",
+      "pool": "Ebbpz3PWLaQxj2oyK967RgEPbcPypjQCoZ3tpB4fwLsk",
+      "symbol": "BERN",
+      "claimedUsd": 232119.55,
+      "volume24hUsd": 668.56,
+      "suspicion": 232.11954999999998,
+      "seeded": false
+    }
+  ],
+  "receipts": [
+    {
+      "mint": "9GV3oZL4p5uGFhtSxS4JsyP64Dqvw4ZuvzgX7FzJ7eTD",
+      "verdict": "UNBACKED_LIQUIDITY",
+      "generatedAt": "2026-12-04T16:52:50.590Z",
+      "symbol": "USDB",
+      "claimedUsd": 500000294.79,
+      "depositedUsd": 5430.837446,
+      "coverage": 0.000010861668488177494,
+      "carried": true
+    },
+    {
+      "mint": "Bo9jh3wsmcC2AjakLWzNmKJ3SgtZmXEcSaW7L2FAvUsU",
+      "verdict": "NO_ROUTE",
+      "generatedAt": "2026-12-04T16:52:33.432Z",
+      "symbol": "LIBRA",
+      "claimedUsd": 20900470.78,
+      "depositedUsd": 4553877.610313,
+      "coverage": 0.2178839729615411,
+      "carried": true
+    },
+    {
+      "mint": "DrZ26cKJDksVRWib3DVVsjo9eeXccc7hKhDJviiYEEZY",
+      "verdict": "THIN",
+      "generatedAt": "2026-12-04T16:52:15.323Z",
+      "symbol": "YZY",
+      "claimedUsd": 38057890.2422,
+      "depositedUsd": 1535560.049574,
+      "coverage": 0.04034800772722062,
+      "carried": true
+    },
+    {
+      "mint": "TaoJ9yZUozEjBYfhGNwQGspVeXP4JqoPhu4K4gLGj1C",
+      "verdict": "FAKE_LIQUIDITY",
+      "generatedAt": "2026-12-04T16:52:13.128Z",
+      "symbol": "TAO",
+      "claimedUsd": 6074041807.45,
+      "depositedUsd": 4.573943,
+      "coverage": 7.530312014629069e-10,
+      "carried": true
+    },
+    {
+      "mint": "ENGkoidj2jNs73A7GZuseVmnkRg6EVF9tDtViwPz8o85",
+      "verdict": "DRAINED",
+      "generatedAt": "2026-12-04T16:51:44.782Z",
+      "symbol": "BCH ",
+      "claimedUsd": 1915858592.7095,
+      "depositedUsd": 9.934642994386467e-7,
+      "coverage": 5.185478214410602e-16,
+      "carried": true
+    },
+    {
+      "mint": "--help",
+      "verdict": "UNKNOWN",
+      "generatedAt": "2026-12-04T16:37:37.021Z",
+      "symbol": "",
+      "claimedUsd": 0,
+      "depositedUsd": 0,
+      "coverage": 0,
+      "carried": true
+    },
+    {
+      "mint": "7BgBvyjrZX1YKz4oh9mjb8ZScatkkwb8DzFx7LoiVkM3",
+      "verdict": "CONSISTENT",
+      "generatedAt": "2026-12-04T14:22:15.187Z",
+      "symbol": "Old Slerf",
+      "claimedUsd": 11195225.08,
+      "depositedUsd": 5599132.030232908,
+      "coverage": 0.5001357266354227,
+      "carried": true
+    },
+    {
+      "mint": "7ZBzZ6f1i65RzzQ3iJtQWuDXxh3WNgsmT4rVWxkrtA8w",
+      "verdict": "FAKE_LIQUIDITY",
+      "generatedAt": "2026-12-04T14:21:42.577Z",
+      "symbol": "USDT  ",
+      "claimedUsd": 5937835648.2426,
+      "depositedUsd": 14.62437216443117,
+      "coverage": 2.462912924974522e-9,
+      "carried": true
+    },
+    {
+      "mint": "FUAfBo2jgks6gB4Z4LfZkqSZgzNucisEHqnNebaRxM1P",
+      "verdict": "CONSISTENT",
+      "generatedAt": "2026-12-04T13:57:53.668Z",
+      "symbol": "MELANIA",
+      "claimedUsd": 7112936.5947,
+      "depositedUsd": 1963170.988931,
+      "coverage": 0.27600006871898736,
+      "carried": true
+    },
+    {
+      "mint": "4G86CMxGsMdLETrYnavMFKPhQzKTvDBYGMRAdVtr72nu",
+      "verdict": "CONSISTENT",
+      "generatedAt": "2026-12-04T13:57:46.848Z",
+      "symbol": "$NAP",
+      "claimedUsd": 4028266.1965,
+      "depositedUsd": 2013196.8392372986,
+      "coverage": 0.49976757767063285,
+      "carried": true
+    },
+    {
+      "mint": "9Ttyez3xiruyj6cqaR495hbBkJU6SUWdV6AmQ9MvbyyS",
+      "verdict": "CONSISTENT",
+      "generatedAt": "2026-12-04T13:57:31.096Z",
+      "symbol": "smole",
+      "claimedUsd": 11006136.9753,
+      "depositedUsd": 5500525.49711243,
+      "coverage": 0.4997689479475608,
+      "carried": true
+    },
+    {
+      "mint": "TaoFYsbq8b45Qxig2pkMHFCKq62hvxQrU8aXZwHb1XY",
+      "verdict": "FAKE_LIQUIDITY",
+      "generatedAt": "2026-12-04T13:56:35.882Z",
+      "symbol": "TAO",
+      "claimedUsd": 5526530195.64,
+      "depositedUsd": 10.166674,
+      "coverage": 1.8396124946572644e-9,
+      "carried": true
+    },
+    {
+      "mint": "BTNiaZb6HaEFWeEtND4SXtZ7T6mgtDwSryHTAj6PuPyp",
+      "verdict": "DRAINED",
+      "generatedAt": "2026-12-04T13:41:21.636Z",
+      "symbol": "BAT",
+      "claimedUsd": 136304574.8123,
+      "depositedUsd": 25.596909,
+      "coverage": 1.877920021044676e-7,
+      "carried": true
+    },
+    {
+      "mint": "5Jqu7q5ghkGeKbeA4TPyGQUjsrK4iosRv9Csx3xkpump",
+      "verdict": "UNKNOWN",
+      "generatedAt": "2026-12-04T13:36:31.191Z",
+      "symbol": "FIGHT",
+      "claimedUsd": 1471.5026,
+      "depositedUsd": 0,
+      "coverage": 0,
+      "carried": true
+    },
+    {
+      "mint": "7yMoPDUbtJL53ah1nCngNTqjtx2jxnUEQCsDFip4pump",
+      "verdict": "UNKNOWN",
+      "generatedAt": "2026-12-04T13:36:21.283Z",
+      "symbol": "POM",
+      "claimedUsd": 1471.5623,
+      "depositedUsd": 0,
+      "coverage": 0,
+      "carried": true
+    },
+    {
+      "mint": "5UboSH5u1oQmDPXyrJ5juFEAh7Vnuyt2beYxLKE8pump",
+      "verdict": "UNKNOWN",
+      "generatedAt": "2026-12-04T13:36:07.035Z",
+      "symbol": "Jordape",
+      "claimedUsd": 889.8459,
+      "depositedUsd": 0,
+      "coverage": 0,
+      "carried": true
+    },
+    {
+      "mint": "4c6t8XcdH8uZTmASrtweJfiHZdjgEu1rFkVCxHRipump",
+      "verdict": "UNKNOWN",
+      "generatedAt": "2026-12-04T13:35:43.690Z",
+      "symbol": "xQAM",
+      "claimedUsd": 43.6659,
+      "depositedUsd": 0,
+      "coverage": 0,
+      "carried": true
+    },
+    {
+      "mint": "7phJ7UurTR5BYSCzbXG5gK51eFM1gX6UTbHJbqjcpump",
+      "verdict": "UNKNOWN",
+      "generatedAt": "2026-12-04T13:35:31.220Z",
+      "symbol": "$Gigolo",
+      "claimedUsd": 124.2877,
+      "depositedUsd": 0,
+      "coverage": 0,
+      "carried": true
+    },
+    {
+      "mint": "4JKqHEPVhnLtCMq2KMhy2yG11Kwf6d9uJYGXd1DYpump",
+      "verdict": "UNKNOWN",
+      "generatedAt": "2026-12-04T13:35:17.258Z",
+      "symbol": "CHAOS",
+      "claimedUsd": 200.5738,
+      "depositedUsd": 0,
+      "coverage": 0,
+      "carried": true
+    },
+    {
+      "mint": "69mrGzeq4QaPn8r3cgdjXTmhrEVUqHGjhFs4hxLrpump",
+      "verdict": "UNKNOWN",
+      "generatedAt": "2026-12-04T13:34:50.553Z",
+      "symbol": "PUMP",
+      "claimedUsd": 98.6381,
+      "depositedUsd": 0,
+      "coverage": 0,
+      "carried": true
+    },
+    {
+      "mint": "9Ei87L3TCMcf2rQMKfHx786imHbFU1q6jnTciSaSuxC",
+      "verdict": "CONSISTENT",
+      "generatedAt": "2026-12-04T13:34:31.719Z",
+      "symbol": "Jesus",
+      "claimedUsd": 29.3804,
+      "depositedUsd": 6.543000000000001e-8,
+      "coverage": 2.226994867326517e-9,
+      "carried": true
+    },
+    {
+      "mint": "Cw9q6VdetoK3GWhkBWH77L2NngyT3faZ23TXC5knpump",
+      "verdict": "CONSISTENT",
+      "generatedAt": "2026-12-04T13:34:20.205Z",
+      "symbol": "QFUCKED",
+      "claimedUsd": 1471.185,
+      "depositedUsd": 0.024308684460000004,
+      "coverage": 0.000016523200318110912,
+      "carried": true
+    },
+    {
+      "mint": "2aPpgDhsMd4KEqfigrGqjzctBezCjAetsMbVr9yzpump",
+      "verdict": "UNKNOWN",
+      "generatedAt": "2026-12-04T13:33:58.449Z",
+      "symbol": "BBL",
+      "claimedUsd": 670.8216,
+      "depositedUsd": 0,
+      "coverage": 0,
+      "carried": true
+    },
+    {
+      "mint": "CUaHQ3Ej8DTbyir9MJrGsdtW5t7qSgwUfVAiHufNpump",
+      "verdict": "CONSISTENT",
+      "generatedAt": "2026-12-04T13:33:22.714Z",
+      "symbol": "Shekels",
+      "claimedUsd": 1499.7244,
+      "depositedUsd": 3.1143998873700007,
+      "coverage": 0.0020766481410651187,
+      "carried": true
+    },
+    {
+      "mint": "EJFaWZHaySFmDiA5uR8eribX65aTXYUoidW6FucsMmp1",
+      "verdict": "FAKE_LIQUIDITY",
+      "generatedAt": "2026-12-04T13:33:05.429Z",
+      "symbol": "ELON",
+      "claimedUsd": 13983084.3596,
+      "depositedUsd": 0.00130866543,
+      "coverage": 9.358918221082919e-11,
+      "carried": true
+    },
+    {
+      "mint": "So11111111111111111111111111111111111111112",
+      "verdict": "UNBACKED_LIQUIDITY",
+      "generatedAt": "2026-12-04T13:32:56.605Z",
+      "symbol": "SOL",
+      "claimedUsd": 2115269058.2025,
+      "depositedUsd": 175.61526881994,
+      "coverage": 8.302266236011282e-8,
+      "carried": true
+    },
+    {
+      "mint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+      "verdict": "UNBACKED_LIQUIDITY",
+      "generatedAt": "2026-12-04T13:32:48.671Z",
+      "symbol": "USDT",
+      "claimedUsd": 1973305873.3289,
+      "depositedUsd": 9.934642994386467e-7,
+      "coverage": 5.034517521415502e-16,
+      "carried": true
+    },
+    {
+      "mint": "Sn8hgDXVY3K6Drd8jTQziEprh4dzUQeJtAkZLsjpump",
+      "verdict": "CONSISTENT",
+      "generatedAt": "2026-12-04T13:32:32.302Z",
+      "symbol": "ACR",
+      "claimedUsd": 4594274.7174,
+      "depositedUsd": 2255470.0790752782,
+      "coverage": 0.4909306077264134,
+      "carried": true
+    },
+    {
+      "mint": "6p6xgHyF7AeE6TZkSmFsko444wqoP15icUSqi2jfGiPN",
+      "verdict": "CONSISTENT",
+      "generatedAt": "2026-12-04T13:32:19.815Z",
+      "symbol": "TRUMP",
+      "claimedUsd": 3422551.763,
+      "depositedUsd": 856197.2622,
+      "coverage": 0.25016342234938466,
+      "carried": true
+    },
+    {
+      "mint": "A7bdiYdS5GjqGFtxf17ppRHtDKPkkRqbKtR27dxvQXaS",
+      "verdict": "CONSISTENT",
+      "generatedAt": "2026-12-04T13:32:08.053Z",
+      "symbol": "ZEC",
+      "claimedUsd": 3553665.0413,
+      "depositedUsd": 2039140.4849060639,
+      "coverage": 0.5738133620382259,
+      "carried": true
+    },
+    {
+      "mint": "Dz9mQ9NzkBcCsuGPFJ3r1bS4wgqKMHBPiVuniW8Mbonk",
+      "verdict": "CONSISTENT",
+      "generatedAt": "2026-12-04T13:31:58.120Z",
+      "symbol": "USELESS",
+      "claimedUsd": 2391446.05,
+      "depositedUsd": 1196658.6492269908,
+      "coverage": 0.5003912378566896,
+      "carried": true
+    },
+    {
+      "mint": "qLqDwUwViL7sM9BrGw4dbfEP6Np8FqBgaU3sKUupump",
+      "verdict": "CONSISTENT",
+      "generatedAt": "2026-12-04T13:31:43.884Z",
+      "symbol": "VIDA",
+      "claimedUsd": 2127539.3925,
+      "depositedUsd": 1058258.0348118364,
+      "coverage": 0.4974093727911251,
+      "carried": true
+    },
+    {
+      "mint": "13qp25B4TbLcFeYY1Rs27mug1fYKDmfCqkzfj9uwpump",
+      "verdict": "CONSISTENT",
+      "generatedAt": "2026-12-04T13:31:31.355Z",
+      "symbol": "VIDA",
+      "claimedUsd": 1663199.2048,
+      "depositedUsd": 827143.0653201889,
+      "coverage": 0.49732050312016174,
+      "carried": true
+    },
+    {
+      "mint": "G7vQWurMkMMm2dU3iZpXYFTHT9Biio4F4gZCrwFpKNwG",
+      "verdict": "CONSISTENT",
+      "generatedAt": "2026-12-04T13:31:19.026Z",
+      "symbol": "BIRB",
+      "claimedUsd": 1483340.7631,
+      "depositedUsd": 1121429.851987,
+      "coverage": 0.7560163381766367,
+      "carried": true
+    },
+    {
+      "mint": "Bn9oW3GVKQdgNJG5w5P53dbuZfUtAehwFAniZYry68T8",
+      "verdict": "CONSISTENT",
+      "generatedAt": "2026-12-04T13:31:06.307Z",
+      "symbol": "QTC",
+      "claimedUsd": 1317085.0072,
+      "depositedUsd": 268452.29799,
+      "coverage": 0.20382306117105117,
+      "carried": true
+    },
+    {
+      "mint": "3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh",
+      "verdict": "UNBACKED_LIQUIDITY",
+      "generatedAt": "2026-12-04T13:31:00.944Z",
+      "symbol": "WBTC",
+      "claimedUsd": 52605242.8234,
+      "depositedUsd": 5.790901667072758,
+      "coverage": 1.1008221531289718e-7,
+      "carried": true
+    },
+    {
+      "mint": "cbbtcf3aa214zXHbiAZQwf4122FBYbraNdFqgw4iMij",
+      "verdict": "CONSISTENT",
+      "generatedAt": "2026-12-04T13:30:39.771Z",
+      "symbol": "cbBTC",
+      "claimedUsd": 4067083.2102,
+      "depositedUsd": 1940506.3059667137,
+      "coverage": 0.477124810503026,
+      "carried": true
+    },
+    {
+      "mint": "CnNQdDejM1sHi5i6hvSK8ciGw9PvrmSgQnKZANUPpump",
+      "verdict": "CONSISTENT",
+      "generatedAt": "2026-12-04T13:30:27.843Z",
+      "symbol": "GOTF",
+      "claimedUsd": 782056.1445,
+      "depositedUsd": 387647.80397728604,
+      "coverage": 0.4956777166236893,
+      "carried": true
+    },
+    {
+      "mint": "9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump",
+      "verdict": "CONSISTENT",
+      "generatedAt": "2026-12-04T13:30:20.660Z",
+      "symbol": "ANSEM",
+      "claimedUsd": 707786.5359,
+      "depositedUsd": 353487.2980828888,
+      "coverage": 0.49942642329781683,
+      "carried": true
+    },
+    {
+      "mint": "ANTBTZQ1EUuTxUs3tfeampxdqTWPHmwyJmcWj4xoAyNe",
+      "verdict": "CONSISTENT",
+      "generatedAt": "2026-12-04T13:30:04.846Z",
+      "symbol": "ANT",
+      "claimedUsd": 3139280.7748,
+      "depositedUsd": 2441044.04176,
+      "coverage": 0.777580667952683,
+      "carried": true
+    },
+    {
+      "mint": "6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx",
+      "verdict": "UNBACKED_LIQUIDITY",
+      "generatedAt": "2026-12-04T13:30:00.173Z",
+      "symbol": "STONK",
+      "claimedUsd": 487476656.9784,
+      "depositedUsd": 49.33322377980519,
+      "coverage": 1.0120120230083373e-7,
+      "carried": true
+    },
+    {
+      "mint": "DEW9dSN6QpWyNthphCpMmAbZP1Q4cEKR9xQXAri98WDP",
+      "verdict": "THIN",
+      "generatedAt": "2026-12-04T13:29:45.060Z",
+      "symbol": "SI",
+      "claimedUsd": 508119.54,
+      "depositedUsd": 2542.0933519037294,
+      "coverage": 0.005002943504010354,
+      "carried": true
+    },
+    {
+      "mint": "2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM",
+      "verdict": "CONSISTENT",
+      "generatedAt": "2026-12-04T13:29:31.260Z",
+      "symbol": "CLAUDIA",
+      "claimedUsd": 463246.8294,
+      "depositedUsd": 229676.46082672477,
+      "coverage": 0.495797156613469,
+      "carried": true
+    },
+    {
+      "mint": "DtcicPCKTKeAh7TDEzTym3hXeoHAoMiBdYJhMYxZpump",
+      "verdict": "CONSISTENT",
+      "generatedAt": "2026-12-04T13:29:23.553Z",
+      "symbol": "CBUCKS",
+      "claimedUsd": 222310.97,
+      "depositedUsd": 110373.448133,
+      "coverage": 0.49648223896913407,
+      "carried": true
+    },
+    {
+      "mint": "4CZuQ8DbAf7abPwuXCRA6gJxsQEyCHJrw3vhDahGpump",
+      "verdict": "CONSISTENT",
+      "generatedAt": "2026-12-04T13:29:06.568Z",
+      "symbol": "Emmy",
+      "claimedUsd": 1611.67,
+      "depositedUsd": 229.33853539039998,
+      "coverage": 0.14229869352311575,
+      "carried": true
+    },
+    {
+      "mint": "BB843oCDKgqZyQXiGfF5RAHF1ZYsEBQx8oxGq5dPZqHq",
+      "verdict": "CONSISTENT",
+      "generatedAt": "2026-12-04T13:29:01.227Z",
+      "symbol": "BB84",
+      "claimedUsd": 42420.374,
+      "depositedUsd": 19506.6809569552,
+      "coverage": 0.4598422672311941,
+      "carried": true
+    },
+    {
+      "mint": "WskzsKqEW3ZsmrhPAevfVZb6PuuLzWov9mJWZsfDePC",
+      "verdict": "CONSISTENT",
+      "generatedAt": "2026-12-04T13:28:57.145Z",
+      "symbol": "PUNDU",
+      "claimedUsd": 2779896.56,
+      "depositedUsd": 1339810.9814789745,
+      "coverage": 0.4819643294493571,
+      "carried": true
+    },
+    {
+      "mint": "GVzhPxhxLNBvV7jQJBBa5RvzGexxm6PxcE2NGohLpump",
+      "verdict": "CONSISTENT",
+      "generatedAt": "2026-12-04T13:28:44.962Z",
+      "symbol": "FUNNY",
+      "claimedUsd": 35138.8493,
+      "depositedUsd": 15335.574898756799,
+      "coverage": 0.43642791964609945,
+      "carried": true
+    },
+    {
+      "mint": "9NrYqxtu8iunrtYABoKnYvqX3zxKziVrkBquCmm8pump",
+      "verdict": "CONSISTENT",
+      "generatedAt": "2026-12-04T13:28:31.977Z",
+      "symbol": "SQI",
+      "claimedUsd": 29634.4452,
+      "depositedUsd": 11920.607593027198,
+      "coverage": 0.40225512954861053,
+      "carried": true
+    },
+    {
+      "mint": "24wZwCMRFeqrgt7CyBsALmFgx3LxXWKEKZwPkQjYpump",
+      "verdict": "CONSISTENT",
+      "generatedAt": "2026-12-04T13:28:19.043Z",
+      "symbol": "NAUGHTY",
+      "claimedUsd": 24034.91,
+      "depositedUsd": 11368.922229935999,
+      "coverage": 0.4730170501964018,
+      "carried": true
+    },
+    {
+      "mint": "EwUVBpdM5vw1CJHRMSLywzVjyQSJZpy6qboxEPBKpump",
+      "verdict": "CONSISTENT",
+      "generatedAt": "2026-12-04T13:28:06.481Z",
+      "symbol": "PumpMas",
+      "claimedUsd": 24110.79,
+      "depositedUsd": 11410.4554443168,
+      "coverage": 0.4732509985909545,
+      "carried": true
+    },
+    {
+      "mint": "ousd2mJsPEckLHcSCDxyKD7NDGARZcfLbDZkKiatYHB",
+      "verdict": "CONSISTENT",
+      "generatedAt": "2026-12-04T13:27:54.275Z",
+      "symbol": "OUSD",
+      "claimedUsd": 18780262.6696,
+      "depositedUsd": 12677928.52419,
+      "coverage": 0.6750666243189466,
+      "carried": true
+    },
+    {
+      "mint": "Ex8hKasfFCfj3yGuN5TyYRUjHePgVs3uYUJRT8geT7rv",
+      "verdict": "CONSISTENT",
+      "generatedAt": "2026-12-04T13:27:39.054Z",
+      "symbol": "apyUSD",
+      "claimedUsd": 7237075.65,
+      "depositedUsd": 4343955.335127682,
+      "coverage": 0.6002362757017308,
+      "carried": true
+    },
+    {
+      "mint": "6FrrzDk5mQARGc1TDYoyVnSyRdds1t4PbtohCD6p3tgG",
+      "verdict": "CONSISTENT",
+      "generatedAt": "2026-12-04T13:27:06.517Z",
+      "symbol": "USX",
+      "claimedUsd": 6010294.88,
+      "depositedUsd": 2943274.392637,
+      "coverage": 0.4897054888989074,
+      "carried": true
+    },
+    {
+      "mint": "A1KLoBrKBde8Ty9qtNQUtq3C2ortoC3u7twggz7sEto6",
+      "verdict": "CONSISTENT",
+      "generatedAt": "2026-12-04T13:26:54.148Z",
+      "symbol": "USDY",
+      "claimedUsd": 2921306.14,
+      "depositedUsd": 2110312.316406,
+      "coverage": 0.7223865679500471,
+      "carried": true
+    },
+    {
+      "mint": "9ckR7pPPvyPadACDTzLwK2ZAEeUJ3qGSnzPs8bVaHrSy",
+      "verdict": "CONSISTENT",
+      "generatedAt": "2026-12-04T13:26:48.735Z",
+      "symbol": "USDu",
+      "claimedUsd": 2584821.3474,
+      "depositedUsd": 935484.571082,
+      "coverage": 0.36191459499627626,
+      "carried": true
+    },
+    {
+      "mint": "2Wu1g2ft7qZHfTpfzP3wLdfPeV1is4EwQ3CXBfRYAciD",
+      "verdict": "UNBACKED_LIQUIDITY",
+      "generatedAt": "2026-12-04T13:26:35.649Z",
+      "symbol": "GOHOME",
+      "claimedUsd": 344739.77,
+      "depositedUsd": 83.4885730928,
+      "coverage": 0.0002421785368505641,
+      "carried": true
+    },
+    {
+      "mint": "DuEy8wWrzCUun5ZbbG9hkVqXqqicpTQw8gB7nEAzpCHQ",
+      "verdict": "CONSISTENT",
+      "generatedAt": "2026-12-04T13:26:17.097Z",
+      "symbol": "FLUID",
+      "claimedUsd": 251901.56,
+      "depositedUsd": 88558.55809264799,
+      "coverage": 0.3515601812575039,
+      "carried": true
+    },
+    {
+      "mint": "Grass7B4RdKfBCjTKgSqnXkqjwiGvQyFbuSCUJr3XXjs",
+      "verdict": "THIN",
+      "generatedAt": "2026-12-04T13:26:05.454Z",
+      "symbol": "GRASS",
+      "claimedUsd": 239240.4133,
+      "depositedUsd": 15177.507032628799,
+      "coverage": 0.06344039797990435,
+      "carried": true
+    },
+    {
+      "mint": "7dUKUopcNWW6CcU4eRxCHh1uiMh32zDrmGf6ufqhxann",
+      "verdict": "CONSISTENT",
+      "generatedAt": "2026-12-04T13:26:01.559Z",
+      "symbol": "BabyDoge",
+      "claimedUsd": 129022.5965,
+      "depositedUsd": 63787.36371598239,
+      "coverage": 0.49438908723234687,
+      "carried": true
+    },
+    {
+      "mint": "5aLhp9VnUEKcsdtkfsf2DUgpJfomx7GmYVny24dHUZoB",
+      "verdict": "CONSISTENT",
+      "generatedAt": "2026-12-04T13:25:47.108Z",
+      "symbol": "XAUM",
+      "claimedUsd": 129181.1833,
+      "depositedUsd": 44127.848574,
+      "coverage": 0.3415965657437975,
+      "carried": true
+    },
+    {
+      "mint": "UNTyTuyNPhLufn4K4SMsW6BxbvfYEMgQ4qUT9orPapp",
+      "verdict": "CONSISTENT",
+      "generatedAt": "2026-12-04T13:25:28.109Z",
+      "symbol": "UNT",
+      "claimedUsd": 90510.39,
+      "depositedUsd": 45588.6093874448,
+      "coverage": 0.5036837139630577,
+      "carried": true
+    },
+    {
+      "mint": "MangoCzJ36AjZyKwVj3VnYU4GTonjfVEnJmvvWaxLac",
+      "verdict": "CONSISTENT",
+      "generatedAt": "2026-12-04T13:25:22.504Z",
+      "symbol": "MNGO",
+      "claimedUsd": 44069.628,
+      "depositedUsd": 22000.405559,
+      "coverage": 0.4992192255174017,
+      "carried": true
+    },
+    {
+      "mint": "6eftxVbSAunVEoxUWdGhPdxg5UdsJ8Wkwy5w5YFuxouw",
+      "verdict": "UNBACKED_LIQUIDITY",
+      "generatedAt": "2026-12-04T13:25:17.115Z",
+      "symbol": "CHZ",
+      "claimedUsd": 38908.84,
+      "depositedUsd": 129.343863,
+      "coverage": 0.0033242795981581565,
+      "carried": true
+    },
+    {
+      "mint": "GAehkgN1ZDNvavX81FmzCcwRnzekKMkSyUNq8WkMsjX1",
+      "verdict": "CONSISTENT",
+      "generatedAt": "2026-12-04T13:25:11.893Z",
+      "symbol": "SWOP",
+      "claimedUsd": 26891.94,
+      "depositedUsd": 13443.125682,
+      "coverage": 0.49989423158016866,
+      "carried": true
+    }
+  ],
+  "survival": {
+    "total": 0,
+    "byVerdict": {},
+    "fake": 0,
+    "consistent": 0,
+    "coverageAvg": 0,
+    "poolsPolled": 16,
+    "events": [],
+    "suddenEvents": 0,
+    "timelineRows": 16
+  }
+}
