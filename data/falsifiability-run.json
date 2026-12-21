@@ -1,18 +1,18 @@
 {
   "version": "1.0",
-  "measuredAt": "2026-12-09T00:27:54.119Z",
+  "measuredAt": "2026-12-21T19:28:26.579Z",
   "tool": "LIQPROOF (read-only on-chain receipts)",
   "method": "each labelled case is measured from Solana mainnet with a receipt; the label says what the verdict must be",
   "summary": {
-    "trapsCaught": 4,
-    "trapsTotal": 4,
+    "trapsCaught": 3,
+    "trapsTotal": 3,
     "falsePositives": 0,
     "cleanTotal": 12,
     "cleanPassed": 12,
     "precisionPct": 100,
     "recallPct": 100,
     "realProjectsProtected": 12,
-    "retriedCases": 1
+    "retriedCases": 0
   },
   "rows": [
     {
@@ -26,10 +26,10 @@
       "expected": "FAKE_LIQUIDITY",
       "forbidden": [],
       "measured": {
-        "claimedUsd": 136193192.1249,
-        "depositedUsd": 31.96819,
-        "coverage": 2.3472678407216288e-7,
-        "selfDenominatedPct": 0.9999997650723368,
+        "claimedUsd": 136198401.4991,
+        "depositedUsd": 14.149372,
+        "coverage": 1.0388794467674791e-7,
+        "selfDenominatedPct": 0.9999998960967726,
         "impact": 1,
         "oracleTag": "max",
         "flags": "IMPERSONATION,CREATOR_LINEAGE,SELF_DENOMINATED",
@@ -47,10 +47,10 @@
       "expected": "FAKE_LIQUIDITY",
       "forbidden": [],
       "measured": {
-        "claimedUsd": 1099765358.12,
-        "depositedUsd": 24.382121,
-        "coverage": 2.2170293708541754e-8,
-        "selfDenominatedPct": 0.9999999778098597,
+        "claimedUsd": 1099765331.16,
+        "depositedUsd": 11.973438,
+        "coverage": 1.08872662746795e-8,
+        "selfDenominatedPct": 0.9999999891029876,
         "impact": 1,
         "oracleTag": "max",
         "flags": "TICKER_COLLISION,CREATOR_LINEAGE,SELF_DENOMINATED",
@@ -69,9 +69,9 @@
       "forbidden": [],
       "measured": {
         "claimedUsd": 49597315.6522,
-        "depositedUsd": 9.616416,
-        "coverage": 1.9388984814087296e-7,
-        "selfDenominatedPct": 0.9999998030146112,
+        "depositedUsd": 9.617116,
+        "coverage": 1.9390396180792923e-7,
+        "selfDenominatedPct": 0.9999998030002722,
         "impact": 1,
         "oracleTag": "max",
         "flags": "IMPERSONATION,CREATOR_LINEAGE,SELF_DENOMINATED",
@@ -93,12 +93,12 @@
         "DRAINED"
       ],
       "measured": {
-        "claimedUsd": 42227.231,
-        "depositedUsd": 125.851179,
-        "coverage": 0.0029803322647416783,
-        "selfDenominatedPct": 0.9967726402036233,
-        "impact": 0.0050459321464188175,
-        "oracleTag": "0.5%",
+        "claimedUsd": 40444.9163,
+        "depositedUsd": 126.670791,
+        "coverage": 0.0031319335676310944,
+        "selfDenominatedPct": 0.9967512708949833,
+        "impact": 0,
+        "oracleTag": "0.0%",
         "flags": "CREATOR_LINEAGE,SELF_DENOMINATED,CANONICAL",
         "attempts": 1
       }
@@ -118,11 +118,11 @@
         "DRAINED"
       ],
       "measured": {
-        "claimedUsd": 1381084.8283,
-        "depositedUsd": 662267.5804191839,
-        "coverage": 0.4795270839622357,
-        "selfDenominatedPct": 0.5205456067543353,
-        "impact": 0.00025296802944542793,
+        "claimedUsd": 1305345.7006,
+        "depositedUsd": 569380.020589385,
+        "coverage": 0.436190980157724,
+        "selfDenominatedPct": 0.5621417551318973,
+        "impact": 0.00016646212862560036,
         "oracleTag": "0.0%",
         "flags": "CREATOR_LINEAGE,CANONICAL",
         "attempts": 1
@@ -143,10 +143,10 @@
         "DRAINED"
       ],
       "measured": {
-        "claimedUsd": 185940.7968,
-        "depositedUsd": 55860.598378,
-        "coverage": 0.300421420900354,
-        "selfDenominatedPct": 0.6977295887171782,
+        "claimedUsd": 205924.8475,
+        "depositedUsd": 68406.87108246499,
+        "coverage": 0.3321933798322468,
+        "selfDenominatedPct": 0.6676151752636597,
         "impact": 0,
         "oracleTag": "0.0%",
         "flags": "CREATOR_LINEAGE,CANONICAL",
@@ -168,12 +168,12 @@
         "DRAINED"
       ],
       "measured": {
-        "claimedUsd": 248341.5393,
-        "depositedUsd": 131146.35794678496,
-        "coverage": 0.5280886891353216,
-        "selfDenominatedPct": 0.4708077065749613,
-        "impact": 0,
-        "oracleTag": "0.0%",
+        "claimedUsd": 255147.17,
+        "depositedUsd": 145481.80868418165,
+        "coverage": 0.5701878201674024,
+        "selfDenominatedPct": 0.4293453800719073,
+        "impact": 0.0005827821764929267,
+        "oracleTag": "0.1%",
         "flags": "CREATOR_LINEAGE,CANONICAL",
         "attempts": 1
       }
@@ -193,12 +193,12 @@
         "DRAINED"
       ],
       "measured": {
-        "claimedUsd": 465499.2164,
-        "depositedUsd": 140225.99284486854,
-        "coverage": 0.30123787088048154,
-        "selfDenominatedPct": 0.6998606460684385,
-        "impact": 0.004972806638994399,
-        "oracleTag": "0.5%",
+        "claimedUsd": 416104.0765,
+        "depositedUsd": 113490.13294098413,
+        "coverage": 0.2727445832677011,
+        "selfDenominatedPct": 0.7272836644517499,
+        "impact": 0,
+        "oracleTag": "0.0%",
         "flags": "CREATOR_LINEAGE,CANONICAL",
         "attempts": 1
       }
@@ -218,12 +218,12 @@
         "DRAINED"
       ],
       "measured": {
-        "claimedUsd": 279744.66,
-        "depositedUsd": 137827.56611982957,
-        "coverage": 0.4926906062114987,
-        "selfDenominatedPct": 0.5064093312866552,
-        "impact": 0.008901296032082309,
-        "oracleTag": "0.9%",
+        "claimedUsd": 268917.29,
+        "depositedUsd": 132266.70347162487,
+        "coverage": 0.49184901228041117,
+        "selfDenominatedPct": 0.5068916063096026,
+        "impact": 0,
+        "oracleTag": "0.0%",
         "flags": "CANONICAL",
         "attempts": 1
       }
@@ -243,12 +243,12 @@
         "DRAINED"
       ],
       "measured": {
-        "claimedUsd": 9983.3758,
-        "depositedUsd": 4747.892886,
-        "coverage": 0.47557990214091705,
-        "selfDenominatedPct": 0.5216626423296292,
-        "impact": 0.004472416148961784,
-        "oracleTag": "0.4%",
+        "claimedUsd": 10100.62,
+        "depositedUsd": 4737.430411,
+        "coverage": 0.46902372438523576,
+        "selfDenominatedPct": 0.5309463031764826,
+        "impact": 0,
+        "oracleTag": "0.0%",
         "flags": "CREATOR_LINEAGE,CANONICAL",
         "attempts": 1
       }
@@ -268,11 +268,11 @@
         "DRAINED"
       ],
       "measured": {
-        "claimedUsd": 37997377.46,
-        "depositedUsd": 1535046.156903,
-        "coverage": 0.04039873958456606,
-        "selfDenominatedPct": 0.959590178002597,
-        "impact": 0.019889022269124347,
+        "claimedUsd": 37886697.2659,
+        "depositedUsd": 1535461.306572,
+        "coverage": 0.04052771598948518,
+        "selfDenominatedPct": 0.9588644521323105,
+        "impact": 0.01991157442839275,
         "oracleTag": "2.0%",
         "flags": "CREATOR_LINEAGE,CANONICAL",
         "attempts": 1
@@ -293,12 +293,12 @@
         "DRAINED"
       ],
       "measured": {
-        "claimedUsd": 15782531.5099,
-        "depositedUsd": 10219431.792148,
-        "coverage": 0.647515373927028,
-        "selfDenominatedPct": 0.3511897707936273,
-        "impact": 1,
-        "oracleTag": "max",
+        "claimedUsd": 9543183.5072,
+        "depositedUsd": 4819914.944308,
+        "coverage": 0.5050636342339578,
+        "selfDenominatedPct": 0.4943819119257766,
+        "impact": 0.00018567937848972714,
+        "oracleTag": "0.0%",
         "flags": "CANONICAL",
         "attempts": 1
       }
@@ -318,12 +318,12 @@
         "DRAINED"
       ],
       "measured": {
-        "claimedUsd": 218099.5931,
-        "depositedUsd": 13881.917340587659,
-        "coverage": 0.0636494417218959,
-        "selfDenominatedPct": 0.9365528489156222,
-        "impact": 0.00004134212750738739,
-        "oracleTag": "0.0%",
+        "claimedUsd": 227601.22,
+        "depositedUsd": 13866.98100702689,
+        "coverage": 0.060926654993443755,
+        "selfDenominatedPct": 0.9390588516567023,
+        "impact": 0.004463398541061897,
+        "oracleTag": "0.4%",
         "flags": "CREATOR_LINEAGE,CANONICAL",
         "attempts": 1
       }
@@ -343,34 +343,14 @@
         "DRAINED"
       ],
       "measured": {
-        "claimedUsd": 2932163.9363,
-        "depositedUsd": 2246835.996793,
-        "coverage": 0.766272297731145,
-        "selfDenominatedPct": 0.23076905137338188,
-        "impact": 0.0031838612447633564,
+        "claimedUsd": 2923669.88,
+        "depositedUsd": 2351543.664548,
+        "coverage": 0.8043123064728498,
+        "selfDenominatedPct": 0.19517129423409274,
+        "impact": 0.0032143620911961254,
         "oracleTag": "0.3%",
         "flags": "CREATOR_LINEAGE,CANONICAL",
         "attempts": 1
-      }
-    },
-    {
-      "set": "TRAP",
-      "label": "fake \"BCH \" ($1.76B drained)",
-      "mint": "ENGkoidj2jNs73A7GZuseVmnkRg6EVF9tDtViwPz8o85",
-      "verdict": "DRAINED",
-      "canonical": "unresolved",
-      "orientation": "base",
-      "correct": true,
-      "expected": "DRAINED",
-      "forbidden": [],
-      "measured": {
-        "claimedUsd": 1755811751.2824,
-        "depositedUsd": 9.934642994e-7,
-        "coverage": 5.658148139596395e-16,
-        "selfDenominatedPct": 0.9999949908098209,
-        "oracleTag": "not reported",
-        "flags": "CREATOR_LINEAGE,SELF_DENOMINATED,STALE_CLAIM_AFTER_DRAIN",
-        "attempts": 2
       }
     },
     {
@@ -387,11 +367,11 @@
         "DRAINED"
       ],
       "measured": {
-        "claimedUsd": 3079804.4236,
+        "claimedUsd": 3073235.1015,
         "depositedUsd": 0,
         "coverage": 0,
         "selfDenominatedPct": 0,
-        "impact": 0,
+        "impact": 0.000002069320603300003,
         "oracleTag": "0.0%",
         "flags": "CREATOR_LINEAGE,CANONICAL",
         "attempts": 1

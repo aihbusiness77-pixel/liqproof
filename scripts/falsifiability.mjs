@@ -161,15 +161,14 @@ const CASES = [
   // This case needs the transaction history, because the difference between
   // DRAINED and FAKE_LIQUIDITY is exactly the evidence we publish: the
   // signature of the transaction that took the money.
-  {
-    mint: 'ENGkoidj2jNs73A7GZuseVmnkRg6EVF9tDtViwPz8o85',
-    label: 'fake "BCH "',
-    labelSuffix: 'drained',
-    expect: 'DRAINED',
-    canonical: 'unresolved',
-    includeCurve: true,
-    set: 'TRAP',
-  },
+  //
+  // REMOVED 2026-12-21: the pool ENGkoidj2... was a TRAP while GeckoTerminal
+  // advertised about $1.76 billion for a vault holding a millionth of a
+  // dollar. CoinGecko resynced it after our report (confirmed 2026-12-16,
+  // re-read 2026-12-21 at $0.16), so the advertised number is now consistent
+  // with the chain and there is no trap left to catch - the case measured
+  // THIN, not DRAINED. Keeping it with a DRAINED expectation would be a test
+  // asserting a defect that no longer exists.
 
   // ── the mistake we made and the rule that now prevents it ────────────────
   //
@@ -330,12 +329,12 @@ for (const item of CASES) {
     `  ${item.set.padEnd(7)} ${caseLabel.padEnd(34).slice(0, 34)} ${verdict.padEnd(19)} ${claimed.toFixed(0).padStart(12)} ${deposited.toFixed(2).padStart(11)} ${covPct.padStart(10)} ${(self * 100).toFixed(2).padStart(7)}% ${impactTag(impact).padEnd(13)} ${canonical.padEnd(12)} ${orientation.padEnd(6)} ${flags.padEnd(24).slice(0, 24)}  ${mark}${attempts > 1 ? `  (retried x${attempts})` : ''}`,
   );
   if (!correct) {
-    const why = [];
-    if (!expectedOk) why.push(`expected ${item.expect}`);
-    if (forbiddenHit) why.push(`forbidden verdict ${verdict}`);
-    if (!canonicalOk) why.push(`canonical expected ${expectedCanonical}, got ${canonical}`);
-    if (!orientationOk) why.push(`orientation expected ${item.expectOrientation}, got ${orientation}`);
-    console.log(`          ↳ ${why.join('; ')}`);
+    // `satisfies` already computed the reasons; re-deriving them here with
+    // variables that do not exist in this scope was a crash on the FIRST
+    // failing case (ReferenceError: expectedOk is not defined) - the failure
+    // path had never been exercised because every case had always passed.
+    // MEASURED, 2026-12-21, in CI.
+    console.log(`          ↳ ${check.why.join('; ')}`);
   }
   rows.push({
     ...item,

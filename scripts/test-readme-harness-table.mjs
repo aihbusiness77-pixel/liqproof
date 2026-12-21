@@ -112,7 +112,11 @@ check(
 );
 
 // The run must still be the labelled set the README describes.
-check('the run has 4 traps', run.summary?.trapsTotal === 4, String(run.summary?.trapsTotal));
+check(
+  'the trap count is the run\'s own',
+  run.summary?.trapsTotal === run.rows.filter((r) => r.set === 'TRAP').length,
+  `${run.summary?.trapsTotal} vs ${run.rows.filter((r) => r.set === 'TRAP').length} trap rows`,
+);
 check('the run has 12 clean cases', run.summary?.cleanTotal === 12, String(run.summary?.cleanTotal));
 check('the run caught every trap', run.summary?.trapsCaught === run.summary?.trapsTotal);
 check('the run has no false positives', run.summary?.falsePositives === 0);
