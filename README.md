@@ -624,7 +624,9 @@ and both are pinned by tests.
 > were regraded the same day**: the identity is `unresolved`, no counterpart is
 > named, the impersonation flag is gone, and the verdicts are the pool verdicts
 > (`DRAINED` and `UNBACKED_LIQUIDITY`). Their measured values were not touched.
-> The `BAT` #2 row lives in the harness run and needs a re-run to be regraded.
+> The `BAT` #2 row was re-run with the harness on 2026-12-21 and kept its
+> `FAKE_LIQUIDITY` verdict: its identity does not rest on the ticker alone (the
+> `TICKER_COLLISION` flag beside it records a separate observation).
 
 > We publish the error rate because a tool that cries wolf is worthless even
 > when it is right. `data/impersonators.json` keeps the raw 191 and the
