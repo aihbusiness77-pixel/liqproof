@@ -131,6 +131,17 @@ curl -s https://api.mainnet-beta.solana.com -H "content-type: application/json" 
 curl -s https://api.mainnet-beta.solana.com -H "content-type: application/json" -d '{"jsonrpc":"2.0","id":1,"method":"getTransaction","params":["4b2SgzpTcPaTNguxWMFH6aUAD14NJq78muypWbf46Rk3Rre6aHAAs37cqUgZQHpLhC7E45iTuLyvCU49LfMEhUMj",{"encoding":"jsonParsed","maxSupportedTransactionVersion":1}]}' | jq '.result.meta.postTokenBalances'
 ```
 
+## Update - resolved
+
+**2026-12-16:** CoinGecko resynced this pool and confirmed that
+`reserve_in_usd` now reflects the remaining on-chain balance.
+
+**2026-12-21:** re-read independently by us -
+`reserve_in_usd` = **0.1643401207**. It was 1,913,975,762.2617 when this
+report was written. That is the outcome the report asked for, and it is
+recorded here rather than deleted, because a bug report that is fixed is the
+best evidence that it was real.
+
 ## Notes
 
 - The pool and the transaction are public and permanent; every number above is
